@@ -1,7 +1,8 @@
 name: Release APK
 
-# Builds the minified release APK exactly as the repository configures it and
-# publishes it as an unsigned build asset on a GitHub Release.
+# Lints, runs the full unit suite (Robolectric suites included), and only then
+# builds the minified release APK and publishes it as an unsigned build asset.
+# A red lint or a red test stops the job, so a failing commit never produces an asset.
 # No signing material lives in GitHub: the APK is signed outside CI with the
 # release keystore, which never leaves the vault.
 on:
@@ -15,7 +16,7 @@ permissions:
 jobs:
   build-release:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,6 +37,35 @@ jobs:
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
+
+      - name: Lint
+        run: ./gradlew --no-daemon --stacktrace :app:lintDebug
+
+      # The Robolectric suites pin @Config(sdk = [36]); Robolectric will not create
+      # an SDK 36 sandbox on Java 17 ("Android SDK 36 requires Java 21"), so the
+      # test step alone runs on 21.
+      - name: Set up JDK 21 for the test step
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Unit tests (full suite, including Robolectric)
+        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: ignore
+
+      - name: Restore JDK 17 for the release build
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
       - name: Build unsigned release APK
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
