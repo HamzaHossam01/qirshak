@@ -83,6 +83,9 @@ import com.qirshak.app.domain.pricewatch.MonthlyMedianPoint
 import com.qirshak.app.domain.pricewatch.PriceInflationCalculator
 import com.qirshak.app.ui.components.EmptyStateCard
 import com.qirshak.app.ui.theme.LocalQirshakColors
+import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.theme.DashType
+import com.qirshak.app.ui.theme.LocalDashColors
 import kotlinx.coroutines.flow.Flow
 import kotlin.math.abs
 
@@ -160,7 +163,7 @@ fun PriceWatchListScreen(
                             Icon(
                                 Icons.Filled.ErrorOutline,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
+                                tint = LocalQirshakColors.current.expense,
                                 modifier = Modifier.size(48.dp),
                             )
                             Text(errorMessage, textAlign = TextAlign.Center)
@@ -189,7 +192,7 @@ fun PriceWatchListScreen(
                             Button(
                                 onClick = { showCreateDialog = true },
                                 modifier = Modifier.testTag("price_watch_empty_add_btn"),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(3.dp),
                             ) {
                                 Icon(Icons.Filled.Add, contentDescription = null)
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -213,14 +216,13 @@ fun PriceWatchListScreen(
                                 points = allPoints,
                                 useArabicDigits = prefs.useArabicDigits,
                             )
-                            Card(
-                                shape = RoundedCornerShape(18.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("price_watch_card_${watch.id}")
                                     .clickable { onOpenDetail(watch.id) },
                             ) {
+                                DashRule()
                                 Column(
                                     modifier = Modifier.padding(16.dp),
                                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -233,13 +235,13 @@ fun PriceWatchListScreen(
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
                                                 text = watch.name,
-                                                style = MaterialTheme.typography.titleLarge,
+                                                style = DashType.cellValue,
                                                 fontWeight = FontWeight.Bold,
                                             )
                                             Text(
-                                                text = "الوحدة: ${watch.unitLabel} • كلمات: ${watch.keywords}",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                text = "الوحدة: ${watch.unitLabel}",
+                                                style = DashType.rowSubtitle,
+                                                color = LocalDashColors.current.ink3,
                                             )
                                         }
                                         val pct = summary.overallChangePercent
@@ -248,12 +250,12 @@ fun PriceWatchListScreen(
                                             val badgeColor = if (isUp) qirshakColors.expense else qirshakColors.income
                                             val sign = if (isUp) "+" else "-"
                                             Surface(
-                                                shape = RoundedCornerShape(10.dp),
+                                                shape = RoundedCornerShape(3.dp),
                                                 color = badgeColor.copy(alpha = 0.15f),
                                             ) {
                                                 Text(
-                                                    text = "$sign${NumberFormatter.formatPercent(abs(pct), prefs.useArabicDigits)}",
-                                                    style = MaterialTheme.typography.labelMedium,
+                                                    text = "\u2066$sign${NumberFormatter.formatPercent(abs(pct), prefs.useArabicDigits)}\u2069",
+                                                    style = DashType.cellLabel,
                                                     fontWeight = FontWeight.Bold,
                                                     color = badgeColor,
                                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -261,13 +263,13 @@ fun PriceWatchListScreen(
                                             }
                                         } else {
                                             Surface(
-                                                shape = RoundedCornerShape(10.dp),
-                                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                shape = RoundedCornerShape(3.dp),
+                                                color = LocalDashColors.current.hair,
                                             ) {
                                                 Text(
                                                     text = summary.insufficientMessage ?: "محتاج شهرين على الأقل",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    style = DashType.rowSubtitle,
+                                                    color = LocalDashColors.current.ink3,
                                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                                 )
                                             }
@@ -284,7 +286,7 @@ fun PriceWatchListScreen(
                                         } ?: "مفيش أسعار مسجلة"
                                         Text(
                                             text = "آخر سعر: $latestText",
-                                            style = MaterialTheme.typography.bodyMedium,
+                                            style = DashType.catLabel,
                                             fontWeight = FontWeight.SemiBold,
                                         )
                                         if (summary.monthlySeries.size >= 2) {
@@ -359,7 +361,7 @@ private fun CreatePriceWatchDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("pw_unit_input"),
                 )
-                Text("تصنيف اختياري لتضييق المطابقة:", style = MaterialTheme.typography.labelLarge)
+                Text("تصنيف اختياري لتضييق المطابقة:", style = DashType.sectionTitle)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(
                         selected = selectedCatId == null,
@@ -474,7 +476,7 @@ fun PriceWatchDetailScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Icon(Icons.Filled.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(48.dp))
+                            Icon(Icons.Filled.ErrorOutline, contentDescription = null, tint = LocalQirshakColors.current.expense, modifier = Modifier.size(48.dp))
                             Text(errorMessage, textAlign = TextAlign.Center)
                             Button(onClick = onClearError) { Text("حسناً") }
                         }
@@ -506,7 +508,7 @@ fun PriceWatchDetailScreen(
                                     modifier = Modifier
                                         .weight(1f)
                                         .testTag("pw_add_point_btn"),
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = RoundedCornerShape(3.dp),
                                 ) {
                                     Icon(Icons.Filled.Add, contentDescription = null)
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -517,7 +519,7 @@ fun PriceWatchDetailScreen(
                                     modifier = Modifier
                                         .weight(1f)
                                         .testTag("pw_backfill_btn"),
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = RoundedCornerShape(3.dp),
                                 ) {
                                     Icon(Icons.Filled.History, contentDescription = null)
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -536,10 +538,10 @@ fun PriceWatchDetailScreen(
                         } else {
                             // Summary card
                             item {
-                                Card(
-                                    shape = RoundedCornerShape(18.dp),
-                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
                                 ) {
+                                    DashRule()
                                     Column(
                                         modifier = Modifier.padding(16.dp),
                                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -548,14 +550,14 @@ fun PriceWatchDetailScreen(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         ) {
-                                            Icon(Icons.AutoMirrored.Filled.TrendingUp, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                            Text("ملخص التغير السعري", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                            Icon(Icons.AutoMirrored.Filled.TrendingUp, contentDescription = null, tint = LocalDashColors.current.accent)
+                                            Text("ملخص التغير السعري", style = DashType.rowTitle, fontWeight = FontWeight.Bold)
                                         }
                                         if (!summary.hasEnoughData) {
                                             Text(
                                                 text = summary.insufficientMessage ?: "محتاج شهرين على الأقل",
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = DashType.catLabel,
+                                                color = LocalDashColors.current.ink3,
                                             )
                                         } else {
                                             val overall = summary.overallChangePercent ?: 0.0
@@ -563,19 +565,19 @@ fun PriceWatchDetailScreen(
                                             val overallSign = if (overall >= 0) "+" else "-"
                                             val momSign = if (mom >= 0) "+" else "-"
                                             Text(
-                                                text = "التغير الإجمالي من أول شهر: $overallSign${NumberFormatter.formatPercent(abs(overall), prefs.useArabicDigits)}",
-                                                style = MaterialTheme.typography.titleMedium,
+                                                text = "التغير الإجمالي من أول شهر: \u2066$overallSign${NumberFormatter.formatPercent(abs(overall), prefs.useArabicDigits)}\u2069",
+                                                style = DashType.rowTitle,
                                                 fontWeight = FontWeight.Bold,
                                                 color = if (overall > 0) qirshakColors.expense else qirshakColors.income,
                                             )
                                             Text(
-                                                text = "تغير آخر شهر عن اللي قبله: $momSign${NumberFormatter.formatPercent(abs(mom), prefs.useArabicDigits)}",
-                                                style = MaterialTheme.typography.bodyMedium,
+                                                text = "تغير آخر شهر عن اللي قبله: \u2066$momSign${NumberFormatter.formatPercent(abs(mom), prefs.useArabicDigits)}\u2069",
+                                                style = DashType.catLabel,
                                             )
                                             Text(
                                                 text = "متوسط أول شهر: ${maskOrAmount(summary.firstMonthMedianMinor ?: 0L)} • آخر شهر: ${maskOrAmount(summary.lastMonthMedianMinor ?: 0L)}",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = DashType.rowSubtitle,
+                                                color = LocalDashColors.current.ink3,
                                             )
                                         }
                                     }
@@ -585,18 +587,18 @@ fun PriceWatchDetailScreen(
                             // Line chart across months
                             if (summary.monthlySeries.size >= 2) {
                                 item {
-                                    Card(
-                                        shape = RoundedCornerShape(18.dp),
-                                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
                                     ) {
+                                        DashRule()
                                         Column(
                                             modifier = Modifier.padding(16.dp),
                                             verticalArrangement = Arrangement.spacedBy(8.dp),
                                         ) {
-                                            Text("منحنى متوسط السعر الشهري (الوسيط)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                            Text("منحنى متوسط السعر الشهري (الوسيط)", style = DashType.upcomingAmount, fontWeight = FontWeight.Bold)
                                             PriceSparkline(
                                                 series = summary.monthlySeries,
-                                                lineColor = MaterialTheme.colorScheme.primary,
+                                                lineColor = LocalDashColors.current.accent,
                                                 showDots = true,
                                                 modifier = Modifier
                                                     .fillMaxWidth()
@@ -608,13 +610,13 @@ fun PriceWatchDetailScreen(
                                             ) {
                                                 Text(
                                                     text = summary.monthlySeries.first().labelAr,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    style = DashType.rowSubtitle,
+                                                    color = LocalDashColors.current.ink3,
                                                 )
                                                 Text(
                                                     text = summary.monthlySeries.last().labelAr,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    style = DashType.rowSubtitle,
+                                                    color = LocalDashColors.current.ink3,
                                                 )
                                             }
                                         }
@@ -624,12 +626,11 @@ fun PriceWatchDetailScreen(
 
                             // Monthly table
                             item {
-                                Text("الوسيط الشهري لكل ${watch.unitLabel}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text("الوسيط الشهري لكل ${watch.unitLabel}", style = DashType.rowTitle, fontWeight = FontWeight.Bold)
                             }
                             items(summary.monthlySeries, key = { it.yearMonth }) { row ->
-                                Card(
-                                    shape = RoundedCornerShape(14.dp),
-                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
                                 ) {
                                     Row(
                                         modifier = Modifier
@@ -642,15 +643,15 @@ fun PriceWatchDetailScreen(
                                             Text(row.labelAr, fontWeight = FontWeight.SemiBold)
                                             Text(
                                                 text = "${NumberFormatter.formatInt(row.sampleCount, prefs.useArabicDigits)} قراءات",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = DashType.rowSubtitle,
+                                                color = LocalDashColors.current.ink3,
                                             )
                                         }
                                         Text(
                                             text = maskOrAmount(row.medianPricePerUnitMinor),
-                                            style = MaterialTheme.typography.titleMedium,
+                                            style = DashType.rowTitle,
                                             fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.primary,
+                                            color = LocalDashColors.current.accent,
                                         )
                                     }
                                 }
@@ -658,12 +659,11 @@ fun PriceWatchDetailScreen(
 
                             // Individual points
                             item {
-                                Text("سجل الأسعار", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text("سجل الأسعار", style = DashType.rowTitle, fontWeight = FontWeight.Bold)
                             }
                             items(points.sortedByDescending { it.date }, key = { it.id }) { pt ->
-                                Card(
-                                    shape = RoundedCornerShape(14.dp),
-                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
                                 ) {
                                     Row(
                                         modifier = Modifier
@@ -681,12 +681,12 @@ fun PriceWatchDetailScreen(
                                             val sourceLabel = if (pt.transactionId != null) "مربوط بعملية" else "إدخال يدوي"
                                             Text(
                                                 text = "$dateLabel • $sourceLabel${if (pt.note.isNotBlank()) " • ${pt.note}" else ""}",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = DashType.rowSubtitle,
+                                                color = LocalDashColors.current.ink3,
                                             )
                                         }
                                         IconButton(onClick = { onDeletePoint(pt) }) {
-                                            Icon(Icons.Filled.Delete, contentDescription = "حذف القراءة", tint = MaterialTheme.colorScheme.error)
+                                            Icon(Icons.Filled.Delete, contentDescription = "حذف القراءة", tint = LocalQirshakColors.current.expense)
                                         }
                                     }
                                 }
@@ -788,7 +788,7 @@ fun PriceWatchDetailScreen(
                                     Text(tx.merchant, fontWeight = FontWeight.SemiBold)
                                     Text(
                                         text = "${maskOrAmount(tx.amount)} • ${FiscalDateUtils.formatArabicDate(tx.timestamp, prefs.useArabicDigits)}",
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = DashType.rowSubtitle,
                                     )
                                 }
                             }
@@ -863,7 +863,7 @@ private fun PriceSparkline(
         drawPath(
             path = path,
             color = lineColor,
-            style = Stroke(width = if (showDots) 5f else 4f, cap = StrokeCap.Round),
+            style = Stroke(width = if (showDots) 4f else 2.5f, cap = StrokeCap.Round),
         )
         if (showDots) {
             points.forEach { pt ->
