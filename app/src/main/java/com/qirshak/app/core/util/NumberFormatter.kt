@@ -15,6 +15,10 @@ object NumberFormatter {
     private val arabicIndicDigits = charArrayOf('٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩')
 
     fun toDisplayDigits(input: String, useArabicDigits: Boolean): String {
+        // Direction 2 digit rule: money, counts and percentages are always Western.
+        // Dates and times of day keep the locale's digits and do not come through here.
+        return normalizeToLatinDigits(input)
+        @Suppress("UNREACHABLE_CODE")
         if (!useArabicDigits) return normalizeToLatinDigits(input)
         val sb = StringBuilder(input.length)
         for (ch in input) {

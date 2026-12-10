@@ -231,6 +231,43 @@ class HomeDashboardRenderTest {
     }
 
     @Test
+    fun renderReportExport() {
+        val data = com.qirshak.app.domain.monthlyreport.MonthlyReportCalculator.calculate(
+            year = 2026,
+            month = 12,
+            spends = listOf(
+                com.qirshak.app.domain.monthlyreport.DatedSpend(1, 13500),
+                com.qirshak.app.domain.monthlyreport.DatedSpend(3, 8000),
+                com.qirshak.app.domain.monthlyreport.DatedSpend(5, 4500),
+            ),
+            categorySpends = listOf(
+                com.qirshak.app.domain.monthlyreport.CategorySpend(1, "أكل وشرب", 13500),
+                com.qirshak.app.domain.monthlyreport.CategorySpend(3, "فواتير", 8000),
+                com.qirshak.app.domain.monthlyreport.CategorySpend(2, "مواصلات", 4500),
+            ),
+            incomeMinor = 900000,
+            budgetLimitMinor = 700000,
+            previousMonthSpentMinor = 21000,
+            today = java.time.LocalDate.of(2026, 12, 10),
+            monthLabel = "ديسمبر 2026",
+            monthLabelEn = "December 2026",
+        )
+        val bitmap = com.qirshak.app.core.util.MonthlyReportRenderer.render(
+            data = data,
+            useArabicDigits = false,
+            isArabic = true,
+            categorySpends = listOf(
+                com.qirshak.app.domain.monthlyreport.CategorySpend(1, "أكل وشرب", 13500),
+                com.qirshak.app.domain.monthlyreport.CategorySpend(3, "فواتير", 8000),
+                com.qirshak.app.domain.monthlyreport.CategorySpend(2, "مواصلات", 4500),
+            ),
+        )
+        val dir = File("/tmp/dash")
+        dir.mkdirs()
+        FileOutputStream(File(dir, "report-export.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
     fun renderHomeLight() = render(ThemeMode.LIGHT, "home-light.png")
 
     @Test

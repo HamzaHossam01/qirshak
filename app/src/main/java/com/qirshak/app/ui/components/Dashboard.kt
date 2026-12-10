@@ -486,9 +486,9 @@ fun DashCategoryRow(
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = amount, style = DashType.catAmount, color = c.ink, maxLines = 1)
-            Spacer(Modifier.width(6.dp))
             Text(text = pct, style = DashType.catPct, color = c.ink3, maxLines = 1)
+            Spacer(Modifier.width(6.dp))
+            Text(text = amount, style = DashType.catAmount, color = c.ink, maxLines = 1)
         }
     }
 }

@@ -442,7 +442,8 @@ private fun QirshakAppShell(
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val showTopLevelChrome = currentRoute in topTabs.map { it.route }
+    val showTopLevelChrome = currentRoute in topTabs.map { it.route } ||
+        currentRoute == "monthly_report"
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useRail = maxWidth >= 600.dp

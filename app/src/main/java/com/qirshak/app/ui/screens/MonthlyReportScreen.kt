@@ -141,8 +141,13 @@ fun MonthlyReportScreen(
         )
     }
 
-    val bitmap = remember(data, prefs.useArabicDigits) {
-        MonthlyReportRenderer.render(data, prefs.useArabicDigits, isArabic)
+    val bitmap = remember(data, prefs.useArabicDigits, categorySpends) {
+        MonthlyReportRenderer.render(
+            data = data,
+            useArabicDigits = prefs.useArabicDigits,
+            isArabic = isArabic,
+            categorySpends = categorySpends,
+        )
     }
 
     val dash = LocalDashColors.current

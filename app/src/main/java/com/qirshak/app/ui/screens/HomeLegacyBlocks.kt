@@ -57,7 +57,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.qirshak.app.R
 import com.qirshak.app.core.util.CurrencyConverter
 import com.qirshak.app.core.util.FiscalDateUtils
@@ -88,11 +90,12 @@ internal fun QuickShortcutTile(
     tint: Color,
     tag: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
-        modifier = Modifier
+        modifier = modifier
             .testTag(tag)
             .clickable(onClick = onClick),
     ) {
@@ -114,6 +117,10 @@ internal fun QuickShortcutTile(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                fontSize = 11.sp,
             )
         }
     }
@@ -460,63 +467,63 @@ internal fun QuickShortcutRow(
     onOpenPrivacy: () -> Unit,
     onOpenNotificationAccess: () -> Unit,
 ) {
-    LazyRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        contentPadding = PaddingValues(horizontal = 20.dp),
+    val accent = MaterialTheme.colorScheme.primary
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        item {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             QuickShortcutTile(
-                title = "أهداف التوفير",
+                title = "الأهداف",
                 icon = Icons.Filled.Savings,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = accent,
                 tag = "shortcut_savings",
                 onClick = onOpenSavingsGoals,
+                modifier = Modifier.weight(1f),
             )
-        }
-        item {
             QuickShortcutTile(
                 title = "الذهب",
                 icon = Icons.Filled.Diamond,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = accent,
                 tag = "shortcut_gold",
                 onClick = onOpenGold,
+                modifier = Modifier.weight(1f),
             )
-        }
-        item {
             QuickShortcutTile(
-                title = "الإحصائيات",
+                title = "إحصائيات",
                 icon = Icons.Filled.BarChart,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = accent,
                 tag = "shortcut_stats",
                 onClick = onOpenStats,
+                modifier = Modifier.weight(1f),
             )
         }
-        item {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             QuickShortcutTile(
                 title = "القواعد",
                 icon = Icons.AutoMirrored.Filled.Rule,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = accent,
                 tag = "shortcut_rules",
                 onClick = onOpenRules,
+                modifier = Modifier.weight(1f),
             )
-        }
-        item {
             QuickShortcutTile(
-                title = "إشعارات البنوك",
+                title = "إشعارات",
                 icon = Icons.Filled.NotificationsActive,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = accent,
                 tag = "shortcut_notif_access",
                 onClick = onOpenNotificationAccess,
+                modifier = Modifier.weight(1f),
             )
-        }
-        item {
             QuickShortcutTile(
-                title = "الخصوصية",
+                title = "خصوصية",
                 icon = Icons.Filled.Security,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = accent,
                 tag = "shortcut_privacy",
                 onClick = onOpenPrivacy,
+                modifier = Modifier.weight(1f),
             )
         }
     }
