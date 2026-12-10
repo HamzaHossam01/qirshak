@@ -134,7 +134,8 @@ class QirshakFeaturesRobolectricTest {
     fun `notifications format arabic digits and redact amounts on lock screen public version`() {
         NotificationHelper.createChannels(context)
 
-        assertEquals("١٥٠ جنيه", NumberFormatter.formatNotificationAmount(15000L, "EGP", useArabicDigits = true))
+        // Money is Western digits app-wide (design rule, 8:02 PM), even when the user picked Arabic digits.
+        assertEquals("150 جنيه", NumberFormatter.formatNotificationAmount(15000L, "EGP", useArabicDigits = true))
         assertEquals("247.50 جنيه", NumberFormatter.formatNotificationAmount(24750L, "EGP", useArabicDigits = false))
 
         NotificationHelper.showTransactionLoggedNotification(

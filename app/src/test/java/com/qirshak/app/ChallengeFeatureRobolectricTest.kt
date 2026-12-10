@@ -221,7 +221,8 @@ class ChallengeFeatureRobolectricTest {
         assertNotNull(notif)
         assertEquals(Notification.VISIBILITY_PRIVATE, notif.visibility)
         val body = notif.extras.getString(Notification.EXTRA_TEXT).orEmpty()
-        assertTrue(body.contains("٥"))
+        // Counts are Western digits app-wide (design rule, 8:02 PM); the public version carries none.
+        assertTrue(body.contains("5"))
         val publicText = notif.publicVersion.extras.getString(Notification.EXTRA_TEXT).orEmpty()
         assertFalse(publicText.any { it.isDigit() })
     }
