@@ -54,6 +54,17 @@ import com.qirshak.app.data.preferences.UserPreferences
 import com.qirshak.app.domain.ellemma.EllemmaCalculator
 import com.qirshak.app.domain.ellemma.EllemmaPersonInput
 import com.qirshak.app.domain.ellemma.EllemmaPlan
+import androidx.compose.foundation.background
+import com.qirshak.app.ui.components.DashCell
+import com.qirshak.app.ui.components.DashHeader
+import com.qirshak.app.ui.components.DashListRow
+import com.qirshak.app.ui.components.DashPrimaryButton
+import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.components.DashSectionHeader
+import com.qirshak.app.ui.components.HeroSlab
+import com.qirshak.app.ui.components.ReadoutGrid
+import com.qirshak.app.ui.components.dashMoney
+import com.qirshak.app.ui.theme.LocalDashColors
 
 private data class EllemmaPersonDraft(
     val name: String = "",
@@ -74,8 +85,9 @@ fun EllemmaScreen(
     onDelete: (Long) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    initialEditingId: Long? = null,
 ) {
-    var editingId by remember { mutableStateOf<Long?>(null) }
+    var editingId by remember { mutableStateOf(initialEditingId) }
 
     val current = editingId
     if (current == null) {
@@ -291,43 +303,129 @@ private fun EllemmaEditor(
     val shareTitle = if (title.isBlank()) stringResource(R.string.ellemma_title) else title
     val shareText = shareSummary(shareTitle, plan, prefs)
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.ellemma_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onDone) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+    val dash = LocalDashColors.current
+    val paidCount = plan.shares.count { it.paidMinor > 0L }
+    val ratio = if (plan.totalMinor > 0L) {
+        plan.collectedMinor.toFloat() / plan.totalMinor.toFloat()
+    } else {
+        0f
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(dash.bg)
+            .verticalScroll(rememberScrollState()),
+    ) {
+        DashHeader(
+            wordmark = stringResource(R.string.ellemma_title),
+            date = shareTitle,
+        ) {
+            IconButton(
+                onClick = {
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, shareText)
                     }
+                    context.startActivity(Intent.createChooser(intent, shareTitle))
                 },
-                actions = {
-                    IconButton(
-                        onClick = {
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, shareText)
-                            }
-                            context.startActivity(Intent.createChooser(intent, shareTitle))
-                        },
-                    ) {
-                        Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.ellemma_share))
-                    }
-                    if (onDelete != null) {
-                        IconButton(onClick = onDelete) {
-                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.ellemma_delete))
-                        }
-                    }
-                },
+            ) {
+                Icon(
+                    Icons.Filled.Share,
+                    contentDescription = stringResource(R.string.ellemma_share),
+                    tint = dash.ink3,
+                )
+            }
+            if (onDelete != null) {
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        Icons.Filled.Delete,
+                        contentDescription = stringResource(R.string.ellemma_delete),
+                        tint = dash.ink3,
+                    )
+                }
+            }
+        }
+
+        HeroSlab(
+            label = stringResource(R.string.ellemma_you_are_owed),
+            amount = dashMoney(plan.outstandingMinor),
+            ratio = ratio,
+            metaStartLabel = stringResource(R.string.ellemma_collected_short),
+            metaStartValue = dashMoney(plan.collectedMinor),
+            metaEndLabel = stringResource(R.string.ellemma_total_short),
+            metaEndValue = dashMoney(plan.totalMinor),
+            compact = true,
+        )
+
+        ReadoutGrid(
+            cells = listOf(
+                DashCell(
+                    label = stringResource(R.string.ellemma_per_person),
+                    value = dashMoney(plan.baseShareMinor),
+                    meta = stringResource(R.string.ellemma_paid_count, paidCount),
+                ),
+                DashCell(
+                    label = stringResource(R.string.ellemma_people_total),
+                    value = NumberFormatter.formatInt(namedDrafts.size, prefs.useArabicDigits),
+                ),
+                DashCell(
+                    label = stringResource(R.string.ellemma_collected_short),
+                    value = dashMoney(plan.collectedMinor),
+                ),
+                DashCell(
+                    label = stringResource(R.string.ellemma_waiting),
+                    value = dashMoney(plan.outstandingMinor),
+                    accent = plan.outstandingMinor > 0L,
+                ),
             )
-        },
-    ) { padding ->
+        )
+
+        DashSectionHeader(title = stringResource(R.string.ellemma_people))
+        if (plan.shares.isEmpty()) {
+            DashListRow(
+                title = stringResource(R.string.ellemma_empty),
+                muted = true,
+            )
+            DashRule()
+        } else {
+            plan.shares.forEach { share ->
+                DashListRow(
+                    title = share.name,
+                    subtitle = if (share.paidMinor > 0L) {
+                        stringResource(R.string.ellemma_paid)
+                    } else {
+                        stringResource(R.string.ellemma_waiting)
+                    },
+                    amount = dashMoney(share.shareMinor),
+                    muted = share.paidMinor > 0L,
+                )
+            }
+            DashRule()
+        }
+
+        if (plan.transfers.isNotEmpty()) {
+            DashSectionHeader(title = stringResource(R.string.ellemma_transfers))
+            plan.transfers.forEach { transfer ->
+                DashListRow(
+                    title = transfer.fromName + " ← " + transfer.toName,
+                    amount = dashMoney(transfer.amountMinor),
+                    muted = true,
+                )
+            }
+            DashRule()
+        }
+
+        DashSectionHeader(
+            title = stringResource(R.string.ellemma_edit),
+            action = stringResource(R.string.ellemma_add_person),
+            onAction = { drafts.add(EllemmaPersonDraft()) },
+        )
+
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState()),
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             OutlinedTextField(
@@ -346,68 +444,47 @@ private fun EllemmaEditor(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Text(
-                text = stringResource(R.string.ellemma_people),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
             drafts.forEachIndexed { index, draft ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedTextField(
-                                value = draft.name,
-                                onValueChange = { drafts[index] = draft.copy(name = it) },
-                                label = { Text(stringResource(R.string.ellemma_person_name)) },
-                                singleLine = true,
-                                modifier = Modifier.weight(1f),
-                            )
-                            IconButton(
-                                onClick = { if (drafts.size > 1) drafts.removeAt(index) },
-                            ) {
-                                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.ellemma_delete))
-                            }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(
+                            value = draft.name,
+                            onValueChange = { drafts[index] = draft.copy(name = it) },
+                            label = { Text(stringResource(R.string.ellemma_person_name)) },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(
+                            onClick = { if (drafts.size > 1) drafts.removeAt(index) },
+                        ) {
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.ellemma_delete))
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(
-                                value = draft.adjustment,
-                                onValueChange = { drafts[index] = draft.copy(adjustment = it) },
-                                label = { Text(stringResource(R.string.ellemma_adjustment)) },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                modifier = Modifier.weight(1f),
-                            )
-                            OutlinedTextField(
-                                value = draft.paid,
-                                onValueChange = { drafts[index] = draft.copy(paid = it) },
-                                label = { Text(stringResource(R.string.ellemma_paid)) },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = draft.adjustment,
+                            onValueChange = { drafts[index] = draft.copy(adjustment = it) },
+                            label = { Text(stringResource(R.string.ellemma_adjustment)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedTextField(
+                            value = draft.paid,
+                            onValueChange = { drafts[index] = draft.copy(paid = it) },
+                            label = { Text(stringResource(R.string.ellemma_paid)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
             }
-            OutlinedButton(
-                onClick = { drafts.add(EllemmaPersonDraft()) },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.ellemma_add_person))
-            }
-
-            HorizontalDivider()
-            ResultCard(plan = plan, prefs = prefs)
 
             OutlinedTextField(
                 value = note,
@@ -415,36 +492,20 @@ private fun EllemmaEditor(
                 label = { Text(stringResource(R.string.ellemma_note)) },
                 modifier = Modifier.fillMaxWidth(),
             )
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(
-                    onClick = {
-                        onSave(
-                            title.ifBlank { shareTitle },
-                            totalMinor,
-                            note,
-                            namedDrafts.map { it.copy(name = it.name.trim()) },
-                        )
-                    },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(stringResource(R.string.ellemma_save))
-                }
-                OutlinedButton(
-                    onClick = {
-                        val intent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, shareText)
-                        }
-                        context.startActivity(Intent.createChooser(intent, shareTitle))
-                    },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(stringResource(R.string.ellemma_share))
-                }
-            }
-            Spacer(Modifier.height(24.dp))
         }
+
+        DashPrimaryButton(
+            text = stringResource(R.string.ellemma_save_cta),
+            onClick = {
+                onSave(
+                    title.ifBlank { shareTitle },
+                    totalMinor,
+                    note,
+                    namedDrafts.map { it.copy(name = it.name.trim()) },
+                )
+            },
+        )
+        Spacer(Modifier.height(24.dp))
     }
 }
 

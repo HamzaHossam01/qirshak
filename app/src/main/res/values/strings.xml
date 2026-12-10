@@ -862,4 +862,14 @@
     <string name="dash_am">ص</string>
     <string name="dash_pm">م</string>
     <string name="dash_month_income">دخل الشهر</string>
+    <string name="ellemma_you_are_owed">ليك عند</string>
+    <string name="ellemma_per_person">نصيب الفرد</string>
+    <string name="ellemma_people_total">عدد الأفراد</string>
+    <string name="ellemma_collected_short">المدفوع</string>
+    <string name="ellemma_waiting">مستني</string>
+    <string name="ellemma_collected_of">اتحصّل %1$s من %2$s</string>
+    <string name="ellemma_paid_count">منهم %1$d دفعوا</string>
+    <string name="ellemma_edit">تعديل</string>
+    <string name="ellemma_save_cta">احفظ اللمة</string>
+    <string name="ellemma_total_short">الإجمالي</string>
 </resources>

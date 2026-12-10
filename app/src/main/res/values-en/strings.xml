@@ -839,4 +839,14 @@
     <string name="dash_am">AM</string>
     <string name="dash_pm">PM</string>
     <string name="dash_month_income">Income this month</string>
+    <string name="ellemma_you_are_owed">You are owed</string>
+    <string name="ellemma_per_person">Per person</string>
+    <string name="ellemma_people_total">People</string>
+    <string name="ellemma_collected_short">Paid in</string>
+    <string name="ellemma_waiting">Waiting</string>
+    <string name="ellemma_collected_of">Collected %1$s of %2$s</string>
+    <string name="ellemma_paid_count">%1$d of them paid</string>
+    <string name="ellemma_edit">Edit</string>
+    <string name="ellemma_save_cta">Save</string>
+    <string name="ellemma_total_short">Total</string>
 </resources>

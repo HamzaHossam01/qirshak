@@ -116,6 +116,50 @@ class HomeDashboardRenderTest {
     }
 
     @Test
+    fun renderEllemma() {
+        val session = com.qirshak.app.data.local.entity.EllemmaSessionEntity(
+            id = 1L, title = "فاتورة عشاء الأربع", totalMinor = 64000,
+        )
+        val people = listOf(
+            com.qirshak.app.data.local.entity.EllemmaPersonEntity(sessionId = 1L, name = "يوسف", position = 0),
+            com.qirshak.app.data.local.entity.EllemmaPersonEntity(sessionId = 1L, name = "أحمد", paidMinor = 10667, position = 1),
+            com.qirshak.app.data.local.entity.EllemmaPersonEntity(sessionId = 1L, name = "كريم", position = 2),
+            com.qirshak.app.data.local.entity.EllemmaPersonEntity(sessionId = 1L, name = "مصطفى", paidMinor = 10667, position = 3),
+            com.qirshak.app.data.local.entity.EllemmaPersonEntity(sessionId = 1L, name = "حسن", position = 4),
+            com.qirshak.app.data.local.entity.EllemmaPersonEntity(sessionId = 1L, name = "عمر", position = 5),
+        )
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        activity.setContent {
+            QirshakTheme(themeMode = ThemeMode.LIGHT) {
+                com.qirshak.app.ui.screens.EllemmaScreen(
+                    sessions = listOf(session),
+                    allPeople = people,
+                    prefs = UserPreferences(useArabicDigits = false),
+                    onSave = { _, _, _, _, _ -> },
+                    onDelete = {},
+                    onBack = {},
+                    initialEditingId = 1L,
+                )
+            }
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        val view: View = activity.window.decorView
+        val metrics = activity.resources.displayMetrics
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
+        shadowOf(Looper.getMainLooper()).idle()
+        val bitmap = Bitmap.createBitmap(metrics.widthPixels, metrics.heightPixels, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val dir = File("/tmp/dash")
+        dir.mkdirs()
+        FileOutputStream(File(dir, "ellemma-light.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
     fun renderHomeLight() = render(ThemeMode.LIGHT, "home-light.png")
 
     @Test
