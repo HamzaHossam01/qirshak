@@ -1,0 +1,614 @@
+package com.qirshak.app.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.sp
+import com.qirshak.app.ui.theme.DashColors
+import com.qirshak.app.ui.theme.ReadexProFontFamily
+import com.qirshak.app.ui.theme.DashType
+import com.qirshak.app.ui.theme.LocalDashColors
+
+/** 1dp hairline rule. */
+@Composable
+fun DashRule(modifier: Modifier = Modifier) {
+    val c = LocalDashColors.current
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(c.hair)
+    )
+}
+
+/** Header block: accent dot + wordmark on the inline-start edge, date on the inline-end edge. */
+@Composable
+fun DashHeader(
+    wordmark: String,
+    date: String,
+    modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    val c = LocalDashColors.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(5.dp)
+                .clip(CircleShape)
+                .background(c.accent)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(text = wordmark, style = DashType.wordmark, color = c.ink3, maxLines = 1)
+        Spacer(Modifier.weight(1f))
+        actions()
+        Text(text = date, style = DashType.date, color = c.ink3, maxLines = 1)
+    }
+}
+
+private @Composable
+fun HeroMetaText(label: String, value: String, color: Color) {
+    Text(
+        text = buildAnnotatedString {
+            append(label)
+            if (value.isNotEmpty()) {
+                append(" ")
+                withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(value) }
+            }
+        },
+        style = DashType.heroMeta,
+        color = color,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/**
+ * Full-bleed hero slab: label, big tabular number + unit, meter, and two meta readouts.
+ * [ratio] must be computed from real data; it is never a fixed value.
+ */
+@Composable
+fun HeroSlab(
+    label: String,
+    amount: String,
+    ratio: Float,
+    metaStartLabel: String,
+    metaStartValue: String,
+    metaEndLabel: String,
+    metaEndValue: String,
+    modifier: Modifier = Modifier,
+    unit: String = DashCurrencyUnit,
+    compact: Boolean = false,
+) {
+    val c = LocalDashColors.current
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+
+    fun heroAnnotated(sizeSp: Int): androidx.compose.ui.text.AnnotatedString = buildAnnotatedString {
+        withStyle(
+            SpanStyle(
+                fontSize = sizeSp.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.03f).em,
+                color = c.heroInk,
+            )
+        ) { append(amount) }
+        append("  ")
+        withStyle(SpanStyle(fontSize = 13.sp, fontWeight = FontWeight.Normal, color = c.heroInk2)) { append(unit) }
+    }
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(c.heroBg)
+    ) {
+        val available = maxWidth - 40.dp
+        val candidates = if (compact) listOf(54, 48, 42, 36, 30) else listOf(70, 62, 54, 46, 40, 34)
+        val chosen = candidates.firstOrNull { size ->
+            with(density) {
+                measurer.measure(heroAnnotated(size), style = TextStyle(fontFamily = ReadexProFontFamily), maxLines = 1)
+                    .size.width.toDp() <= available
+            }
+        } ?: 30
+
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = if (compact) 18.dp else 26.dp,
+                    bottom = if (compact) 16.dp else 20.dp,
+                )
+        ) {
+            Text(text = label, style = DashType.heroLabel, color = c.heroInk2, maxLines = 1)
+            Text(
+                text = heroAnnotated(chosen),
+                style = DashType.heroNumber,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.padding(top = if (compact) 8.dp else 10.dp),
+            )
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = if (compact) 18.dp else 24.dp)
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(c.heroTrack)
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(ratio.coerceIn(0f, 1f))
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(c.meterFill)
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 9.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                HeroMetaText(label = metaStartLabel, value = metaStartValue, color = c.heroInk2)
+                HeroMetaText(label = metaEndLabel, value = metaEndValue, color = c.heroInk2)
+            }
+        }
+    }
+}
+
+data class DashCell(
+    val label: String,
+    val value: String,
+    val meta: String? = null,
+    val accent: Boolean = false,
+)
+
+/** 2 x N readout grid: 1dp gaps over a hair background are the rules. */
+@Composable
+fun ReadoutGrid(cells: List<DashCell>, modifier: Modifier = Modifier) {
+    val c = LocalDashColors.current
+    val rows = cells.chunked(2)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(c.hair)
+            .padding(top = 1.dp)
+    ) {
+        rows.forEachIndexed { rowIndex, rowCells ->
+            if (rowIndex > 0) {
+                Spacer(Modifier.height(1.dp))
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min)
+            ) {
+                rowCells.forEachIndexed { cellIndex, cell ->
+                    if (cellIndex > 0) {
+                        Spacer(Modifier.width(1.dp))
+                    }
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .background(c.bg)
+                            .padding(start = 20.dp, end = 20.dp, top = 15.dp, bottom = 16.dp)
+                    ) {
+                        Text(text = cell.label, style = DashType.cellLabel, color = c.ink3, maxLines = 1)
+                        Text(
+                            text = cell.value,
+                            style = DashType.cellValue,
+                            color = if (cell.accent) c.accent else c.ink,
+                            maxLines = 1,
+                            modifier = Modifier.padding(top = 3.dp),
+                        )
+                        if (cell.meta != null) {
+                            Text(
+                                text = cell.meta,
+                                style = DashType.cellMeta,
+                                color = c.ink3,
+                                maxLines = 1,
+                                modifier = Modifier.padding(top = 2.dp),
+                            )
+                        }
+                    }
+                }
+                if (rowCells.size == 1) {
+                    Spacer(Modifier.width(1.dp))
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .background(c.bg)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun DashSectionHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    action: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    val c = LocalDashColors.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = title, style = DashType.sectionTitle, color = c.ink, maxLines = 1)
+        Spacer(Modifier.weight(1f))
+        if (action != null) {
+            Text(
+                text = action,
+                style = DashType.sectionAction,
+                color = c.accent,
+                maxLines = 1,
+                modifier = if (onAction != null) Modifier.clickable { onAction() } else Modifier,
+            )
+        }
+    }
+}
+
+/** Flat list row: title · subtitle on one line, amount at the inline-end, top hairline rule. */
+@Composable
+fun DashListRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    amount: String? = null,
+    muted: Boolean = false,
+    accentAmount: Boolean = false,
+    showTopRule: Boolean = true,
+    onClick: (() -> Unit)? = null,
+) {
+    val c = LocalDashColors.current
+    Column(modifier.fillMaxWidth()) {
+        if (showTopRule) DashRule()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(42.dp)
+                .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+                .padding(start = 20.dp, end = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = title,
+                style = DashType.rowTitle,
+                color = c.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Spacer(Modifier.width(7.dp))
+                Text(
+                    text = subtitle,
+                    style = DashType.rowSubtitle,
+                    color = c.ink3,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (!amount.isNullOrBlank()) {
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    text = amount,
+                    style = DashType.rowAmount,
+                    color = when {
+                        accentAmount -> c.accent
+                        muted -> c.ink2
+                        else -> c.ink
+                    },
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+/** Upcoming block: 3dp accent bar on the inline-start edge, title/sub and amount. */
+@Composable
+fun UpcomingBlock(
+    title: String,
+    sub: String,
+    amount: String,
+    modifier: Modifier = Modifier,
+) {
+    val c = LocalDashColors.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .padding(start = 20.dp, end = 20.dp, top = 9.dp, bottom = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .width(3.dp)
+                .fillMaxHeight()
+                .background(c.accent)
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(text = title, style = DashType.upcomingTitle, color = c.ink, maxLines = 1)
+            Text(
+                text = sub,
+                style = DashType.upcomingSub,
+                color = c.ink3,
+                maxLines = 1,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(text = amount, style = DashType.upcomingAmount, color = c.ink, maxLines = 1)
+    }
+}
+
+data class DashBill(val label: String, val value: String)
+
+/** Bill strip: 4 equal cells, 1dp gaps over hair, rules top and bottom. */
+@Composable
+fun BillStrip(items: List<DashBill>, modifier: Modifier = Modifier) {
+    val c = LocalDashColors.current
+    Column(modifier.fillMaxWidth()) {
+        DashRule()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .background(c.hair)
+                .padding(top = 1.dp, bottom = 1.dp),
+        ) {
+            items.forEachIndexed { index, item ->
+                if (index > 0) {
+                    Spacer(Modifier.width(1.dp))
+                }
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .background(c.bg)
+                        .padding(start = 12.dp, end = 12.dp, top = 9.dp, bottom = 10.dp)
+                ) {
+                    Text(text = item.label, style = DashType.billLabel, color = c.ink3, maxLines = 1)
+                    Text(
+                        text = item.value,
+                        style = DashType.billValue,
+                        color = c.ink,
+                        maxLines = 1,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
+        }
+        DashRule()
+    }
+}
+
+/** Report category row: fixed label column, proportional bar, amount + percentage. */
+@Composable
+fun DashCategoryRow(
+    label: String,
+    amount: String,
+    pct: String,
+    ratio: Float,
+    modifier: Modifier = Modifier,
+) {
+    val c = LocalDashColors.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(32.dp)
+            .padding(start = 20.dp, end = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = DashType.catLabel,
+            color = c.ink2,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.width(62.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Box(
+            Modifier
+                .weight(1f)
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(c.hair)
+        ) {
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(ratio.coerceIn(0f, 1f))
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(c.accent)
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        Row(
+            modifier = Modifier.width(86.dp),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text = amount, style = DashType.catAmount, color = c.ink, maxLines = 1)
+            Spacer(Modifier.width(6.dp))
+            Text(text = pct, style = DashType.catPct, color = c.ink3, maxLines = 1)
+        }
+    }
+}
+
+/** Primary CTA: 48dp, 4dp radius, accent fill, white label, trailing arrow. */
+@Composable
+fun DashPrimaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = LocalDashColors.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 8.dp)
+            .height(48.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .background(c.accent)
+            .clickable(onClick = onClick),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = text, style = DashType.button, color = Color.White, maxLines = 1)
+        Spacer(Modifier.width(9.dp))
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(16.dp),
+        )
+    }
+}
+
+/** Small print under a screen. */
+@Composable
+fun DashNote(text: String, modifier: Modifier = Modifier) {
+    val c = LocalDashColors.current
+    Text(
+        text = text,
+        style = DashType.note,
+        color = c.ink3,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
+    )
+}
+
+/** Vertical breathing room between sections. */
+@Composable
+fun DashGap(height: Int = 12) {
+    Spacer(Modifier.height(height.dp))
+}
+
+/** Unit label used next to a hero number, kept here so screens stay consistent. */
+val DashCurrencyUnit: String = "ج.م"
+
+/** Plain tabular amount: western digits, 2 decimals, comma thousands. No currency unit. */
+fun dashMoney(minor: Long): String {
+    val nf = java.text.NumberFormat.getNumberInstance(java.util.Locale.US)
+    nf.minimumFractionDigits = 2
+    nf.maximumFractionDigits = 2
+    nf.isGroupingUsed = true
+    return nf.format(minor / 100.0)
+}
+
+data class DashNavItem(
+    val label: String,
+    val icon: ImageVector,
+    val testTag: String,
+)
+
+/** Bottom nav: 56dp, hairline top, 5 equal items, active item in accent. */
+@Composable
+fun DashNavBar(
+    items: List<DashNavItem>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = LocalDashColors.current
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(c.navBg)
+            .navigationBarsPadding()
+    ) {
+        DashRule()
+        Row(Modifier
+            .fillMaxWidth()
+            .height(56.dp)
+        ) {
+            items.forEachIndexed { index, item ->
+                val active = index == selectedIndex
+                val tint = if (active) c.accent else c.ink3
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clickable { onSelect(index) }
+                        .testTag(item.testTag),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        imageVector = item.icon,
+                        contentDescription = item.label,
+                        tint = tint,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = item.label,
+                        style = if (active) DashType.navLabelActive else DashType.navLabel,
+                        color = tint,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
+        }
+    }
+}

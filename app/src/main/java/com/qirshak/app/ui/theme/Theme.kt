@@ -219,6 +219,7 @@ fun QirshakTheme(
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
         LocalQirshakColors provides extendedColors,
+        LocalDashColors provides if (useDark) DashDarkColors else DashLightColors,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

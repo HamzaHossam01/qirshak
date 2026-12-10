@@ -71,6 +71,8 @@ import com.qirshak.app.data.local.entity.TransactionEntity
 import com.qirshak.app.data.local.entity.TransactionSource
 import com.qirshak.app.data.local.entity.TransactionType
 import com.qirshak.app.data.preferences.UserPreferences
+import com.qirshak.app.ui.components.DashNavBar
+import com.qirshak.app.ui.components.DashNavItem
 import com.qirshak.app.ui.components.ExpandableSpeedDialFab
 import com.qirshak.app.ui.components.GoalDelayBottomSheet
 import com.qirshak.app.ui.components.QirshakLogoImage
@@ -450,32 +452,24 @@ private fun QirshakAppShell(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
                 if (showTopLevelChrome && !useRail) {
-                    NavigationBar {
-                        topTabs.forEach { tab ->
-                            NavigationBarItem(
-                                selected = currentRoute == tab.route,
-                                onClick = {
-                                    fabExpanded = false
-                                    navController.navigate(tab.route) {
-                                        popUpTo("home") { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
-                                icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
-                                label = {
-                                    Text(
-                                        text = stringResource(tab.labelRes),
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = TextOverflow.Ellipsis,
-                                        fontSize = 11.sp,
-                                    )
-                                },
-                                modifier = Modifier.testTag(tab.testTag),
+                    DashNavBar(
+                        items = topTabs.map { tab ->
+                            DashNavItem(
+                                label = stringResource(tab.labelRes),
+                                icon = tab.icon,
+                                testTag = tab.testTag,
                             )
-                        }
-                    }
+                        },
+                        selectedIndex = topTabs.indexOfFirst { it.route == currentRoute },
+                        onSelect = { index ->
+                            fabExpanded = false
+                            navController.navigate(topTabs[index].route) {
+                                popUpTo("home") { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                    )
                 }
             },
             floatingActionButton = {

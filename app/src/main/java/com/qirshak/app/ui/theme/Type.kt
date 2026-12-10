@@ -11,6 +11,35 @@ import androidx.compose.ui.unit.sp
 import com.qirshak.app.R
 
 @OptIn(ExperimentalTextApi::class)
+val ReadexProFontFamily = FontFamily(
+    Font(
+        resId = R.font.readex_pro,
+        weight = FontWeight.Normal,
+        variationSettings = FontVariation.Settings(FontVariation.weight(400)),
+    ),
+    Font(
+        resId = R.font.readex_pro,
+        weight = FontWeight.Medium,
+        variationSettings = FontVariation.Settings(FontVariation.weight(500)),
+    ),
+    Font(
+        resId = R.font.readex_pro,
+        weight = FontWeight.SemiBold,
+        variationSettings = FontVariation.Settings(FontVariation.weight(600)),
+    ),
+    Font(
+        resId = R.font.readex_pro,
+        weight = FontWeight.Bold,
+        variationSettings = FontVariation.Settings(FontVariation.weight(700)),
+    ),
+    Font(
+        resId = R.font.readex_pro,
+        weight = FontWeight.Black,
+        variationSettings = FontVariation.Settings(FontVariation.weight(700)),
+    ),
+)
+
+@OptIn(ExperimentalTextApi::class)
 val NotoKufiArabicFontFamily = FontFamily(
     Font(
         resId = R.font.noto_kufi_arabic,
@@ -40,7 +69,7 @@ val NotoKufiArabicFontFamily = FontFamily(
 )
 
 fun qirshakAmountStyle(isArabic: Boolean): TextStyle = TextStyle(
-    fontFamily = if (isArabic) NotoKufiArabicFontFamily else FontFamily.SansSerif,
+    fontFamily = ReadexProFontFamily,
     fontWeight = FontWeight.Black,
     fontSize = 34.sp,
     lineHeight = 42.sp,
@@ -49,7 +78,7 @@ fun qirshakAmountStyle(isArabic: Boolean): TextStyle = TextStyle(
 val QirshakAmountStyle = qirshakAmountStyle(isArabic = true)
 
 fun qirshakTypography(isArabic: Boolean): Typography {
-    val family = if (isArabic) NotoKufiArabicFontFamily else FontFamily.SansSerif
+    val family = ReadexProFontFamily
     return Typography(
         displayLarge = TextStyle(
             fontFamily = family,

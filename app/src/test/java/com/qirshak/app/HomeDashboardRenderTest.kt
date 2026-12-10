@@ -1,0 +1,123 @@
+package com.qirshak.app
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Looper
+import android.view.View
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import com.qirshak.app.data.local.entity.CategoryEntity
+import com.qirshak.app.data.local.entity.TransactionEntity
+import com.qirshak.app.data.preferences.ThemeMode
+import com.qirshak.app.data.preferences.UserPreferences
+import com.qirshak.app.domain.dailyrule.DailyRuleResult
+import com.qirshak.app.domain.dailyrule.DailyRuleStatus
+import com.qirshak.app.domain.forecast.ForecastResult
+import com.qirshak.app.domain.summary.WeeklySummaryGenerator
+import com.qirshak.app.ui.screens.HomeScreen
+import com.qirshak.app.ui.theme.QirshakTheme
+import com.qirshak.app.ui.viewmodel.DashboardSummaryUi
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.io.FileOutputStream
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "ar-rEG-w393dp-h1500dp-mdpi")
+class HomeDashboardRenderTest {
+
+    private val cats = listOf(
+        CategoryEntity(id = 1, name = "أكل وشرب", icon = "restaurant", colorHex = "#FF8A00"),
+        CategoryEntity(id = 2, name = "مواصلات", icon = "car", colorHex = "#1E6BFF"),
+        CategoryEntity(id = 3, name = "فواتير", icon = "receipt", colorHex = "#8B5CF6"),
+    )
+
+    private val now = System.currentTimeMillis()
+
+    private val txs = listOf(
+        TransactionEntity(id = 1, amount = 12000, categoryId = 1, merchant = "أبو طارق", timestamp = now - 3_600_000L),
+        TransactionEntity(id = 2, amount = 4500, categoryId = 2, merchant = "أوبر", timestamp = now - 7_200_000L),
+        TransactionEntity(id = 3, amount = 8000, categoryId = 3, merchant = "فودافون", timestamp = now - 10_800_000L),
+        TransactionEntity(id = 4, amount = 1500, categoryId = 1, merchant = "قهوة", timestamp = now - 14_400_000L),
+    )
+
+    private val rule = DailyRuleResult(
+        status = DailyRuleStatus.OK,
+        dailyAllowanceMinor = 40000,
+        todaySpentMinor = 15450,
+        todayRemainingMinor = 24550,
+        todayOverspentByMinor = 0,
+        fiscalBudgetLimitMinor = 700000,
+        monthSpentMinor = 482000,
+        remainingBudgetMinor = 218000,
+        upcomingInstallmentsMinor = 53333,
+        upcomingJameyasMinor = 0,
+        upcomingCommitmentsMinor = 53333,
+        netAvailableMinor = 164667,
+        daysRemaining = 21,
+        messageAr = "تصرف 245.50 النهاردة",
+    )
+
+    private fun render(mode: ThemeMode, fileName: String) {
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        activity.setContent {
+            QirshakTheme(themeMode = mode) {
+                HomeScreen(
+                    summary = DashboardSummaryUi(
+                        monthExpensesEgpMinor = 482000,
+                        monthIncomeEgpMinor = 900000,
+                        todayExpensesEgpMinor = 15450,
+                        monthlyInstallmentsEgpMinor = 53333,
+                        fiscalHeader = "الخميس 10 ديسمبر",
+                        recentTransactions = txs,
+                    ),
+                    categories = cats,
+                    accounts = emptyList(),
+                    prefs = UserPreferences(useArabicDigits = false),
+                    needsReviewCount = 2,
+                    forecast = ForecastResult.InsufficientData(3),
+                    weeklySummary = WeeklySummaryGenerator.generate(txs, cats),
+                    dailyRule = rule,
+                    onOpenTransaction = {},
+                    onOpenAllExpenses = {},
+                    onOpenReviewInbox = {},
+                    onOpenGold = {},
+                    onOpenSavingsGoals = {},
+                    onOpenStats = {},
+                    onOpenRules = {},
+                    onOpenPrivacy = {},
+                    onOpenNotificationAccess = {},
+                    onOpenSettings = {},
+                )
+            }
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        val view: View = activity.window.decorView
+        val metrics = activity.resources.displayMetrics
+        val widthSpec = View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY)
+        val heightSpec = View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY)
+        view.measure(widthSpec, heightSpec)
+        view.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
+        shadowOf(Looper.getMainLooper()).idle()
+        val bitmap = Bitmap.createBitmap(metrics.widthPixels, metrics.heightPixels, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val dir = File("/tmp/dash")
+        dir.mkdirs()
+        FileOutputStream(File(dir, fileName)).use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+    }
+
+    @Test
+    fun renderHomeLight() = render(ThemeMode.LIGHT, "home-light.png")
+
+    @Test
+    fun renderHomeDark() = render(ThemeMode.DARK, "home-dark.png")
+}
