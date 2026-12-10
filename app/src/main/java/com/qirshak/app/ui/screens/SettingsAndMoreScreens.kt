@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashRule
 import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -22,7 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Rule
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Add
@@ -90,6 +91,8 @@ import com.qirshak.app.data.preferences.ThemeMode
 import com.qirshak.app.data.preferences.UserPreferences
 import com.qirshak.app.domain.pricewatch.TopInflatedWatchPreview
 import com.qirshak.app.ui.components.QirshakLogoImage
+import com.qirshak.app.ui.theme.DashType
+import com.qirshak.app.ui.theme.LocalDashColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -141,16 +144,16 @@ fun MoreScreen(
             item {
                 Text(
                     text = stringResource(R.string.nav_more),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = DashType.cellValue,
                     fontWeight = FontWeight.Bold,
                 )
             }
             item {
                 Text(
                     text = "أدواتك",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = DashType.rowTitle,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = LocalDashColors.current.accent,
                     modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
                 )
             }
@@ -317,27 +320,26 @@ private fun MoreMenuCard(
     tag: String,
     onClick: () -> Unit,
 ) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .testTag(tag)
             .clickable(onClick = onClick),
     ) {
+        DashRule()
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(horizontal = 4.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(icon, contentDescription = title, tint = MaterialTheme.colorScheme.primary)
+            Icon(icon, contentDescription = title, tint = LocalDashColors.current.accent)
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(title, style = DashType.rowTitle, fontWeight = FontWeight.SemiBold)
+                Text(subtitle, style = DashType.rowSubtitle, color = LocalDashColors.current.ink3)
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
         }
     }
 }
@@ -421,8 +423,8 @@ fun SettingsScreen(
                 // Language
                 item {
                     Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        shape = RoundedCornerShape(3.dp),
+                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("settings_language_btn")
@@ -438,19 +440,19 @@ fun SettingsScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = stringResource(R.string.settings_language_title),
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = DashType.rowTitle,
                                     fontWeight = FontWeight.Bold,
                                 )
                                 Text(
                                     text = stringResource(R.string.settings_language_subtitle),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = DashType.rowSubtitle,
+                                    color = LocalDashColors.current.ink3,
                                 )
                             }
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = LocalDashColors.current.ink3,
                             )
                         }
                     }
@@ -459,18 +461,18 @@ fun SettingsScreen(
                 // Display & Fiscal Month
                 item {
                     Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        shape = RoundedCornerShape(3.dp),
+                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Text("المظهر والعرض والشهر المالي", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("المظهر والعرض والشهر المالي", style = DashType.rowTitle, fontWeight = FontWeight.Bold)
                             Text(
                                 text = "وضع الألوان:",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = DashType.button,
+                                color = LocalDashColors.current.ink3,
                             )
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 ThemeMode.entries.forEach { mode ->
@@ -491,8 +493,8 @@ fun SettingsScreen(
                                     Text("الأرقام العربية-الهندية (٠١٢٣)")
                                     Text(
                                         "إيقافها يعرض الأرقام اللاتينية (0123)",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = DashType.rowSubtitle,
+                                        color = LocalDashColors.current.ink3,
                                     )
                                 }
                                 Switch(
@@ -529,8 +531,8 @@ fun SettingsScreen(
                 // App Icon Switcher (C2 Wallet default vs C1 Coins)
                 item {
                     Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        shape = RoundedCornerShape(3.dp),
+                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -538,13 +540,13 @@ fun SettingsScreen(
                         ) {
                             Text(
                                 text = "أيقونة التطبيق",
-                                style = MaterialTheme.typography.titleMedium,
+                                style = DashType.rowTitle,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
                                 text = "اختر شكل أيقونة قرشك على الشاشة الرئيسية بدون مسح أي بيانات:",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = DashType.rowSubtitle,
+                                color = LocalDashColors.current.ink3,
                             )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -553,16 +555,16 @@ fun SettingsScreen(
                                 AppIconChoice.entries.forEach { choice ->
                                     val selected = prefs.appIcon == choice
                                     Card(
-                                        shape = RoundedCornerShape(16.dp),
+                                        shape = RoundedCornerShape(3.dp),
                                         colors = CardDefaults.cardColors(
                                             containerColor = if (selected) {
-                                                MaterialTheme.colorScheme.primaryContainer
+                                                LocalDashColors.current.bg
                                             } else {
-                                                MaterialTheme.colorScheme.surfaceContainerHigh
+                                                LocalDashColors.current.bg
                                             },
                                         ),
                                         border = if (selected) {
-                                            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+                                            BorderStroke(2.dp, LocalDashColors.current.accent)
                                         } else {
                                             null
                                         },
@@ -586,21 +588,21 @@ fun SettingsScreen(
                                             )
                                             Text(
                                                 text = choice.labelAr,
-                                                style = MaterialTheme.typography.titleSmall,
+                                                style = DashType.catLabel,
                                                 fontWeight = FontWeight.Bold,
                                                 color = if (selected) {
-                                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                                    LocalDashColors.current.accent
                                                 } else {
-                                                    MaterialTheme.colorScheme.onSurface
+                                                    LocalDashColors.current.ink
                                                 },
                                             )
                                             Text(
                                                 text = choice.subtitleAr,
-                                                style = MaterialTheme.typography.labelSmall,
+                                                style = DashType.cellLabel,
                                                 color = if (selected) {
-                                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                                    LocalDashColors.current.accent
                                                 } else {
-                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                    LocalDashColors.current.ink3
                                                 },
                                             )
                                         }
@@ -614,8 +616,8 @@ fun SettingsScreen(
                 // Secondary Currency
                 item {
                     Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        shape = RoundedCornerShape(3.dp),
+                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -648,8 +650,8 @@ fun SettingsScreen(
                 // Notifications & Receipt Images
                 item {
                     Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        shape = RoundedCornerShape(3.dp),
+                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -672,8 +674,8 @@ fun SettingsScreen(
                                     Text("إشعار يومي «صرفت النهاردة كام»")
                                     Text(
                                         "إشعار مسائي يومي بإجمالي مصاريف اليوم",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = DashType.rowSubtitle,
+                                        color = LocalDashColors.current.ink3,
                                     )
                                 }
                                 Switch(
@@ -692,8 +694,8 @@ fun SettingsScreen(
                                     Text("إشعار أسبوعي «ملخص الأسبوع»")
                                     Text(
                                         "يوصلك الساعة ٩ صباحًا في أول يوم من أسبوعك",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = DashType.rowSubtitle,
+                                        color = LocalDashColors.current.ink3,
                                     )
                                 }
                                 Switch(
@@ -706,8 +708,8 @@ fun SettingsScreen(
                             }
                             Text(
                                 text = "بداية الأسبوع:",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = DashType.button,
+                                color = LocalDashColors.current.ink3,
                             )
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 listOf(
@@ -729,7 +731,7 @@ fun SettingsScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("settings_notif_access_btn"),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(3.dp),
                             ) {
                                 Icon(Icons.Filled.NotificationsActive, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -740,7 +742,7 @@ fun SettingsScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("settings_permissions_btn"),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(3.dp),
                             ) {
                                 Icon(Icons.Filled.VerifiedUser, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -753,18 +755,18 @@ fun SettingsScreen(
                 // Accounts Manager
                 item {
                     Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        shape = RoundedCornerShape(3.dp),
+                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text("الحسابات والبطاقات", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("الحسابات والبطاقات", style = DashType.rowTitle, fontWeight = FontWeight.Bold)
                             accounts.forEach { acc ->
                                 Text(
                                     text = "• ${acc.name}" + if (acc.last4 != null) " (آخر ٤ أرقام: ${acc.last4})" else "",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = DashType.rowTitle,
                                 )
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -805,14 +807,14 @@ fun SettingsScreen(
                 // Bank SMS Senders & Patterns
                 item {
                     Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        shape = RoundedCornerShape(3.dp),
+                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text("المرسلين البنكيين المعروفين", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("المرسلين البنكيين المعروفين", style = DashType.rowTitle, fontWeight = FontWeight.Bold)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 prefs.smsSenders.forEach { s ->
                                     InputChip(
@@ -853,14 +855,14 @@ fun SettingsScreen(
                                 }
                             }
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text("قوالب SMS المفعلة:", style = MaterialTheme.typography.labelLarge)
+                            Text("قوالب SMS المفعلة:", style = DashType.button)
                             smsPatterns.forEach { p ->
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Text(p.senderId, style = MaterialTheme.typography.bodyMedium)
+                                    Text(p.senderId, style = DashType.rowTitle)
                                     Switch(checked = p.enabled, onCheckedChange = { onToggleSmsPattern(p) })
                                 }
                             }
@@ -871,8 +873,8 @@ fun SettingsScreen(
                 // Phase 9 Optional Offline Packs (reads actual Content-Length from server)
                 item {
                     Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        shape = RoundedCornerShape(3.dp),
+                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -880,13 +882,13 @@ fun SettingsScreen(
                         ) {
                             Text(
                                 text = "حزم أوفلاين اختيارية (تحسينات متقدمة)",
-                                style = MaterialTheme.typography.titleMedium,
+                                style = DashType.rowTitle,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
                                 text = "لو عايز تنزل حزمة صوت عربي (Vosk) أو حزمة قراءة عربي للفواتير (Tesseract ara.traineddata)، التطبيق بيفحص حجم التحميل الحقيقي من الخادم قبل التنزيل.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = DashType.rowSubtitle,
+                                color = LocalDashColors.current.ink3,
                             )
 
                             OutlinedTextField(
@@ -928,8 +930,8 @@ fun SettingsScreen(
                             if (voskStatus != null || prefs.voskModelPath != null) {
                                 Text(
                                     text = voskStatus ?: "تم حفظ حزمة Vosk محليًا",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    style = DashType.cellLabel,
+                                    color = LocalDashColors.current.accent,
                                 )
                             }
 
@@ -972,8 +974,8 @@ fun SettingsScreen(
                             if (tesseractStatus != null || prefs.tesseractDataPath != null) {
                                 Text(
                                     text = tesseractStatus ?: "تم حفظ حزمة Tesseract محليًا",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    style = DashType.cellLabel,
+                                    color = LocalDashColors.current.accent,
                                 )
                             }
                         }
