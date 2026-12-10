@@ -1,0 +1,2048 @@
+package com.example.ui.viewmodel
+
+import android.content.Context
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.R
+import com.example.core.util.AppIconManager
+import com.example.core.util.CurrencyConverter
+import com.example.core.util.FiscalDateUtils
+import com.example.core.util.LocaleController
+import com.example.data.backup.BackupManager
+import com.example.data.backup.BackupPayload
+import com.example.data.backup.BackupPreviewResult
+import com.example.data.backup.BackupSummary
+import com.example.data.backup.CsvImportPreview
+import com.example.data.backup.CsvManager
+import com.example.data.backup.RestoreMode
+import com.example.data.backup.RestoreResult
+import com.example.data.local.entity.AccountEntity
+import com.example.data.local.entity.AchievementEntity
+import com.example.data.local.entity.BudgetEntity
+import com.example.data.local.entity.CategoryEntity
+import com.example.data.local.entity.CategoryRuleEntity
+import com.example.data.local.entity.ChallengeDayEntity
+import com.example.data.local.entity.ChallengeEntity
+import com.example.data.local.entity.DebtEntity
+import com.example.data.local.entity.DebtPaymentEntity
+import com.example.data.local.entity.ExchangeRateCacheEntity
+import com.example.data.local.entity.InstallmentEntity
+import com.example.data.local.entity.InstallmentPaymentEntity
+import com.example.data.local.entity.JameyaEntity
+import com.example.data.local.entity.JameyaMemberEntity
+import com.example.data.local.entity.JameyaRoundEntity
+import com.example.data.local.entity.MerchantRuleEntity
+import com.example.data.local.entity.PricePointEntity
+import com.example.data.local.entity.PriceWatchEntity
+import com.example.data.local.entity.SavingsGoalEntity
+import com.example.data.local.entity.SmsPatternEntity
+import com.example.data.local.entity.SubscriptionEntity
+import com.example.data.local.entity.TransactionEntity
+import com.example.data.local.entity.TransactionSource
+import com.example.data.local.entity.TransactionType
+import com.example.data.preferences.AppIconChoice
+import com.example.data.preferences.PreferencesRepository
+import com.example.data.preferences.ThemeMode
+import com.example.data.preferences.UserPreferences
+import com.example.data.repository.ExchangeRateRepository
+import com.example.data.repository.ExchangeRateSyncResult
+import com.example.data.repository.QirshakRepository
+import com.example.data.repository.SmsSaveResult
+import com.example.core.util.PdfExtractResult
+import com.example.core.util.PdfExtractor
+import com.example.domain.challenge.ChallengeMode
+import com.example.domain.challenge.ChallengeType
+import com.example.domain.dailyrule.DailyRuleCalculator
+import com.example.domain.dailyrule.DailyRuleResult
+import com.example.domain.burnrate.BurnRateCalculator
+import com.example.domain.burnrate.BurnRateResult
+import com.example.domain.burnrate.BurnRateStatus
+import com.example.domain.smallchange.SmallChangeCalculator
+import com.example.domain.smallchange.SmallChangeResult
+import com.example.domain.installment.InstallmentMonthCalculator
+import com.example.domain.installment.InstallmentMonthResult
+import com.example.domain.installment.InstallmentMonthItem
+import com.example.domain.installment.InstallmentItemStatus
+import com.example.domain.currency.CurrencyMath
+import com.example.domain.debt.DebtDirection
+import com.example.domain.goal.GoalDelayCalculator
+import com.example.domain.goal.GoalExpenseDelayResult
+import com.example.domain.subscription.SubscriptionDetector
+import com.example.domain.subscription.SubscriptionStatus
+import com.example.domain.subscription.SubscriptionTotals
+import kotlinx.coroutines.flow.map
+import com.example.domain.forecast.ForecastCalculator
+import com.example.domain.forecast.ForecastResult
+import com.example.domain.notification.BankAppWhitelist
+import com.example.domain.pricewatch.PriceInflationCalculator
+import com.example.domain.pricewatch.TopInflatedWatchPreview
+import com.example.domain.summary.WeeklySummaryGenerator
+import com.example.domain.summary.WeeklySummaryResult
+import java.time.DayOfWeek
+import java.time.LocalDate
+import com.example.domain.parser.IgnoreReason
+import com.example.domain.parser.ParsedStatementRow
+import com.example.domain.parser.ReceiptOcrParser
+import com.example.domain.parser.ReceiptParseResult
+import com.example.domain.parser.StatementParseResult
+import com.example.domain.parser.StatementParser
+import com.example.domain.parser.VoiceExpenseParser
+import com.example.domain.parser.VoiceParseResult
+import com.example.widget.QirshakWidgetUpdater
+import com.example.worker.WorkScheduler
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+data class BudgetProgressUi(
+    val budget: BudgetEntity,
+    val categoryName: String,
+    val spentEgpMinor: Long,
+    val limitEgpMinor: Long,
+    val effectiveLimitEgpMinor: Long,
+    val rolloverBonusEgpMinor: Long,
+    val ratio: Float,
+    val remainingPerDayEgpMinor: Long,
+)
+
+data class DashboardSummaryUi(
+    val monthExpensesEgpMinor: Long = 0L,
+    val monthIncomeEgpMinor: Long = 0L,
+    val todayExpensesEgpMinor: Long = 0L,
+    val monthlyInstallmentsEgpMinor: Long = 0L,
+    val fiscalHeader: String = "",
+    val recentTransactions: List<TransactionEntity> = emptyList(),
+)
+
+data class ApplyRulePrompt(
+    val merchant: String,
+    val newCategoryId: Long,
+    val categoryName: String,
+)
+
+data class StatementImportUiState(
+    val isParsing: Boolean = false,
+    val isSaving: Boolean = false,
+    val sourceName: String = "",
+    val parseResult: StatementParseResult? = null,
+    val currentRows: List<ParsedStatementRow> = emptyList(),
+    val errorMessage: String? = null,
+    val successSavedCount: Int? = null,
+)
+
+data class BackupPreviewUiState(
+    val uri: Uri,
+    val summary: BackupSummary,
+    val payload: BackupPayload,
+)
+
+private data class DailyRuleCommitmentsSnapshot(
+    val installments: List<InstallmentEntity>,
+    val installmentPayments: List<InstallmentPaymentEntity>,
+    val jameyas: List<JameyaEntity>,
+    val jameyaRounds: List<JameyaRoundEntity>,
+)
+
+private data class LocaleAwareRatesContext(
+    val prefs: UserPreferences,
+    val ratesDecimal: Map<String, java.math.BigDecimal>,
+    val ratesDouble: Map<String, Double>,
+    val localeTick: Int,
+)
+
+class MainViewModel(
+    private val appContext: Context,
+    private val repository: QirshakRepository,
+    private val prefsRepo: PreferencesRepository,
+    private val backupManager: BackupManager,
+    val voiceParser: VoiceExpenseParser,
+    val receiptParser: ReceiptOcrParser,
+    val statementParser: StatementParser,
+    private val exchangeRateRepository: ExchangeRateRepository? = null,
+) : ViewModel() {
+
+    private val _localeTick = MutableStateFlow(0)
+
+    fun refreshLocale() {
+        _localeTick.value++
+    }
+
+    private fun locCtx(): Context = LocaleController.localizedContext(appContext)
+    private fun isAr(): Boolean = LocaleController.isArabicActive(locCtx())
+
+    val isPreferencesLoaded: StateFlow<Boolean> = prefsRepo.preferencesFlow
+        .map { true }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    val preferences: StateFlow<UserPreferences> = prefsRepo.preferencesFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UserPreferences())
+
+    val exchangeRates: StateFlow<List<ExchangeRateCacheEntity>> =
+        (exchangeRateRepository?.cachedRatesFlow ?: kotlinx.coroutines.flow.flowOf(emptyList()))
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val fxBigDecimalRates: StateFlow<Map<String, java.math.BigDecimal>> =
+        (exchangeRateRepository?.ratesToEgpFlow ?: kotlinx.coroutines.flow.flowOf(CurrencyMath.DEFAULT_RATES_TO_EGP))
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CurrencyMath.DEFAULT_RATES_TO_EGP)
+
+    private val _isFxSyncing = MutableStateFlow(false)
+    val isFxSyncing: StateFlow<Boolean> = _isFxSyncing.asStateFlow()
+
+    private val _fxErrorMessage = MutableStateFlow<String?>(null)
+    val fxErrorMessage: StateFlow<String?> = _fxErrorMessage.asStateFlow()
+
+    private val localeRatesFlow: Flow<LocaleAwareRatesContext> = combine(
+        preferences,
+        fxBigDecimalRates,
+        _localeTick,
+    ) { prefs, bdMap, tick ->
+        val mergedBd = LinkedHashMap<String, java.math.BigDecimal>(bdMap)
+        prefs.ratesMap().forEach { (code, dbl) ->
+            if (code !in mergedBd && dbl > 0.0 && dbl.isFinite()) {
+                mergedBd[code] = java.math.BigDecimal.valueOf(dbl)
+            }
+        }
+        mergedBd["EGP"] = java.math.BigDecimal.ONE
+        val mergedDouble = mergedBd.mapValues { it.value.toDouble() }
+        LocaleAwareRatesContext(
+            prefs = prefs,
+            ratesDecimal = mergedBd,
+            ratesDouble = mergedDouble,
+            localeTick = tick,
+        )
+    }
+
+    val mergedFxRates: StateFlow<Map<String, java.math.BigDecimal>> = localeRatesFlow
+        .map { it.ratesDecimal }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CurrencyMath.DEFAULT_RATES_TO_EGP)
+
+    val transactions: StateFlow<List<TransactionEntity>> = repository.transactionsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val needsReviewTransactions: StateFlow<List<TransactionEntity>> = repository.needsReviewFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val needsReviewCount: StateFlow<Int> = repository.needsReviewCountFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    val categories: StateFlow<List<CategoryEntity>> = repository.categoriesFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val accounts: StateFlow<List<AccountEntity>> = repository.accountsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val budgets: StateFlow<List<BudgetEntity>> = repository.budgetsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val installments: StateFlow<List<InstallmentEntity>> = repository.installmentsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val allInstallmentPayments: StateFlow<List<InstallmentPaymentEntity>> = repository.allInstallmentPaymentsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val merchantRules: StateFlow<List<MerchantRuleEntity>> = repository.merchantRulesFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val categoryRules: StateFlow<List<CategoryRuleEntity>> = repository.categoryRulesFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val smsPatterns: StateFlow<List<SmsPatternEntity>> = repository.smsPatternsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val savingsGoals: StateFlow<List<SavingsGoalEntity>> = repository.savingsGoalsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val trackedSavingsGoal: StateFlow<SavingsGoalEntity?> = savingsGoals.map { goals ->
+        GoalDelayCalculator.pickTrackedGoal(goals)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val jameyas: StateFlow<List<JameyaEntity>> = repository.jameyasFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val allJameyaMembers: StateFlow<List<JameyaMemberEntity>> = repository.allJameyaMembersFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val allJameyaRounds: StateFlow<List<JameyaRoundEntity>> = repository.allJameyaRoundsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val priceWatches: StateFlow<List<PriceWatchEntity>> = repository.priceWatchesFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val allPricePoints: StateFlow<List<PricePointEntity>> = repository.allPricePointsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val debts: StateFlow<List<DebtEntity>> = repository.debtsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val allDebtPayments: StateFlow<List<DebtPaymentEntity>> = repository.allDebtPaymentsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val challenges: StateFlow<List<ChallengeEntity>> = repository.challengesFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val allChallengeDays: StateFlow<List<ChallengeDayEntity>> = repository.allChallengeDaysFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val achievements: StateFlow<List<AchievementEntity>> = repository.achievementsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val subscriptions: StateFlow<List<SubscriptionEntity>> = repository.subscriptionsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val subscriptionTotals: StateFlow<SubscriptionTotals> = subscriptions.map { list ->
+        SubscriptionDetector.calculateTotals(list.filter { it.status == SubscriptionStatus.CONFIRMED.name })
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SubscriptionTotals(0L, 0L, 0))
+
+    val topInflatedWatchPreview: StateFlow<TopInflatedWatchPreview?> = combine(
+        priceWatches,
+        allPricePoints,
+        preferences,
+        _localeTick,
+    ) { watches, points, prefs, _ ->
+        PriceInflationCalculator.topInflatedWatch(watches, points, prefs.useArabicDigits, isArabic = isAr())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val dashboardSummary: StateFlow<DashboardSummaryUi> = combine(
+        transactions,
+        installments,
+        localeRatesFlow,
+    ) { txs, insts, ctx ->
+        val prefs = ctx.prefs
+        val loc = locCtx()
+        val isArabic = LocaleController.isArabicActive(loc)
+        val period = FiscalDateUtils.currentFiscalPeriod(prefs.fiscalMonthStartDay)
+        val rates = ctx.ratesDecimal
+        val monthTxs = txs.filter { it.timestamp in period.startMillis..period.endMillis }
+        val monthExpenses = monthTxs
+            .filter { it.type == TransactionType.EXPENSE }
+            .sumOf { CurrencyConverter.toEgpMinorDecimal(it.amount, it.currency, rates) }
+        val monthIncome = monthTxs
+            .filter { it.type == TransactionType.INCOME }
+            .sumOf { CurrencyConverter.toEgpMinorDecimal(it.amount, it.currency, rates) }
+
+        val todayStart = FiscalDateUtils.startOfTodayMillis()
+        val todayEnd = FiscalDateUtils.endOfTodayMillis()
+        val todayExpenses = txs
+            .filter { it.type == TransactionType.EXPENSE && it.timestamp in todayStart..todayEnd }
+            .sumOf { CurrencyConverter.toEgpMinorDecimal(it.amount, it.currency, rates) }
+
+        val monthlyInstallments = insts
+            .filter { it.paidCount < it.monthsCount }
+            .sumOf { it.monthlyAmount }
+
+        DashboardSummaryUi(
+            monthExpensesEgpMinor = monthExpenses,
+            monthIncomeEgpMinor = monthIncome,
+            todayExpensesEgpMinor = todayExpenses,
+            monthlyInstallmentsEgpMinor = monthlyInstallments,
+            fiscalHeader = FiscalDateUtils.formatFiscalHeader(period, prefs.useArabicDigits, isArabic),
+            recentTransactions = txs.take(8),
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DashboardSummaryUi())
+
+    val budgetProgressList: StateFlow<List<BudgetProgressUi>> = combine(
+        budgets,
+        transactions,
+        categories,
+        localeRatesFlow,
+    ) { budgetList, txs, cats, ctx ->
+        val prefs = ctx.prefs
+        val loc = locCtx()
+        val period = FiscalDateUtils.currentFiscalPeriod(prefs.fiscalMonthStartDay)
+        val prevPeriod = FiscalDateUtils.previousFiscalPeriod(prefs.fiscalMonthStartDay)
+        val rates = ctx.ratesDecimal
+        val catMap = cats.associateBy { it.id }
+
+        val currExpenses = txs.filter {
+            it.type == TransactionType.EXPENSE && it.timestamp in period.startMillis..period.endMillis
+        }
+        val prevExpenses = txs.filter {
+            it.type == TransactionType.EXPENSE && it.timestamp in prevPeriod.startMillis..prevPeriod.endMillis
+        }
+
+        budgetList.map { b ->
+            val catName = b.categoryId?.let { LocaleController.localizedCategoryName(catMap[it], loc) }
+                ?: loc.getString(R.string.total_budget_label)
+            val limitEgp = CurrencyConverter.toEgpMinorDecimal(b.monthlyLimit, b.currency, rates)
+            val spentCurr = currExpenses
+                .filter { b.categoryId == null || it.categoryId == b.categoryId }
+                .sumOf { CurrencyConverter.toEgpMinorDecimal(it.amount, it.currency, rates) }
+            val rolloverBonus = if (b.rolloverEnabled) {
+                val spentPrev = prevExpenses
+                    .filter { b.categoryId == null || it.categoryId == b.categoryId }
+                    .sumOf { CurrencyConverter.toEgpMinorDecimal(it.amount, it.currency, rates) }
+                (limitEgp - spentPrev).coerceAtLeast(0L)
+            } else {
+                0L
+            }
+            val effectiveLimit = (limitEgp + rolloverBonus).coerceAtLeast(1L)
+            val ratio = (spentCurr.toFloat() / effectiveLimit.toFloat()).coerceAtLeast(0f)
+            val remaining = (effectiveLimit - spentCurr).coerceAtLeast(0L)
+            val perDay = remaining / period.daysRemaining.coerceAtLeast(1)
+
+            BudgetProgressUi(
+                budget = b,
+                categoryName = catName,
+                spentEgpMinor = spentCurr,
+                limitEgpMinor = limitEgp,
+                effectiveLimitEgpMinor = effectiveLimit,
+                rolloverBonusEgpMinor = rolloverBonus,
+                ratio = ratio,
+                remainingPerDayEgpMinor = perDay,
+            )
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val forecastState: StateFlow<ForecastResult> = combine(
+        transactions,
+        budgets,
+        localeRatesFlow,
+    ) { txs, budgetList, ctx ->
+        val prefs = ctx.prefs
+        val rates = ctx.ratesDouble
+        val ratesBd = ctx.ratesDecimal
+        val overallBudget = budgetList.firstOrNull { it.categoryId == null }
+        val budgetLimitMinor = when {
+            overallBudget != null -> CurrencyConverter.toEgpMinorDecimal(overallBudget.monthlyLimit, overallBudget.currency, ratesBd)
+            budgetList.isNotEmpty() -> budgetList.sumOf { CurrencyConverter.toEgpMinorDecimal(it.monthlyLimit, it.currency, ratesBd) }
+            else -> null
+        }
+        ForecastCalculator.calculate(
+            transactions = txs,
+            fiscalStartDay = prefs.fiscalMonthStartDay,
+            budgetLimitMinor = budgetLimitMinor,
+            rates = rates,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ForecastResult.InsufficientData(0))
+
+    val burnRateState: StateFlow<BurnRateResult> = combine(
+        transactions,
+        budgets,
+        localeRatesFlow,
+    ) { txs, budgetList, ctx ->
+        val prefs = ctx.prefs
+        val isArabic = isAr()
+        val rates = ctx.ratesDecimal
+        val overallBudget = budgetList.firstOrNull { it.categoryId == null }
+        val budgetLimitMinor = when {
+            overallBudget != null -> CurrencyConverter.toEgpMinorDecimal(overallBudget.monthlyLimit, overallBudget.currency, rates)
+            budgetList.isNotEmpty() -> budgetList.sumOf { CurrencyConverter.toEgpMinorDecimal(it.monthlyLimit, it.currency, rates) }
+            else -> 0L
+        }
+        val today = LocalDate.now()
+        val period = FiscalDateUtils.currentFiscalPeriod(
+            startDay = prefs.fiscalMonthStartDay,
+            referenceDate = today,
+        )
+        val periodExpenses = txs.filter { tx ->
+            tx.type == TransactionType.EXPENSE && tx.timestamp in period.startMillis..period.endMillis
+        }
+        val totalSpendMinor = periodExpenses.sumOf { tx ->
+            CurrencyConverter.toEgpMinorDecimal(tx.amount, tx.currency, rates)
+        }
+        val dailyMap = HashMap<LocalDate, Long>()
+        for (tx in periodExpenses) {
+            val d = java.time.Instant.ofEpochMilli(tx.timestamp).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+            val amt = CurrencyConverter.toEgpMinorDecimal(tx.amount, tx.currency, rates)
+            dailyMap[d] = (dailyMap[d] ?: 0L) + amt
+        }
+        BurnRateCalculator.calculate(
+            budgetMinor = budgetLimitMinor,
+            spendMinor = totalSpendMinor,
+            periodStartDate = period.startDate,
+            periodEndDate = period.endDate,
+            today = today,
+            dailyExpenses = dailyMap,
+            isArabic = isArabic,
+            useArabicDigits = prefs.useArabicDigits,
+        )
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5000),
+        BurnRateResult(status = BurnRateStatus.INSUFFICIENT_DAYS, summarySentence = ""),
+    )
+
+    val smallChangeState: StateFlow<SmallChangeResult> = combine(
+        transactions,
+        localeRatesFlow,
+    ) { txs, ctx ->
+        val prefs = ctx.prefs
+        val isArabic = isAr()
+        val rates = ctx.ratesDouble
+        val today = LocalDate.now()
+        val period = FiscalDateUtils.currentFiscalPeriod(
+            startDay = prefs.fiscalMonthStartDay,
+            referenceDate = today,
+        )
+        val prevPeriodStart = period.startDate.minusMonths(1)
+        val prevPeriodEnd = period.startDate.minusDays(1)
+        val prevStartMillis = prevPeriodStart.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val prevEndMillis = prevPeriodEnd.plusDays(1).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() - 1L
+        val prevTxs = txs.filter { it.timestamp in prevStartMillis..prevEndMillis }
+
+        SmallChangeCalculator.calculate(
+            transactions = txs,
+            thresholdMinor = prefs.smallChangeThresholdMinor,
+            periodStartDate = period.startDate,
+            periodEndDate = period.endDate,
+            today = today,
+            rates = rates,
+            previousPeriodTransactions = prevTxs,
+            isArabic = isArabic,
+            useArabicDigits = prefs.useArabicDigits,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SmallChangeResult(2500L, 0, 0L, 0L, 0.0, 0L, 0.0, emptyList(), null, null, ""))
+
+    val installmentMonthState: StateFlow<InstallmentMonthResult> = combine(
+        installments,
+        allInstallmentPayments,
+    ) { instList, payList ->
+        InstallmentMonthCalculator.calculate(
+            installments = instList,
+            payments = payList,
+            targetMonth = java.time.YearMonth.now(),
+            today = LocalDate.now(),
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), InstallmentMonthResult(java.time.YearMonth.now(), 0L, 0L, 0L, 0L, 0L, 0, emptyList()))
+
+    val weeklySummaryState: StateFlow<WeeklySummaryResult> = combine(
+        transactions,
+        categories,
+        localeRatesFlow,
+    ) { txs, cats, ctx ->
+        val prefs = ctx.prefs
+        val loc = locCtx()
+        val isArabic = LocaleController.isArabicActive(loc)
+        val localizedCats = cats.map { cat ->
+            cat.copy(name = LocaleController.localizedCategoryName(cat, loc))
+        }
+        WeeklySummaryGenerator.generate(
+            transactions = txs,
+            categories = localizedCats,
+            weekStartDay = DayOfWeek.of(prefs.weekStartDay.coerceIn(1, 7)),
+            referenceDate = LocalDate.now(),
+            rates = ctx.ratesDouble,
+            useArabicDigits = prefs.useArabicDigits,
+            isArabic = isArabic,
+        )
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5000),
+        WeeklySummaryGenerator.generate(emptyList(), emptyList(), isArabic = isAr()),
+    )
+
+    private val dailyRuleCommitmentsFlow = combine(
+        installments,
+        allInstallmentPayments,
+        jameyas,
+        allJameyaRounds,
+    ) { insts, instPays, jameyaList, roundList ->
+        DailyRuleCommitmentsSnapshot(insts, instPays, jameyaList, roundList)
+    }
+
+    val dailyRuleState: StateFlow<DailyRuleResult> = combine(
+        budgets,
+        transactions,
+        dailyRuleCommitmentsFlow,
+        localeRatesFlow,
+    ) { budgetList, txs, commitments, ctx ->
+        val prefs = ctx.prefs
+        DailyRuleCalculator.calculate(
+            budgets = budgetList,
+            transactions = txs,
+            installments = commitments.installments,
+            installmentPayments = commitments.installmentPayments,
+            jameyas = commitments.jameyas,
+            jameyaRounds = commitments.jameyaRounds,
+            fiscalStartDay = prefs.fiscalMonthStartDay,
+            referenceDate = LocalDate.now(),
+            rates = ctx.ratesDouble,
+            useArabicDigits = prefs.useArabicDigits,
+            isArabic = isAr(),
+        )
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5000),
+        DailyRuleCalculator.calculate(
+            budgets = emptyList(),
+            transactions = emptyList(),
+            installments = emptyList(),
+            installmentPayments = emptyList(),
+            jameyas = emptyList(),
+            jameyaRounds = emptyList(),
+            fiscalStartDay = 1,
+            isArabic = isAr(),
+        ),
+    )
+
+    private val _applyRulePrompt = MutableStateFlow<ApplyRulePrompt?>(null)
+    val applyRulePrompt: StateFlow<ApplyRulePrompt?> = _applyRulePrompt.asStateFlow()
+
+    private val _statusMessage = MutableStateFlow<String?>(null)
+    val statusMessage: StateFlow<String?> = _statusMessage.asStateFlow()
+
+    private val _csvPreview = MutableStateFlow<CsvImportPreview?>(null)
+    val csvPreview: StateFlow<CsvImportPreview?> = _csvPreview.asStateFlow()
+
+    private val _backupPreview = MutableStateFlow<BackupPreviewUiState?>(null)
+    val backupPreview: StateFlow<BackupPreviewUiState?> = _backupPreview.asStateFlow()
+
+    private val _isBackupBusy = MutableStateFlow(false)
+    val isBackupBusy: StateFlow<Boolean> = _isBackupBusy.asStateFlow()
+
+    private val _backupError = MutableStateFlow<String?>(null)
+    val backupError: StateFlow<String?> = _backupError.asStateFlow()
+
+    private val _statementImportState = MutableStateFlow(StatementImportUiState())
+    val statementImportState: StateFlow<StatementImportUiState> = _statementImportState.asStateFlow()
+
+    private val _isAppUnlocked = MutableStateFlow(false)
+    val isAppUnlocked: StateFlow<Boolean> = _isAppUnlocked.asStateFlow()
+
+    private val _jameyaLoading = MutableStateFlow(false)
+    val jameyaLoading: StateFlow<Boolean> = _jameyaLoading.asStateFlow()
+
+    private val _jameyaError = MutableStateFlow<String?>(null)
+    val jameyaError: StateFlow<String?> = _jameyaError.asStateFlow()
+
+    private val _weeklySummaryLoading = MutableStateFlow(false)
+    val weeklySummaryLoading: StateFlow<Boolean> = _weeklySummaryLoading.asStateFlow()
+
+    private val _weeklySummaryError = MutableStateFlow<String?>(null)
+    val weeklySummaryError: StateFlow<String?> = _weeklySummaryError.asStateFlow()
+
+    private val _priceWatchLoading = MutableStateFlow(false)
+    val priceWatchLoading: StateFlow<Boolean> = _priceWatchLoading.asStateFlow()
+
+    private val _priceWatchError = MutableStateFlow<String?>(null)
+    val priceWatchError: StateFlow<String?> = _priceWatchError.asStateFlow()
+
+    private val _debtsLoading = MutableStateFlow(false)
+    val debtsLoading: StateFlow<Boolean> = _debtsLoading.asStateFlow()
+
+    private val _debtsError = MutableStateFlow<String?>(null)
+    val debtsError: StateFlow<String?> = _debtsError.asStateFlow()
+
+    private val _dailyRuleLoading = MutableStateFlow(false)
+    val dailyRuleLoading: StateFlow<Boolean> = _dailyRuleLoading.asStateFlow()
+
+    private val _dailyRuleError = MutableStateFlow<String?>(null)
+    val dailyRuleError: StateFlow<String?> = _dailyRuleError.asStateFlow()
+
+    private val _challengesLoading = MutableStateFlow(false)
+    val challengesLoading: StateFlow<Boolean> = _challengesLoading.asStateFlow()
+
+    private val _challengesError = MutableStateFlow<String?>(null)
+    val challengesError: StateFlow<String?> = _challengesError.asStateFlow()
+
+    private val _subscriptionsLoading = MutableStateFlow(false)
+    val subscriptionsLoading: StateFlow<Boolean> = _subscriptionsLoading.asStateFlow()
+
+    private val _subscriptionsError = MutableStateFlow<String?>(null)
+    val subscriptionsError: StateFlow<String?> = _subscriptionsError.asStateFlow()
+
+    private val _goalExpenseImpact = MutableStateFlow<GoalExpenseDelayResult?>(null)
+    val goalExpenseImpact: StateFlow<GoalExpenseDelayResult?> = _goalExpenseImpact.asStateFlow()
+
+    init {
+        evaluateChallenges(notify = false)
+        scanSubscriptions(silent = true)
+        viewModelScope.launch {
+            exchangeRateRepository?.refreshIfStale()
+        }
+    }
+
+    fun refreshExchangeRates() {
+        val fxRepo = exchangeRateRepository ?: return
+        viewModelScope.launch {
+            _isFxSyncing.value = true
+            _fxErrorMessage.value = null
+            when (val res = fxRepo.syncNow()) {
+                is ExchangeRateSyncResult.Success -> {
+                    _statusMessage.value = locCtx().getString(R.string.fx_sync_success, res.source)
+                    refreshWidget()
+                }
+                is ExchangeRateSyncResult.OfflineFallback -> {
+                    _fxErrorMessage.value = res.reason
+                    _statusMessage.value = locCtx().getString(R.string.fx_sync_offline)
+                }
+            }
+            _isFxSyncing.value = false
+        }
+    }
+
+    fun clearFxError() {
+        _fxErrorMessage.value = null
+    }
+
+    fun setOnboardingCompleted(completed: Boolean = true) {
+        viewModelScope.launch {
+            prefsRepo.setOnboardingCompleted(completed)
+        }
+    }
+
+    fun dismissGoalImpactSheet() {
+        _goalExpenseImpact.value = null
+    }
+
+    fun retryDailyRule() {
+        _dailyRuleError.value = null
+        _dailyRuleLoading.value = false
+    }
+
+    fun clearBackupError() {
+        _backupError.value = null
+    }
+
+    fun setNotificationDisclosureAccepted(accepted: Boolean) {
+        viewModelScope.launch { prefsRepo.setNotificationDisclosureAccepted(accepted) }
+    }
+
+    fun toggleNotificationPackage(packageName: String, enabled: Boolean) {
+        viewModelScope.launch { prefsRepo.toggleWhitelistedNotificationPackage(packageName, enabled) }
+    }
+
+    fun enableAllDefaultNotificationPackages(enableAll: Boolean) {
+        viewModelScope.launch {
+            val current = preferences.value
+            val updated = if (enableAll) {
+                BankAppWhitelist.defaultPackageSet() + current.customNotificationPackages
+            } else {
+                emptySet()
+            }
+            prefsRepo.setWhitelistedNotificationPackages(updated)
+        }
+    }
+
+    fun addCustomNotificationPackage(packageName: String) {
+        viewModelScope.launch {
+            prefsRepo.addCustomNotificationPackage(packageName)
+            _statusMessage.value = locCtx().getString(R.string.vm_notif_pkg_added)
+        }
+    }
+
+    fun removeCustomNotificationPackage(packageName: String) {
+        viewModelScope.launch {
+            prefsRepo.removeCustomNotificationPackage(packageName)
+            _statusMessage.value = locCtx().getString(R.string.vm_notif_pkg_removed)
+        }
+    }
+
+    fun unlockApp() {
+        _isAppUnlocked.value = true
+    }
+
+    fun lockApp() {
+        _isAppUnlocked.value = false
+    }
+
+    fun clearStatusMessage() {
+        _statusMessage.value = null
+    }
+
+    fun dismissApplyRulePrompt() {
+        _applyRulePrompt.value = null
+    }
+
+    fun confirmApplyRuleToAll(applyToAll: Boolean) {
+        val prompt = _applyRulePrompt.value ?: return
+        _applyRulePrompt.value = null
+        viewModelScope.launch {
+            val learned = repository.applyCategoryToMerchant(prompt.merchant, prompt.newCategoryId, applyToAll)
+            if (applyToAll) {
+                _statusMessage.value = locCtx().getString(R.string.vm_rule_auto_saved, prompt.merchant)
+            } else if (learned) {
+                _statusMessage.value = locCtx().getString(R.string.vm_rule_learned, prompt.merchant)
+            }
+        }
+    }
+
+    suspend fun getTransactionById(id: Long): TransactionEntity? = repository.getTransactionById(id)
+
+    fun saveTransaction(
+        existingId: Long? = null,
+        amountMinor: Long,
+        currency: String,
+        type: TransactionType,
+        categoryId: Long,
+        merchant: String,
+        note: String,
+        timestamp: Long,
+        accountId: Long,
+        source: TransactionSource = TransactionSource.MANUAL,
+        rawText: String? = null,
+        receiptImagePath: String? = null,
+        previousCategoryId: Long? = null,
+    ) {
+        viewModelScope.launch {
+            val cleanMerchant = merchant.trim()
+            val finalCatId = if (categoryId <= 0L) {
+                repository.categorizer.suggestCategory(cleanMerchant, type)
+            } else {
+                categoryId
+            }
+
+            if (existingId != null && existingId > 0L) {
+                val old = repository.getTransactionById(existingId)
+                val updated = (old ?: TransactionEntity(
+                    id = existingId,
+                    amount = amountMinor,
+                    currency = currency,
+                    type = type,
+                    categoryId = finalCatId,
+                    accountId = accountId,
+                )).copy(
+                    amount = amountMinor,
+                    currency = currency,
+                    type = type,
+                    categoryId = finalCatId,
+                    merchant = cleanMerchant,
+                    note = note.trim(),
+                    timestamp = timestamp,
+                    accountId = accountId,
+                    needsReview = false,
+                    receiptImagePath = receiptImagePath ?: old?.receiptImagePath,
+                )
+                repository.updateTransaction(updated)
+
+                val prevCat = previousCategoryId ?: old?.categoryId
+                if (prevCat != null && prevCat != finalCatId && cleanMerchant.length >= 2) {
+                    val catName = LocaleController.localizedCategoryName(
+                        categories.value.firstOrNull { it.id == finalCatId },
+                        locCtx(),
+                    )
+                    _applyRulePrompt.value = ApplyRulePrompt(cleanMerchant, finalCatId, catName)
+                }
+            } else {
+                repository.saveTransaction(
+                    TransactionEntity(
+                        amount = amountMinor,
+                        currency = currency,
+                        type = type,
+                        categoryId = finalCatId,
+                        merchant = cleanMerchant,
+                        note = note.trim(),
+                        timestamp = timestamp,
+                        source = source,
+                        rawText = rawText,
+                        confidence = 1.0f,
+                        needsReview = false,
+                        accountId = accountId,
+                        receiptImagePath = receiptImagePath,
+                    )
+                )
+                if (type == TransactionType.EXPENSE && amountMinor > 0L) {
+                    val tracked = GoalDelayCalculator.pickTrackedGoal(repository.getSavingsGoalsSnapshot())
+                    if (tracked != null) {
+                        val currentPrefs = preferences.value
+                        val egpMinor = CurrencyConverter.toEgpMinorDecimal(amountMinor, currency, fxBigDecimalRates.value)
+                        _goalExpenseImpact.value = GoalDelayCalculator.calculateExpenseDelay(
+                            goal = tracked,
+                            expenseMinor = egpMinor,
+                            useArabicDigits = currentPrefs.useArabicDigits,
+                            isPrivacyMasked = currentPrefs.isPrivacyMaskEnabled,
+                            isArabic = isAr(),
+                        )
+                    }
+                }
+            }
+            refreshWidget()
+        }
+    }
+
+    fun deleteTransaction(tx: TransactionEntity) {
+        viewModelScope.launch {
+            repository.deleteTransaction(tx)
+            refreshWidget()
+            _statusMessage.value = locCtx().getString(R.string.vm_tx_deleted)
+        }
+    }
+
+    fun approveReviewedTransaction(tx: TransactionEntity, newCategoryId: Long? = null) {
+        viewModelScope.launch {
+            val targetCat = newCategoryId ?: tx.categoryId
+            val updated = tx.copy(categoryId = targetCat, needsReview = false)
+            repository.approveReviewedTransaction(updated)
+            if (newCategoryId != null && newCategoryId != tx.categoryId && tx.merchant.length >= 2) {
+                val catName = LocaleController.localizedCategoryName(
+                    categories.value.firstOrNull { it.id == targetCat },
+                    locCtx(),
+                )
+                _applyRulePrompt.value = ApplyRulePrompt(tx.merchant, targetCat, catName)
+            }
+            refreshWidget()
+        }
+    }
+
+    fun parseAndSaveSms(rawText: String, sender: String, onDone: (SmsSaveResult) -> Unit) {
+        viewModelScope.launch {
+            val loc = locCtx()
+            val result = repository.parseAndSaveSms(rawText, sender, System.currentTimeMillis(), notifyUser = true)
+            when (result) {
+                is SmsSaveResult.Saved -> {
+                    refreshWidget()
+                    _statusMessage.value = loc.getString(R.string.vm_sms_saved, result.categoryName)
+                }
+                SmsSaveResult.Duplicate -> _statusMessage.value = loc.getString(R.string.vm_sms_duplicate)
+                is SmsSaveResult.Ignored -> {
+                    _statusMessage.value = when (result.reason) {
+                        IgnoreReason.OTP -> loc.getString(R.string.vm_sms_ignored_otp)
+                        IgnoreReason.PROMO_OR_NO_TRANSACTION -> loc.getString(R.string.vm_sms_ignored_promo)
+                        IgnoreReason.NO_AMOUNT -> loc.getString(R.string.vm_sms_ignored_no_amount)
+                    }
+                }
+            }
+            onDone(result)
+        }
+    }
+
+    fun parseVoiceTranscript(transcript: String): VoiceParseResult =
+        voiceParser.parse(transcript, categoryRules.value)
+
+    fun parseReceiptText(rawText: String): ReceiptParseResult =
+        receiptParser.parse(rawText, categoryRules.value)
+
+    suspend fun suggestCategory(merchant: String, type: TransactionType): Long =
+        repository.categorizer.suggestCategory(merchant, type)
+
+    fun saveBudget(categoryId: Long?, monthlyLimitMinor: Long, rollover: Boolean, existingId: Long = 0L) {
+        viewModelScope.launch {
+            repository.saveBudget(
+                BudgetEntity(
+                    id = existingId,
+                    categoryId = categoryId,
+                    monthlyLimit = monthlyLimitMinor,
+                    currency = "EGP",
+                    rolloverEnabled = rollover,
+                )
+            )
+            _statusMessage.value = locCtx().getString(R.string.vm_budget_saved)
+            refreshWidget()
+        }
+    }
+
+    fun deleteBudget(budget: BudgetEntity) {
+        viewModelScope.launch {
+            repository.deleteBudget(budget)
+            refreshWidget()
+        }
+    }
+
+    fun addInstallment(
+        title: String,
+        monthlyAmountMinor: Long,
+        monthsCount: Int,
+        dayOfMonth: Int,
+        remindDaysBefore: Int,
+        startDate: Long = System.currentTimeMillis(),
+    ) {
+        viewModelScope.launch {
+            repository.addInstallment(
+                InstallmentEntity(
+                    title = title.trim(),
+                    totalAmount = monthlyAmountMinor * monthsCount,
+                    monthlyAmount = monthlyAmountMinor,
+                    startDate = startDate,
+                    dayOfMonth = dayOfMonth.coerceIn(1, 28),
+                    monthsCount = monthsCount.coerceAtLeast(1),
+                    paidCount = 0,
+                    categoryId = 13L,
+                    remindDaysBefore = remindDaysBefore.coerceIn(0, 15),
+                )
+            )
+            refreshWidget()
+            _statusMessage.value = locCtx().getString(R.string.vm_installment_added)
+        }
+    }
+
+    fun markInstallmentPaid(installment: InstallmentEntity) {
+        viewModelScope.launch {
+            repository.markInstallmentPaid(installment)
+            refreshWidget()
+            _statusMessage.value = locCtx().getString(R.string.vm_installment_paid)
+        }
+    }
+
+    fun markInstallmentPaidById(installmentId: Long) {
+        val target = installments.value.firstOrNull { it.id == installmentId } ?: return
+        markInstallmentPaid(target)
+    }
+
+    fun deleteInstallment(installment: InstallmentEntity) {
+        viewModelScope.launch {
+            repository.deleteInstallment(installment)
+            refreshWidget()
+        }
+    }
+
+    fun saveSavingsGoal(
+        title: String,
+        targetMinor: Long,
+        initialSavedMinor: Long,
+        deadlineDays: Int?,
+        monthlyContributionMinor: Long = 0L,
+        isPrimary: Boolean = false,
+    ) {
+        viewModelScope.launch {
+            val deadlineMillis = deadlineDays?.let { days ->
+                java.time.LocalDate.now()
+                    .plusDays(days.toLong())
+                    .atStartOfDay(java.time.ZoneId.systemDefault())
+                    .toInstant()
+                    .toEpochMilli()
+            }
+            repository.saveSavingsGoal(
+                SavingsGoalEntity(
+                    title = title,
+                    targetAmountMinor = targetMinor,
+                    savedAmountMinor = initialSavedMinor.coerceAtLeast(0L),
+                    deadlineMillis = deadlineMillis,
+                    monthlyContributionMinor = monthlyContributionMinor.coerceAtLeast(0L),
+                    isPrimary = isPrimary,
+                )
+            )
+            refreshWidget()
+            _statusMessage.value = locCtx().getString(R.string.vm_goal_saved)
+        }
+    }
+
+    fun setPrimarySavingsGoal(goalId: Long) {
+        viewModelScope.launch {
+            repository.setPrimarySavingsGoal(goalId)
+            refreshWidget()
+            _statusMessage.value = locCtx().getString(R.string.vm_goal_primary_set)
+        }
+    }
+
+    fun contributeToSavingsGoal(goal: SavingsGoalEntity, addedMinor: Long) {
+        viewModelScope.launch {
+            repository.contributeToSavingsGoal(goal, addedMinor)
+            refreshWidget()
+            _statusMessage.value = locCtx().getString(R.string.vm_goal_contribution_added)
+        }
+    }
+
+    fun deleteSavingsGoal(goal: SavingsGoalEntity) {
+        viewModelScope.launch {
+            repository.deleteSavingsGoal(goal)
+            refreshWidget()
+        }
+    }
+
+    fun observeInstallmentPayments(installmentId: Long): Flow<List<InstallmentPaymentEntity>> =
+        repository.observeInstallmentPayments(installmentId)
+
+    fun observeJameyaMembers(jameyaId: Long): Flow<List<JameyaMemberEntity>> =
+        repository.observeJameyaMembers(jameyaId)
+
+    fun observeJameyaRounds(jameyaId: Long): Flow<List<JameyaRoundEntity>> =
+        repository.observeJameyaRounds(jameyaId)
+
+    fun syncJameyaWithTransactions() {
+        viewModelScope.launch {
+            _jameyaLoading.value = true
+            _jameyaError.value = null
+            runCatching {
+                repository.syncJameyaRoundsWithTransactions()
+            }.onFailure { err ->
+                _jameyaError.value = err.localizedMessage ?: locCtx().getString(R.string.vm_jameya_sync_error)
+            }
+            _jameyaLoading.value = false
+        }
+    }
+
+    fun clearJameyaError() {
+        _jameyaError.value = null
+    }
+
+    fun createJameya(
+        name: String,
+        monthlyAmountMinor: Long,
+        currency: String,
+        startDateEpochDay: Long,
+        payoutDayOfMonth: Int,
+        myTurnIndex: Int,
+        reminderDaysBefore: Int,
+        note: String,
+        members: List<QirshakRepository.JameyaMemberInput>,
+    ) {
+        viewModelScope.launch {
+            _jameyaLoading.value = true
+            _jameyaError.value = null
+            val loc = locCtx()
+            runCatching {
+                repository.createJameya(
+                    name = name,
+                    monthlyAmountMinor = monthlyAmountMinor,
+                    currency = currency,
+                    startDateEpochDay = startDateEpochDay,
+                    payoutDayOfMonth = payoutDayOfMonth,
+                    myTurnIndex = myTurnIndex,
+                    reminderDaysBefore = reminderDaysBefore,
+                    note = note,
+                    members = members,
+                )
+            }.onSuccess {
+                refreshWidget()
+                _statusMessage.value = loc.getString(R.string.vm_jameya_saved)
+            }.onFailure { err ->
+                _jameyaError.value = err.localizedMessage ?: loc.getString(R.string.vm_jameya_save_error)
+            }
+            _jameyaLoading.value = false
+        }
+    }
+
+    fun updateJameyaMembers(
+        jameyaId: Long,
+        newMembers: List<QirshakRepository.JameyaMemberInput>,
+        newMyTurnIndex: Int,
+    ) {
+        viewModelScope.launch {
+            _jameyaLoading.value = true
+            _jameyaError.value = null
+            val loc = locCtx()
+            val res = repository.updateJameyaMembers(jameyaId, newMembers, newMyTurnIndex)
+            res.onSuccess {
+                refreshWidget()
+                _statusMessage.value = loc.getString(R.string.vm_jameya_members_updated)
+            }.onFailure { err ->
+                val msg = err.message ?: loc.getString(R.string.vm_jameya_members_error)
+                _jameyaError.value = msg
+                _statusMessage.value = msg
+            }
+            _jameyaLoading.value = false
+        }
+    }
+
+    fun payJameyaRound(jameya: JameyaEntity, round: JameyaRoundEntity) {
+        viewModelScope.launch {
+            val loc = locCtx()
+            runCatching {
+                repository.payJameyaRound(jameya, round)
+            }.onSuccess {
+                refreshWidget()
+                _statusMessage.value = loc.getString(R.string.vm_jameya_paid)
+            }.onFailure { err ->
+                _jameyaError.value = err.localizedMessage ?: loc.getString(R.string.vm_jameya_pay_error)
+            }
+        }
+    }
+
+    fun receiveJameyaPayout(jameya: JameyaEntity, round: JameyaRoundEntity) {
+        viewModelScope.launch {
+            val loc = locCtx()
+            runCatching {
+                repository.receiveJameyaPayout(jameya, round)
+            }.onSuccess {
+                refreshWidget()
+                _statusMessage.value = loc.getString(R.string.vm_jameya_received)
+            }.onFailure { err ->
+                _jameyaError.value = err.localizedMessage ?: loc.getString(R.string.vm_jameya_receive_error)
+            }
+        }
+    }
+
+    fun toggleJameyaClosed(jameya: JameyaEntity, close: Boolean) {
+        viewModelScope.launch {
+            repository.closeOrReopenJameya(jameya, close)
+            refreshWidget()
+            _statusMessage.value = locCtx().getString(
+                if (close) R.string.vm_jameya_closed else R.string.vm_jameya_reopened,
+            )
+        }
+    }
+
+    fun deleteJameya(jameya: JameyaEntity) {
+        viewModelScope.launch {
+            repository.deleteJameya(jameya)
+            refreshWidget()
+            _statusMessage.value = locCtx().getString(R.string.vm_jameya_deleted)
+        }
+    }
+
+    // --- Price Watch (Band 3) ---
+
+    fun observePricePoints(watchId: Long): Flow<List<PricePointEntity>> =
+        repository.observePricePoints(watchId)
+
+    fun clearPriceWatchError() {
+        _priceWatchError.value = null
+        _priceWatchLoading.value = false
+    }
+
+    fun createPriceWatch(name: String, keywords: String, unitLabel: String, categoryId: Long?) {
+        viewModelScope.launch {
+            _priceWatchLoading.value = true
+            _priceWatchError.value = null
+            val loc = locCtx()
+            runCatching {
+                repository.createPriceWatch(name, keywords, unitLabel, categoryId)
+            }.onSuccess {
+                _statusMessage.value = loc.getString(R.string.vm_watch_added)
+            }.onFailure { err ->
+                _priceWatchError.value = err.localizedMessage ?: loc.getString(R.string.vm_watch_save_error)
+            }
+            _priceWatchLoading.value = false
+        }
+    }
+
+    fun deletePriceWatch(watch: PriceWatchEntity) {
+        viewModelScope.launch {
+            repository.deletePriceWatch(watch)
+            _statusMessage.value = locCtx().getString(R.string.vm_watch_deleted)
+        }
+    }
+
+    fun addManualPricePoint(watchId: Long, totalMinor: Long, qty: Double, dateMillis: Long, note: String) {
+        viewModelScope.launch {
+            repository.addManualPricePoint(watchId, totalMinor, qty, dateMillis, note)
+            _statusMessage.value = locCtx().getString(R.string.vm_watch_point_added)
+        }
+    }
+
+    fun deletePricePoint(point: PricePointEntity) {
+        viewModelScope.launch {
+            repository.deletePricePoint(point)
+            _statusMessage.value = locCtx().getString(R.string.vm_watch_point_deleted)
+        }
+    }
+
+    suspend fun previewHistoricalPriceMatches(watch: PriceWatchEntity): List<TransactionEntity> =
+        repository.previewHistoricalPriceMatches(watch)
+
+    fun applyHistoricalPriceMatches(watch: PriceWatchEntity, selected: List<TransactionEntity>) {
+        viewModelScope.launch {
+            val count = repository.applyHistoricalPriceMatches(watch, selected)
+            _statusMessage.value = locCtx().resources.getQuantityString(R.plurals.vm_watch_linked_txs, count, count)
+        }
+    }
+
+    // --- Debts Ledger (Band 4) ---
+
+    fun clearDebtsError() {
+        _debtsError.value = null
+        _debtsLoading.value = false
+    }
+
+    fun createDebt(
+        personName: String,
+        phone: String?,
+        direction: DebtDirection,
+        amountMinor: Long,
+        currency: String,
+        dueDateEpochDay: Long?,
+        note: String,
+    ) {
+        viewModelScope.launch {
+            _debtsLoading.value = true
+            _debtsError.value = null
+            val loc = locCtx()
+            runCatching {
+                repository.createDebt(
+                    personName = personName,
+                    phone = phone,
+                    direction = direction,
+                    amountMinor = amountMinor,
+                    currency = currency,
+                    dueDateEpochDay = dueDateEpochDay,
+                    note = note,
+                )
+            }.onSuccess {
+                _statusMessage.value = loc.getString(R.string.vm_debt_saved)
+            }.onFailure { err ->
+                _debtsError.value = err.localizedMessage ?: loc.getString(R.string.vm_debt_save_error)
+            }
+            _debtsLoading.value = false
+        }
+    }
+
+    fun recordDebtPayment(
+        debt: DebtEntity,
+        amountMinor: Long,
+        dateMillis: Long,
+        note: String,
+        alsoLogTransaction: Boolean,
+    ) {
+        viewModelScope.launch {
+            val loc = locCtx()
+            runCatching {
+                repository.recordDebtPayment(
+                    debt = debt,
+                    amountMinor = amountMinor,
+                    dateMillis = dateMillis,
+                    note = note,
+                    alsoLogTransaction = alsoLogTransaction,
+                )
+            }.onSuccess {
+                if (alsoLogTransaction) refreshWidget()
+                _statusMessage.value = loc.getString(R.string.vm_debt_payment_saved)
+            }.onFailure { err ->
+                _debtsError.value = err.localizedMessage ?: loc.getString(R.string.vm_debt_payment_error)
+            }
+        }
+    }
+
+    fun deleteDebtPayment(payment: DebtPaymentEntity) {
+        viewModelScope.launch {
+            repository.deleteDebtPayment(payment)
+            _statusMessage.value = locCtx().getString(R.string.vm_debt_payment_deleted)
+        }
+    }
+
+    fun toggleDebtSettled(debt: DebtEntity, settle: Boolean) {
+        viewModelScope.launch {
+            repository.toggleDebtSettled(debt, settle)
+            _statusMessage.value = locCtx().getString(
+                if (settle) R.string.vm_debt_settled else R.string.vm_debt_reopened,
+            )
+        }
+    }
+
+    fun deleteDebt(debt: DebtEntity) {
+        viewModelScope.launch {
+            repository.deleteDebt(debt)
+            _statusMessage.value = locCtx().getString(R.string.vm_debt_deleted)
+        }
+    }
+
+    // --- No-Spend Challenges & Achievements (Band 6) ---
+
+    fun evaluateChallenges(notify: Boolean = false) {
+        viewModelScope.launch {
+            _challengesError.value = null
+            runCatching {
+                repository.evaluateAllChallenges(notifyUser = notify)
+            }.onFailure { err ->
+                _challengesError.value = err.localizedMessage ?: locCtx().getString(R.string.vm_challenges_error)
+            }
+        }
+    }
+
+    fun retryChallenges() {
+        viewModelScope.launch {
+            _challengesLoading.value = true
+            _challengesError.value = null
+            runCatching {
+                repository.evaluateAllChallenges(notifyUser = false)
+            }.onFailure { err ->
+                _challengesError.value = err.localizedMessage ?: locCtx().getString(R.string.vm_challenges_error)
+            }
+            _challengesLoading.value = false
+        }
+    }
+
+    fun createChallenge(
+        title: String,
+        type: ChallengeType,
+        mode: ChallengeMode,
+        blockedCategoryIds: Set<Long>,
+    ) {
+        viewModelScope.launch {
+            _challengesLoading.value = true
+            _challengesError.value = null
+            val loc = locCtx()
+            runCatching {
+                repository.createChallenge(
+                    title = title,
+                    type = type,
+                    mode = mode,
+                    blockedCategoryIds = blockedCategoryIds,
+                )
+            }.onSuccess {
+                _statusMessage.value = loc.getString(R.string.vm_challenge_started)
+            }.onFailure { err ->
+                _challengesError.value = err.localizedMessage ?: loc.getString(R.string.vm_challenge_start_error)
+            }
+            _challengesLoading.value = false
+        }
+    }
+
+    fun deleteChallenge(challenge: ChallengeEntity) {
+        viewModelScope.launch {
+            val loc = locCtx()
+            runCatching {
+                repository.deleteChallenge(challenge)
+            }.onSuccess {
+                _statusMessage.value = loc.getString(R.string.vm_challenge_deleted)
+            }.onFailure { err ->
+                _challengesError.value = err.localizedMessage ?: loc.getString(R.string.vm_challenge_delete_error)
+            }
+        }
+    }
+
+    // --- Silent Bill Subscriptions (Band 1) ---
+
+    fun scanSubscriptions(silent: Boolean = false) {
+        viewModelScope.launch {
+            if (!silent) _subscriptionsLoading.value = true
+            _subscriptionsError.value = null
+            val loc = locCtx()
+            runCatching {
+                repository.scanAndSuggestSubscriptions()
+            }.onSuccess { count ->
+                if (!silent) {
+                    _statusMessage.value = if (count > 0) {
+                        loc.resources.getQuantityString(R.plurals.vm_subs_found, count, count)
+                    } else {
+                        loc.getString(R.string.vm_subs_none_found)
+                    }
+                }
+            }.onFailure { err ->
+                _subscriptionsError.value = err.localizedMessage ?: loc.getString(R.string.vm_subs_scan_error)
+            }
+            if (!silent) _subscriptionsLoading.value = false
+        }
+    }
+
+    fun confirmSubscription(sub: SubscriptionEntity) {
+        viewModelScope.launch {
+            val loc = locCtx()
+            runCatching {
+                repository.confirmSubscription(sub)
+            }.onSuccess {
+                _statusMessage.value = loc.getString(R.string.vm_sub_confirmed)
+            }.onFailure { err ->
+                _subscriptionsError.value = err.localizedMessage ?: loc.getString(R.string.vm_sub_confirm_error)
+            }
+        }
+    }
+
+    fun dismissSubscription(sub: SubscriptionEntity) {
+        viewModelScope.launch {
+            val loc = locCtx()
+            runCatching {
+                repository.dismissSubscription(sub)
+            }.onSuccess {
+                _statusMessage.value = loc.getString(R.string.vm_sub_dismissed)
+            }.onFailure { err ->
+                _subscriptionsError.value = err.localizedMessage ?: loc.getString(R.string.vm_sub_dismiss_error)
+            }
+        }
+    }
+
+    fun deleteSubscription(sub: SubscriptionEntity) {
+        viewModelScope.launch {
+            val loc = locCtx()
+            runCatching {
+                repository.deleteSubscription(sub)
+            }.onSuccess {
+                _statusMessage.value = loc.getString(R.string.vm_sub_stopped)
+            }.onFailure { err ->
+                _subscriptionsError.value = err.localizedMessage ?: loc.getString(R.string.vm_sub_delete_error)
+            }
+        }
+    }
+
+    fun retrySubscriptions() {
+        _subscriptionsError.value = null
+        scanSubscriptions(silent = false)
+    }
+
+    fun setSmallChangeThreshold(minor: Long) {
+        viewModelScope.launch {
+            prefsRepo.setSmallChangeThresholdMinor(minor)
+        }
+    }
+
+    fun saveRule(pattern: String, categoryId: Long, isRegex: Boolean = false) {
+        viewModelScope.launch {
+            repository.saveRule(
+                MerchantRuleEntity(
+                    pattern = pattern.trim(),
+                    categoryId = categoryId,
+                    isRegex = isRegex,
+                )
+            )
+            _statusMessage.value = locCtx().getString(R.string.vm_rule_saved)
+        }
+    }
+
+    fun deleteRule(rule: MerchantRuleEntity) {
+        viewModelScope.launch { repository.deleteRule(rule) }
+    }
+
+    fun updateRule(rule: MerchantRuleEntity) {
+        viewModelScope.launch {
+            repository.updateRule(rule)
+            _statusMessage.value = locCtx().getString(R.string.vm_rule_updated)
+        }
+    }
+
+    fun teachMerchantRule(merchant: String, categoryId: Long, isRegex: Boolean = false) {
+        viewModelScope.launch {
+            repository.teachCategoryRule(merchant, categoryId)
+            _statusMessage.value = locCtx().getString(R.string.vm_rule_saved_for, merchant)
+        }
+    }
+
+    fun saveCategoryRule(pattern: String, categoryId: Long) {
+        viewModelScope.launch {
+            repository.saveCategoryRule(
+                CategoryRuleEntity(
+                    pattern = pattern.trim(),
+                    matchType = "CONTAINS",
+                    categoryId = categoryId,
+                )
+            )
+            repository.saveRule(
+                MerchantRuleEntity(
+                    pattern = pattern.trim(),
+                    categoryId = categoryId,
+                )
+            )
+            _statusMessage.value = locCtx().getString(R.string.vm_rule_cat_saved)
+        }
+    }
+
+    fun updateCategoryRule(rule: CategoryRuleEntity) {
+        viewModelScope.launch {
+            repository.updateCategoryRule(rule)
+            _statusMessage.value = locCtx().getString(R.string.vm_rule_updated)
+        }
+    }
+
+    fun deleteCategoryRule(rule: CategoryRuleEntity) {
+        viewModelScope.launch {
+            repository.deleteCategoryRule(rule)
+            _statusMessage.value = locCtx().getString(R.string.vm_rule_deleted)
+        }
+    }
+
+    fun teachCategoryRule(pattern: String, categoryId: Long) {
+        viewModelScope.launch {
+            repository.teachCategoryRule(pattern, categoryId)
+            _statusMessage.value = locCtx().getString(R.string.vm_rule_saved_for, pattern)
+        }
+    }
+
+    fun parseStatementText(content: String, sourceName: String? = null) {
+        viewModelScope.launch {
+            val loc = locCtx()
+            val resolvedSource = sourceName ?: loc.getString(R.string.vm_stmt_pasted_source)
+            _statementImportState.value = StatementImportUiState(isParsing = true, sourceName = resolvedSource)
+            val existing = repository.getAllTransactionsSnapshot()
+            val categoryRules = repository.getCategoryRulesSnapshot()
+            val result = statementParser.parseStatement(
+                rawContent = content,
+                existingTransactions = existing,
+                categoryRules = categoryRules,
+            )
+            if (result.rows.isEmpty()) {
+                _statementImportState.value = StatementImportUiState(
+                    isParsing = false,
+                    sourceName = resolvedSource,
+                    errorMessage = result.errors.firstOrNull() ?: loc.getString(R.string.vm_stmt_none_found),
+                )
+            } else {
+                _statementImportState.value = StatementImportUiState(
+                    isParsing = false,
+                    sourceName = resolvedSource,
+                    parseResult = result,
+                    currentRows = result.rows,
+                )
+            }
+        }
+    }
+
+    fun parseStatementFile(uri: Uri, sourceName: String) {
+        viewModelScope.launch {
+            val loc = locCtx()
+            _statementImportState.value = StatementImportUiState(isParsing = true, sourceName = sourceName)
+            val isPdf = sourceName.endsWith(".pdf", ignoreCase = true)
+            val textContent: String? = if (isPdf) {
+                when (val pdfRes = PdfExtractor.extractText(appContext, uri)) {
+                    is PdfExtractResult.Success -> pdfRes.text
+                    is PdfExtractResult.Error -> {
+                        _statementImportState.value = StatementImportUiState(
+                            isParsing = false,
+                            sourceName = sourceName,
+                            errorMessage = pdfRes.message,
+                        )
+                        return@launch
+                    }
+                    PdfExtractResult.LibraryNotAvailable -> {
+                        _statementImportState.value = StatementImportUiState(
+                            isParsing = false,
+                            sourceName = sourceName,
+                            errorMessage = loc.getString(R.string.vm_stmt_no_pdf),
+                        )
+                        return@launch
+                    }
+                }
+            } else {
+                val streamResult = runCatching {
+                    val stream = appContext.contentResolver.openInputStream(uri)
+                        ?: return@runCatching Result.failure<String>(
+                            IllegalArgumentException(loc.getString(R.string.vm_stmt_file_open_error)),
+                        )
+                    statementParser.readStreamWithEncoding(stream)
+                }.getOrElse { Result.failure(it) }
+
+                if (streamResult.isFailure) {
+                    _statementImportState.value = StatementImportUiState(
+                        isParsing = false,
+                        sourceName = sourceName,
+                        errorMessage = streamResult.exceptionOrNull()?.localizedMessage
+                            ?: loc.getString(R.string.vm_stmt_file_read_error),
+                    )
+                    return@launch
+                }
+                streamResult.getOrNull()
+            }
+
+            if (textContent.isNullOrBlank()) {
+                _statementImportState.value = StatementImportUiState(
+                    isParsing = false,
+                    sourceName = sourceName,
+                    errorMessage = loc.getString(R.string.vm_stmt_file_empty),
+                )
+                return@launch
+            }
+
+            val existing = repository.getAllTransactionsSnapshot()
+            val categoryRules = repository.getCategoryRulesSnapshot()
+            val result = statementParser.parseStatement(
+                rawContent = textContent,
+                existingTransactions = existing,
+                categoryRules = categoryRules,
+            )
+            if (result.rows.isEmpty()) {
+                _statementImportState.value = StatementImportUiState(
+                    isParsing = false,
+                    sourceName = sourceName,
+                    errorMessage = result.errors.firstOrNull() ?: loc.getString(R.string.vm_stmt_none_found),
+                )
+            } else {
+                _statementImportState.value = StatementImportUiState(
+                    isParsing = false,
+                    sourceName = sourceName,
+                    parseResult = result,
+                    currentRows = result.rows,
+                )
+            }
+        }
+    }
+
+    fun toggleStatementRowSelection(rawIndex: Int) {
+        val current = _statementImportState.value.currentRows
+        val updated = current.map { row ->
+            if (row.rawIndex == rawIndex) row.copy(isSelected = !row.isSelected) else row
+        }
+        _statementImportState.value = _statementImportState.value.copy(currentRows = updated)
+    }
+
+    fun selectAllStatementRows(selectAll: Boolean) {
+        val current = _statementImportState.value.currentRows
+        val updated = current.map { it.copy(isSelected = selectAll) }
+        _statementImportState.value = _statementImportState.value.copy(currentRows = updated)
+    }
+
+    fun selectNewStatementRowsOnly() {
+        val current = _statementImportState.value.currentRows
+        val updated = current.map { it.copy(isSelected = !it.isDuplicate) }
+        _statementImportState.value = _statementImportState.value.copy(currentRows = updated)
+    }
+
+    fun updateStatementRowCategory(rawIndex: Int, newCategoryId: Long) {
+        val current = _statementImportState.value.currentRows
+        val updated = current.map { row ->
+            if (row.rawIndex == rawIndex) row.copy(suggestedCategoryId = newCategoryId) else row
+        }
+        _statementImportState.value = _statementImportState.value.copy(currentRows = updated)
+    }
+
+    fun saveSelectedStatementTransactions(accountId: Long, onDone: (savedCount: Int) -> Unit) {
+        val state = _statementImportState.value
+        val selected = state.currentRows.filter { it.isSelected }
+        val loc = locCtx()
+        if (selected.isEmpty()) {
+            _statusMessage.value = loc.getString(R.string.vm_stmt_none_selected)
+            return
+        }
+
+        viewModelScope.launch {
+            _statementImportState.value = state.copy(isSaving = true)
+            val sourceLabel = state.sourceName.ifBlank { loc.getString(R.string.vm_stmt_default_source) }
+            val entities = selected.map { row ->
+                TransactionEntity(
+                    amount = row.amountMinor,
+                    currency = row.currency,
+                    type = row.type,
+                    categoryId = row.suggestedCategoryId,
+                    merchant = row.merchant,
+                    note = row.note.ifBlank { loc.getString(R.string.vm_stmt_imported_note, sourceLabel) },
+                    timestamp = row.timestamp,
+                    source = TransactionSource.MANUAL,
+                    needsReview = row.isDuplicate,
+                    accountId = accountId,
+                )
+            }
+            val count = repository.saveTransactionsBatch(entities)
+            refreshWidget()
+            _statementImportState.value = StatementImportUiState(successSavedCount = count)
+            _statusMessage.value = loc.resources.getQuantityString(R.plurals.vm_stmt_imported_count, count, count)
+            onDone(count)
+        }
+    }
+
+    fun clearStatementImport() {
+        _statementImportState.value = StatementImportUiState()
+    }
+
+    fun addAccount(name: String, last4: String?, currency: String = "EGP") {
+        viewModelScope.launch {
+            repository.saveAccount(
+                AccountEntity(name = name.trim(), last4 = last4?.take(4)?.ifBlank { null }, currency = currency)
+            )
+        }
+    }
+
+    fun saveSmsPattern(senderId: String, regex: String, type: TransactionType) {
+        viewModelScope.launch {
+            repository.saveSmsPattern(
+                SmsPatternEntity(
+                    senderId = senderId.trim(),
+                    regex = regex.trim(),
+                    fieldsMapping = """{"amount":1,"type":"${type.name}"}""",
+                    enabled = true,
+                )
+            )
+        }
+    }
+
+    fun toggleSmsPattern(pattern: SmsPatternEntity) {
+        viewModelScope.launch { repository.updateSmsPattern(pattern.copy(enabled = !pattern.enabled)) }
+    }
+
+    fun deleteSmsPattern(pattern: SmsPatternEntity) {
+        viewModelScope.launch { repository.deleteSmsPattern(pattern) }
+    }
+
+    // Settings & Preferences
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch {
+            prefsRepo.setThemeMode(mode)
+            refreshWidget()
+        }
+    }
+
+    fun setAppIcon(choice: AppIconChoice) {
+        viewModelScope.launch {
+            AppIconManager.applyIconChoice(appContext, choice)
+            prefsRepo.setAppIcon(choice)
+            val loc = locCtx()
+            _statusMessage.value = loc.getString(
+                R.string.vm_icon_changed,
+                LocaleController.localizedAppIconTitle(choice, loc),
+            )
+        }
+    }
+
+    fun setUseArabicDigits(enabled: Boolean) {
+        viewModelScope.launch {
+            prefsRepo.setUseArabicDigits(enabled)
+            refreshWidget()
+        }
+    }
+
+    fun setSecondaryCurrency(enabled: Boolean, code: String) {
+        viewModelScope.launch { prefsRepo.setSecondaryCurrency(enabled, code) }
+    }
+
+    fun setFiscalMonthStartDay(day: Int) {
+        viewModelScope.launch {
+            prefsRepo.setFiscalMonthStartDay(day)
+            refreshWidget()
+        }
+    }
+
+    fun setKeepReceiptImages(keep: Boolean) {
+        viewModelScope.launch { prefsRepo.setKeepReceiptImages(keep) }
+    }
+
+    fun setBiometricLockEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            if (enabled) {
+                val authenticators = androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                    androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                val status = androidx.biometric.BiometricManager.from(appContext).canAuthenticate(authenticators)
+                if (status != androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS) {
+                    _statusMessage.value = locCtx().getString(R.string.vm_biometric_unavailable)
+                    return@launch
+                }
+            }
+            prefsRepo.setBiometricLockEnabled(enabled)
+        }
+    }
+
+    fun setFlagSecureEnabled(enabled: Boolean) {
+        viewModelScope.launch { prefsRepo.setFlagSecureEnabled(enabled) }
+    }
+
+    fun setPrivacyMaskEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            prefsRepo.setPrivacyMaskEnabled(enabled)
+            refreshWidget()
+        }
+    }
+
+    fun setDailySummaryEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            prefsRepo.setDailySummaryEnabled(enabled)
+            WorkScheduler.setDailySummaryEnabled(appContext, enabled)
+        }
+    }
+
+    fun setWeekStartDay(dayOfWeekValue: Int) {
+        viewModelScope.launch {
+            prefsRepo.setWeekStartDay(dayOfWeekValue)
+            val snap = prefsRepo.getSnapshot()
+            if (snap.weeklySummaryNotifEnabled) {
+                WorkScheduler.setWeeklySummaryEnabled(appContext, true, snap.weekStartDay)
+            }
+        }
+    }
+
+    fun setWeeklySummaryNotifEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            prefsRepo.setWeeklySummaryNotifEnabled(enabled)
+            val snap = prefsRepo.getSnapshot()
+            WorkScheduler.setWeeklySummaryEnabled(appContext, enabled, snap.weekStartDay)
+        }
+    }
+
+    fun retryWeeklySummary() {
+        _weeklySummaryError.value = null
+        _weeklySummaryLoading.value = false
+    }
+
+    fun setSmsSenders(senders: List<String>) {
+        viewModelScope.launch { prefsRepo.setSmsSenders(senders) }
+    }
+
+    fun setVoskModelPath(path: String?) {
+        viewModelScope.launch { prefsRepo.setVoskModelPath(path) }
+    }
+
+    fun setTesseractDataPath(path: String?) {
+        viewModelScope.launch { prefsRepo.setTesseractDataPath(path) }
+    }
+
+    fun setAutoBackup(enabled: Boolean, treeUri: String?) {
+        viewModelScope.launch {
+            prefsRepo.setAutoBackup(enabled, treeUri)
+            WorkScheduler.setAutoBackupEnabled(appContext, enabled && treeUri != null)
+        }
+    }
+
+    // CSV & Backup Actions
+    fun exportCsv(uri: Uri, startMillis: Long? = null, endMillis: Long? = null) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val loc = locCtx()
+            runCatching {
+                val all = transactions.value
+                val filtered = if (startMillis != null && endMillis != null) {
+                    all.filter { it.timestamp in startMillis..endMillis }
+                } else {
+                    all
+                }
+                val cats = categories.value.associateBy { it.id }
+                val accs = accounts.value.associateBy { it.id }
+                appContext.contentResolver.openOutputStream(uri)?.use { os ->
+                    CsvManager.exportToCsv(os, filtered, cats, accs, appContext)
+                }
+            }.onSuccess {
+                _statusMessage.value = loc.getString(R.string.vm_csv_export_ok)
+            }.onFailure {
+                _statusMessage.value = loc.getString(
+                    R.string.vm_csv_export_err,
+                    it.localizedMessage ?: loc.getString(R.string.unknown),
+                )
+            }
+        }
+    }
+
+    fun previewCsvImport(uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val loc = locCtx()
+            val preview = runCatching {
+                appContext.contentResolver.openInputStream(uri)?.use { ins ->
+                    CsvManager.previewImport(ins, transactions.value, categories.value, accounts.value, appContext)
+                }
+            }.getOrNull()
+            _csvPreview.value = preview ?: CsvImportPreview(
+                emptyList(),
+                0,
+                listOf(loc.getString(R.string.vm_stmt_file_open_error)),
+            )
+        }
+    }
+
+    fun clearCsvPreview() {
+        _csvPreview.value = null
+    }
+
+    fun confirmCsvImport() {
+        val preview = _csvPreview.value ?: return
+        _csvPreview.value = null
+        viewModelScope.launch {
+            preview.validRows.forEach { repository.saveTransaction(it) }
+            refreshWidget()
+            _statusMessage.value = locCtx().resources.getQuantityString(
+                R.plurals.vm_csv_import_ok,
+                preview.validRows.size,
+                preview.validRows.size,
+                preview.duplicateCount,
+            )
+        }
+    }
+
+    fun exportBackup(uri: Uri, password: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val loc = locCtx()
+            _isBackupBusy.value = true
+            _backupError.value = null
+            val res = runCatching {
+                appContext.contentResolver.openOutputStream(uri)?.use { os ->
+                    backupManager.exportBackup(os, password)
+                } ?: error(loc.getString(R.string.vm_backup_open_export_err))
+            }
+            withContext(Dispatchers.Main) {
+                _isBackupBusy.value = false
+                res.onSuccess {
+                    _statusMessage.value = loc.getString(R.string.vm_backup_export_ok)
+                }.onFailure {
+                    val msg = loc.getString(
+                        R.string.vm_backup_export_err,
+                        it.localizedMessage ?: loc.getString(R.string.unknown),
+                    )
+                    _backupError.value = msg
+                    _statusMessage.value = msg
+                }
+            }
+        }
+    }
+
+    fun previewBackup(uri: Uri, password: String?) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val loc = locCtx()
+            _isBackupBusy.value = true
+            _backupError.value = null
+            val result = runCatching {
+                appContext.contentResolver.openInputStream(uri)?.use { ins ->
+                    backupManager.previewBackup(ins, password)
+                } ?: BackupPreviewResult.Failure(loc.getString(R.string.vm_stmt_file_open_error))
+            }.getOrElse {
+                BackupPreviewResult.Failure(
+                    loc.getString(
+                        R.string.vm_backup_preview_err,
+                        it.localizedMessage ?: loc.getString(R.string.vm_backup_invalid_format),
+                    ),
+                )
+            }
+
+            withContext(Dispatchers.Main) {
+                _isBackupBusy.value = false
+                when (result) {
+                    is BackupPreviewResult.Success -> {
+                        _backupPreview.value = BackupPreviewUiState(
+                            uri = uri,
+                            summary = result.summary,
+                            payload = result.payload,
+                        )
+                    }
+                    is BackupPreviewResult.Failure -> {
+                        _backupError.value = result.message
+                        _statusMessage.value = result.message
+                    }
+                }
+            }
+        }
+    }
+
+    fun confirmRestoreBackup(mode: RestoreMode) {
+        val state = _backupPreview.value ?: return
+        _backupPreview.value = null
+        viewModelScope.launch(Dispatchers.IO) {
+            val loc = locCtx()
+            _isBackupBusy.value = true
+            _backupError.value = null
+            val result = backupManager.restorePayload(state.payload, mode)
+            withContext(Dispatchers.Main) {
+                _isBackupBusy.value = false
+                when (result) {
+                    is RestoreResult.Success -> {
+                        viewModelScope.launch { prefsRepo.setOnboardingCompleted(true) }
+                        refreshWidget()
+                        _statusMessage.value = loc.resources.getQuantityString(
+                            R.plurals.vm_backup_restore_ok,
+                            result.transactionsCount,
+                            result.transactionsCount,
+                        )
+                    }
+                    is RestoreResult.Failure -> {
+                        _backupError.value = result.message
+                        _statusMessage.value = result.message
+                    }
+                }
+            }
+        }
+    }
+
+    fun dismissBackupPreview() {
+        _backupPreview.value = null
+    }
+
+    fun restoreBackup(uri: Uri, password: String?, mode: RestoreMode = RestoreMode.MERGE) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val loc = locCtx()
+            val result = runCatching {
+                appContext.contentResolver.openInputStream(uri)?.use { ins ->
+                    backupManager.restoreBackup(ins, password, mode)
+                } ?: RestoreResult.Failure(loc.getString(R.string.vm_stmt_file_open_error))
+            }.getOrElse {
+                RestoreResult.Failure(
+                    loc.getString(
+                        R.string.vm_backup_preview_err,
+                        it.localizedMessage ?: loc.getString(R.string.unknown),
+                    ),
+                )
+            }
+
+            withContext(Dispatchers.Main) {
+                when (result) {
+                    is RestoreResult.Success -> {
+                        viewModelScope.launch { prefsRepo.setOnboardingCompleted(true) }
+                        refreshWidget()
+                        _statusMessage.value = loc.resources.getQuantityString(
+                            R.plurals.vm_backup_restore_ok,
+                            result.transactionsCount,
+                            result.transactionsCount,
+                        )
+                    }
+                    is RestoreResult.Failure -> _statusMessage.value = result.message
+                }
+            }
+        }
+    }
+
+    fun deleteAllData() {
+        viewModelScope.launch {
+            repository.deleteAllUserData()
+            refreshWidget()
+            _statusMessage.value = locCtx().getString(R.string.vm_all_data_deleted)
+        }
+    }
+
+    private suspend fun refreshWidget() {
+        QirshakWidgetUpdater.updateAll(appContext)
+    }
+}

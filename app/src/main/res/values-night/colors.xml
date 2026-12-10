@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="qirshak_splash_bg">#0A0F0B</color>
+    <color name="qirshak_notif_bg">#151C17</color>
+    <color name="qirshak_notif_text_primary">#F2F7F3</color>
+    <color name="qirshak_notif_text_secondary">#9FB0A4</color>
+    <color name="qirshak_notif_progress_track">#2A362D</color>
+    <color name="qirshak_notif_accent">#2FDB6E</color>
+    <color name="qirshak_notif_warning">#FFB020</color>
+    <color name="qirshak_notif_error">#FF5C5C</color>
+</resources>

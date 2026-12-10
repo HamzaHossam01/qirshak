@@ -1,0 +1,1136 @@
+package com.example
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.compose.setContent
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.core.util.NotificationHelper
+import com.example.data.local.entity.TransactionEntity
+import com.example.data.local.entity.TransactionSource
+import com.example.data.local.entity.TransactionType
+import com.example.data.preferences.UserPreferences
+import com.example.ui.components.ExpandableSpeedDialFab
+import com.example.ui.components.GoalDelayBottomSheet
+import com.example.ui.components.QirshakLogoImage
+import com.example.ui.screens.AboutScreen
+import com.example.ui.screens.AddEditTransactionScreen
+import com.example.ui.screens.BackupCsvScreen
+import com.example.ui.screens.BeforeBuyScreen
+import com.example.ui.screens.BudgetsScreen
+import com.example.ui.screens.BurnRateDetailScreen
+import com.example.ui.screens.ChallengesScreen
+import com.example.ui.screens.DailyRuleScreen
+import com.example.ui.screens.DebtsScreen
+import com.example.ui.screens.ExchangeRatesScreen
+import com.example.ui.screens.ExpensesScreen
+import com.example.ui.screens.GoldScreen
+import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.InstallmentMonthScreen
+import com.example.ui.screens.InstallmentsScreen
+import com.example.ui.screens.JameyaDetailScreen
+import com.example.ui.screens.JameyaListScreen
+import com.example.ui.screens.LanguageScreen
+import com.example.ui.screens.MoreScreen
+import com.example.ui.screens.NotificationAccessScreen
+import com.example.ui.screens.OnboardingRestoreScreen
+import com.example.ui.screens.PriceWatchDetailScreen
+import com.example.ui.screens.PriceWatchListScreen
+import com.example.ui.screens.PrivacyScreen
+import com.example.ui.screens.ReceiptOcrScreen
+import com.example.ui.screens.ReviewInboxScreen
+import com.example.ui.screens.RulesScreen
+import com.example.ui.screens.SavingsGoalsScreen
+import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.SilentBillScreen
+import com.example.ui.screens.SmallChangeScreen
+import com.example.ui.screens.SmsPasteScreen
+import com.example.ui.screens.StatementImportScreen
+import com.example.ui.screens.StatsScreen
+import com.example.ui.screens.VoiceExpenseScreen
+import com.example.ui.screens.WeeklySummaryScreen
+import com.example.ui.theme.QirshakTheme
+import com.example.ui.viewmodel.GoldViewModel
+import com.example.ui.viewmodel.MainViewModel
+import org.koin.androidx.viewmodel.ext.android.viewModel
+
+private data class TopTab(
+    val route: String,
+    val labelRes: Int,
+    val icon: ImageVector,
+    val testTag: String,
+)
+
+private data class PrefillDraft(
+    val amountMajor: String = "",
+    val merchant: String = "",
+    val type: TransactionType = TransactionType.EXPENSE,
+    val categoryId: Long = 1L,
+    val timestamp: Long = System.currentTimeMillis(),
+    val source: TransactionSource = TransactionSource.MANUAL,
+    val rawText: String? = null,
+    val receiptPath: String? = null,
+)
+
+class MainActivity : AppCompatActivity() {
+
+    private val mainViewModel: MainViewModel by viewModel()
+    private val goldViewModel: GoldViewModel by viewModel()
+    private var lastBackgroundTimestamp: Long = 0L
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        NotificationHelper.createChannels(this)
+        mainViewModel.refreshLocale()
+        goldViewModel.refreshLocale()
+
+        val initialSharedSms = extractSharedText(intent)
+        val initialEditTxId = intent?.getLongExtra(NotificationHelper.EXTRA_EDIT_TX_ID, -1L) ?: -1L
+        val initialEditBudgetId = intent?.getLongExtra(NotificationHelper.EXTRA_EDIT_BUDGET_ID, -1L) ?: -1L
+        val initialOpenRoute = intent?.getStringExtra(NotificationHelper.EXTRA_OPEN_ROUTE)
+
+        setContent {
+            val prefs by mainViewModel.preferences.collectAsStateWithLifecycle()
+            val isUnlocked by mainViewModel.isAppUnlocked.collectAsStateWithLifecycle()
+
+            LaunchedEffect(prefs.flagSecureEnabled, prefs.biometricLockEnabled) {
+                if (prefs.flagSecureEnabled || prefs.biometricLockEnabled) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+            }
+
+            QirshakTheme(themeMode = prefs.themeMode) {
+                if (prefs.biometricLockEnabled && !isUnlocked) {
+                    BiometricLockGate(
+                        prefs = prefs,
+                        onUnlockRequest = {
+                            launchBiometricPrompt(
+                                onSuccess = { mainViewModel.unlockApp() },
+                            )
+                        },
+                    )
+                    LaunchedEffect(Unit) {
+                        launchBiometricPrompt(onSuccess = { mainViewModel.unlockApp() })
+                    }
+                } else {
+                    val isPreferencesLoaded by mainViewModel.isPreferencesLoaded.collectAsStateWithLifecycle()
+                    if (isPreferencesLoaded && !prefs.onboardingCompleted) {
+                        var showOnboardingLanguage by remember { mutableStateOf(false) }
+                        val backupPreview by mainViewModel.backupPreview.collectAsStateWithLifecycle()
+                        val isBackupBusy by mainViewModel.isBackupBusy.collectAsStateWithLifecycle()
+                        val backupError by mainViewModel.backupError.collectAsStateWithLifecycle()
+
+                        if (showOnboardingLanguage) {
+                            LanguageScreen(
+                                onLanguageApplied = {
+                                    mainViewModel.refreshLocale()
+                                    goldViewModel.refreshLocale()
+                                },
+                                onBack = { showOnboardingLanguage = false },
+                            )
+                        } else {
+                            OnboardingRestoreScreen(
+                                prefs = prefs,
+                                backupPreview = backupPreview,
+                                isBackupBusy = isBackupBusy,
+                                backupError = backupError,
+                                onStartFresh = { mainViewModel.setOnboardingCompleted(true) },
+                                onPreviewBackup = { uri: android.net.Uri, pwd: String? -> mainViewModel.previewBackup(uri, pwd) },
+                                onConfirmRestoreBackup = { mode: com.example.data.backup.RestoreMode -> mainViewModel.confirmRestoreBackup(mode) },
+                                onDismissBackupPreview = { mainViewModel.dismissBackupPreview() },
+                                onDismissBackupError = { mainViewModel.clearBackupError() },
+                                onOpenLanguage = { showOnboardingLanguage = true },
+                            )
+                        }
+                    } else {
+                        QirshakAppShell(
+                            mainViewModel = mainViewModel,
+                            goldViewModel = goldViewModel,
+                            initialSharedSms = initialSharedSms,
+                            initialEditTxId = initialEditTxId,
+                            initialEditBudgetId = initialEditBudgetId,
+                            initialOpenRoute = initialOpenRoute,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        lastBackgroundTimestamp = System.currentTimeMillis()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (lastBackgroundTimestamp > 0L) {
+            val elapsed = System.currentTimeMillis() - lastBackgroundTimestamp
+            if (elapsed > 30_000L) {
+                mainViewModel.lockApp()
+            }
+        }
+        mainViewModel.evaluateChallenges(notify = false)
+    }
+
+    private fun extractSharedText(intent: Intent?): String? {
+        if (intent?.action == Intent.ACTION_SEND && intent.type == "text/plain") {
+            return intent.getStringExtra(Intent.EXTRA_TEXT)
+        }
+        return null
+    }
+
+    private fun launchBiometricPrompt(onSuccess: () -> Unit) {
+        val authenticators = BiometricManager.Authenticators.BIOMETRIC_WEAK or
+            BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        val canAuth = BiometricManager.from(this).canAuthenticate(authenticators)
+        if (canAuth != BiometricManager.BIOMETRIC_SUCCESS) {
+            onSuccess()
+            return
+        }
+        val executor = ContextCompat.getMainExecutor(this)
+        val prompt = BiometricPrompt(
+            this,
+            executor,
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    onSuccess()
+                }
+            },
+        )
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(getString(R.string.biometric_prompt_title))
+            .setSubtitle(getString(R.string.biometric_prompt_subtitle))
+            .setAllowedAuthenticators(authenticators)
+            .build()
+        prompt.authenticate(info)
+    }
+}
+
+@Composable
+private fun BiometricLockGate(
+    prefs: UserPreferences,
+    onUnlockRequest: () -> Unit,
+) {
+    Scaffold { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier.padding(24.dp),
+            ) {
+                QirshakLogoImage(
+                    appIcon = prefs.appIcon,
+                    size = 72.dp,
+                    cornerRadius = 20.dp,
+                    contentDescription = stringResource(R.string.app_name),
+                )
+                Text(
+                    text = stringResource(R.string.lock_screen_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = stringResource(R.string.lock_screen_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Button(
+                    onClick = onUnlockRequest,
+                    modifier = Modifier.testTag("unlock_app_btn"),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Icon(imageVector = Icons.Filled.Lock, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.lock_screen_unlock_btn))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QirshakAppShell(
+    mainViewModel: MainViewModel,
+    goldViewModel: GoldViewModel,
+    initialSharedSms: String?,
+    initialEditTxId: Long,
+    initialEditBudgetId: Long,
+    initialOpenRoute: String?,
+) {
+    val navController = rememberNavController()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var fabExpanded by remember { mutableStateOf(false) }
+    var prefillDraft by remember { mutableStateOf<PrefillDraft?>(null) }
+    var pendingEditBudgetId by remember(initialEditBudgetId) {
+        mutableStateOf(initialEditBudgetId.takeIf { it > 0L })
+    }
+
+    val prefs by mainViewModel.preferences.collectAsStateWithLifecycle()
+    val summary by mainViewModel.dashboardSummary.collectAsStateWithLifecycle()
+    val transactions by mainViewModel.transactions.collectAsStateWithLifecycle()
+    val needsReviewTxs by mainViewModel.needsReviewTransactions.collectAsStateWithLifecycle()
+    val needsReviewCount by mainViewModel.needsReviewCount.collectAsStateWithLifecycle()
+    val categories by mainViewModel.categories.collectAsStateWithLifecycle()
+    val accounts by mainViewModel.accounts.collectAsStateWithLifecycle()
+    val budgetProgress by mainViewModel.budgetProgressList.collectAsStateWithLifecycle()
+    val installments by mainViewModel.installments.collectAsStateWithLifecycle()
+    val rules by mainViewModel.merchantRules.collectAsStateWithLifecycle()
+    val smsPatterns by mainViewModel.smsPatterns.collectAsStateWithLifecycle()
+    val savingsGoals by mainViewModel.savingsGoals.collectAsStateWithLifecycle()
+    val statusMessage by mainViewModel.statusMessage.collectAsStateWithLifecycle()
+    val applyRulePrompt by mainViewModel.applyRulePrompt.collectAsStateWithLifecycle()
+    val csvPreview by mainViewModel.csvPreview.collectAsStateWithLifecycle()
+    val backupPreview by mainViewModel.backupPreview.collectAsStateWithLifecycle()
+    val isBackupBusy by mainViewModel.isBackupBusy.collectAsStateWithLifecycle()
+    val backupError by mainViewModel.backupError.collectAsStateWithLifecycle()
+    val statementImportState by mainViewModel.statementImportState.collectAsStateWithLifecycle()
+    val forecast by mainViewModel.forecastState.collectAsStateWithLifecycle()
+    val jameyas by mainViewModel.jameyas.collectAsStateWithLifecycle()
+    val allJameyaRounds by mainViewModel.allJameyaRounds.collectAsStateWithLifecycle()
+    val jameyaLoading by mainViewModel.jameyaLoading.collectAsStateWithLifecycle()
+    val jameyaError by mainViewModel.jameyaError.collectAsStateWithLifecycle()
+    val weeklySummary by mainViewModel.weeklySummaryState.collectAsStateWithLifecycle()
+    val weeklySummaryLoading by mainViewModel.weeklySummaryLoading.collectAsStateWithLifecycle()
+    val weeklySummaryError by mainViewModel.weeklySummaryError.collectAsStateWithLifecycle()
+    val priceWatches by mainViewModel.priceWatches.collectAsStateWithLifecycle()
+    val allPricePoints by mainViewModel.allPricePoints.collectAsStateWithLifecycle()
+    val topInflatedPreview by mainViewModel.topInflatedWatchPreview.collectAsStateWithLifecycle()
+    val priceWatchLoading by mainViewModel.priceWatchLoading.collectAsStateWithLifecycle()
+    val priceWatchError by mainViewModel.priceWatchError.collectAsStateWithLifecycle()
+    val debts by mainViewModel.debts.collectAsStateWithLifecycle()
+    val allDebtPayments by mainViewModel.allDebtPayments.collectAsStateWithLifecycle()
+    val debtsLoading by mainViewModel.debtsLoading.collectAsStateWithLifecycle()
+    val debtsError by mainViewModel.debtsError.collectAsStateWithLifecycle()
+    val dailyRule by mainViewModel.dailyRuleState.collectAsStateWithLifecycle()
+    val dailyRuleLoading by mainViewModel.dailyRuleLoading.collectAsStateWithLifecycle()
+    val dailyRuleError by mainViewModel.dailyRuleError.collectAsStateWithLifecycle()
+    val challenges by mainViewModel.challenges.collectAsStateWithLifecycle()
+    val allChallengeDays by mainViewModel.allChallengeDays.collectAsStateWithLifecycle()
+    val achievements by mainViewModel.achievements.collectAsStateWithLifecycle()
+    val challengesLoading by mainViewModel.challengesLoading.collectAsStateWithLifecycle()
+    val challengesError by mainViewModel.challengesError.collectAsStateWithLifecycle()
+    val subscriptions by mainViewModel.subscriptions.collectAsStateWithLifecycle()
+    val subscriptionTotals by mainViewModel.subscriptionTotals.collectAsStateWithLifecycle()
+    val subscriptionsLoading by mainViewModel.subscriptionsLoading.collectAsStateWithLifecycle()
+    val subscriptionsError by mainViewModel.subscriptionsError.collectAsStateWithLifecycle()
+    val burnRate by mainViewModel.burnRateState.collectAsStateWithLifecycle()
+    val smallChange by mainViewModel.smallChangeState.collectAsStateWithLifecycle()
+    val installmentMonth by mainViewModel.installmentMonthState.collectAsStateWithLifecycle()
+    val trackedSavingsGoal by mainViewModel.trackedSavingsGoal.collectAsStateWithLifecycle()
+    val goalExpenseImpact by mainViewModel.goalExpenseImpact.collectAsStateWithLifecycle()
+
+    val goldState by goldViewModel.uiState.collectAsStateWithLifecycle()
+    val goldSyncing by goldViewModel.isSyncing.collectAsStateWithLifecycle()
+    val goldSyncMsg by goldViewModel.syncMessage.collectAsStateWithLifecycle()
+
+    LaunchedEffect(statusMessage) {
+        statusMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            mainViewModel.clearStatusMessage()
+        }
+    }
+
+    LaunchedEffect(initialSharedSms, initialEditTxId, initialOpenRoute) {
+        when {
+            !initialSharedSms.isNullOrBlank() -> navController.navigate("paste_sms")
+            initialEditTxId > 0L -> navController.navigate("add_edit/$initialEditTxId")
+            !initialOpenRoute.isNullOrBlank() -> {
+                if (initialOpenRoute == "add_manual") {
+                    prefillDraft = null
+                    navController.navigate("add_edit/-1")
+                } else {
+                    navController.navigate(initialOpenRoute)
+                }
+            }
+        }
+    }
+
+    val topTabs = remember {
+        listOf(
+            TopTab("home", R.string.nav_home, Icons.Filled.Home, "nav_home"),
+            TopTab("expenses", R.string.nav_expenses, Icons.AutoMirrored.Filled.ReceiptLong, "nav_expenses"),
+            TopTab("budgets", R.string.nav_budgets, Icons.Filled.AccountBalanceWallet, "nav_budgets"),
+            TopTab("installments", R.string.nav_installments, Icons.Filled.CalendarMonth, "nav_installments"),
+            TopTab("more", R.string.nav_more, Icons.Filled.Apps, "nav_more"),
+        )
+    }
+
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+    val showTopLevelChrome = currentRoute in topTabs.map { it.route }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val useRail = maxWidth >= 600.dp
+
+        Scaffold(
+            contentWindowInsets = WindowInsets.safeDrawing,
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            bottomBar = {
+                if (showTopLevelChrome && !useRail) {
+                    NavigationBar {
+                        topTabs.forEach { tab ->
+                            NavigationBarItem(
+                                selected = currentRoute == tab.route,
+                                onClick = {
+                                    fabExpanded = false
+                                    navController.navigate(tab.route) {
+                                        popUpTo("home") { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
+                                label = { Text(stringResource(tab.labelRes)) },
+                                modifier = Modifier.testTag(tab.testTag),
+                            )
+                        }
+                    }
+                }
+            },
+            floatingActionButton = {
+                if (showTopLevelChrome) {
+                    ExpandableSpeedDialFab(
+                        expanded = fabExpanded,
+                        onToggle = { fabExpanded = !fabExpanded },
+                        onManual = {
+                            prefillDraft = null
+                            navController.navigate("add_edit/-1")
+                        },
+                        onVoice = { navController.navigate("voice") },
+                        onCamera = { navController.navigate("receipt") },
+                        onPasteSms = { navController.navigate("paste_sms") },
+                    )
+                }
+            },
+        ) { innerPadding ->
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                if (showTopLevelChrome && useRail) {
+                    NavigationRail {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        topTabs.forEach { tab ->
+                            NavigationRailItem(
+                                selected = currentRoute == tab.route,
+                                onClick = {
+                                    fabExpanded = false
+                                    navController.navigate(tab.route) {
+                                        popUpTo("home") { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
+                                label = { Text(stringResource(tab.labelRes)) },
+                                modifier = Modifier.testTag(tab.testTag),
+                            )
+                        }
+                    }
+                }
+
+                NavHost(
+                    navController = navController,
+                    startDestination = "home",
+                    modifier = Modifier.weight(1f),
+                ) {
+                    composable("home") {
+                        HomeScreen(
+                            summary = summary,
+                            categories = categories,
+                            accounts = accounts,
+                            prefs = prefs,
+                            needsReviewCount = needsReviewCount,
+                            forecast = forecast,
+                            weeklySummary = weeklySummary,
+                            dailyRule = dailyRule,
+                            onOpenTransaction = { id ->
+                                prefillDraft = null
+                                navController.navigate("add_edit/$id")
+                            },
+                            onOpenAllExpenses = { navController.navigate("expenses") },
+                            onOpenReviewInbox = { navController.navigate("review") },
+                            onOpenGold = { navController.navigate("gold") },
+                            onOpenSavingsGoals = { navController.navigate("savings_goals") },
+                            onOpenStats = { navController.navigate("stats") },
+                            onOpenRules = { navController.navigate("rules") },
+                            onOpenPrivacy = { navController.navigate("privacy") },
+                            onOpenNotificationAccess = { navController.navigate("notification_access") },
+                            onOpenSettings = { navController.navigate("settings") },
+                            onOpenWeeklySummary = { navController.navigate("weekly_summary") },
+                            onOpenDailyRule = { navController.navigate("daily_rule") },
+                            burnRate = burnRate,
+                            onOpenBurnRate = { navController.navigate("burn_rate") },
+                            onTogglePrivacyMask = mainViewModel::setPrivacyMaskEnabled,
+                        )
+                    }
+
+                    composable("expenses") {
+                        ExpensesScreen(
+                            transactions = transactions,
+                            categories = categories,
+                            accounts = accounts,
+                            prefs = prefs,
+                            onOpenTransaction = { id ->
+                                prefillDraft = null
+                                navController.navigate("add_edit/$id")
+                            },
+                        )
+                    }
+
+                    composable("budgets") {
+                        BudgetsScreen(
+                            budgets = budgetProgress,
+                            categories = categories,
+                            prefs = prefs,
+                            initialEditBudgetId = pendingEditBudgetId,
+                            onConsumeEditBudgetId = { pendingEditBudgetId = null },
+                            onSaveBudget = mainViewModel::saveBudget,
+                            onDeleteBudget = mainViewModel::deleteBudget,
+                        )
+                    }
+
+                    composable("installments") {
+                        InstallmentsScreen(
+                            installments = installments,
+                            prefs = prefs,
+                            observePayments = mainViewModel::observeInstallmentPayments,
+                            onAddInstallment = { title, monthly, months, day, remind ->
+                                mainViewModel.addInstallment(title, monthly, months, day, remind)
+                            },
+                            onMarkPaid = mainViewModel::markInstallmentPaid,
+                            onDeleteInstallment = mainViewModel::deleteInstallment,
+                            onOpenMonthBreakdown = { navController.navigate("installment_month") },
+                        )
+                    }
+
+                    composable("more") {
+                        MoreScreen(
+                            needsReviewCount = needsReviewCount,
+                            prefs = prefs,
+                            onOpenGold = { navController.navigate("gold") },
+                            onOpenSavingsGoals = { navController.navigate("savings_goals") },
+                            onOpenStats = { navController.navigate("stats") },
+                            onOpenRules = { navController.navigate("rules") },
+                            onOpenStatementImport = { navController.navigate("statement_import") },
+                            onOpenReview = { navController.navigate("review") },
+                            onOpenBackup = { navController.navigate("backup") },
+                            onOpenPrivacy = { navController.navigate("privacy") },
+                            onOpenNotificationAccess = { navController.navigate("notification_access") },
+                            onOpenSettings = { navController.navigate("settings") },
+                            onOpenAbout = { navController.navigate("about") },
+                            onOpenJameya = { navController.navigate("jameya") },
+                            onOpenWeeklySummary = { navController.navigate("weekly_summary") },
+                            topInflatedPreview = topInflatedPreview,
+                            onOpenPriceWatch = { navController.navigate("price_watch") },
+                            onOpenDebts = { navController.navigate("debts") },
+                            onOpenDailyRule = { navController.navigate("daily_rule") },
+                            onOpenChallenges = { navController.navigate("challenges") },
+                            onOpenSilentBill = { navController.navigate("silent_bill") },
+                            onOpenSmallChange = { navController.navigate("small_change") },
+                            onOpenBeforeBuy = { navController.navigate("before_buy") },
+                            onOpenExchangeRates = { navController.navigate("exchange_rates") },
+                        )
+                    }
+
+                    composable(
+                        route = "add_edit/{txId}",
+                        arguments = listOf(navArgument("txId") { type = NavType.LongType }),
+                    ) { backStackEntry ->
+                        val txId = backStackEntry.arguments?.getLong("txId") ?: -1L
+                        var loadedTx by remember(txId) { mutableStateOf<TransactionEntity?>(null) }
+                        LaunchedEffect(txId) {
+                            loadedTx = if (txId > 0L) mainViewModel.getTransactionById(txId) else null
+                        }
+                        val draft = prefillDraft
+                        AddEditTransactionScreen(
+                            existingTx = loadedTx,
+                            initialAmountMajor = draft?.amountMajor.orEmpty(),
+                            initialMerchant = draft?.merchant.orEmpty(),
+                            initialType = draft?.type ?: TransactionType.EXPENSE,
+                            initialCategoryId = draft?.categoryId ?: 1L,
+                            initialTimestamp = draft?.timestamp ?: System.currentTimeMillis(),
+                            initialSource = draft?.source ?: TransactionSource.MANUAL,
+                            initialRawText = draft?.rawText,
+                            initialReceiptPath = draft?.receiptPath,
+                            categories = categories,
+                            accounts = accounts,
+                            prefs = prefs,
+                            onSuggestCategory = mainViewModel::suggestCategory,
+                            onTeachRule = mainViewModel::teachMerchantRule,
+                            onSave = mainViewModel::saveTransaction,
+                            onDelete = mainViewModel::deleteTransaction,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("paste_sms") {
+                        SmsPasteScreen(
+                            initialSmsText = initialSharedSms.orEmpty(),
+                            prefs = prefs,
+                            onOpenNotificationAccess = { navController.navigate("notification_access") },
+                            onParseAndSave = mainViewModel::parseAndSaveSms,
+                            onOpenTransaction = { id ->
+                                prefillDraft = null
+                                navController.navigate("add_edit/$id")
+                            },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("notification_access") {
+                        NotificationAccessScreen(
+                            prefs = prefs,
+                            onAcceptDisclosure = mainViewModel::setNotificationDisclosureAccepted,
+                            onTogglePackage = mainViewModel::toggleNotificationPackage,
+                            onToggleAllDefaults = mainViewModel::enableAllDefaultNotificationPackages,
+                            onAddCustomPackage = mainViewModel::addCustomNotificationPackage,
+                            onRemoveCustomPackage = mainViewModel::removeCustomNotificationPackage,
+                            onOpenPasteFallback = { navController.navigate("paste_sms") },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("review") {
+                        ReviewInboxScreen(
+                            transactions = needsReviewTxs,
+                            categories = categories,
+                            accounts = accounts,
+                            prefs = prefs,
+                            onApprove = { mainViewModel.approveReviewedTransaction(it) },
+                            onEdit = { id ->
+                                prefillDraft = null
+                                navController.navigate("add_edit/$id")
+                            },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("voice") {
+                        VoiceExpenseScreen(
+                            prefs = prefs,
+                            categories = categories,
+                            onParseTranscript = mainViewModel::parseVoiceTranscript,
+                            onProceedToConfirm = { result ->
+                                prefillDraft = PrefillDraft(
+                                    amountMajor = result.amountMinor?.let {
+                                        String.format(java.util.Locale.US, "%.2f", it / 100.0).removeSuffix(".00")
+                                    }.orEmpty(),
+                                    merchant = result.merchantOrDescription,
+                                    type = result.type,
+                                    categoryId = result.suggestedCategoryId,
+                                    timestamp = result.timestampMillis,
+                                    source = TransactionSource.VOICE,
+                                    rawText = result.rawTranscript,
+                                )
+                                navController.navigate("add_edit/-1")
+                            },
+                            onOpenManualEntry = {
+                                prefillDraft = null
+                                navController.navigate("add_edit/-1") {
+                                    popUpTo("voice") { inclusive = true }
+                                }
+                            },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("receipt") {
+                        ReceiptOcrScreen(
+                            prefs = prefs,
+                            categories = categories,
+                            onParseOcrText = mainViewModel::parseReceiptText,
+                            onProceedToConfirm = { result, path ->
+                                prefillDraft = PrefillDraft(
+                                    amountMajor = result.amountMinor?.let {
+                                        String.format(java.util.Locale.US, "%.2f", it / 100.0).removeSuffix(".00")
+                                    }.orEmpty(),
+                                    merchant = result.merchant,
+                                    type = TransactionType.EXPENSE,
+                                    categoryId = result.suggestedCategoryId,
+                                    timestamp = result.dateMillis ?: System.currentTimeMillis(),
+                                    source = TransactionSource.RECEIPT,
+                                    rawText = result.rawText.take(500),
+                                    receiptPath = path,
+                                )
+                                navController.navigate("add_edit/-1")
+                            },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("rules") {
+                        RulesScreen(
+                            rules = rules,
+                            categories = categories,
+                            prefs = prefs,
+                            onSaveRule = mainViewModel::saveRule,
+                            onUpdateRule = mainViewModel::updateRule,
+                            onDeleteRule = mainViewModel::deleteRule,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("statement_import") {
+                        StatementImportScreen(
+                            state = statementImportState,
+                            categories = categories,
+                            accounts = accounts,
+                            prefs = prefs,
+                            onParseText = mainViewModel::parseStatementText,
+                            onParseFile = mainViewModel::parseStatementFile,
+                            onToggleRow = mainViewModel::toggleStatementRowSelection,
+                            onSelectAll = mainViewModel::selectAllStatementRows,
+                            onSelectNewOnly = mainViewModel::selectNewStatementRowsOnly,
+                            onUpdateCategory = mainViewModel::updateStatementRowCategory,
+                            onSaveSelected = mainViewModel::saveSelectedStatementTransactions,
+                            onClear = mainViewModel::clearStatementImport,
+                            onBack = {
+                                mainViewModel.clearStatementImport()
+                                navController.popBackStack()
+                            },
+                        )
+                    }
+
+                    composable("gold") {
+                        GoldScreen(
+                            state = goldState,
+                            isSyncing = goldSyncing,
+                            syncMessage = goldSyncMsg,
+                            onRefresh = goldViewModel::refreshPrices,
+                            onUpdatePremium = goldViewModel::updatePremiumPercent,
+                            onSetManual24 = goldViewModel::setManualGold24,
+                            onAddHolding = goldViewModel::addHolding,
+                            onDeleteHolding = goldViewModel::deleteHolding,
+                            onBack = {
+                                goldViewModel.clearSyncMessage()
+                                navController.popBackStack()
+                            },
+                        )
+                    }
+
+                    composable("savings_goals") {
+                        SavingsGoalsScreen(
+                            goals = savingsGoals,
+                            prefs = prefs,
+                            onAddGoal = mainViewModel::saveSavingsGoal,
+                            onContribute = mainViewModel::contributeToSavingsGoal,
+                            onSetPrimary = mainViewModel::setPrimarySavingsGoal,
+                            onDeleteGoal = mainViewModel::deleteSavingsGoal,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("stats") {
+                        StatsScreen(
+                            transactions = transactions,
+                            categories = categories,
+                            accounts = accounts,
+                            prefs = prefs,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("privacy") {
+                        PrivacyScreen(
+                            prefs = prefs,
+                            onToggleBiometric = mainViewModel::setBiometricLockEnabled,
+                            onToggleFlagSecure = mainViewModel::setFlagSecureEnabled,
+                            onDeleteAllData = mainViewModel::deleteAllData,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("backup") {
+                        BackupCsvScreen(
+                            prefs = prefs,
+                            csvPreview = csvPreview,
+                            backupPreview = backupPreview,
+                            isBackupBusy = isBackupBusy,
+                            backupError = backupError,
+                            onDismissBackupError = mainViewModel::clearBackupError,
+                            onExportCsvAll = { uri -> mainViewModel.exportCsv(uri) },
+                            onExportCsvMonth = { uri, start, end -> mainViewModel.exportCsv(uri, start, end) },
+                            onPreviewCsvImport = mainViewModel::previewCsvImport,
+                            onConfirmCsvImport = mainViewModel::confirmCsvImport,
+                            onDismissCsvPreview = mainViewModel::clearCsvPreview,
+                            onExportBackup = mainViewModel::exportBackup,
+                            onPreviewBackup = mainViewModel::previewBackup,
+                            onConfirmRestoreBackup = mainViewModel::confirmRestoreBackup,
+                            onDismissBackupPreview = mainViewModel::dismissBackupPreview,
+                            onSetAutoBackup = mainViewModel::setAutoBackup,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("settings") {
+                        SettingsScreen(
+                            prefs = prefs,
+                            accounts = accounts,
+                            smsPatterns = smsPatterns,
+                            onSetThemeMode = mainViewModel::setThemeMode,
+                            onSetAppIcon = mainViewModel::setAppIcon,
+                            onToggleArabicDigits = mainViewModel::setUseArabicDigits,
+                            onSetSecondaryCurrency = mainViewModel::setSecondaryCurrency,
+                            onSetFiscalStartDay = mainViewModel::setFiscalMonthStartDay,
+                            onToggleKeepReceipts = mainViewModel::setKeepReceiptImages,
+                            onToggleDailySummary = mainViewModel::setDailySummaryEnabled,
+                            onSetWeekStartDay = mainViewModel::setWeekStartDay,
+                            onToggleWeeklySummaryNotif = mainViewModel::setWeeklySummaryNotifEnabled,
+                            onOpenNotificationAccess = { navController.navigate("notification_access") },
+                            onOpenLanguage = { navController.navigate("language_settings") },
+                            onUpdateSmsSenders = mainViewModel::setSmsSenders,
+                            onAddAccount = mainViewModel::addAccount,
+                            onToggleSmsPattern = mainViewModel::toggleSmsPattern,
+                            onSaveOptionalVoskPath = mainViewModel::setVoskModelPath,
+                            onSaveOptionalTesseractPath = mainViewModel::setTesseractDataPath,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("language_settings") {
+                        LanguageScreen(
+                            onBack = { navController.popBackStack() },
+                            onLanguageApplied = {
+                                mainViewModel.refreshLocale()
+                                goldViewModel.refreshLocale()
+                            },
+                        )
+                    }
+
+                    composable("about") {
+                        AboutScreen(
+                            prefs = prefs,
+                            onOpenPrivacy = { navController.navigate("privacy") },
+                            onOpenNotificationAccess = { navController.navigate("notification_access") },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("jameya") {
+                        JameyaListScreen(
+                            jameyas = jameyas,
+                            allRounds = allJameyaRounds,
+                            prefs = prefs,
+                            isLoading = jameyaLoading,
+                            errorMessage = jameyaError,
+                            onRetrySync = mainViewModel::syncJameyaWithTransactions,
+                            onCreateJameya = mainViewModel::createJameya,
+                            onOpenDetail = { jId -> navController.navigate("jameya_detail/$jId") },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable(
+                        route = "jameya_detail/{jameyaId}",
+                        arguments = listOf(navArgument("jameyaId") { type = NavType.LongType }),
+                    ) { backStackEntry ->
+                        val jId = backStackEntry.arguments?.getLong("jameyaId") ?: -1L
+                        val jameya = jameyas.firstOrNull { it.id == jId }
+                        JameyaDetailScreen(
+                            jameyaId = jId,
+                            jameya = jameya,
+                            membersFlow = mainViewModel.observeJameyaMembers(jId),
+                            roundsFlow = mainViewModel.observeJameyaRounds(jId),
+                            prefs = prefs,
+                            isLoading = jameyaLoading,
+                            errorMessage = jameyaError,
+                            onSync = mainViewModel::syncJameyaWithTransactions,
+                            onClearError = mainViewModel::clearJameyaError,
+                            onPayRound = mainViewModel::payJameyaRound,
+                            onReceivePayout = mainViewModel::receiveJameyaPayout,
+                            onUpdateMembers = mainViewModel::updateJameyaMembers,
+                            onToggleClosed = mainViewModel::toggleJameyaClosed,
+                            onDeleteJameya = mainViewModel::deleteJameya,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("weekly_summary") {
+                        WeeklySummaryScreen(
+                            transactions = transactions,
+                            categories = categories,
+                            prefs = prefs,
+                            isLoading = weeklySummaryLoading,
+                            errorMessage = weeklySummaryError,
+                            onRetry = mainViewModel::retryWeeklySummary,
+                            onAddExpense = {
+                                prefillDraft = null
+                                navController.navigate("add_edit/-1")
+                            },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("price_watch") {
+                        PriceWatchListScreen(
+                            watches = priceWatches,
+                            allPoints = allPricePoints,
+                            categories = categories,
+                            prefs = prefs,
+                            isLoading = priceWatchLoading,
+                            errorMessage = priceWatchError,
+                            onRetry = mainViewModel::clearPriceWatchError,
+                            onCreateWatch = mainViewModel::createPriceWatch,
+                            onOpenDetail = { wId -> navController.navigate("price_watch_detail/$wId") },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable(
+                        route = "price_watch_detail/{watchId}",
+                        arguments = listOf(navArgument("watchId") { type = NavType.LongType }),
+                    ) { backStackEntry ->
+                        val wId = backStackEntry.arguments?.getLong("watchId") ?: -1L
+                        val watch = priceWatches.firstOrNull { it.id == wId }
+                        PriceWatchDetailScreen(
+                            watchId = wId,
+                            watch = watch,
+                            pointsFlow = mainViewModel.observePricePoints(wId),
+                            prefs = prefs,
+                            isLoading = priceWatchLoading,
+                            errorMessage = priceWatchError,
+                            onClearError = mainViewModel::clearPriceWatchError,
+                            onAddManualPoint = mainViewModel::addManualPricePoint,
+                            onDeletePoint = mainViewModel::deletePricePoint,
+                            onDeleteWatch = mainViewModel::deletePriceWatch,
+                            onPreviewBackfill = mainViewModel::previewHistoricalPriceMatches,
+                            onApplyBackfill = mainViewModel::applyHistoricalPriceMatches,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("debts") {
+                        DebtsScreen(
+                            debts = debts,
+                            allPayments = allDebtPayments,
+                            prefs = prefs,
+                            isLoading = debtsLoading,
+                            errorMessage = debtsError,
+                            onRetry = mainViewModel::clearDebtsError,
+                            onCreateDebt = mainViewModel::createDebt,
+                            onRecordPayment = mainViewModel::recordDebtPayment,
+                            onDeletePayment = mainViewModel::deleteDebtPayment,
+                            onToggleSettled = mainViewModel::toggleDebtSettled,
+                            onDeleteDebt = mainViewModel::deleteDebt,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("daily_rule") {
+                        DailyRuleScreen(
+                            result = dailyRule,
+                            prefs = prefs,
+                            isLoading = dailyRuleLoading,
+                            errorMessage = dailyRuleError,
+                            onRetry = mainViewModel::retryDailyRule,
+                            onOpenBudgets = { navController.navigate("budgets") },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("challenges") {
+                        ChallengesScreen(
+                            challenges = challenges,
+                            allDays = allChallengeDays,
+                            achievements = achievements,
+                            categories = categories,
+                            prefs = prefs,
+                            isLoading = challengesLoading,
+                            errorMessage = challengesError,
+                            onRetry = mainViewModel::retryChallenges,
+                            onCreateChallenge = mainViewModel::createChallenge,
+                            onDeleteChallenge = mainViewModel::deleteChallenge,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("silent_bill") {
+                        SilentBillScreen(
+                            subscriptions = subscriptions,
+                            totals = subscriptionTotals,
+                            prefs = prefs,
+                            isLoading = subscriptionsLoading,
+                            errorMessage = subscriptionsError,
+                            onScan = { mainViewModel.scanSubscriptions() },
+                            onConfirm = { mainViewModel.confirmSubscription(it) },
+                            onDismiss = { mainViewModel.dismissSubscription(it) },
+                            onDelete = { mainViewModel.deleteSubscription(it) },
+                            onRetry = { mainViewModel.retrySubscriptions() },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("burn_rate") {
+                        BurnRateDetailScreen(
+                            burnRate = burnRate,
+                            prefs = prefs,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("small_change") {
+                        SmallChangeScreen(
+                            result = smallChange,
+                            prefs = prefs,
+                            onThresholdChange = mainViewModel::setSmallChangeThreshold,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("installment_month") {
+                        InstallmentMonthScreen(
+                            result = installmentMonth,
+                            prefs = prefs,
+                            onMarkPaid = mainViewModel::markInstallmentPaidById,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("before_buy") {
+                        BeforeBuyScreen(
+                            monthlyBudgetLimitMinor = dailyRule.fiscalBudgetLimitMinor ?: 0L,
+                            spentThisMonthMinor = dailyRule.monthSpentMinor,
+                            monthlyIncomeMinor = summary.monthIncomeEgpMinor,
+                            dailyAllowanceMinor = dailyRule.dailyAllowanceMinor,
+                            remainingDaysInMonth = dailyRule.daysRemaining,
+                            trackedGoal = trackedSavingsGoal,
+                            prefs = prefs,
+                            onLogAsExpense = { majorStr, merchantName ->
+                                prefillDraft = PrefillDraft(
+                                    amountMajor = majorStr,
+                                    merchant = merchantName,
+                                    type = TransactionType.EXPENSE,
+                                    source = TransactionSource.MANUAL,
+                                )
+                                navController.navigate("add_edit/-1")
+                            },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("exchange_rates") {
+                        val rates by mainViewModel.exchangeRates.collectAsStateWithLifecycle()
+                        val isSyncing by mainViewModel.isFxSyncing.collectAsStateWithLifecycle()
+                        val fxError by mainViewModel.fxErrorMessage.collectAsStateWithLifecycle()
+                        ExchangeRatesScreen(
+                            rates = rates,
+                            isSyncing = isSyncing,
+                            errorMessage = fxError,
+                            prefs = prefs,
+                            onRefresh = { mainViewModel.refreshExchangeRates() },
+                            onDismissError = { mainViewModel.clearFxError() },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    val activeGoalImpact = goalExpenseImpact
+    if (activeGoalImpact != null) {
+        GoalDelayBottomSheet(
+            impact = activeGoalImpact,
+            prefs = prefs,
+            onOpenGoals = {
+                mainViewModel.dismissGoalImpactSheet()
+                navController.navigate("savings_goals")
+            },
+            onDismiss = { mainViewModel.dismissGoalImpactSheet() },
+        )
+    }
+
+    val prompt = applyRulePrompt
+    if (prompt != null) {
+        AlertDialog(
+            onDismissRequest = { mainViewModel.dismissApplyRulePrompt() },
+            title = { Text(stringResource(R.string.apply_rule_dialog_title)) },
+            text = {
+                Text(stringResource(R.string.apply_rule_dialog_body, prompt.categoryName, prompt.merchant))
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { mainViewModel.confirmApplyRuleToAll(applyToAll = true) },
+                    modifier = Modifier.testTag("confirm_apply_rule_all"),
+                ) { Text(stringResource(R.string.apply_rule_dialog_yes)) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { mainViewModel.confirmApplyRuleToAll(applyToAll = false) },
+                ) { Text(stringResource(R.string.apply_rule_dialog_once)) }
+            },
+        )
+    }
+}

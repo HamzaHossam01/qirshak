@@ -1,0 +1,459 @@
+package com.example.ui.components
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.CallReceived
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Atm
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Checkroom
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LocalGasStation
+import androidx.compose.material.icons.filled.MedicalServices
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.Savings
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Sms
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.VolunteerActivism
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.core.graphics.toColorInt
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.example.R
+import com.example.core.util.CurrencyConverter
+import com.example.core.util.FiscalDateUtils
+import com.example.core.util.NumberFormatter
+import com.example.data.local.entity.AccountEntity
+import com.example.data.local.entity.CategoryEntity
+import com.example.data.local.entity.TransactionEntity
+import com.example.data.local.entity.TransactionSource
+import com.example.data.local.entity.TransactionType
+import com.example.data.preferences.AppIconChoice
+import com.example.data.preferences.UserPreferences
+import com.example.ui.theme.LocalQirshakColors
+import com.example.ui.theme.QirshakGreenDeep
+
+object CategoryIconMapper {
+    fun iconFor(key: String): ImageVector = when (key) {
+        "restaurant" -> Icons.Filled.Restaurant
+        "shopping_cart" -> Icons.Filled.ShoppingCart
+        "directions_car" -> Icons.Filled.DirectionsCar
+        "local_gas_station" -> Icons.Filled.LocalGasStation
+        "receipt_long" -> Icons.AutoMirrored.Filled.ReceiptLong
+        "wifi" -> Icons.Filled.Wifi
+        "home" -> Icons.Filled.Home
+        "medical_services" -> Icons.Filled.MedicalServices
+        "school" -> Icons.Filled.School
+        "movie" -> Icons.Filled.Movie
+        "checkroom" -> Icons.Filled.Checkroom
+        "volunteer_activism" -> Icons.Filled.VolunteerActivism
+        "calendar_month" -> Icons.Filled.CalendarMonth
+        "swap_horiz" -> Icons.Filled.SwapHoriz
+        "atm" -> Icons.Filled.Atm
+        "payments" -> Icons.Filled.Payments
+        "call_received" -> Icons.AutoMirrored.Filled.CallReceived
+        "savings" -> Icons.Filled.Savings
+        else -> Icons.Filled.Category
+    }
+
+    fun colorFor(hex: String, fallback: Color = QirshakGreenDeep): Color =
+        runCatching { Color(hex.toColorInt()) }
+            .getOrDefault(fallback)
+
+    fun sourceLabel(source: TransactionSource): String = when (source) {
+        TransactionSource.MANUAL -> "يدوي"
+        TransactionSource.SMS -> "رسالة"
+        TransactionSource.NOTIFICATION -> "إشعار"
+        TransactionSource.VOICE -> "صوت"
+        TransactionSource.RECEIPT -> "فاتورة"
+    }
+}
+
+@Composable
+fun TransactionItemCard(
+    tx: TransactionEntity,
+    category: CategoryEntity?,
+    account: AccountEntity?,
+    prefs: UserPreferences,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val qirshakColors = LocalQirshakColors.current
+    val catColor = category?.let { CategoryIconMapper.colorFor(it.colorHex, MaterialTheme.colorScheme.primary) }
+        ?: MaterialTheme.colorScheme.primary
+    val isIncome = tx.type == TransactionType.INCOME
+    val amountColor = if (isIncome) qirshakColors.income else qirshakColors.expense
+    val sign = if (isIncome) "+" else "-"
+    val formattedPrimary = if (prefs.isPrivacyMaskEnabled) {
+        "••••"
+    } else {
+        "$sign${NumberFormatter.formatMinorAmount(tx.amount, tx.currency, prefs.useArabicDigits)}"
+    }
+
+    val convertedSecondary = if (prefs.isPrivacyMaskEnabled) {
+        null
+    } else if (prefs.secondaryCurrencyEnabled && tx.currency != prefs.secondaryCurrency) {
+        val egp = CurrencyConverter.toEgpMinor(tx.amount, tx.currency, prefs.ratesMap())
+        val sec = CurrencyConverter.fromEgpMinor(egp, prefs.secondaryCurrency, prefs.ratesMap())
+        NumberFormatter.formatMinorAmount(sec, prefs.secondaryCurrency, prefs.useArabicDigits)
+    } else if (tx.currency != "EGP") {
+        val egp = CurrencyConverter.toEgpMinor(tx.amount, tx.currency, prefs.ratesMap())
+        NumberFormatter.formatMinorAmount(egp, "EGP", prefs.useArabicDigits)
+    } else {
+        null
+    }
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("transaction_item_${tx.id}")
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(catColor.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = CategoryIconMapper.iconFor(category?.icon ?: "category"),
+                    contentDescription = category?.name ?: "تصنيف",
+                    tint = catColor,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = tx.merchant.ifBlank { category?.name ?: "عملية" },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = category?.name ?: "أخرى",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = "•",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = FiscalDateUtils.formatArabicDate(tx.timestamp, prefs.useArabicDigits),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (tx.source != TransactionSource.MANUAL) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                        ) {
+                            Text(
+                                text = CategoryIconMapper.sourceLabel(tx.source),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
+                    }
+                    if (tx.needsReview) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = qirshakColors.warning.copy(alpha = 0.18f),
+                        ) {
+                            Text(
+                                text = "مراجعة",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = qirshakColors.warning,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
+                    }
+                }
+                if (account != null || tx.note.isNotBlank()) {
+                    Text(
+                        text = listOfNotNull(account?.name, tx.note.takeIf { it.isNotBlank() }).joinToString(" • "),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = formattedPrimary,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Black,
+                    color = amountColor,
+                )
+                if (convertedSecondary != null) {
+                    Text(
+                        text = "≈ $convertedSecondary",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ExpandableSpeedDialFab(
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    onManual: () -> Unit,
+    onVoice: () -> Unit,
+    onCamera: () -> Unit,
+    onPasteSms: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val rotation by animateFloatAsState(
+        targetValue = if (expanded) 45f else 0f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "fab_rotation",
+    )
+
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        AnimatedVisibility(
+            visible = expanded,
+            enter = fadeIn() + scaleIn(),
+            exit = fadeOut() + scaleOut(),
+        ) {
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                SpeedDialItem(
+                    label = "لصق رسالة",
+                    icon = Icons.Filled.Sms,
+                    tag = "fab_paste_sms",
+                    onClick = {
+                        onToggle()
+                        onPasteSms()
+                    },
+                )
+                SpeedDialItem(
+                    label = "كاميرا فاتورة",
+                    icon = Icons.Filled.CameraAlt,
+                    tag = "fab_camera",
+                    onClick = {
+                        onToggle()
+                        onCamera()
+                    },
+                )
+                SpeedDialItem(
+                    label = "صوت",
+                    icon = Icons.Filled.Mic,
+                    tag = "fab_voice",
+                    onClick = {
+                        onToggle()
+                        onVoice()
+                    },
+                )
+                SpeedDialItem(
+                    label = "يدوي",
+                    icon = Icons.Filled.Edit,
+                    tag = "fab_manual",
+                    onClick = {
+                        onToggle()
+                        onManual()
+                    },
+                )
+            }
+        }
+
+        FloatingActionButton(
+            onClick = onToggle,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.testTag("main_add_fab"),
+        ) {
+            Icon(
+                imageVector = if (expanded) Icons.Filled.Close else Icons.Filled.Add,
+                contentDescription = "إضافة عملية",
+                modifier = Modifier.rotate(rotation),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SpeedDialItem(
+    label: String,
+    icon: ImageVector,
+    tag: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = 3.dp,
+            modifier = Modifier.clickable(onClick = onClick),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+        }
+        SmallFloatingActionButton(
+            onClick = onClick,
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.testTag(tag),
+        ) {
+            Icon(imageVector = icon, contentDescription = label)
+        }
+    }
+}
+
+@Composable
+fun EmptyStateCard(
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.img_empty_wallet),
+                contentDescription = title,
+                modifier = Modifier
+                    .size(148.dp)
+                    .clip(RoundedCornerShape(16.dp)),
+                contentScale = ContentScale.Crop,
+            )
+            Spacer(modifier = Modifier.height(14.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+fun QirshakLogoImage(
+    appIcon: AppIconChoice,
+    modifier: Modifier = Modifier,
+    size: Dp = 44.dp,
+    cornerRadius: Dp = 12.dp,
+    contentDescription: String? = null,
+) {
+    val isDark = LocalQirshakColors.current.isDark
+    val resId = when (appIcon) {
+        AppIconChoice.WALLET_C2 -> if (isDark) R.drawable.qirshak_c2_dark_logo_ else R.drawable.qirshak_c2_light_logo_
+        AppIconChoice.COINS_C1 -> if (isDark) R.drawable.qirshak_c1_dark_logo_ else R.drawable.qirshak_c1_light_logo_
+    }
+    Image(
+        painter = painterResource(id = resId),
+        contentDescription = contentDescription,
+        modifier = modifier
+            .size(size)
+            .clip(RoundedCornerShape(cornerRadius)),
+        contentScale = ContentScale.Crop,
+    )
+}

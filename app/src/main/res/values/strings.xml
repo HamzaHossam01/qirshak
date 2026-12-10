@@ -1,0 +1,724 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">قرشك</string>
+
+    <!-- Navigation & Screen Titles -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_expenses">المصاريف</string>
+    <string name="nav_budgets">الميزانيات</string>
+    <string name="nav_installments">الأقساط</string>
+    <string name="nav_more">المزيد</string>
+    <string name="screen_gold">أسعار الذهب ومدخراتي</string>
+    <string name="screen_stats">الإحصائيات</string>
+    <string name="screen_settings">الإعدادات</string>
+    <string name="screen_rules">قواعد التصنيف</string>
+    <string name="screen_privacy">الخصوصية والأمان</string>
+    <string name="screen_about">عن قرشك</string>
+    <string name="screen_savings_goals">أهداف التوفير</string>
+    <string name="screen_review">صندوق المراجعة</string>
+    <string name="screen_backup">النسخ الاحتياطي و CSV</string>
+    <string name="screen_add_edit">تسجيل عملية</string>
+    <string name="screen_voice">إضافة بالصوت</string>
+    <string name="screen_receipt">تصوير فاتورة</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="edit">تعديل</string>
+    <string name="delete">حذف</string>
+    <string name="confirm">تأكيد</string>
+    <string name="apply">تطبيق</string>
+    <string name="search_hint">ابحث بالتاجر أو الملاحظة أو المبلغ…</string>
+    <string name="expense">مصروف</string>
+    <string name="income">دخل</string>
+    <string name="amount">المبلغ</string>
+    <string name="category">التصنيف</string>
+    <string name="account">الحساب</string>
+    <string name="merchant">التاجر / الوصف</string>
+    <string name="note">ملاحظة</string>
+    <string name="all">الكل</string>
+    <string name="no_data">مفيش عمليات متسجلة لسه</string>
+    <string name="empty_expenses_tip">ابدأ بتسجيل أول مصروف من زر (+) تحت، سواء يدوي أو بالصوت أو الفاتورة أو لصق رسالة البنك.</string>
+
+    <!-- Home Dashboard -->
+    <string name="month_expenses">مصاريف الشهر</string>
+    <string name="month_income">دخل الشهر</string>
+    <string name="month_balance">الصافي</string>
+    <string name="today_spend">صرف النهاردة</string>
+    <string name="monthly_installments_total">إجمالي الأقساط الشهرية</string>
+    <string name="needs_review_banner">عمليات محتاجة مراجعة</string>
+    <string name="recent_transactions">أحدث العمليات</string>
+
+    <!-- Notifications & Messages -->
+    <string name="notification_listener_label">قارئ إشعارات البنوك لقرشك</string>
+    <string name="screen_notification_access">الوصول لإشعارات البنوك</string>
+    <string name="notif_status_enabled">القراءة التلقائية لإشعارات البنوك مفعّلة</string>
+    <string name="notif_status_disabled">القراءة التلقائية لإشعارات البنوك غير مفعّلة</string>
+    <string name="notif_disclosure_title">إفصاح واضح قبل التفعيل (Notification Access)</string>
+    <string name="notif_disclosure_body">• إيه اللي التطبيق هيقراه؟ إشعارات تطبيقات البنوك والمحافظ المصرية اللي أنت مفعّلها بنفسك في القائمة البيضاء تحت بس (مثل CIB، الأهلي، بنك مصر، QNB، InstaPay، فوري، فودافون كاش).\n• أي تطبيق تاني (واتساب، الرسايل الشخصية، الإيميل، وغيرها): بيتم تجاهله فورًا قبل قراءة أي نص.\n• المعالجة محلية ١٠٠٪: استخراج المبلغ والتاجر بيتم على جهازك فقط بدون إرسال أو مشاركة أي بيانات لأي سيرفر.\n• لا نخزّن رموز OTP أبدًا، ولا نخزّن نص الإشعار الخام لو مش عملية مالية.\n• إزاي تقفلها؟ تقدر توقف «الوصول للإشعارات» في أي وقت من إعدادات الأندرويد أو تعطل أي تطبيق من القائمة البيضاء هنا، والتطبيق بيشتغل بالكامل من غيرها.</string>
+    <string name="notif_disclosure_consent_label">أفهم وأوافق على قراءة إشعارات تطبيقات البنوك والمحافظ المفعّلة فقط محليًا على جهازي</string>
+    <string name="notif_consent_required_hint">علّم على الموافقة فوق علشان يظهرلك زر الانتقال لإعدادات «الوصول للإشعارات».</string>
+    <string name="notif_open_settings_btn">فتح إعدادات الوصول للإشعارات</string>
+    <string name="notif_manage_settings_btn">إدارة إذن الوصول للإشعارات</string>
+
+    <string name="sms_paste_title">إشعارات البنوك واللصق</string>
+    <string name="sms_paste_hint">الصق نص إشعار البنك أو المحفظة أو الرسالة هنا (عربي أو إنجليزي) وهنطلع المبلغ والجهة والتصنيف على جهازك بس…</string>
+    <string name="sms_sender_optional">البنك أو المحفظة (اختياري، مثل CIB أو InstaPay أو EtisalatCash)</string>
+    <string name="sms_parse_btn">تحليل النص وحفظه</string>
+    <string name="sms_privacy_notice">يقرأ تطبيق قرشك إشعارات تطبيقات البنوك والمحافظ المفعّلة في القائمة البيضاء فقط على جهازك، ولا يطلب أي صلاحيات SMS ولا يرفع أي بيانات لأي خادم. ويمكنك دائمًا لصق أو مشاركة النص يدويًا.</string>
+
+    <!-- Voice -->
+    <string name="voice_rationale_title">إذن الميكروفون</string>
+    <string name="voice_rationale_body">التطبيق بيستخدم الميكروفون عشان يحوّل كلامك لنص على جهازك ويسجل المصروف. الصوت مش بيتخزن ومش بيتبعت لأي سيرفر خاص بالتطبيق.</string>
+    <string name="voice_offline_note">التطبيق يعتمد حصريًا على محرك التعرف الصوتي المحلي على جهازك (ar-EG) ولا يرسل الصوت لأي خادم أو سحابة. لو حزمة اللغة الأوفلاين غير مثبتة على جهازك، يمكنك تثبيتها من الإعدادات أو استخدام الإدخال اليدوي.</string>
+    <string name="voice_open_lang_settings">فتح إعدادات اللغة الأوفلاين</string>
+    <string name="voice_tap_to_speak">اضغط واتكلم: «دفعت ٥٠ جنيه قهوة»</string>
+    <string name="voice_listening">بسمعك دلوقتي…</string>
+
+    <!-- Camera / OCR -->
+    <string name="camera_rationale_title">إذن الكاميرا</string>
+    <string name="camera_rationale_body">محتاجين الكاميرا لتصوير الفاتورة وقراءة الإجمالي محليًا على جهازك بدون رفع أي صور.</string>
+    <string name="ocr_latin_notice">تنبيه: محرك القراءة المحلي المدمج (ML Kit) بيقرا الأرقام والإنجليزي بدقة عالية، وقراءته للنص العربي محدودة. يعتمد التحليل على الأرقام وكلمات الإجمالي (Total / الإجمالي) مع إمكانية التعديل قبل الحفظ.</string>
+    <string name="pick_from_gallery">اختيار من المعرض</string>
+    <string name="take_photo">تصوير فاتورة</string>
+
+    <!-- Budgets & Installments -->
+    <string name="add_budget">إضافة ميزانية</string>
+    <string name="daily_remaining_prefix">متبقي في اليوم:</string>
+    <string name="rollover_label">ترحيل الفائض للشهر الجاي</string>
+    <string name="add_installment">إضافة قسط</string>
+    <string name="mark_paid">دفعت</string>
+
+    <!-- Gold -->
+    <string name="gold_global_disclaimer">تنبيه مهم: ده سعر عالمي محسوب من سعر الأوقية وسعر الصرف الرسمي، وسعر السوق المصري عادة أعلى بعلاوة (مصنعية وفروق سوق). تقدر تعدل نسبة العلاوة أو تدخل السعر يدويًا.</string>
+    <string name="gold_last_updated">آخر تحديث:</string>
+    <string name="gold_market_premium">علاوة السوق %</string>
+    <string name="gold_manual_override">تحديد سعر عيار ٢٤ يدويًا</string>
+    <string name="gold_holdings_title">مدخراتي من الذهب</string>
+    <string name="add_gold_holding">إضافة سبيكة / مشغولات</string>
+    <string name="gold_pound">جنيه ذهب (٨ جم ٢١)</string>
+
+    <!-- Privacy -->
+    <string name="privacy_summary_title">بياناتك ملكك وعلى جهازك بس</string>
+    <string name="privacy_delete_all">احذف كل بياناتي</string>
+    <string name="privacy_delete_confirm">متأكد إنك عايز تمسح كل العمليات والميزانيات والأقساط والقواعد ومدخرات الذهب؟ الإجراء ده نهائي ومش هيتعكس.</string>
+
+    <!-- Widgets (8 resizable M3 widgets) -->
+    <string name="widget_month_spend_desc">قرشك: مصاريف الشهر وشريط الميزانية</string>
+    <string name="widget_today_budget_desc">قرشك: المتبقي من ميزانية اليوم</string>
+    <string name="widget_recent_tx_desc">قرشك: آخر ٣ معاملات</string>
+    <string name="widget_next_installment_desc">قرشك: القسط الجاي وموعده</string>
+    <string name="widget_gold_price_desc">قرشك: سعر الذهب عيار ٢١ و ٢٤</string>
+    <string name="widget_quick_add_desc">قرشك: زر سريع لتسجيل مصروف</string>
+    <string name="widget_weekly_summary_desc">قرشك: ملخص الأسبوع الحالي</string>
+    <string name="widget_savings_goals_desc">قرشك: متابعة أهداف التوفير</string>
+    <string name="widget_daily_rule_desc">قرشك: قاعدة اليوم وصافي المسموح</string>
+
+    <!-- Widget Previews -->
+    <string name="widget_preview_gold_title">سعر الذهب عيار ٢١</string>
+    <string name="widget_preview_gold_price">٣٬٧٥٠ ج.م</string>
+    <string name="widget_preview_gold_sub">٢٤: ٤٬٢٨٦ ج.م • الجنيه: ٣٠٬٠٠٠ ج.م</string>
+    <string name="widget_preview_month_title">مصاريف ديسمبر • ٦٨٪</string>
+    <string name="widget_preview_month_amount">٣٬٤٠٠ ج.م</string>
+    <string name="widget_preview_month_limit">من حد ٥٬٠٠٠ ج.م</string>
+    <string name="widget_preview_inst_title">القسط الجاي • بكرة</string>
+    <string name="widget_preview_inst_name">موبايل • ١٬٥٠٠ ج.م</string>
+    <string name="widget_preview_inst_progress">٧ من ١٢ مدفوعة</string>
+    <string name="widget_preview_quick_title">قرشك • صرف النهاردة</string>
+    <string name="widget_preview_quick_amount">٢٥٠ ج.م</string>
+    <string name="widget_preview_quick_manual">+ يدوي</string>
+    <string name="widget_preview_quick_voice">صوت</string>
+    <string name="widget_preview_quick_receipt">فاتورة</string>
+    <string name="widget_preview_recent_title">آخر المعاملات</string>
+    <string name="widget_preview_recent_row1">كارفور مصر • -٢٤٧٫٥٠ ج.م</string>
+    <string name="widget_preview_recent_row2">طلبات • -١١٥ ج.م</string>
+    <string name="widget_preview_recent_row3">أوبر • -٦٥ ج.م</string>
+    <string name="widget_preview_goals_title">أهداف التوفير</string>
+    <string name="widget_preview_goals_row1">صندوق الطوارئ • ٦٥٪</string>
+    <string name="widget_preview_goals_row2">سفر • ٤٠٪</string>
+    <string name="widget_preview_today_title">متبقي ميزانية اليوم</string>
+    <string name="widget_preview_today_amount">١٦٥ ج.م</string>
+    <string name="widget_preview_today_sub">صرفت ١٢٠ ج.م من حد اليوم ٢٨٥ ج.م</string>
+    <string name="widget_preview_weekly_title">مصاريف آخر ٧ أيام • يومي ≈ ٢٠٠ ج.م</string>
+    <string name="widget_preview_weekly_amount">١٬٤٠٠ ج.م</string>
+    <string name="widget_preview_weekly_days">س • ح • ن • ث • ر • خ • ج</string>
+    <string name="widget_preview_daily_rule_title">قاعدة اليوم • باقي ١٤ يوم</string>
+    <string name="widget_preview_daily_rule_amount">١٥٠ ج.م</string>
+    <string name="widget_preview_daily_rule_sub">المسموح ٢٢٠ ج.م • صرفت ٧٠ ج.م</string>
+
+    <!-- Band 6: No-Spend Challenge & Achievements -->
+    <string name="screen_challenges">تحدي بلا صرف</string>
+    <string name="more_challenges_title">تحدي بلا صرف</string>
+    <string name="more_challenges_subtitle">اختبر نفسك يوم أو أسبوع واجمع شارات الإنجاز</string>
+    <string name="challenges_loading_text">جاري تحميل التحديات والشارات…</string>
+    <string name="challenges_retry_btn">إعادة المحاولة</string>
+    <string name="challenges_empty_title">مفيش تحديات لسه</string>
+    <string name="challenges_empty_subtitle">ابدأ أول تحدي بلا صرف ليوم أو أسبوع، وتابع سلسلتك اليومية واجمع الشارات محليًا على جهازك.</string>
+    <string name="challenges_start_first_btn">ابدأ تحدي جديد</string>
+    <string name="challenges_new_btn">تحدي جديد</string>
+    <string name="challenges_active_section">التحدي النشط</string>
+    <string name="challenges_no_active_hint">مفيش تحدي شغال دلوقتي — ابدأ تحدي جديد وكمل سلسلتك</string>
+    <string name="challenges_current_streak">السلسلة الحالية</string>
+    <string name="challenges_best_streak">أعلى سلسلة</string>
+    <string name="challenges_clean_days_total">الأيام النضيفة</string>
+    <string name="challenges_day_unit">يوم</string>
+    <string name="challenges_days_unit">أيام</string>
+    <string name="challenges_grid_mode_week">عرض ٧ أيام</string>
+    <string name="challenges_grid_mode_month">عرض ٣٠ يوم</string>
+    <string name="challenges_status_active">جاري</string>
+    <string name="challenges_status_done">مكتمل</string>
+    <string name="challenges_status_failed">اتكسر</string>
+    <string name="challenges_day_clean">نضيف</string>
+    <string name="challenges_day_spent">اتصرف</string>
+    <string name="challenges_day_pending">النهاردة</string>
+    <string name="challenges_type_day">يوم واحد</string>
+    <string name="challenges_type_week">أسبوع (٧ أيام)</string>
+    <string name="challenges_mode_all">كل المصاريف</string>
+    <string name="challenges_mode_categories">تصنيفات محددة</string>
+    <string name="challenges_blocked_categories_prefix">التصنيفات الممنوعة:</string>
+    <string name="challenges_spent_on_break">مصروف يوم الكسر:</string>
+    <string name="challenges_history_section">التحديات السابقة</string>
+    <string name="challenges_achievements_section">شارات الإنجاز</string>
+    <string name="challenges_unlocked_label">مفتوحة</string>
+    <string name="challenges_locked_label">مقفولة</string>
+    <string name="challenges_delete_btn">حذف التحدي</string>
+    <string name="challenges_delete_confirm">متأكد إنك عايز تحذف التحدي ده وسجل أيامه؟</string>
+    <string name="challenges_dialog_title">بدء تحدي بلا صرف</string>
+    <string name="challenges_dialog_name_label">اسم التحدي</string>
+    <string name="challenges_dialog_name_hint">مثال: أسبوع بدون مطاعم وقهوة</string>
+    <string name="challenges_dialog_duration_label">مدة التحدي</string>
+    <string name="challenges_dialog_scope_label">نطاق المنع</string>
+    <string name="challenges_dialog_pick_categories">اختر التصنيفات اللي مش هتصرف فيها</string>
+    <string name="challenges_dialog_need_category">اختر تصنيف واحد على الأقل للتحدي</string>
+    <string name="challenges_dialog_start_btn">ابدأ التحدي</string>
+    <string name="challenges_back_desc">رجوع</string>
+    <string name="achievement_first_challenge_title">أول خطوة</string>
+    <string name="achievement_first_challenge_desc">بدأت أول تحدي بلا صرف</string>
+    <string name="achievement_streak_3_title">سلسلة ٣ أيام</string>
+    <string name="achievement_streak_3_desc">عديت ٣ أيام متتالية من غير مصروف</string>
+    <string name="achievement_streak_7_title">أسبوع حديدي</string>
+    <string name="achievement_streak_7_desc">أكملت ٧ أيام متتالية بلا صرف</string>
+    <string name="achievement_streak_14_title">أسبوعين التزام</string>
+    <string name="achievement_streak_14_desc">وصلت لسلسلة ١٤ يوم متتالي</string>
+    <string name="achievement_streak_30_title">بطل الشهر</string>
+    <string name="achievement_streak_30_desc">حققت سلسلة ٣٠ يوم نضيف</string>
+    <string name="achievement_clean_10_title">١٠ أيام نضيفة</string>
+    <string name="achievement_clean_10_desc">جمعت ١٠ أيام بدون صرف إجمالًا</string>
+    <string name="achievement_clean_50_title">٥٠ يوم نضيف</string>
+    <string name="achievement_clean_50_desc">جمعت ٥٠ يوم بدون صرف إجمالًا</string>
+    <string name="notif_challenge_channel_sub">تحدي بلا صرف</string>
+    <string name="notif_challenge_streak_title">تحدي بلا صرف مستمر</string>
+    <string name="notif_challenge_streak_body">سلسلتك بقت %1$s أيام 🔥</string>
+    <string name="notif_challenge_streak_body_masked">أنت مستمر في سلسلتك النضيفة 🔥</string>
+    <string name="notif_challenge_broken_title">تحدي بلا صرف</string>
+    <string name="notif_challenge_broken_body">التحدي اتكسر النهاردة، تبدأ واحد جديد؟</string>
+    <string name="notif_challenge_public_summary">تحديث حول تحدي بلا صرف</string>
+
+    <!-- Band 1: Silent Bill -->
+    <string name="screen_silent_bill">الفاتورة الصامتة</string>
+    <string name="more_silent_bill_title">الفاتورة الصامتة</string>
+    <string name="more_silent_bill_subtitle">كشف الاشتراكات المتكررة والتنبيه قبل الخصم</string>
+    <string name="silent_bill_suggested_title">اشتراكات متوقعة</string>
+    <string name="silent_bill_confirmed_title">اشتراكاتك</string>
+    <string name="silent_bill_monthly_total">اشتراكاتك الشهرية</string>
+    <string name="silent_bill_annual_total">السنوية</string>
+    <string name="silent_bill_confirm_btn">أكّد</string>
+    <string name="silent_bill_dismiss_btn">تجاهل</string>
+    <string name="silent_bill_stop_btn">وقف التتبع</string>
+    <string name="silent_bill_possibly_cancelled">ممكن تكون اتلغيت</string>
+    <string name="silent_bill_empty_title">مفيش اشتراكات مكتشفة لسه</string>
+    <string name="silent_bill_empty_desc">التطبيق بيفحص حركات المصروفات المتكررة ويكتشف الاشتراكات تلقائيًا على جهازك.</string>
+    <string name="silent_bill_scan_btn">فحص المصروفات الآن</string>
+    <string name="silent_bill_next_charge">الخصم الجاي:</string>
+    <string name="silent_bill_confidence">نسبة التأكد:</string>
+    <string name="silent_bill_loading">جاري فحص الاشتراكات…</string>
+    <string name="silent_bill_retry">إعادة المحاولة</string>
+    <string name="notif_sub_reminder_body">بكرة هيخصم منك %1$s لـ%2$s. لسه محتاجه؟</string>
+    <string name="notif_sub_ack">تمام</string>
+    <string name="notif_sub_stop">وقف التتبع</string>
+    <string name="notif_sub_public_summary">تذكير باشتراك قادم</string>
+    <!-- Band 2: Burn Rate -->
+    <string name="screen_burn_rate">هيخلص يوم كام؟</string>
+    <string name="burn_rate_card_title">هيخلص يوم كام؟</string>
+    <string name="burn_rate_daily_rate">معدل الصرف اليومي</string>
+    <string name="burn_rate_remaining_budget">المتبقي من الميزانية</string>
+    <string name="burn_rate_expected_date">تاريخ النفاد المتوقع</string>
+    <string name="burn_rate_diff_days">الفارق عن نهاية الشهر</string>
+    <string name="burn_rate_surplus">الفائض المتوقع</string>
+    <string name="burn_rate_pace_chart">منحنى الصرف التراكمي مقابل وتيرة الميزانية</string>
+
+    <!-- Band 3: Small Change Leaks -->
+    <string name="screen_small_change">تسريب الفكة</string>
+    <string name="more_small_change_title">تسريب الفكة</string>
+    <string name="more_small_change_subtitle">حساب المصروفات الصغيرة المتكررة وأثرها</string>
+    <string name="small_change_threshold_title">حد الفكة:</string>
+    <string name="small_change_total_spent">إجمالي الفكة</string>
+    <string name="small_change_percentage">النسبة من الصرف</string>
+    <string name="small_change_avg_amount">متوسط المعاملة</string>
+    <string name="small_change_daily_freq">التكرار اليومي</string>
+    <string name="small_change_top_merchants">أعلى أماكن الفكة</string>
+    <string name="small_change_tx_list">سجل معاملات الفكة</string>
+    <string name="small_change_empty_title">مفيش تسريب فكة للشهر ده</string>
+    <string name="small_change_empty_desc">كل مصروفاتك أعلى من الحد المحدد، أو لسه مفيش حركات مسجلة.</string>
+
+    <!-- Band 4: Monthly Installments Breakdown -->
+    <string name="screen_installment_month">قسط الشهر</string>
+    <string name="installment_month_total_due">مطلوب هذا الشهر</string>
+    <string name="installment_month_remaining">متبقي هذا الشهر</string>
+    <string name="installment_month_lifetime_balance">إجمالي المتبقي للأقساط</string>
+    <string name="installment_month_overdue_past">متأخرات سابقة:</string>
+    <string name="installment_month_empty_title">مفيش أقساط مستحقة للشهر ده</string>
+    <string name="installment_month_empty_desc">كل أقساطك مدفوعة أو مفيش أقساط نشطة مسجلة حاليًا.</string>
+    <string name="installment_month_action_pay">سداد</string>
+    <string name="installment_month_open_btn">تفصيل قسط الشهر</string>
+
+    <!-- Band 5: Before You Buy -->
+    <string name="screen_before_buy">قبل ما تشتري</string>
+    <string name="more_before_buy_title">قبل ما تشتري</string>
+    <string name="more_before_buy_subtitle">اعرف أثر أي مبلغ على ميزانيتك ويومك قبل الدفع</string>
+    <string name="before_buy_input_header">هتشتري إيه وبكام؟</string>
+    <string name="before_buy_price_label">سعر الحاجة (ج.م)</string>
+    <string name="before_buy_item_label">اسم الحاجة (اختياري، مثل: سماعة)</string>
+    <string name="before_buy_income_optional_label">دخلك الشهري لحساب ساعات الشغل (اختياري)</string>
+    <string name="before_buy_empty_title">اختبر القرار قبل الدفع</string>
+    <string name="before_buy_empty_desc">اكتب السعر فوق أو اختر مبلغ سريع عشان تشوف نسبته من ميزانيتك وكم يوم من مصروفك.</string>
+    <string name="before_buy_breakdown_title">تأثير الشراء على وضعك</string>
+    <string name="before_buy_budget_impact">المتبقي في الميزانية:</string>
+    <string name="before_buy_percent_remaining">نسبته من المتبقي:</string>
+    <string name="before_buy_daily_eq">يساوي من حدك اليومي:</string>
+    <string name="before_buy_work_time">يساوي وقت شغل:</string>
+    <string name="before_buy_log_expense_btn">سجّلها كمصروف</string>
+
+    <!-- Band 6: Savings Goal Progress & Delay Sheet -->
+    <string name="goal_primary_badge">الهدف الأساسي</string>
+    <string name="goal_set_primary_desc">تعيين كهدف أساسي</string>
+    <string name="goal_monthly_saving_label">الادخار الشهري المتوقع (اختياري، ج.م)</string>
+    <string name="goal_mark_primary_label">تعيين كهدف أساسي لمتابعة أثر المصاريف</string>
+    <string name="goal_delay_sheet_title">أثر المصروف على هدفك</string>
+    <string name="goal_delay_sheet_open_goals">افتح الأهداف</string>
+    <string name="goal_delay_sheet_dismiss">تمام</string>
+
+    <!-- Widget Labels (AndroidManifest) -->
+    <string name="widget_label_month_spend">قرشك: مصاريف الشهر</string>
+    <string name="widget_label_today_budget">قرشك: ميزانية اليوم</string>
+    <string name="widget_label_recent_tx">قرشك: آخر المعاملات</string>
+    <string name="widget_label_next_installment">قرشك: القسط الجاي</string>
+    <string name="widget_label_gold_price">قرشك: سعر الذهب</string>
+    <string name="widget_label_quick_add">قرشك: تسجيل سريع</string>
+    <string name="widget_label_weekly_summary">قرشك: ملخص الأسبوع</string>
+    <string name="widget_label_savings_goals">قرشك: أهداف التوفير</string>
+    <string name="widget_label_daily_rule">قرشك: قاعدة اليوم</string>
+
+    <!-- Language Screen & Settings -->
+    <string name="screen_language">لغة التطبيق</string>
+    <string name="settings_language_title">لغة التطبيق</string>
+    <string name="settings_language_subtitle">العربية / English / لغة الجهاز</string>
+    <string name="language_system">تلقائي (لغة الجهاز)</string>
+    <string name="language_system_desc">يتبع لغة جهازك لو كانت عربية أو إنجليزية</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_arabic_desc">واجهة عربية كاملة باتجاه من اليمين لليسار</string>
+    <string name="language_english">English</string>
+    <string name="language_english_desc">Full English interface (LTR)</string>
+    <string name="language_unsupported_note">لو لغة جهازك الأساسية لغة تالتة غير مدعومة، التطبيق بيختار العربية تلقائيًا.</string>
+
+    <!-- Default Categories 1..19 -->
+    <string name="cat_1">أكل ومطاعم</string>
+    <string name="cat_2">بقالة وسوبرماركت</string>
+    <string name="cat_3">مواصلات</string>
+    <string name="cat_4">بنزين</string>
+    <string name="cat_5">فواتير</string>
+    <string name="cat_6">موبايل وإنترنت</string>
+    <string name="cat_7">إيجار</string>
+    <string name="cat_8">صحة وصيدلية</string>
+    <string name="cat_9">تعليم</string>
+    <string name="cat_10">ترفيه واشتراكات</string>
+    <string name="cat_11">ملابس</string>
+    <string name="cat_12">هدايا وصدقات</string>
+    <string name="cat_13">أقساط</string>
+    <string name="cat_14">تحويلات</string>
+    <string name="cat_15">سحب نقدي</string>
+    <string name="cat_16">أخرى</string>
+    <string name="cat_17">مرتب</string>
+    <string name="cat_18">تحويل وارد</string>
+    <string name="cat_19">دخل إضافي</string>
+
+    <!-- Default Accounts 1..3 -->
+    <string name="account_default_cash">نقدي</string>
+    <string name="account_default_bank">بنك</string>
+    <string name="account_default_wallet">محفظة إلكترونية</string>
+
+    <!-- Themes, Icons, Sources, Enum Labels -->
+    <string name="theme_system">حسب النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">غامق</string>
+    <string name="theme_pure_white">أبيض ناصع</string>
+    <string name="app_icon_wallet_title">المحفظة</string>
+    <string name="app_icon_wallet_subtitle">الأيقونة الافتراضية</string>
+    <string name="app_icon_coins_title">العملة</string>
+    <string name="app_icon_coins_subtitle">أيقونة العملات المتدرجة</string>
+    <string name="source_manual">يدوي</string>
+    <string name="source_sms">رسالة</string>
+    <string name="source_notification">إشعار</string>
+    <string name="source_voice">صوت</string>
+    <string name="source_receipt">فاتورة</string>
+    <string name="notif_cat_bank">بنك</string>
+    <string name="notif_cat_transfers">تحويلات</string>
+    <string name="notif_cat_payments">مدفوعات</string>
+    <string name="notif_cat_wallet">محفظة</string>
+    <string name="notif_cat_installments">تقسيط</string>
+    <string name="debt_dir_they_owe_me">ليّا</string>
+    <string name="debt_dir_i_owe_them">علَيّ</string>
+    <string name="debt_status_open">مفتوح</string>
+    <string name="debt_status_settled">خالص</string>
+    <string name="inst_status_paid">مدفوع</string>
+    <string name="inst_status_upcoming">قادم</string>
+    <string name="inst_status_overdue">متأخر</string>
+    <string name="sub_cadence_weekly">أسبوعي</string>
+    <string name="sub_cadence_monthly">شهري</string>
+    <string name="sub_cadence_quarterly">ربع سنوي</string>
+    <string name="sub_cadence_yearly">سنوي</string>
+    <string name="sub_status_suggested">مقترح</string>
+    <string name="sub_status_confirmed">مؤكد</string>
+    <string name="sub_status_dismissed">متجاهل</string>
+    <string name="burn_rate_verdict_safe">آمن</string>
+    <string name="burn_rate_verdict_tight">حرج</string>
+    <string name="burn_rate_verdict_deficit">عجز</string>
+    <string name="burn_rate_verdict_insufficient">بيانات غير كافية</string>
+    <string name="before_buy_verdict_empty">أدخل السعر</string>
+    <string name="before_buy_verdict_safe">شراء آمن على ميزانيتك</string>
+    <string name="before_buy_verdict_think_twice">فكّر مرتين</string>
+    <string name="before_buy_verdict_dangerous">ضغط عالي على الميزانية</string>
+    <string name="before_buy_verdict_no_data">بدون ميزانية أو دخل</string>
+
+    <!-- Common Shared UI -->
+    <string name="back_desc">رجوع</string>
+    <string name="privacy_masked_dots">••••</string>
+    <string name="unknown">غير معروف</string>
+    <string name="total_budget_label">الميزانية الإجمالية</string>
+
+    <!-- MainActivity & Biometric Lock & Rule Prompt -->
+    <string name="biometric_prompt_title">فتح قرشك</string>
+    <string name="biometric_prompt_subtitle">أكد هويتك بالبصمة أو رمز الجهاز</string>
+    <string name="lock_screen_title">قرشك مقفل</string>
+    <string name="lock_screen_subtitle">تطبيقك المالي مشفر ومحمي على جهازك</string>
+    <string name="lock_screen_unlock_btn">فتح التطبيق</string>
+    <string name="apply_rule_dialog_title">تطبيق على كل العمليات؟</string>
+    <string name="apply_rule_dialog_body">تطبق تصنيف «%1$s» على كل عمليات «%2$s» الجاية والقديمة؟</string>
+    <string name="apply_rule_dialog_yes">أيوه، طبّق على الكل</string>
+    <string name="apply_rule_dialog_once">المرة دي بس</string>
+
+    <!-- Notifications Channels & Messages -->
+    <string name="notif_channel_expense_name">تسجيل المصروفات</string>
+    <string name="notif_channel_expense_desc">إشعارات العمليات المسجلة تلقائيًا من إشعارات البنوك والمحافظ</string>
+    <string name="notif_channel_budget_name">تنبيهات الميزانية</string>
+    <string name="notif_channel_budget_desc">تنبيه عند وصول الميزانية إلى ٨٠٪ أو ١٠٠٪</string>
+    <string name="notif_channel_installment_name">الأقساط المستحقة</string>
+    <string name="notif_channel_installment_desc">تذكير بمواعيد استحقاق الأقساط قبل الموعد وفي يوم الاستحقاق</string>
+    <string name="notif_channel_daily_name">الملخص اليومي</string>
+    <string name="notif_channel_daily_desc">ملخص مصاريف اليوم «صرفت النهاردة كام»</string>
+    <string name="notif_expense_auto_logged">اتسجل تلقائيًا على جهازك</string>
+    <string name="notif_expense_public_summary">اتسجلت معاملة جديدة في %1$s</string>
+    <string name="notif_budget_exceeded_title">تجاوزت ميزانية %1$s (%2$s)</string>
+    <string name="notif_budget_warning_title">تنبيه: وصلت %1$s من ميزانية %2$s</string>
+    <string name="notif_budget_body">المصروف %1$s من حد %2$s</string>
+    <string name="notif_budget_public_summary">تنبيه حول الميزانية الشهرية</string>
+    <string name="notif_budget_sub">الميزانية</string>
+    <string name="notif_budget_action_view">عرض</string>
+    <string name="notif_budget_action_edit">تعديل الميزانية</string>
+    <string name="notif_budget_banner">ميزانية %1$s %2$s من %3$s، %4$s</string>
+    <string name="notif_inst_due_today">مستحق النهاردة</string>
+    <string name="notif_inst_due_tomorrow">مستحق بكرة</string>
+    <string name="notif_inst_due_in_days">بعد %1$s أيام</string>
+    <string name="notif_inst_progress">%1$s من %2$s مدفوعة</string>
+    <string name="notif_inst_public_summary">تذكير بقسط مستحق</string>
+    <string name="notif_inst_sub">الأقساط</string>
+    <string name="notif_inst_title">قسط %1$s • %2$s</string>
+    <string name="notif_inst_action_paid">تم الدفع</string>
+    <string name="notif_inst_action_snooze">ذكرني بكرة</string>
+    <string name="notif_jameya_due_today">النهاردة ميعاد قسط جمعية %1$s (%2$s)</string>
+    <string name="notif_jameya_due_in_days">باقي %1$s يوم على قسط جمعية %2$s (%3$s)</string>
+    <string name="notif_jameya_public_summary">تذكير بموعد قسط جمعية</string>
+    <string name="notif_jameya_sub">الجمعيات</string>
+    <string name="notif_jameya_title">تذكير جمعية %1$s</string>
+    <string name="notif_daily_empty">مسجلتش أي مصاريف النهاردة. ممتاز!</string>
+    <string name="notif_daily_spent">صرفت النهاردة إجمالي %1$s</string>
+    <string name="notif_daily_public_summary">ملخص مصاريف اليوم متاح</string>
+    <string name="notif_daily_sub">ملخص اليوم</string>
+    <string name="notif_daily_title">صرفت النهاردة كام؟</string>
+    <string name="notif_weekly_empty">الأسبوع اللي فات ما صرفتش ولا مليم. ممتاز!</string>
+    <string name="notif_weekly_spent">إجمالي صرفك الأسبوعي: %1$s • %2$s</string>
+    <string name="notif_weekly_public_summary">ملخص مصاريفك الأسبوعي جاهز</string>
+    <string name="notif_weekly_sub">فلوسي راحت فين؟</string>
+    <string name="notif_weekly_title">ملخص الأسبوع جاهز</string>
+
+    <!-- Widgets Runtime Strings -->
+    <string name="widget_gold_title">سعر الذهب عيار ٢١</string>
+    <string name="widget_gold_tap_refresh">اضغط لتحديث سعر الذهب</string>
+    <string name="widget_gold_24_and_pound">٢٤: %1$s • الجنيه: %2$s</string>
+    <string name="widget_gold_18">عيار ١٨: %1$s</string>
+    <string name="widget_quick_title">تسجيل سريع</string>
+    <string name="widget_quick_add_expense">+ مصروف</string>
+    <string name="widget_quick_voice">صوت</string>
+    <string name="widget_quick_today_title">قرشك • صرف النهاردة</string>
+    <string name="widget_quick_manual">+ يدوي</string>
+    <string name="widget_quick_receipt">فاتورة</string>
+    <string name="widget_quick_paste_sms">لصق رسالة بنكية</string>
+    <string name="widget_weekly_title">مصاريف آخر ٧ أيام</string>
+    <string name="widget_weekly_daily_avg">يومي ≈ %1$s</string>
+    <string name="widget_goals_title">أهداف التوفير</string>
+    <string name="widget_goals_empty">أضف أول هدف توفير من قرشك</string>
+    <string name="widget_month_title">مصاريف %1$s</string>
+    <string name="widget_month_limit">من حد %1$s</string>
+    <string name="widget_month_set_budget">اضغط لتحديد ميزانية شهرية</string>
+    <string name="widget_month_today_spend">صرف النهاردة: %1$s</string>
+    <string name="widget_today_remaining_title">متبقي ميزانية اليوم</string>
+    <string name="widget_today_spend_title">صرف النهاردة</string>
+    <string name="widget_today_daily_badge">يومي</string>
+    <string name="widget_today_spent_of_limit">صرفت %1$s من حد اليوم %2$s</string>
+    <string name="widget_today_add_budget_hint">أضف ميزانية شهرية لحساب حصتك اليومية</string>
+    <string name="widget_recent_title">آخر المعاملات</string>
+    <string name="widget_recent_empty">مفيش معاملات متسجلة لسه</string>
+    <string name="widget_inst_title">القسط الجاي</string>
+    <string name="widget_inst_today">النهاردة</string>
+    <string name="widget_inst_tomorrow">بكرة</string>
+    <string name="widget_inst_in_days">بعد %1$s ي</string>
+    <string name="widget_inst_empty">مفيش أقساط مستحقة</string>
+    <string name="widget_inst_progress">%1$s من %2$s مدفوعة • %3$s</string>
+    <string name="widget_daily_rule_title">قاعدة اليوم</string>
+    <string name="widget_daily_rule_days_left">باقي %1$s ي</string>
+    <string name="widget_daily_rule_set_budget">حدد الميزانية</string>
+    <string name="widget_daily_rule_overspent">اتجاوزت حد اليوم</string>
+    <string name="widget_daily_rule_set_budget_hint">اضغط لتحديد ميزانية الشهر وحساب حصتك اليومية</string>
+    <string name="widget_daily_rule_privacy_active">وضع الخصوصية مفعل</string>
+    <string name="widget_daily_rule_allowed_spent">المسموح %1$s • صرفت %2$s</string>
+
+    <!-- ViewModel & Repository Messages -->
+    <string name="vm_notif_pkg_added">تمت إضافة الحزمة للقائمة البيضاء</string>
+    <string name="vm_notif_pkg_removed">تمت إزالة الحزمة من القائمة البيضاء</string>
+    <string name="vm_rule_auto_saved">اتحفظت قاعدة تلقائية لـ «%1$s»</string>
+    <string name="vm_rule_learned">اتعلم التطبيق تصنيف «%1$s» تلقائيًا</string>
+    <string name="vm_tx_deleted">اتمسحت العملية</string>
+    <string name="vm_sms_saved">اتسجلت العملية في تصنيف %1$s</string>
+    <string name="vm_sms_duplicate">الرسالة دي متسجلة قبل كده</string>
+    <string name="vm_sms_ignored_otp">تم تجاهل الرسالة لأنها رمز تحقق (OTP)</string>
+    <string name="vm_sms_ignored_promo">الرسالة عرض أو تنبيه بدون عملية مالية</string>
+    <string name="vm_sms_ignored_no_amount">مقدرناش نستخرج مبلغ من الرسالة</string>
+    <string name="vm_budget_saved">اتحفظت الميزانية</string>
+    <string name="vm_installment_added">اتضاف القسط وجدول الدفعات</string>
+    <string name="vm_installment_paid">اتسجلت دفعة القسط في المصاريف</string>
+    <string name="vm_goal_saved">اتحفظ هدف التوفير</string>
+    <string name="vm_goal_primary_set">تم تعيين الهدف الأساسي</string>
+    <string name="vm_goal_contribution_added">اتضاف الإيداع لهدف التوفير</string>
+    <string name="vm_jameya_sync_error">تعذر مزامنة الجمعيات</string>
+    <string name="vm_jameya_saved">تم حفظ الجمعية وتوليد جدول الأدوار</string>
+    <string name="vm_jameya_save_error">تعذر حفظ الجمعية</string>
+    <string name="vm_jameya_members_updated">تم تحديث الأعضاء وإعادة توليد الأدوار</string>
+    <string name="vm_jameya_members_error">تعذر تعديل الأعضاء</string>
+    <string name="vm_jameya_paid">تم تسجيل دفع القسط في المصاريف</string>
+    <string name="vm_jameya_pay_error">تعذر تسجيل الدفع</string>
+    <string name="vm_jameya_received">تم تسجيل استلام دور الجمعية في الدخل</string>
+    <string name="vm_jameya_receive_error">تعذر تسجيل الاستلام</string>
+    <string name="vm_jameya_closed">تم إغلاق الجمعية</string>
+    <string name="vm_jameya_reopened">تمت إعادة فتح الجمعية</string>
+    <string name="vm_jameya_deleted">تم حذف الجمعية</string>
+    <string name="vm_watch_added">تمت إضافة السلعة لعدّاد الغلاء</string>
+    <string name="vm_watch_save_error">تعذر حفظ السلعة</string>
+    <string name="vm_watch_deleted">تم حذف السلعة</string>
+    <string name="vm_watch_point_added">تم تسجيل السعر الجديد</string>
+    <string name="vm_watch_point_deleted">تم حذف قراءة السعر</string>
+    <plurals name="vm_watch_linked_txs">
+        <item quantity="zero">لم يتم ربط أي حركات</item>
+        <item quantity="one">تم ربط حركة واحدة بالسلعة</item>
+        <item quantity="two">تم ربط حركتين بالسلعة</item>
+        <item quantity="few">تم ربط %1$d حركات بالسلعة</item>
+        <item quantity="many">تم ربط %1$d حركة بالسلعة</item>
+        <item quantity="other">تم ربط %1$d حركة بالسلعة</item>
+    </plurals>
+    <string name="vm_debt_saved">تم حفظ السلفة بنجاح</string>
+    <string name="vm_debt_save_error">تعذر حفظ السلفة</string>
+    <string name="vm_debt_payment_saved">تم تسجيل الدفعة</string>
+    <string name="vm_debt_payment_error">تعذر تسجيل الدفعة</string>
+    <string name="vm_debt_payment_deleted">تم حذف الدفعة</string>
+    <string name="vm_debt_settled">تم قفل الحساب كخالص</string>
+    <string name="vm_debt_reopened">تمت إعادة فتح الحساب</string>
+    <string name="vm_debt_deleted">تم حذف السجل</string>
+    <string name="vm_challenges_error">تعذر تحديث التحديات</string>
+    <string name="vm_challenge_started">بدأ التحدي! بالتوفيق</string>
+    <string name="vm_challenge_start_error">تعذر بدء التحدي</string>
+    <string name="vm_challenge_deleted">تم حذف التحدي</string>
+    <string name="vm_challenge_delete_error">تعذر حذف التحدي</string>
+    <plurals name="vm_subs_found">
+        <item quantity="zero">لم يتم العثور على اشتراكات جديدة</item>
+        <item quantity="one">تم اكتشاف اشتراك واحد جديد</item>
+        <item quantity="two">تم اكتشاف اشتراكين جديدين</item>
+        <item quantity="few">تم اكتشاف %1$d اشتراكات جديدة</item>
+        <item quantity="many">تم اكتشاف %1$d اشتراكًا جديدًا</item>
+        <item quantity="other">تم اكتشاف %1$d اشتراك جديد</item>
+    </plurals>
+    <string name="vm_subs_none_found">لم يتم العثور على اشتراكات جديدة</string>
+    <string name="vm_subs_scan_error">تعذر فحص الاشتراكات</string>
+    <string name="vm_sub_confirmed">تم تأكيد الاشتراك</string>
+    <string name="vm_sub_confirm_error">تعذر تأكيد الاشتراك</string>
+    <string name="vm_sub_dismissed">تم تجاهل الاشتراك</string>
+    <string name="vm_sub_dismiss_error">تعذر تجاهل الاشتراك</string>
+    <string name="vm_sub_stopped">تم إيقاف تتبع الاشتراك</string>
+    <string name="vm_sub_delete_error">تعذر حذف الاشتراك</string>
+    <string name="vm_rule_saved">اتحفظت القاعدة</string>
+    <string name="vm_rule_updated">تم تعديل القاعدة</string>
+    <string name="vm_rule_deleted">تم حذف القاعدة</string>
+    <string name="vm_rule_cat_saved">تم حفظ قاعدة التصنيف</string>
+    <string name="vm_rule_saved_for">تم حفظ قاعدة التصنيف لـ «%1$s»</string>
+    <string name="vm_stmt_pasted_source">نص ملصوق</string>
+    <string name="vm_stmt_none_found">لم يتم العثور على أي حركات صالحة.</string>
+    <string name="vm_stmt_no_pdf">مكتبة قراءة PDF غير مدمجة في هذا الإصدار. يرجى نسخ نص كشف الحساب ولصقه في خانة «لصق نص»، أو استخدام ملف CSV.</string>
+    <string name="vm_stmt_file_open_error">تعذر فتح الملف.</string>
+    <string name="vm_stmt_file_read_error">تعذر قراءة محتوى الملف.</string>
+    <string name="vm_stmt_file_empty">تعذر قراءة محتوى الملف أو الملف فارغ.</string>
+    <string name="vm_stmt_none_selected">لم تحدد أي حركة للحفظ</string>
+    <string name="vm_stmt_imported_note">مستورد من %1$s</string>
+    <string name="vm_stmt_default_source">كشف حساب</string>
+    <plurals name="vm_stmt_imported_count">
+        <item quantity="zero">لم يتم استيراد أي حركات</item>
+        <item quantity="one">تم استيراد حركة واحدة بنجاح</item>
+        <item quantity="two">تم استيراد حركتين بنجاح</item>
+        <item quantity="few">تم استيراد %1$d حركات بنجاح</item>
+        <item quantity="many">تم استيراد %1$d حركة بنجاح</item>
+        <item quantity="other">تم استيراد %1$d حركة بنجاح</item>
+    </plurals>
+    <string name="vm_icon_changed">تم تغيير أيقونة التطبيق إلى «%1$s»</string>
+    <string name="vm_biometric_unavailable">لا يمكن تفعيل القفل: تأكد من إعداد بصمة أو رمز قفل في إعدادات جهازك.</string>
+    <string name="vm_csv_export_ok">تم تصدير ملف CSV بنجاح (UTF-8 لبرنامج Excel)</string>
+    <string name="vm_csv_export_err">فشل تصدير CSV: %1$s</string>
+    <plurals name="vm_csv_import_ok">
+        <item quantity="zero">تم استيراد %1$d معاملة (وتخطي %2$d مكرر)</item>
+        <item quantity="one">تم استيراد معاملة واحدة (وتخطي %2$d مكرر)</item>
+        <item quantity="two">تم استيراد معاملتين (وتخطي %2$d مكرر)</item>
+        <item quantity="few">تم استيراد %1$d معاملات (وتخطي %2$d مكرر)</item>
+        <item quantity="many">تم استيراد %1$d معاملة (وتخطي %2$d مكرر)</item>
+        <item quantity="other">تم استيراد %1$d معاملة (وتخطي %2$d مكرر)</item>
+    </plurals>
+    <string name="vm_backup_open_export_err">تعذر فتح ملف التصدير.</string>
+    <string name="vm_backup_export_ok">تم حفظ النسخة الاحتياطية المشفرة بنجاح (.qirshak)</string>
+    <string name="vm_backup_export_err">تعذر تصدير النسخة الاحتياطية: %1$s</string>
+    <string name="vm_backup_invalid_format">تنسيق غير صالح</string>
+    <string name="vm_backup_preview_err">تعذر قراءة ملف النسخة: %1$s</string>
+    <plurals name="vm_backup_restore_ok">
+        <item quantity="zero">تمت استعادة البيانات بنجاح (٠ معاملات)</item>
+        <item quantity="one">تمت استعادة البيانات بنجاح (معاملة واحدة)</item>
+        <item quantity="two">تمت استعادة البيانات بنجاح (معاملتين)</item>
+        <item quantity="few">تمت استعادة البيانات بنجاح (%1$d معاملات)</item>
+        <item quantity="many">تمت استعادة البيانات بنجاح (%1$d معاملة)</item>
+        <item quantity="other">تمت استعادة البيانات بنجاح (%1$d معاملة)</item>
+    </plurals>
+    <string name="vm_all_data_deleted">تم حذف جميع بياناتك من الجهاز</string>
+    <string name="gold_source_manual">سعر يدوي</string>
+    <string name="gold_updated_source">تم تحديث سعر الذهب (%1$s)</string>
+    <string name="gold_offline_fallback">مفيش اتصال أو تعذر التحديث؛ معروض آخر سعر محفوظ.</string>
+    <string name="pdf_open_error">تعذر فتح ملف الـ PDF للقراءة.</string>
+    <string name="pdf_process_error">حدث خطأ أثناء معالجة ملف الـ PDF: %1$s</string>
+    <string name="repo_card_suffix">كارت %1$s</string>
+    <string name="repo_inst_prefix">قسط: %1$s</string>
+    <string name="repo_inst_note">دفعة %1$d من %2$d</string>
+    <string name="repo_jameya_member_default">عضو %1$d</string>
+    <string name="repo_jameya_not_found">الجمعية غير موجودة</string>
+    <string name="repo_jameya_edit_blocked">لا يمكن تعديل الأعضاء بعد تسجيل أول دفعة</string>
+    <string name="repo_jameya_min_member">يجب إضافة عضو واحد على الأقل</string>
+    <string name="repo_jameya_cat_name">جمعية</string>
+    <string name="repo_jameya_pay_merchant">جمعية %1$s</string>
+    <string name="repo_jameya_pay_note">جمعية %1$s، الشهر %2$d</string>
+    <string name="repo_jameya_payout_merchant">استلمت جمعية %1$s</string>
+    <string name="repo_jameya_payout_note">جمعية %1$s، الدور %2$d</string>
+    <string name="repo_watch_unit_default">وحدة</string>
+    <string name="repo_debt_pay_received">سداد سلفة من %1$s</string>
+    <string name="repo_debt_pay_sent">سداد دين لـ %1$s</string>
+    <string name="repo_challenge_default_day">تحدي يوم بلا صرف</string>
+    <string name="repo_challenge_default_week">تحدي أسبوع بلا صرف</string>
+    <string name="backup_err_password_len">كلمة السر يجب ألا تقل عن ٨ خانات.</string>
+    <string name="backup_err_read">تعذر قراءة ملف النسخة الاحتياطية.</string>
+    <string name="backup_err_empty">ملف النسخة الاحتياطية فارغ.</string>
+    <string name="backup_err_password_required">هذه النسخة مشفرة بكلمة سر. أدخل كلمة السر لفتحها.</string>
+    <string name="backup_err_wrong_password_or_corrupt">كلمة السر غير صحيحة أو ملف النسخة الاحتياطية تالف.</string>
+    <string name="backup_err_not_qirshak">الملف ليس نسخة احتياطية صالحة لقرشك (.qirshak).</string>
+    <string name="backup_err_no_valid_data">ملف النسخة الاحتياطية لا يحتوي على بيانات صالحة.</string>
+    <string name="backup_err_incompatible">تعذر قراءة بيانات النسخة الاحتياطية (تنسيق غير متوافق).</string>
+    <string name="backup_err_version_unsupported">إصدار النسخة الاحتياطية (%1$d) غير مدعوم في هذا الإصدار من التطبيق.</string>
+    <string name="backup_err_restore_failed">حدث خطأ أثناء الاستعادة: %1$s</string>
+    <string name="csv_err_empty">الملف فاضي أو مفيهوش صفوف بيانات.</string>
+    <string name="csv_err_cols">سطر %1$d: عدد الأعمدة غير كافٍ.</string>
+    <string name="csv_err_date">سطر %1$d: تنسيق التاريخ غير صالح (%2$s).</string>
+    <string name="csv_err_amount">سطر %1$d: المبلغ غير صالح (%2$s).</string>
+
+    <!-- Core Screens (Home, Expenses, Budgets, Installments, AddEdit, Stats, About) -->
+
+    <!-- CLDR Plurals -->
+    <!-- Additional Components & Screen Strings (Band 1 i18n) -->
+    <string name="goal_saved_label">المتحوش: %1$s</string>
+    <string name="goal_target_label">الهدف: %1$s</string>
+    <string name="notif_permission_rationale_title">تفعيل إشعارات التذكير</string>
+    <string name="notif_permission_rationale_body">اسمح بالإشعارات لتصلك تنبيهات قبل مواعيد الأقساط والجمعيات محليًا على جهازك بدون أي سيرفرات.</string>
+
+    <!-- Currency Picker & Exchange Rates (Band 2) -->
+    <string name="currency_label">العملة</string>
+    <string name="currency_picker_open_desc">فتح قائمة العملات</string>
+    <string name="currency_picker_title">اختر العملة</string>
+    <string name="close_desc">إغلاق</string>
+    <string name="clear_search_desc">مسح البحث</string>
+    <string name="currency_picker_search_hint">ابحث بالاسم، الكود، أو الرمز (مثال: USD، ريال، دولار)</string>
+    <string name="currency_picker_empty_title">لم نجد عملات مطابقة</string>
+    <string name="currency_picker_empty_desc">جرب كتابة كود العملة القياسي مثل USD أو EUR أو اسمها العربي</string>
+    <string name="currency_picker_primary_section">العملات الشائعة</string>
+    <string name="currency_picker_all_section">جميع العملات (ISO 4217)</string>
+    <string name="currency_symbol_decimals">الرمز: %1$s • خانات كسرية: %2$d</string>
+    <string name="selected_desc">محدد</string>
+    <string name="screen_exchange_rates">أسعار الصرف</string>
+    <string name="more_exchange_rates_desc">متابعة أسعار صرف العملات مقابل الجنيه والتحويل التلقائي</string>
+    <string name="fx_refresh_desc">تحديث أسعار الصرف</string>
+    <string name="fx_status_title">أسعار الصرف الحية</string>
+    <plurals name="fx_currency_count">
+        <item quantity="zero">٠ عملة مسجلة</item>
+        <item quantity="one">عملة واحدة</item>
+        <item quantity="two">عملتان</item>
+        <item quantity="few">%1$d عملات مسجلة</item>
+        <item quantity="many">%1$d عملة مسجلة</item>
+        <item quantity="other">%1$d عملة مسجلة</item>
+    </plurals>
+    <string name="fx_never_synced">لم يتم التحديث بعد (تُستخدم الأسعار الاحتياطية المدمجة)</string>
+    <string name="fx_last_sync_label">آخر تحديث: %1$s</string>
+    <string name="fx_source_date_label">المصدر: %1$s • تاريخ السعر: %2$s</string>
+    <string name="fx_default_rates_hint">تُستخدم حاليًا الأسعار المرجعية المدمجة بالتطبيق حتى يتم أول اتصال بالإنترنت.</string>
+    <string name="fx_stale_warning">الأسعار المعروضة مر عليها أكثر من ٤٨ ساعة. يُرجى الاتصال بالإنترنت للتحديث.</string>
+    <string name="fx_syncing_label">جاري التحديث…</string>
+    <string name="fx_sync_now_btn">تحديث الأسعار الآن</string>
+    <string name="fx_offline_banner">تعذر الاتصال بالإنترنت (%1$s)؛ يتم الاعتماد على آخر أسعار محفوظة محليًا.</string>
+    <string name="ok_label">حسناً</string>
+    <string name="fx_rate_unavailable">السعر غير متاح</string>
+    <string name="fx_per_unit">لكل ١ %1$s</string>
+    <string name="fx_default_tag">سعر مدمج</string>
+    <string name="fx_usd_rate_line">١ دولار = %1$s %2$s</string>
+    <string name="fx_sync_success">تم تحديث أسعار الصرف بنجاح (%1$s)</string>
+    <string name="fx_sync_offline">مفيش إنترنت أو تعذر التحديث؛ معروض آخر أسعار محفوظة.</string>
+
+    <!-- Onboarding & Drive SAF Backup (Band 3) -->
+    <string name="onboarding_switch_language">English / اللغة</string>
+    <string name="onboarding_welcome_title">أهلاً بك في قرشك</string>
+    <string name="onboarding_welcome_subtitle">مدير مصاريفك الشخصية الذكي، بالعامية المصرية ومصمم للعمل بالكامل أوفلاين على جهازك.</string>
+    <string name="onboarding_privacy_title">خصوصيتك أولويتنا المطلقة</string>
+    <string name="onboarding_privacy_body">بياناتك المالية، معاملاتك، وسجلاتك مخزنة محليًا ومشفرة على جهازك فقط. لا سيرفرات، لا حسابات سحابية، ولا تتبع.</string>
+    <string name="backup_drive_saf_notice_body">هل لديك نسخة احتياطية سابقة على Google Drive أو ذاكرة الهاتف؟ يمكنك استعادتها الآن، أو البدء فورًا بسجل جديد.</string>
+    <string name="backup_reading_file">جاري قراءة وفحص ملف النسخة الاحتياطية…</string>
+    <string name="onboarding_start_fresh_btn">ابدأ سجل جديد</string>
+    <string name="onboarding_restore_btn">استعادة نسخة سابقة</string>
+    <string name="backup_restore_password_title">كلمة سر النسخة الاحتياطية</string>
+    <string name="backup_restore_password_hint">إذا كانت النسخة محمية بكلمة سر، أدخلها أدناه؛ وإلا اترك الحقل فارغًا:</string>
+    <string name="backup_password_optional_label">كلمة السر (اختياري)</string>
+    <string name="backup_open_file_btn">فتح وفحص النسخة</string>
+    <string name="backup_preview_title">معاينة محتويات النسخة</string>
+    <string name="backup_preview_version_line">إصدار التنسيق: %1$s • إصدار المخطط: %2$s</string>
+    <string name="backup_preview_created_at">تاريخ النسخ: %1$s</string>
+    <string name="backup_preview_tx_count">عدد المعاملات: %1$s</string>
+    <string name="backup_preview_accounts_count">عدد الحسابات: %1$s</string>
+    <string name="backup_preview_other_counts">الميزانيات: %1$s • الأقساط: %2$s • أهداف الادخار: %3$s</string>
+    <string name="backup_restore_mode_question">كيف تفضل استعادة البيانات؟</string>
+    <string name="backup_restore_merge_btn">دمج مع الحالي</string>
+    <string name="backup_restore_replace_btn">استبدال كامل</string>
+</resources>
