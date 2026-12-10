@@ -263,7 +263,7 @@ fun ChallengesScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("challenges_empty_start_btn"),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(3.dp),
                             ) {
                                 Icon(Icons.Filled.Shield, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -320,7 +320,7 @@ fun ChallengesScreen(
                         if (activeChallenges.isEmpty()) {
                             item {
                                 Card(
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = RoundedCornerShape(3.dp),
                                     colors = CardDefaults.cardColors(
                                         containerColor = LocalDashColors.current.bg,
                                     ),
@@ -486,7 +486,7 @@ private fun StreakHeroCard(
                     )
                 }
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(3.dp),
                     color = qirshakColors.heroPillContainer,
                     onClick = onStartNew,
                     modifier = Modifier.testTag("challenges_hero_new_btn"),
@@ -540,7 +540,7 @@ private fun StreakHeroCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(3.dp),
                     color = qirshakColors.heroPillContainer,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -559,7 +559,7 @@ private fun StreakHeroCard(
                     }
                 }
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(3.dp),
                     color = qirshakColors.heroPillContainer,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -655,7 +655,7 @@ private fun ActiveChallengeCard(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(3.dp),
                         color = qirshakColors.income.copy(alpha = 0.14f),
                     ) {
                         Text(
@@ -690,7 +690,7 @@ private fun ActiveChallengeCard(
                     blockedIds.forEach { catId ->
                         val catName = categoryMap[catId]?.name ?: return@forEach
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(3.dp),
                             color = LocalDashColors.current.hair,
                         ) {
                             Text(
@@ -826,9 +826,9 @@ private fun ChallengeDayCellsGrid(
             Column(
                 modifier = Modifier
                     .size(width = 40.dp, height = 52.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(3.dp))
                     .background(bg)
-                    .border(1.dp, borderColor, RoundedCornerShape(10.dp))
+                    .border(1.dp, borderColor, RoundedCornerShape(3.dp))
                     .padding(vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween,
@@ -942,7 +942,7 @@ private fun FinishedChallengeCard(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(3.dp),
                     color = statusColor.copy(alpha = 0.14f),
                 ) {
                     Text(
@@ -1047,7 +1047,7 @@ private fun AchievementsGridCard(
                         }
                     }
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(3.dp),
                         color = if (isUnlocked) {
                             qirshakColors.income.copy(alpha = 0.16f)
                         } else {
