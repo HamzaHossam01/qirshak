@@ -200,9 +200,11 @@ internal fun ForecastCard(
 
             when (forecast) {
                 is ForecastResult.InsufficientData -> {
+                    // one line only: the recorded days against the days the forecast needs
                     val reqStr = NumberFormatter.formatInt(forecast.requiredDays, useArabicDigits)
+                    val haveStr = NumberFormatter.formatInt(forecast.daysWithData, useArabicDigits)
                     Text(
-                        text = "محتاج $reqStr أيام بيانات على الأقل",
+                        text = "$haveStr من $reqStr أيام بيانات",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -214,11 +216,6 @@ internal fun ForecastCard(
                             .height(6.dp)
                             .clip(RoundedCornerShape(4.dp)),
                         trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                    )
-                    Text(
-                        text = "${NumberFormatter.formatInt(forecast.daysWithData, useArabicDigits)} من ${NumberFormatter.formatInt(forecast.requiredDays, useArabicDigits)} أيام مسجلة في الشهر الحالي",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
