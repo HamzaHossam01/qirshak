@@ -312,8 +312,11 @@ private fun EllemmaEditor(
 
     val dash = LocalDashColors.current
     var showEditor by remember { mutableStateOf(session == null) }
-    val paidCount = plan.shares.count { it.paidMinor > 0L }
-    val ratio = if (plan.totalMinor > 0L) {
+    val hasTotal = plan.totalMinor > 0L
+    val paidCount = if (hasTotal) plan.shares.count { it.paidMinor > 0L } else 0
+    val collectedDisplay = if (hasTotal) plan.collectedMinor else 0L
+    val outstandingDisplay = if (hasTotal) plan.outstandingMinor else 0L
+    val ratio = if (hasTotal) {
         plan.collectedMinor.toFloat() / plan.totalMinor.toFloat()
     } else {
         0f
@@ -357,10 +360,10 @@ private fun EllemmaEditor(
 
         HeroSlab(
             label = stringResource(R.string.ellemma_you_are_owed),
-            amount = dashMoney(plan.outstandingMinor),
+            amount = dashMoney(outstandingDisplay),
             ratio = ratio,
             metaStartLabel = stringResource(R.string.ellemma_collected_short),
-            metaStartValue = dashMoney(plan.collectedMinor),
+            metaStartValue = dashMoney(collectedDisplay),
             metaEndLabel = stringResource(R.string.ellemma_total_short),
             metaEndValue = dashMoney(plan.totalMinor),
             compact = true,
@@ -379,12 +382,12 @@ private fun EllemmaEditor(
                 ),
                 DashCell(
                     label = stringResource(R.string.ellemma_collected_short),
-                    value = dashMoney(plan.collectedMinor),
+                    value = dashMoney(collectedDisplay),
                 ),
                 DashCell(
                     label = stringResource(R.string.ellemma_waiting),
-                    value = dashMoney(plan.outstandingMinor),
-                    accent = plan.outstandingMinor > 0L,
+                    value = dashMoney(outstandingDisplay),
+                    accent = outstandingDisplay > 0L,
                 ),
             )
         )
@@ -469,6 +472,14 @@ private fun EllemmaEditor(
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(10.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = stringResource(R.string.ellemma_adjustment),
+                            style = DashType.cellLabel,
+                            color = dash.ink3,
+                            maxLines = 1,
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
                         onClick = {
                             val next = parseMinor(draft.adjustment) - 100L
@@ -492,6 +503,8 @@ private fun EllemmaEditor(
                         modifier = Modifier.size(28.dp),
                     ) {
                         Icon(Icons.Filled.Add, contentDescription = null, tint = dash.ink3)
+                    }
+                        }
                     }
                     Spacer(Modifier.width(6.dp))
                     DashField(
