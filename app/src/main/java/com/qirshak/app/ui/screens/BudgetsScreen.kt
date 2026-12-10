@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -56,6 +57,9 @@ import com.qirshak.app.data.local.entity.BudgetEntity
 import com.qirshak.app.data.local.entity.CategoryEntity
 import com.qirshak.app.data.local.entity.TransactionType
 import com.qirshak.app.data.preferences.UserPreferences
+import com.qirshak.app.ui.components.DashHeader
+import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.theme.LocalDashColors
 import com.qirshak.app.ui.components.EmptyStateCard
 import com.qirshak.app.ui.components.rememberNotificationPermissionRequester
 import com.qirshak.app.ui.theme.LocalQirshakColors
@@ -99,28 +103,24 @@ fun BudgetsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                DashHeader(
+                    wordmark = stringResource(R.string.nav_budgets),
+                    date = stringResource(R.string.budgets_count, NumberFormatter.formatInt(budgets.size, prefs.useArabicDigits)),
                 ) {
-                    Text(
-                        text = stringResource(R.string.nav_budgets),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
+                    Icon(
+                        imageVector = Icons.Filled.Add,
+                        contentDescription = stringResource(R.string.add_budget),
+                        tint = LocalDashColors.current.accent,
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .clickable {
+                                editingBudget = null
+                                showAddEditDialog = true
+                            }
+                            .testTag("add_budget_btn")
+                            .padding(4.dp),
                     )
-                    Button(
-                        onClick = {
-                            editingBudget = null
-                            showAddEditDialog = true
-                        },
-                        modifier = Modifier.testTag("add_budget_btn"),
-                        shape = RoundedCornerShape(14.dp),
-                    ) {
-                        Icon(Icons.Filled.Add, contentDescription = null)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.add_budget))
-                    }
                 }
             }
 
@@ -137,16 +137,17 @@ fun BudgetsScreen(
                     val barColor = when {
                         item.ratio >= 1.0f -> qirshakColors.expense
                         item.ratio >= 0.8f -> qirshakColors.warning
-                        else -> qirshakColors.income
+                        else -> LocalDashColors.current.accent
                     }
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                        modifier = Modifier.clickable {
-                            editingBudget = item.budget
-                            showAddEditDialog = true
-                        },
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                editingBudget = item.budget
+                                showAddEditDialog = true
+                            },
                     ) {
+                        DashRule()
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
