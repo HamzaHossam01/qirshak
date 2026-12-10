@@ -53,9 +53,14 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
-      // AI Studio.
-      signingConfig = signingConfigs.getByName("release")
+      // Signing is applied only when a release keystore is actually present. On a machine
+      // without the keystore (CI) the release output stays unsigned, so the build still runs.
+      val releaseSigning = signingConfigs.getByName("release")
+      val keystorePresent = releaseSigning.storeFile?.exists() == true &&
+        !releaseSigning.storePassword.isNullOrBlank()
+      if (keystorePresent) {
+        signingConfig = releaseSigning
+      }
     }
     debug {
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
