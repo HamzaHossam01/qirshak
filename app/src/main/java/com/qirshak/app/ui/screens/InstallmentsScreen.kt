@@ -44,6 +44,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.provider.CalendarContract
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -56,9 +62,12 @@ import com.qirshak.app.core.util.NumberFormatter
 import com.qirshak.app.data.local.entity.InstallmentEntity
 import com.qirshak.app.data.local.entity.InstallmentPaymentEntity
 import com.qirshak.app.data.preferences.UserPreferences
+import com.qirshak.app.domain.installment.InstallmentCalendarPlanner
 import com.qirshak.app.ui.components.EmptyStateCard
 import com.qirshak.app.ui.components.rememberNotificationPermissionRequester
 import com.qirshak.app.ui.theme.LocalQirshakColors
+import java.util.Locale
+import java.util.TimeZone
 import kotlinx.coroutines.flow.Flow
 
 @Composable
@@ -228,6 +237,23 @@ fun InstallmentsScreen(
     }
 }
 
+private fun openCalendarInsert(context: Context, draft: com.qirshak.app.domain.installment.InstallmentCalendarDraft) {
+    val intent = Intent(Intent.ACTION_INSERT).apply {
+        data = CalendarContract.Events.CONTENT_URI
+        putExtra(CalendarContract.Events.TITLE, draft.title)
+        putExtra(CalendarContract.Events.DESCRIPTION, draft.description)
+        putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, draft.beginMillis)
+        putExtra(CalendarContract.EXTRA_EVENT_END_TIME, draft.endMillis)
+        putExtra(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    try {
+        context.startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, context.getString(R.string.installment_calendar_missing), Toast.LENGTH_LONG).show()
+    }
+}
+
 @Composable
 private fun InstallmentCard(
     installment: InstallmentEntity,
@@ -237,7 +263,26 @@ private fun InstallmentCard(
     onDelete: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val isArabic = Locale.getDefault().language.startsWith("ar")
     val payments by observePayments(installment.id).collectAsStateWithLifecycle(initialValue = emptyList())
+    val nextUnpaidIndex = InstallmentCalendarPlanner.firstUnpaidIndex(payments.map { it.paidDate })
+    val nextUnpaidPayment = nextUnpaidIndex?.let { payments[it] }
+    val amountLabel = NumberFormatter.formatMinorAmount(installment.monthlyAmount, "EGP", prefs.useArabicDigits)
+    fun addDueDateToCalendar(index: Int) {
+        val payment = payments.getOrNull(index) ?: return
+        openCalendarInsert(
+            context,
+            InstallmentCalendarPlanner.draft(
+                title = installment.title,
+                amountLabel = amountLabel,
+                installmentIndex = index + 1,
+                monthsCount = installment.monthsCount,
+                dueDateMillis = payment.dueDate,
+                isArabic = isArabic,
+            ),
+        )
+    }
     val qirshakColors = LocalQirshakColors.current
     val ratio = (installment.paidCount.toFloat() / installment.monthsCount.coerceAtLeast(1)).coerceIn(0f, 1f)
     val remaining = (installment.monthsCount - installment.paidCount).coerceAtLeast(0)
@@ -313,6 +358,19 @@ private fun InstallmentCard(
                 }
             }
 
+            if (nextUnpaidPayment != null) {
+                OutlinedButton(
+                    onClick = { addDueDateToCalendar(nextUnpaidIndex!!) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("add_inst_calendar_${installment.id}"),
+                ) {
+                    Icon(Icons.Filled.CalendarMonth, contentDescription = null)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(stringResource(R.string.installment_calendar_add))
+                }
+            }
+
             OutlinedButton(
                 onClick = { expanded = !expanded },
                 modifier = Modifier.fillMaxWidth(),
@@ -336,12 +394,23 @@ private fun InstallmentCard(
                                 text = "قسط ${NumberFormatter.formatInt(idx + 1, prefs.useArabicDigits)}: ${FiscalDateUtils.formatFullArabicDate(pay.dueDate, prefs.useArabicDigits)}",
                                 style = MaterialTheme.typography.bodySmall,
                             )
-                            Text(
-                                text = if (pay.paidDate != null) "مدفوع" else "مستحق",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (pay.paidDate != null) qirshakColors.income else qirshakColors.warning,
-                                fontWeight = FontWeight.Bold,
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = if (pay.paidDate != null) "مدفوع" else "مستحق",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (pay.paidDate != null) qirshakColors.income else qirshakColors.warning,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                IconButton(
+                                    onClick = { addDueDateToCalendar(idx) },
+                                    modifier = Modifier.testTag("inst_cal_row_${pay.id}"),
+                                ) {
+                                    Icon(
+                                        Icons.Filled.CalendarMonth,
+                                        contentDescription = stringResource(R.string.installment_calendar_add),
+                                    )
+                                }
+                            }
                         }
                     }
                 }

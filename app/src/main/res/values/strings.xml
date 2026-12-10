@@ -813,4 +813,7 @@
     <string name="month_report_next">الشهر التالي</string>
     <string name="month_report_empty">مفيش مصروفات في الشهر ده.</string>
     <string name="month_report_share_chooser">شارك تقرير الشهر</string>
+    <!-- إضافة مواعيد الأقساط للتقويم -->
+    <string name="installment_calendar_add">أضف القسط الجاي للتقويم</string>
+    <string name="installment_calendar_missing">مفيش تطبيق تقويم على الجهاز ده</string>
 </resources>

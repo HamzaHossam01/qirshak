@@ -790,4 +790,7 @@
     <string name="month_report_next">Next month</string>
     <string name="month_report_empty">No spending in this month.</string>
     <string name="month_report_share_chooser">Share the monthly report</string>
+    <!-- Installment due dates to the calendar -->
+    <string name="installment_calendar_add">Add next payment to calendar</string>
+    <string name="installment_calendar_missing">No calendar app found on this device</string>
 </resources>
