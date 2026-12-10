@@ -1,0 +1,351 @@
+package com.qirshak.app.ui.screens
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.qirshak.app.R
+import com.qirshak.app.core.util.FiscalDateUtils
+import com.qirshak.app.core.util.NumberFormatter
+import com.qirshak.app.data.local.entity.InstallmentEntity
+import com.qirshak.app.data.local.entity.InstallmentPaymentEntity
+import com.qirshak.app.data.preferences.UserPreferences
+import com.qirshak.app.ui.components.EmptyStateCard
+import com.qirshak.app.ui.components.rememberNotificationPermissionRequester
+import com.qirshak.app.ui.theme.LocalQirshakColors
+import kotlinx.coroutines.flow.Flow
+
+@Composable
+fun InstallmentsScreen(
+    installments: List<InstallmentEntity>,
+    prefs: UserPreferences,
+    observePayments: (Long) -> Flow<List<InstallmentPaymentEntity>>,
+    onAddInstallment: (title: String, monthlyMinor: Long, monthsCount: Int, dayOfMonth: Int, remindDays: Int) -> Unit,
+    onMarkPaid: (InstallmentEntity) -> Unit,
+    onDeleteInstallment: (InstallmentEntity) -> Unit,
+    onOpenMonthBreakdown: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
+    var showAddDialog by remember { mutableStateOf(false) }
+    val requestNotificationPermission = rememberNotificationPermissionRequester()
+    val totalMonthly = installments.filter { it.paidCount < it.monthsCount }.sumOf { it.monthlyAmount }
+
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = 720.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 104.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column {
+                        Text(
+                            text = stringResource(R.string.nav_installments),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = "الالتزام الشهري: ${NumberFormatter.formatMinorAmount(totalMonthly, "EGP", prefs.useArabicDigits)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                    Button(
+                        onClick = { showAddDialog = true },
+                        modifier = Modifier.testTag("add_installment_btn"),
+                        shape = RoundedCornerShape(14.dp),
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = null)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(stringResource(R.string.add_installment))
+                    }
+                }
+            }
+
+            item {
+                OutlinedButton(
+                    onClick = onOpenMonthBreakdown,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("open_installment_month_btn"),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Icon(Icons.Filled.CalendarMonth, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.installment_month_open_btn))
+                }
+            }
+
+            if (installments.isEmpty()) {
+                item {
+                    EmptyStateCard(
+                        title = "مفيش أقساط متسجلة",
+                        subtitle = "ضيف أقساطك (موبايل، عربية، شقة...) وهنفكرك قبل ميعاد كل قسط ونسجله بضغطة واحدة.",
+                    )
+                }
+            } else {
+                items(installments, key = { it.id }) { inst ->
+                    InstallmentCard(
+                        installment = inst,
+                        prefs = prefs,
+                        observePayments = observePayments,
+                        onMarkPaid = { onMarkPaid(inst) },
+                        onDelete = { onDeleteInstallment(inst) },
+                    )
+                }
+            }
+        }
+    }
+
+    if (showAddDialog) {
+        var title by remember { mutableStateOf("") }
+        var monthlyStr by remember { mutableStateOf("") }
+        var monthsStr by remember { mutableStateOf("12") }
+        var dayStr by remember { mutableStateOf("1") }
+        var remindStr by remember { mutableStateOf("3") }
+
+        AlertDialog(
+            onDismissRequest = { showAddDialog = false },
+            title = { Text(stringResource(R.string.add_installment)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = title,
+                        onValueChange = { title = it },
+                        label = { Text("عنوان القسط (مثلاً: موبايل)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("inst_title_input"),
+                    )
+                    OutlinedTextField(
+                        value = monthlyStr,
+                        onValueChange = { monthlyStr = it },
+                        label = { Text("القيمة الشهرية (ج.م)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("inst_amount_input"),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = monthsStr,
+                            onValueChange = { monthsStr = it },
+                            label = { Text("عدد الشهور") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedTextField(
+                            value = dayStr,
+                            onValueChange = { dayStr = it },
+                            label = { Text("يوم الاستحقاق") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    OutlinedTextField(
+                        value = remindStr,
+                        onValueChange = { remindStr = it },
+                        label = { Text("تذكير قبل الاستحقاق بكم يوم") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val monthlyMinor = NumberFormatter.parseAmountToMinor(monthlyStr) ?: 0L
+                        val months = NumberFormatter.normalizeToLatinDigits(monthsStr).toIntOrNull() ?: 0
+                        val day = NumberFormatter.normalizeToLatinDigits(dayStr).toIntOrNull() ?: 1
+                        val remind = NumberFormatter.normalizeToLatinDigits(remindStr).toIntOrNull() ?: 3
+                        if (title.isNotBlank() && monthlyMinor > 0L && months > 0) {
+                            onAddInstallment(title, monthlyMinor, months, day, remind)
+                            showAddDialog = false
+                            requestNotificationPermission()
+                        }
+                    },
+                    modifier = Modifier.testTag("confirm_save_inst_btn"),
+                ) { Text(stringResource(R.string.save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddDialog = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+}
+
+@Composable
+private fun InstallmentCard(
+    installment: InstallmentEntity,
+    prefs: UserPreferences,
+    observePayments: (Long) -> Flow<List<InstallmentPaymentEntity>>,
+    onMarkPaid: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val payments by observePayments(installment.id).collectAsStateWithLifecycle(initialValue = emptyList())
+    val qirshakColors = LocalQirshakColors.current
+    val ratio = (installment.paidCount.toFloat() / installment.monthsCount.coerceAtLeast(1)).coerceIn(0f, 1f)
+    val remaining = (installment.monthsCount - installment.paidCount).coerceAtLeast(0)
+
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = installment.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = "${NumberFormatter.formatMinorAmount(installment.monthlyAmount, "EGP", prefs.useArabicDigits)} / شهريًا • يوم ${NumberFormatter.formatInt(installment.dayOfMonth, prefs.useArabicDigits)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(Icons.Filled.Delete, contentDescription = "حذف القسط")
+                }
+            }
+
+            LinearProgressIndicator(
+                progress = { ratio },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp)),
+                color = if (remaining == 0) qirshakColors.income else MaterialTheme.colorScheme.primary,
+                trackColor = qirshakColors.progressTrack,
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "مدفوع ${NumberFormatter.formatInt(installment.paidCount, prefs.useArabicDigits)} من ${NumberFormatter.formatInt(installment.monthsCount, prefs.useArabicDigits)} • متبقي ${NumberFormatter.formatInt(remaining, prefs.useArabicDigits)}",
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                if (remaining > 0) {
+                    Button(
+                        onClick = onMarkPaid,
+                        modifier = Modifier.testTag("mark_paid_inst_${installment.id}"),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Icon(Icons.Filled.CheckCircle, contentDescription = null)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(stringResource(R.string.mark_paid))
+                    }
+                } else {
+                    Text(
+                        text = "خالص بالكامل",
+                        color = qirshakColors.income,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
+
+            OutlinedButton(
+                onClick = { expanded = !expanded },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(
+                    imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    contentDescription = null,
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(if (expanded) "إخفاء جدول الأقساط" else "عرض جدول الأقساط")
+            }
+
+            AnimatedVisibility(visible = expanded) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    payments.forEachIndexed { idx, pay ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = "قسط ${NumberFormatter.formatInt(idx + 1, prefs.useArabicDigits)}: ${FiscalDateUtils.formatFullArabicDate(pay.dueDate, prefs.useArabicDigits)}",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                            Text(
+                                text = if (pay.paidDate != null) "مدفوع" else "مستحق",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (pay.paidDate != null) qirshakColors.income else qirshakColors.warning,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

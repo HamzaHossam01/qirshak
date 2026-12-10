@@ -43,10 +43,10 @@
 -dontwarn com.googlecode.tesseract.**
 
 # Masrofi Domain, Parsers, and Backup DTOs
--keep class com.example.data.local.entity.** { *; }
--keep class com.example.data.remote.dto.** { *; }
--keep class com.example.domain.model.** { *; }
--keep class com.example.domain.parser.** { *; }
+-keep class com.qirshak.app.data.local.entity.** { *; }
+-keep class com.qirshak.app.data.remote.dto.** { *; }
+-keep class com.qirshak.app.domain.model.** { *; }
+-keep class com.qirshak.app.domain.parser.** { *; }
 
 # Strip verbose debug logs in release builds
 -assumenosideeffects class android.util.Log {

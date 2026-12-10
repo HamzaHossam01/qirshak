@@ -9,11 +9,11 @@ plugins {
 }
 
 android {
-  namespace = "com.example"
+  namespace = "com.qirshak.app"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.masrofi.qwkxzm"
+    applicationId = "com.qirshak.app"
     minSdk = 26
     targetSdk = 36
     versionCode = 1
@@ -26,11 +26,18 @@ android {
   // and updating Android apps in AI Studio.
   signingConfigs {
     create("release") {
-      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
+      // Release signing reads from gradle.properties (user-level, git-ignored) or the environment.
+      // No secret is ever committed to the repo.
+      fun signingValue(key: String): String? =
+        (project.findProperty(key) as String?)?.takeIf { it.isNotBlank() }
+          ?: System.getenv(key)?.takeIf { it.isNotBlank() }
+      val keystorePath = signingValue("QIRSHAK_STORE_FILE")
+        ?: signingValue("KEYSTORE_PATH")
+        ?: "${rootDir}/my-upload-key.jks"
       storeFile = file(keystorePath)
-      storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
-      keyPassword = System.getenv("KEY_PASSWORD")
+      storePassword = signingValue("QIRSHAK_STORE_PASSWORD") ?: signingValue("STORE_PASSWORD")
+      keyAlias = signingValue("QIRSHAK_KEY_ALIAS") ?: "upload"
+      keyPassword = signingValue("QIRSHAK_KEY_PASSWORD") ?: signingValue("KEY_PASSWORD")
     }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")

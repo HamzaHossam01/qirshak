@@ -1,0 +1,229 @@
+package com.qirshak.app.ui.theme
+
+import android.app.Activity
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.core.view.WindowCompat
+import com.qirshak.app.core.util.LocaleController
+import com.qirshak.app.data.preferences.ThemeMode
+
+@Immutable
+data class QirshakExtendedColors(
+    val income: Color,
+    val expense: Color,
+    val warning: Color,
+    val gold: Color,
+    val heroStart: Color,
+    val heroEnd: Color,
+    val onHero: Color,
+    val onHeroSecondary: Color,
+    val heroPillContainer: Color,
+    val progressTrack: Color,
+    val isDark: Boolean,
+    val isPureWhite: Boolean,
+)
+
+val LocalQirshakColors = staticCompositionLocalOf {
+    QirshakExtendedColors(
+        income = QirshakIncomeLight,
+        expense = QirshakExpenseLight,
+        warning = QirshakWarningLight,
+        gold = QirshakGoldLight,
+        heroStart = QirshakGreenBright,
+        heroEnd = QirshakGreenDeep,
+        onHero = QirshakDarkInk,
+        onHeroSecondary = QirshakDarkInk,
+        heroPillContainer = QirshakDarkInk.copy(alpha = 0.10f),
+        progressTrack = QirshakLightProgressTrack,
+        isDark = false,
+        isPureWhite = false,
+    )
+}
+
+internal val LightColorScheme = lightColorScheme(
+    primary = QirshakGreenAccessibleLight,
+    onPrimary = QirshakPureWhite,
+    primaryContainer = QirshakGreenContainerLight,
+    onPrimaryContainer = QirshakGreenOnContainerLight,
+    secondary = QirshakSecondaryLight,
+    onSecondary = QirshakPureWhite,
+    secondaryContainer = QirshakSecondaryContainerLight,
+    onSecondaryContainer = QirshakSecondaryOnContainerLight,
+    tertiary = QirshakTertiaryLight,
+    onTertiary = QirshakPureWhite,
+    tertiaryContainer = QirshakTertiaryContainerLight,
+    onTertiaryContainer = QirshakTertiaryOnContainerLight,
+    error = QirshakExpenseLight,
+    onError = QirshakPureWhite,
+    errorContainer = QirshakErrorContainerLight,
+    onErrorContainer = QirshakOnErrorContainerLight,
+    background = QirshakLightBackground,
+    onBackground = QirshakLightTextPrimary,
+    surface = QirshakLightBackground,
+    onSurface = QirshakLightTextPrimary,
+    surfaceVariant = QirshakLightCard,
+    onSurfaceVariant = QirshakLightTextSecondary,
+    surfaceContainerLowest = QirshakPureWhite,
+    surfaceContainerLow = QirshakLightCard,
+    surfaceContainer = QirshakLightCard,
+    surfaceContainerHigh = QirshakLightCardHigh,
+    surfaceContainerHighest = QirshakLightProgressTrack,
+    outline = QirshakLightOutline,
+    outlineVariant = QirshakLightProgressTrack,
+)
+
+internal val PureWhiteColorScheme = lightColorScheme(
+    primary = QirshakGreenAccessibleLight,
+    onPrimary = QirshakPureWhite,
+    primaryContainer = QirshakGreenContainerLight,
+    onPrimaryContainer = QirshakGreenOnContainerLight,
+    secondary = QirshakSecondaryLight,
+    onSecondary = QirshakPureWhite,
+    secondaryContainer = QirshakSecondaryContainerLight,
+    onSecondaryContainer = QirshakSecondaryOnContainerLight,
+    tertiary = QirshakTertiaryLight,
+    onTertiary = QirshakPureWhite,
+    tertiaryContainer = QirshakTertiaryContainerLight,
+    onTertiaryContainer = QirshakTertiaryOnContainerLight,
+    error = QirshakExpenseLight,
+    onError = QirshakPureWhite,
+    errorContainer = QirshakErrorContainerLight,
+    onErrorContainer = QirshakOnErrorContainerLight,
+    background = QirshakPureWhite,
+    onBackground = QirshakLightTextPrimary,
+    surface = QirshakPureWhite,
+    onSurface = QirshakLightTextPrimary,
+    surfaceVariant = QirshakPureWhiteSurfaceLow,
+    onSurfaceVariant = QirshakLightTextSecondary,
+    surfaceContainerLowest = QirshakPureWhite,
+    surfaceContainerLow = QirshakPureWhiteSurfaceLow,
+    surfaceContainer = QirshakPureWhiteSurfaceLow,
+    surfaceContainerHigh = QirshakPureWhiteSurfaceHigh,
+    surfaceContainerHighest = QirshakLightProgressTrack,
+    outline = QirshakLightOutline,
+    outlineVariant = QirshakLightProgressTrack,
+)
+
+internal val DarkColorScheme = darkColorScheme(
+    primary = QirshakGreenBright,
+    onPrimary = QirshakDarkInk,
+    primaryContainer = QirshakGreenContainerDark,
+    onPrimaryContainer = QirshakGreenOnContainerDark,
+    secondary = QirshakSecondaryDark,
+    onSecondary = QirshakDarkInk,
+    secondaryContainer = QirshakSecondaryContainerDark,
+    onSecondaryContainer = QirshakSecondaryOnContainerDark,
+    tertiary = QirshakTertiaryDark,
+    onTertiary = QirshakDarkInk,
+    tertiaryContainer = QirshakTertiaryContainerDark,
+    onTertiaryContainer = QirshakTertiaryOnContainerDark,
+    error = QirshakDueErrorDark,
+    onError = QirshakDarkInk,
+    errorContainer = QirshakErrorContainerDark,
+    onErrorContainer = QirshakOnErrorContainerDark,
+    background = QirshakDarkBackground,
+    onBackground = QirshakDarkTextPrimary,
+    surface = QirshakDarkBackground,
+    onSurface = QirshakDarkTextPrimary,
+    surfaceVariant = QirshakDarkSurfaceVariant,
+    onSurfaceVariant = QirshakDarkTextSecondary,
+    surfaceContainerLowest = QirshakDarkBackground,
+    surfaceContainerLow = QirshakDarkCard,
+    surfaceContainer = QirshakDarkCard,
+    surfaceContainerHigh = QirshakDarkCardHigh,
+    surfaceContainerHighest = QirshakDarkProgressTrack,
+    outline = QirshakDarkOutline,
+    outlineVariant = QirshakDarkProgressTrack,
+)
+
+@Composable
+fun QirshakTheme(
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    content: @Composable () -> Unit,
+) {
+    val systemDark = isSystemInDarkTheme()
+    val useDark = when (themeMode) {
+        ThemeMode.SYSTEM -> systemDark
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+        ThemeMode.PURE_WHITE -> false
+    }
+    val isPureWhite = themeMode == ThemeMode.PURE_WHITE
+
+    val colorScheme = when {
+        useDark -> DarkColorScheme
+        isPureWhite -> PureWhiteColorScheme
+        else -> LightColorScheme
+    }
+
+    val extendedColors = if (useDark) {
+        QirshakExtendedColors(
+            income = QirshakIncomeDark,
+            expense = QirshakExpenseDark,
+            warning = QirshakWarningDark,
+            gold = QirshakGoldDark,
+            heroStart = QirshakGreenBright,
+            heroEnd = QirshakGreenDeep,
+            onHero = QirshakDarkInk,
+            onHeroSecondary = QirshakDarkInk.copy(alpha = 0.85f),
+            heroPillContainer = QirshakDarkInk.copy(alpha = 0.12f),
+            progressTrack = QirshakDarkProgressTrack,
+            isDark = true,
+            isPureWhite = false,
+        )
+    } else {
+        QirshakExtendedColors(
+            income = QirshakIncomeLight,
+            expense = QirshakExpenseLight,
+            warning = QirshakWarningLight,
+            gold = QirshakGoldLight,
+            heroStart = QirshakGreenBright,
+            heroEnd = QirshakGreenDeep,
+            onHero = QirshakDarkInk,
+            onHeroSecondary = QirshakDarkInk.copy(alpha = 0.85f),
+            heroPillContainer = QirshakDarkInk.copy(alpha = 0.10f),
+            progressTrack = QirshakLightProgressTrack,
+            isDark = false,
+            isPureWhite = isPureWhite,
+        )
+    }
+
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val activity = view.context as? Activity
+            if (activity != null) {
+                val controller = WindowCompat.getInsetsController(activity.window, view)
+                controller.isAppearanceLightStatusBars = !useDark
+                controller.isAppearanceLightNavigationBars = !useDark
+            }
+        }
+    }
+
+    val config = LocalConfiguration.current
+    val isArabic = LocaleController.isArabicConfiguration(config)
+    val layoutDirection = if (isArabic) LayoutDirection.Rtl else LayoutDirection.Ltr
+
+    CompositionLocalProvider(
+        LocalLayoutDirection provides layoutDirection,
+        LocalQirshakColors provides extendedColors,
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = qirshakTypography(isArabic = isArabic),
+            content = content,
+        )
+    }
+}
