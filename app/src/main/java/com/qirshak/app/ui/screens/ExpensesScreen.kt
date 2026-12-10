@@ -1,6 +1,7 @@
 package com.qirshak.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -43,12 +44,15 @@ import com.qirshak.app.data.local.entity.TransactionEntity
 import com.qirshak.app.data.local.entity.TransactionSource
 import com.qirshak.app.data.local.entity.TransactionType
 import com.qirshak.app.data.preferences.UserPreferences
+import com.qirshak.app.ui.components.DashChip
 import com.qirshak.app.ui.components.DashHeader
+import com.qirshak.app.ui.components.DashSearchField
 import com.qirshak.app.ui.theme.DashType
 import com.qirshak.app.ui.theme.LocalDashColors
 import com.qirshak.app.ui.components.EmptyStateCard
 import com.qirshak.app.ui.components.TransactionItemCard
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ExpensesScreen(
     transactions: List<TransactionEntity>,
@@ -96,122 +100,92 @@ fun ExpensesScreen(
             DashHeader(
                 wordmark = stringResource(R.string.nav_expenses),
                 date = stringResource(R.string.dash_count_of, NumberFormatter.formatInt(filtered.size, prefs.useArabicDigits)),
-            ) {
-                Text(
-                    text = stringResource(R.string.dash_filter),
-                    style = DashType.sectionAction,
-                    color = LocalDashColors.current.accent,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                )
-            }
+            )
             Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
-                OutlinedTextField(
+                DashSearchField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text(stringResource(R.string.search_hint)) },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "بحث") },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Filled.Close, contentDescription = "مسح")
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(3.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("expenses_search_input"),
+                    hint = stringResource(R.string.search_hint),
+                    clearDescription = stringResource(R.string.cd_clear),
+                    searchDescription = stringResource(R.string.cd_search),
+                    modifier = Modifier.testTag("expenses_search_input"),
                 )
-                Spacer(modifier = Modifier.height(8.dp))
 
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item {
-                        FilterChip(
-                            selected = selectedType == null && !onlyNeedsReview && selectedSource == null,
-                            onClick = {
-                                selectedType = null
-                                onlyNeedsReview = false
-                                selectedSource = null
-                                selectedCategoryId = null
-                            },
-                            label = { Text(stringResource(R.string.all)) },
-                        )
-                    }
-                    item {
-                        FilterChip(
-                            selected = selectedType == TransactionType.EXPENSE,
-                            onClick = {
-                                selectedType = if (selectedType == TransactionType.EXPENSE) null else TransactionType.EXPENSE
-                            },
-                            label = { Text(stringResource(R.string.expense)) },
-                        )
-                    }
-                    item {
-                        FilterChip(
-                            selected = selectedType == TransactionType.INCOME,
-                            onClick = {
-                                selectedType = if (selectedType == TransactionType.INCOME) null else TransactionType.INCOME
-                            },
-                            label = { Text(stringResource(R.string.income)) },
-                        )
-                    }
-                    item {
-                        FilterChip(
-                            selected = onlyNeedsReview,
-                            onClick = { onlyNeedsReview = !onlyNeedsReview },
-                            label = { Text("تحتاج مراجعة") },
-                        )
-                    }
-                    item {
-                        FilterChip(
-                            selected = selectedSource == TransactionSource.NOTIFICATION,
-                            onClick = {
-                                selectedSource = if (selectedSource == TransactionSource.NOTIFICATION) null else TransactionSource.NOTIFICATION
-                            },
-                            label = { Text("إشعارات") },
-                        )
-                    }
-                    item {
-                        FilterChip(
-                            selected = selectedSource == TransactionSource.SMS,
-                            onClick = {
-                                selectedSource = if (selectedSource == TransactionSource.SMS) null else TransactionSource.SMS
-                            },
-                            label = { Text("رسايل") },
-                        )
-                    }
-                    item {
-                        FilterChip(
-                            selected = selectedSource == TransactionSource.VOICE,
-                            onClick = {
-                                selectedSource = if (selectedSource == TransactionSource.VOICE) null else TransactionSource.VOICE
-                            },
-                            label = { Text("صوت") },
-                        )
-                    }
-                    item {
-                        FilterChip(
-                            selected = selectedSource == TransactionSource.RECEIPT,
-                            onClick = {
-                                selectedSource = if (selectedSource == TransactionSource.RECEIPT) null else TransactionSource.RECEIPT
-                            },
-                            label = { Text("فواتير") },
-                        )
-                    }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DashChip(
+                        selected = selectedType == null && !onlyNeedsReview && selectedSource == null,
+                        onClick = {
+                            selectedType = null
+                            onlyNeedsReview = false
+                            selectedSource = null
+                            selectedCategoryId = null
+                        },
+                        text = stringResource(R.string.all),
+                    )
+                    DashChip(
+                        selected = selectedType == TransactionType.EXPENSE,
+                        onClick = {
+                            selectedType = if (selectedType == TransactionType.EXPENSE) null else TransactionType.EXPENSE
+                        },
+                        text = stringResource(R.string.expense),
+                    )
+                    DashChip(
+                        selected = selectedType == TransactionType.INCOME,
+                        onClick = {
+                            selectedType = if (selectedType == TransactionType.INCOME) null else TransactionType.INCOME
+                        },
+                        text = stringResource(R.string.income),
+                    )
+                    DashChip(
+                        selected = onlyNeedsReview,
+                        onClick = { onlyNeedsReview = !onlyNeedsReview },
+                        text = stringResource(R.string.filter_needs_review),
+                    )
+                    DashChip(
+                        selected = selectedSource == TransactionSource.NOTIFICATION,
+                        onClick = {
+                            selectedSource = if (selectedSource == TransactionSource.NOTIFICATION) null else TransactionSource.NOTIFICATION
+                        },
+                        text = stringResource(R.string.source_notification),
+                    )
+                    DashChip(
+                        selected = selectedSource == TransactionSource.SMS,
+                        onClick = {
+                            selectedSource = if (selectedSource == TransactionSource.SMS) null else TransactionSource.SMS
+                        },
+                        text = stringResource(R.string.source_sms),
+                    )
+                    DashChip(
+                        selected = selectedSource == TransactionSource.VOICE,
+                        onClick = {
+                            selectedSource = if (selectedSource == TransactionSource.VOICE) null else TransactionSource.VOICE
+                        },
+                        text = stringResource(R.string.source_voice),
+                    )
+                    DashChip(
+                        selected = selectedSource == TransactionSource.RECEIPT,
+                        onClick = {
+                            selectedSource = if (selectedSource == TransactionSource.RECEIPT) null else TransactionSource.RECEIPT
+                        },
+                        text = stringResource(R.string.source_receipt),
+                    )
                 }
 
-                LazyRow(
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.padding(top = 4.dp),
                 ) {
-                    items(categories, key = { it.id }) { cat ->
-                        FilterChip(
+                    categories.forEach { cat ->
+                        DashChip(
                             selected = selectedCategoryId == cat.id,
                             onClick = {
                                 selectedCategoryId = if (selectedCategoryId == cat.id) null else cat.id
                             },
-                            label = { Text(cat.name) },
+                            text = cat.name,
                         )
                     }
                 }
@@ -220,8 +194,8 @@ fun ExpensesScreen(
             if (filtered.isEmpty()) {
                 Box(modifier = Modifier.padding(16.dp)) {
                     EmptyStateCard(
-                        title = "مفيش عمليات مطابقة",
-                        subtitle = "جرب تغيّر الفلتر أو تسجل عملية جديدة من زر (+).",
+                        title = stringResource(R.string.expenses_empty_title),
+                        subtitle = stringResource(R.string.expenses_empty_sub),
                     )
                 }
             } else {
@@ -229,18 +203,6 @@ fun ExpensesScreen(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 104.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(
-                                text = "النتائج: ${NumberFormatter.formatInt(filtered.size, prefs.useArabicDigits)}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
                     items(filtered, key = { it.id }) { tx ->
                         TransactionItemCard(
                             tx = tx,

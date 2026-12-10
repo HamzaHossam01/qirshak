@@ -2,6 +2,9 @@ package com.qirshak.app.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -647,6 +650,89 @@ fun DashTopAppBar(
             ),
             scrollBehavior = scrollBehavior,
         )
+        DashRule()
+    }
+}
+
+/** Flat filter chip: accent fill when selected, hairline outline otherwise. 3dp radius. */
+@Composable
+fun DashChip(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = LocalDashColors.current
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(3.dp))
+            .background(if (selected) c.accent else Color.Transparent)
+            .then(
+                if (selected) Modifier
+                else Modifier.border(1.dp, c.hair2, RoundedCornerShape(3.dp))
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 7.dp)
+    ) {
+        Text(
+            text = text,
+            style = DashType.rowSubtitle,
+            color = if (selected) c.heroInk else c.ink2,
+            maxLines = 1,
+        )
+    }
+}
+
+/** Flat search row: glyph, placeholder/value, clear, and a hairline underneath. */
+@Composable
+fun DashSearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    hint: String,
+    modifier: Modifier = Modifier,
+    clearDescription: String = "",
+    searchDescription: String = "",
+) {
+    val c = LocalDashColors.current
+    Column(modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Search,
+                contentDescription = searchDescription,
+                tint = c.ink3,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            androidx.compose.foundation.text.BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                textStyle = DashType.rowTitle.copy(color = c.ink),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(c.accent),
+                modifier = Modifier.weight(1f),
+                decorationBox = { inner ->
+                    if (value.isEmpty()) {
+                        Text(text = hint, style = DashType.rowTitle, color = c.ink3, maxLines = 1)
+                    }
+                    inner()
+                },
+            )
+            if (value.isNotEmpty()) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = clearDescription,
+                    tint = c.ink3,
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clickable { onValueChange("") },
+                )
+            }
+        }
         DashRule()
     }
 }
