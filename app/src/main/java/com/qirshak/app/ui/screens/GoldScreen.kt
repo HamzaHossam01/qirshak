@@ -51,6 +51,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -66,6 +68,10 @@ import com.qirshak.app.core.util.NumberFormatter
 import com.qirshak.app.data.local.entity.GoldHoldingEntity
 import com.qirshak.app.data.preferences.GoldHistoryPoint
 import com.qirshak.app.ui.theme.LocalQirshakColors
+import com.qirshak.app.ui.components.DashChip
+import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.theme.DashType
+import com.qirshak.app.ui.theme.LocalDashColors
 import com.qirshak.app.ui.viewmodel.GoldScreenUiState
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -135,16 +141,14 @@ fun GoldScreen(
             ) {
                 // Global Disclaimer
                 item {
-                    Card(
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-                    ) {
-                        Row(modifier = Modifier.padding(12.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        DashRule()
+                        Row(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp)) {
                             Icon(Icons.Filled.Info, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = stringResource(R.string.gold_global_disclaimer),
-                                style = MaterialTheme.typography.bodySmall,
+                                style = DashType.rowSubtitle,
                             )
                         }
                     }
@@ -154,20 +158,18 @@ fun GoldScreen(
                     item {
                         Text(
                             text = syncMessage,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            style = DashType.cellLabel,
+                            color = LocalDashColors.current.accent,
                         )
                     }
                 }
 
                 // Prices Grid
                 item {
-                    Card(
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        DashRule()
                         Column(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Row(
@@ -176,7 +178,7 @@ fun GoldScreen(
                             ) {
                                 Text(
                                     text = "أسعار الجرام (بالجنيه)",
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = DashType.rowTitle,
                                     fontWeight = FontWeight.Bold,
                                 )
                                 val updatedLabel = if (state.lastFetchedAt > 0L) {
@@ -186,8 +188,8 @@ fun GoldScreen(
                                 }
                                 Text(
                                     text = updatedLabel,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = DashType.rowSubtitle,
+                                    color = LocalDashColors.current.ink3,
                                 )
                             }
 
@@ -195,9 +197,9 @@ fun GoldScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                GoldKaratBox("عيار ٢٤", state.effective24Egp, state.useArabicDigits, Modifier.weight(1f))
-                                GoldKaratBox("عيار ٢١", state.effective21Egp, state.useArabicDigits, Modifier.weight(1f))
-                                GoldKaratBox("عيار ١٨", state.effective18Egp, state.useArabicDigits, Modifier.weight(1f))
+                                GoldKaratBox("عيار 24", state.effective24Egp, state.useArabicDigits, Modifier.weight(1f))
+                                GoldKaratBox("عيار 21", state.effective21Egp, state.useArabicDigits, Modifier.weight(1f))
+                                GoldKaratBox("عيار 18", state.effective18Egp, state.useArabicDigits, Modifier.weight(1f))
                             }
 
                             Row(
@@ -207,12 +209,12 @@ fun GoldScreen(
                             ) {
                                 Text(
                                     text = stringResource(R.string.gold_pound),
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = DashType.catLabel,
                                     fontWeight = FontWeight.SemiBold,
                                 )
                                 Text(
                                     text = NumberFormatter.formatMajorAmount(state.goldPoundEgp, "EGP", state.useArabicDigits),
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = DashType.rowTitle,
                                     fontWeight = FontWeight.Bold,
                                     color = qirshakColors.gold,
                                 )
@@ -223,12 +225,10 @@ fun GoldScreen(
 
                 // Market Premium & Manual Price Override
                 item {
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        DashRule()
                         Column(
-                            modifier = Modifier.padding(14.dp),
+                            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Row(
@@ -244,12 +244,14 @@ fun GoldScreen(
                                     singleLine = true,
                                     modifier = Modifier.weight(1f),
                                 )
-                                Button(onClick = {
-                                    val pct = NumberFormatter.normalizeToLatinDigits(premiumInput).toDoubleOrNull() ?: 0.0
-                                    onUpdatePremium(pct)
-                                }) {
-                                    Text(stringResource(R.string.apply))
-                                }
+                                DashChip(
+                                    text = stringResource(R.string.apply),
+                                    selected = false,
+                                    onClick = {
+                                        val pct = NumberFormatter.normalizeToLatinDigits(premiumInput).toDoubleOrNull() ?: 0.0
+                                        onUpdatePremium(pct)
+                                    },
+                                )
                             }
 
                             Row(
@@ -265,12 +267,14 @@ fun GoldScreen(
                                     singleLine = true,
                                     modifier = Modifier.weight(1f),
                                 )
-                                OutlinedButton(onClick = {
-                                    val v = NumberFormatter.normalizeToLatinDigits(manualInput).toDoubleOrNull()
-                                    onSetManual24(v)
-                                }) {
-                                    Text(if (manualInput.isBlank()) "تلقائي" else "تثبيت")
-                                }
+                                DashChip(
+                                    text = if (manualInput.isBlank()) "تلقائي" else "تثبيت",
+                                    selected = false,
+                                    onClick = {
+                                        val v = NumberFormatter.normalizeToLatinDigits(manualInput).toDoubleOrNull()
+                                        onSetManual24(v)
+                                    },
+                                )
                             }
                         }
                     }
@@ -279,14 +283,12 @@ fun GoldScreen(
                 // Gold History Line Chart
                 if (state.historyPoints.size >= 2) {
                     item {
-                        Card(
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                        ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            DashRule()
+                            Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp)) {
                                 Text(
-                                    text = "تاريخ سعر عيار ٢٤",
-                                    style = MaterialTheme.typography.titleMedium,
+                                    text = "تاريخ سعر عيار 24",
+                                    style = DashType.rowTitle,
                                     fontWeight = FontWeight.Bold,
                                 )
                                 Spacer(modifier = Modifier.height(10.dp))
@@ -311,7 +313,7 @@ fun GoldScreen(
                         Column {
                             Text(
                                 text = stringResource(R.string.gold_holdings_title),
-                                style = MaterialTheme.typography.titleLarge,
+                                style = DashType.cellValue,
                                 fontWeight = FontWeight.Bold,
                             )
                             val diff = state.totalHoldingsValueEgp - state.totalHoldingsCostEgp
@@ -319,20 +321,18 @@ fun GoldScreen(
                                 Text(
                                     text = "القيمة الحالية: ${NumberFormatter.formatMajorAmount(state.totalHoldingsValueEgp, "EGP", state.useArabicDigits)} " +
                                         "(${if (diff >= 0) "+" else ""}${NumberFormatter.formatMajorAmount(diff, "EGP", state.useArabicDigits)})",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = DashType.rowSubtitle,
                                     color = if (diff >= 0) qirshakColors.income else qirshakColors.expense,
                                     fontWeight = FontWeight.SemiBold,
                                 )
                             }
                         }
-                        Button(
+                        DashChip(
+                            text = "إضافة",
+                            selected = false,
                             onClick = { showAddHolding = true },
                             modifier = Modifier.testTag("add_gold_holding_btn"),
-                        ) {
-                            Icon(Icons.Filled.Add, contentDescription = null)
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("إضافة")
-                        }
+                        )
                     }
                 }
 
@@ -345,33 +345,31 @@ fun GoldScreen(
                     val cost = holding.grams * holding.buyPricePerGram
                     val current = holding.grams * currentGram
                     val profit = current - cost
-                    Card(
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        DashRule()
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(14.dp),
+                                .padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = "${NumberFormatter.toDisplayDigits(holding.grams.toString(), state.useArabicDigits)} جم عيار ${NumberFormatter.formatInt(holding.karat, state.useArabicDigits)}",
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = DashType.rowTitle,
                                     fontWeight = FontWeight.Bold,
                                 )
                                 Text(
                                     text = "سعر الشراء: ${NumberFormatter.formatMajorAmount(holding.buyPricePerGram, "EGP", state.useArabicDigits)}/جم" +
                                         if (holding.note.isNotBlank()) " • ${holding.note}" else "",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = DashType.rowSubtitle,
+                                    color = LocalDashColors.current.ink3,
                                 )
                                 if (currentGram > 0.0) {
                                     Text(
                                         text = "الربح/الخسارة: ${if (profit >= 0) "+" else ""}${NumberFormatter.formatMajorAmount(profit, "EGP", state.useArabicDigits)}",
-                                        style = MaterialTheme.typography.labelMedium,
+                                        style = DashType.cellLabel,
                                         color = if (profit >= 0) qirshakColors.income else qirshakColors.expense,
                                     )
                                 }
@@ -456,20 +454,20 @@ private fun GoldKaratBox(
     modifier: Modifier = Modifier,
 ) {
     val qirshakColors = LocalQirshakColors.current
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(3.dp))
+            .background(LocalDashColors.current.hair)
+            .padding(10.dp),
     ) {
         Column(
-            modifier = Modifier.padding(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(label, style = MaterialTheme.typography.labelMedium)
+            Text(label, style = DashType.cellLabel)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = if (priceEgp > 0.0) NumberFormatter.formatMajorAmount(priceEgp, "EGP", useArabicDigits) else "—",
-                style = MaterialTheme.typography.titleSmall,
+                style = DashType.upcomingAmount,
                 fontWeight = FontWeight.Bold,
                 color = qirshakColors.gold,
             )
