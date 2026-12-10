@@ -860,4 +860,23 @@
     <string name="dash_categories_count">%1$d categories</string>
     <string name="dash_report_note">Every figure here stays on the device. Nothing left the phone.</string>
     <string name="dash_share_report">Share the report</string>
+    <string name="perm_title">A few permissions before we start</string>
+    <string name="perm_intro">Each one turns on a feature. If you refuse any of them the app still works; only that feature stays off.</string>
+    <string name="perm_section">Permissions</string>
+    <string name="perm_bank_notifications">Bank notifications</string>
+    <string name="perm_bank_notifications_why">Reads the bank alert and logs the expense by itself. Without it you enter every expense by hand.</string>
+    <string name="perm_post_notifications">Notifications</string>
+    <string name="perm_post_notifications_why">Reminds you about installments and bills. Without it there are no reminders at all.</string>
+    <string name="perm_calendar">Calendar</string>
+    <string name="perm_calendar_why">Puts installments in your calendar. Without it they stay inside the app only.</string>
+    <string name="perm_exact_alarms">Exact alarms</string>
+    <string name="perm_exact_alarms_why">Reminders arrive exactly on time. Without it they can be late.</string>
+    <string name="perm_state_on">Allowed</string>
+    <string name="perm_state_off">Not allowed</string>
+    <string name="perm_allowed_count">%1$d of %2$d</string>
+    <string name="perm_skip">Skip</string>
+    <string name="perm_continue">Continue setup</string>
+    <string name="perm_done">Enter the app</string>
+    <string name="perm_enter_app">Enter without setting them up</string>
+    <string name="perm_skip_note">Refusing never locks the app. You can set them any time from Settings.</string>
 </resources>

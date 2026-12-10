@@ -51,6 +51,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -336,6 +337,13 @@ private fun QirshakAppShell(
     initialOpenRoute: String?,
 ) {
     val navController = rememberNavController()
+    val appContext = LocalContext.current.applicationContext
+    val onboardingPrefs = remember(appContext) {
+        android.preference.PreferenceManager.getDefaultSharedPreferences(appContext)
+    }
+    var permissionsIntroDone by remember {
+        mutableStateOf(onboardingPrefs.getBoolean("qirshak_permissions_intro_done", false))
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     var fabExpanded by remember { mutableStateOf(false) }
     var prefillDraft by remember { mutableStateOf<PrefillDraft?>(null) }
@@ -527,9 +535,24 @@ private fun QirshakAppShell(
 
                 NavHost(
                     navController = navController,
-                    startDestination = "home",
+                    startDestination = if (permissionsIntroDone) "home" else "permissions",
                     modifier = Modifier.weight(1f),
                 ) {
+                    composable("permissions") {
+                        com.qirshak.app.ui.screens.PermissionsWelcomeScreen(
+                            onDone = {
+                                onboardingPrefs.edit()
+                                    .putBoolean("qirshak_permissions_intro_done", true)
+                                    .apply()
+                                permissionsIntroDone = true
+                                navController.navigate("home") {
+                                    popUpTo("permissions") { inclusive = true }
+                                    launchSingleTop = true
+                                }
+                            },
+                        )
+                    }
+
                     composable("home") {
                         HomeScreen(
                             duplicateSuspects = duplicateSuspects,

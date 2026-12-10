@@ -3,12 +3,14 @@ package com.qirshak.app.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -99,28 +101,30 @@ internal fun QuickShortcutTile(
             .testTag(tag)
             .clickable(onClick = onClick),
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
                 modifier = Modifier
-                    .size(32.dp)
+                    .size(30.dp)
                     .clip(CircleShape)
                     .background(tint.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(imageVector = icon, contentDescription = title, tint = tint, modifier = Modifier.size(18.dp))
+                Icon(imageVector = icon, contentDescription = title, tint = tint, modifier = Modifier.size(17.dp))
             }
+            Spacer(Modifier.height(6.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
-                fontSize = 11.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Clip,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                fontSize = 10.5.sp,
             )
         }
     }
@@ -474,14 +478,19 @@ internal fun QuickShortcutRow(
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             QuickShortcutTile(
-                title = "الأهداف",
+                title = "أهداف التوفير",
                 icon = Icons.Filled.Savings,
                 tint = accent,
                 tag = "shortcut_savings",
                 onClick = onOpenSavingsGoals,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
             )
             QuickShortcutTile(
                 title = "الذهب",
@@ -489,41 +498,54 @@ internal fun QuickShortcutRow(
                 tint = accent,
                 tag = "shortcut_gold",
                 onClick = onOpenGold,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
             )
             QuickShortcutTile(
-                title = "إحصائيات",
+                title = "الإحصائيات",
                 icon = Icons.Filled.BarChart,
                 tint = accent,
                 tag = "shortcut_stats",
                 onClick = onOpenStats,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             QuickShortcutTile(
                 title = "القواعد",
                 icon = Icons.AutoMirrored.Filled.Rule,
                 tint = accent,
                 tag = "shortcut_rules",
                 onClick = onOpenRules,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
             )
             QuickShortcutTile(
-                title = "إشعارات",
+                title = "إشعارات البنوك",
                 icon = Icons.Filled.NotificationsActive,
                 tint = accent,
                 tag = "shortcut_notif_access",
                 onClick = onOpenNotificationAccess,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
             )
             QuickShortcutTile(
-                title = "خصوصية",
+                title = "الخصوصية",
                 icon = Icons.Filled.Security,
                 tint = accent,
                 tag = "shortcut_privacy",
                 onClick = onOpenPrivacy,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
             )
         }
     }

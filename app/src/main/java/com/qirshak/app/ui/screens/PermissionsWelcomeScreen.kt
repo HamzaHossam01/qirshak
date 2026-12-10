@@ -1,0 +1,220 @@
+package com.qirshak.app.ui.screens
+
+import android.Manifest
+import android.app.AlarmManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.qirshak.app.R
+import com.qirshak.app.ui.components.DashHeader
+import com.qirshak.app.ui.components.DashListRow
+import com.qirshak.app.ui.components.DashNote
+import com.qirshak.app.ui.components.DashPrimaryButton
+import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.components.DashSectionHeader
+import com.qirshak.app.ui.theme.LocalDashColors
+
+/**
+ * One welcome screen that asks for every permission the app uses, instead of each
+ * feature asking when it is first used. Nothing here blocks the app: skipping leaves
+ * every screen reachable, only the assisted features stay off.
+ */
+@Composable
+fun PermissionsWelcomeScreen(
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val dash = LocalDashColors.current
+    var tick by remember { mutableIntStateOf(0) }
+
+    val notifListenerOn = remember(tick) {
+        NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
+    }
+    val postNotificationsOn = remember(tick) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) true
+        else ContextCompat.checkSelfPermission(
+            context, Manifest.permission.POST_NOTIFICATIONS,
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+    val calendarOn = remember(tick) {
+        ContextCompat.checkSelfPermission(
+            context, Manifest.permission.WRITE_CALENDAR,
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+    val exactAlarmsOn = remember(tick) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) true
+        else runCatching {
+            val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            am.canScheduleExactAlarms()
+        }.getOrDefault(false)
+    }
+
+    val calendarLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { tick++ }
+    val postNotificationsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { tick++ }
+
+    fun askNotificationAccess() {
+        val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(intent) }
+        tick++
+    }
+
+    fun askExactAlarms() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                .setData(Uri.parse("package:${context.packageName}"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(intent) }
+        }
+        tick++
+    }
+
+    val steps = listOf(
+        Triple(notifListenerOn, R.string.perm_bank_notifications, R.string.perm_bank_notifications_why),
+        Triple(postNotificationsOn, R.string.perm_post_notifications, R.string.perm_post_notifications_why),
+        Triple(calendarOn, R.string.perm_calendar, R.string.perm_calendar_why),
+        Triple(exactAlarmsOn, R.string.perm_exact_alarms, R.string.perm_exact_alarms_why),
+    )
+    val allowedCount = steps.count { it.first }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(dash.bg)
+            .verticalScroll(rememberScrollState()),
+    ) {
+        DashHeader(
+            wordmark = stringResource(R.string.app_name),
+            date = stringResource(R.string.perm_allowed_count, allowedCount, steps.size),
+        ) {
+            Text(
+                text = stringResource(R.string.perm_skip),
+                style = com.qirshak.app.ui.theme.DashType.sectionAction,
+                color = dash.accent,
+                modifier = Modifier
+                    .clickable { onDone() }
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+            )
+            Spacer(Modifier.padding(horizontal = 6.dp))
+        }
+
+        Text(
+            text = stringResource(R.string.perm_title),
+            style = com.qirshak.app.ui.theme.DashType.cellValue,
+            color = dash.ink,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp),
+        )
+        Text(
+            text = stringResource(R.string.perm_intro),
+            style = com.qirshak.app.ui.theme.DashType.note,
+            color = dash.ink3,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+        )
+
+        DashSectionHeader(title = stringResource(R.string.perm_section))
+        steps.forEach { (granted, titleRes, whyRes) ->
+            Column(Modifier.fillMaxWidth()) {
+                DashRule()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 12.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(titleRes),
+                            style = com.qirshak.app.ui.theme.DashType.rowTitle,
+                            color = dash.ink,
+                        )
+                        Text(
+                            text = stringResource(whyRes),
+                            style = com.qirshak.app.ui.theme.DashType.rowSubtitle,
+                            color = dash.ink3,
+                            modifier = Modifier.padding(top = 3.dp),
+                        )
+                    }
+                    Spacer(Modifier.padding(horizontal = 8.dp))
+                    Text(
+                        text = stringResource(if (granted) R.string.perm_state_on else R.string.perm_state_off),
+                        style = com.qirshak.app.ui.theme.DashType.sectionAction,
+                        color = if (granted) dash.accent else dash.ink3,
+                    )
+                }
+            }
+        }
+        DashRule()
+
+        DashNote(text = stringResource(R.string.perm_skip_note))
+
+        DashPrimaryButton(
+            text = if (allowedCount == steps.size) {
+                stringResource(R.string.perm_done)
+            } else {
+                stringResource(R.string.perm_continue)
+            },
+            onClick = {
+                when {
+                    !notifListenerOn -> askNotificationAccess()
+                    !postNotificationsOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
+                        postNotificationsLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    !calendarOn -> calendarLauncher.launch(Manifest.permission.WRITE_CALENDAR)
+                    !exactAlarmsOn -> askExactAlarms()
+                    else -> onDone()
+                }
+            },
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.perm_enter_app),
+                style = com.qirshak.app.ui.theme.DashType.sectionAction,
+                color = dash.ink3,
+                modifier = Modifier
+                    .clickable { onDone() }
+                    .padding(8.dp),
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+}

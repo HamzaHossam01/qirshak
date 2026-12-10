@@ -883,4 +883,23 @@
     <string name="dash_categories_count">%1$d بنود</string>
     <string name="dash_report_note">كل الأرقام دي على الجهاز. مفيش داتا خرجت من الموبايل.</string>
     <string name="dash_share_report">شارك التقرير</string>
+    <string name="perm_title">قبل ما نبدأ، محتاجين كام إذن</string>
+    <string name="perm_intro">كل إذن بيشغّل حاجة في التطبيق. لو رفضت أي واحد، التطبيق بيفضل شغال والباقي بس اللي بيقف.</string>
+    <string name="perm_section">الأذونات</string>
+    <string name="perm_bank_notifications">إشعارات البنوك</string>
+    <string name="perm_bank_notifications_why">يقرا إشعار البنك ويسجل العملية لوحده. من غيره هتسجل كل عملية بإيدك.</string>
+    <string name="perm_post_notifications">الإشعارات</string>
+    <string name="perm_post_notifications_why">ينبهك بالأقساط والالتزامات. من غيرها مفيش تنبيهات خالص.</string>
+    <string name="perm_calendar">التقويم</string>
+    <string name="perm_calendar_why">يحط الأقساط في تقويمك. من غيرها الأقساط تفضل جوه التطبيق بس.</string>
+    <string name="perm_exact_alarms">المنبهات الدقيقة</string>
+    <string name="perm_exact_alarms_why">التنبيه يجي في معاده بالظبط. من غيرها ممكن يتأخر.</string>
+    <string name="perm_state_on">مسموح</string>
+    <string name="perm_state_off">مش مسموح</string>
+    <string name="perm_allowed_count">%1$d من %2$d</string>
+    <string name="perm_skip">تخطي</string>
+    <string name="perm_continue">كمّل الإعداد</string>
+    <string name="perm_done">يلا ندخل</string>
+    <string name="perm_enter_app">ادخل التطبيق من غير ما أظبطهم</string>
+    <string name="perm_skip_note">مش هنقفل التطبيق لو رفضت. تقدر تظبطهم في أي وقت من الإعدادات.</string>
 </resources>

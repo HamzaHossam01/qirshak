@@ -26,6 +26,14 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.io.FileOutputStream
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -265,6 +273,75 @@ class HomeDashboardRenderTest {
         val dir = File("/tmp/dash")
         dir.mkdirs()
         FileOutputStream(File(dir, "report-export.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun capture(activity: ComponentActivity, fileName: String) {
+        shadowOf(Looper.getMainLooper()).idle()
+        val view: View = activity.window.decorView
+        val metrics = activity.resources.displayMetrics
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
+        shadowOf(Looper.getMainLooper()).idle()
+        val bitmap = Bitmap.createBitmap(metrics.widthPixels, metrics.heightPixels, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val dir = File("/tmp/dash")
+        dir.mkdirs()
+        FileOutputStream(File(dir, fileName)).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun renderPermissions() {
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        activity.setContent {
+            QirshakTheme(themeMode = ThemeMode.LIGHT) {
+                com.qirshak.app.ui.screens.PermissionsWelcomeScreen(onDone = {})
+            }
+        }
+        capture(activity, "permissions-light.png")
+    }
+
+    @Test
+    fun renderReportWithNav() {
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        activity.setContent {
+            QirshakTheme(themeMode = ThemeMode.LIGHT) {
+                androidx.compose.material3.Scaffold(
+                    bottomBar = {
+                        com.qirshak.app.ui.components.DashNavBar(
+                            items = listOf(
+                                com.qirshak.app.ui.components.DashNavItem("الرئيسية", Icons.Filled.Home, "nav_home"),
+                                com.qirshak.app.ui.components.DashNavItem("الحركات", Icons.AutoMirrored.Filled.ReceiptLong, "nav_expenses"),
+                                com.qirshak.app.ui.components.DashNavItem("الميزانية", Icons.Filled.AccountBalanceWallet, "nav_budgets"),
+                                com.qirshak.app.ui.components.DashNavItem("التقسيط", Icons.Filled.CalendarMonth, "nav_installments"),
+                                com.qirshak.app.ui.components.DashNavItem("المزيد", Icons.Filled.Apps, "nav_more"),
+                            ),
+                            selectedIndex = 3,
+                            onSelect = {},
+                        )
+                    },
+                ) { padding ->
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.padding(padding),
+                    ) {
+                        com.qirshak.app.ui.screens.MonthlyReportScreen(
+                            transactions = txs,
+                            categories = cats,
+                            budgets = listOf(
+                                com.qirshak.app.data.local.entity.BudgetEntity(categoryId = null, monthlyLimit = 700000),
+                            ),
+                            prefs = UserPreferences(useArabicDigits = false),
+                            onBack = {},
+                        )
+                    }
+                }
+            }
+        }
+        capture(activity, "report-with-nav.png")
     }
 
     @Test
