@@ -145,9 +145,9 @@ fun InstallmentsScreen(
                             value = NumberFormatter.formatInt(installments.size, prefs.useArabicDigits),
                         ),
                         DashCell(
-                            label = stringResource(R.string.dash_active_installments),
+                            label = stringResource(R.string.dash_months_left),
                             value = NumberFormatter.formatInt(
-                                installments.count { it.paidCount < it.monthsCount },
+                                installments.sumOf { (it.monthsCount - it.paidCount).coerceAtLeast(0) },
                                 prefs.useArabicDigits,
                             ),
                         ),
