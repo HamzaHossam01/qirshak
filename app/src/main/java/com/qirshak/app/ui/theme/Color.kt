@@ -72,3 +72,9 @@ val QirshakOnErrorContainerDark = Color(0xFFFFDAD6)
 /** الهوية: أزرق واحد لكل العناصر التفاعلية، والأخضر يبقى للدلالة على الدخل فقط. */
 val QirshakBrandBlue = Color(0xFF1E6BFF)
 val QirshakBrandBlueDark = Color(0xFF1E6BFF)
+
+// Direction 2 surfaces: flat white / near-black, one raised tone for dialogs and sheets.
+val QirshakDashBgLight = Color(0xFFFFFFFF)
+val QirshakDashHighLight = Color(0xFFF6F7F9)
+val QirshakDashBgDark = Color(0xFF08090C)
+val QirshakDashHighDark = Color(0xFF11141A)

@@ -349,4 +349,81 @@ class HomeDashboardRenderTest {
 
     @Test
     fun renderHomeDark() = render(ThemeMode.DARK, "home-dark.png")
+
+    private fun renderInstallments(mode: ThemeMode, fileName: String) {
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        activity.setContent {
+            QirshakTheme(themeMode = mode) {
+                com.qirshak.app.ui.screens.InstallmentsScreen(
+                    installments = listOf(
+                        com.qirshak.app.data.local.entity.InstallmentEntity(
+                            id = 1, title = "لابتوب", totalAmount = 3_600_000, monthlyAmount = 300_000,
+                            startDate = now, dayOfMonth = 5, monthsCount = 12, paidCount = 4, categoryId = 3,
+                        ),
+                        com.qirshak.app.data.local.entity.InstallmentEntity(
+                            id = 2, title = "تليفون", totalAmount = 1_800_000, monthlyAmount = 150_000,
+                            startDate = now, dayOfMonth = 20, monthsCount = 12, paidCount = 9, categoryId = 3,
+                        ),
+                        com.qirshak.app.data.local.entity.InstallmentEntity(
+                            id = 3, title = "غسالة", totalAmount = 900_000, monthlyAmount = 75_000,
+                            startDate = now, dayOfMonth = 12, monthsCount = 12, paidCount = 0, categoryId = 3,
+                        ),
+                    ),
+                    prefs = UserPreferences(useArabicDigits = false),
+                    observePayments = { kotlinx.coroutines.flow.flowOf(emptyList()) },
+                    onAddInstallment = { _, _, _, _, _ -> },
+                    onMarkPaid = {},
+                    onDeleteInstallment = {},
+                    onOpenMonthBreakdown = {},
+                )
+            }
+        }
+        capture(activity, fileName)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ar-rEG-w393dp-h2600dp-mdpi")
+    fun renderHomeFull() {
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        activity.setContent {
+            QirshakTheme(themeMode = ThemeMode.LIGHT) {
+                HomeScreen(
+                    summary = DashboardSummaryUi(
+                        monthExpensesEgpMinor = 482000,
+                        monthIncomeEgpMinor = 900000,
+                        todayExpensesEgpMinor = 15450,
+                        monthlyInstallmentsEgpMinor = 53333,
+                        fiscalHeader = "الخميس 10 ديسمبر",
+                        recentTransactions = txs,
+                    ),
+                    categories = cats,
+                    accounts = emptyList(),
+                    prefs = UserPreferences(useArabicDigits = false),
+                    needsReviewCount = 2,
+                    forecast = ForecastResult.InsufficientData(3),
+                    weeklySummary = WeeklySummaryGenerator.generate(txs, cats),
+                    dailyRule = rule,
+                    onOpenTransaction = {},
+                    onOpenAllExpenses = {},
+                    onOpenReviewInbox = {},
+                    onOpenGold = {},
+                    onOpenSavingsGoals = {},
+                    onOpenStats = {},
+                    onOpenRules = {},
+                    onOpenPrivacy = {},
+                    onOpenNotificationAccess = {},
+                    onOpenSettings = {},
+                )
+            }
+        }
+        capture(activity, "home-full.png")
+    }
+
+    @Test
+    fun renderInstallmentsLight() = renderInstallments(ThemeMode.LIGHT, "installments-light.png")
+
+    @Test
+    fun renderInstallmentsDark() = renderInstallments(ThemeMode.DARK, "installments-dark.png")
 }

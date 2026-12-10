@@ -873,10 +873,16 @@
     <string name="perm_exact_alarms_why">Reminders arrive exactly on time. Without it they can be late.</string>
     <string name="perm_state_on">Allowed</string>
     <string name="perm_state_off">Not allowed</string>
-    <string name="perm_allowed_count">%1$d of %2$d</string>
+    <string name="perm_allowed_count">%1$s of %2$s</string>
     <string name="perm_skip">Skip</string>
     <string name="perm_continue">Continue setup</string>
     <string name="perm_done">Enter the app</string>
     <string name="perm_enter_app">Enter without setting them up</string>
     <string name="perm_skip_note">Refusing never locks the app. You can set them any time from Settings.</string>
+    <string name="dash_monthly_commitment">Monthly commitment</string>
+    <string name="dash_paid">Paid</string>
+    <string name="dash_remaining">Remaining</string>
+    <string name="dash_installments_count">Installments</string>
+    <string name="dash_active_installments">Active</string>
+    <string name="settings_permissions_btn">App permissions</string>
 </resources>

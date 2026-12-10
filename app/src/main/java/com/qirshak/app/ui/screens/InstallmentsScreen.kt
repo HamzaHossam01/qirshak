@@ -69,6 +69,16 @@ import com.qirshak.app.ui.theme.LocalQirshakColors
 import java.util.Locale
 import java.util.TimeZone
 import kotlinx.coroutines.flow.Flow
+import androidx.compose.foundation.clickable
+import com.qirshak.app.ui.components.DashCell
+import com.qirshak.app.ui.components.DashHeader
+import com.qirshak.app.ui.components.DashListRow
+import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.components.HeroSlab
+import com.qirshak.app.ui.components.ReadoutGrid
+import com.qirshak.app.ui.components.dashMoney
+import com.qirshak.app.ui.theme.DashType
+import com.qirshak.app.ui.theme.LocalDashColors
 
 @Composable
 fun InstallmentsScreen(
@@ -94,48 +104,64 @@ fun InstallmentsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                DashHeader(
+                    wordmark = stringResource(R.string.nav_installments),
+                    date = stringResource(R.string.dash_monthly_commitment),
                 ) {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.nav_installments),
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            text = "الالتزام الشهري: ${NumberFormatter.formatMinorAmount(totalMonthly, "EGP", prefs.useArabicDigits)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                    Button(
-                        onClick = { showAddDialog = true },
-                        modifier = Modifier.testTag("add_installment_btn"),
-                        shape = RoundedCornerShape(14.dp),
-                    ) {
-                        Icon(Icons.Filled.Add, contentDescription = null)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.add_installment))
-                    }
+                    Text(
+                        text = stringResource(R.string.add_installment),
+                        style = DashType.sectionAction,
+                        color = LocalDashColors.current.accent,
+                        modifier = Modifier
+                            .testTag("add_installment_btn")
+                            .clickable { showAddDialog = true }
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
                 }
             }
 
             item {
-                OutlinedButton(
+                val active = installments.filter { it.paidCount < it.monthsCount }
+                val paidMonths = installments.sumOf { it.paidCount.toLong() }
+                val totalMonths = installments.sumOf { it.monthsCount.toLong() }.coerceAtLeast(1L)
+                HeroSlab(
+                    label = stringResource(R.string.dash_monthly_commitment),
+                    amount = dashMoney(totalMonthly),
+                    ratio = paidMonths.toFloat() / totalMonths.toFloat(),
+                    metaStartLabel = stringResource(R.string.dash_paid),
+                    metaStartValue = dashMoney(installments.sumOf { it.paidCount.toLong() * it.monthlyAmount }),
+                    metaEndLabel = stringResource(R.string.dash_remaining),
+                    metaEndValue = dashMoney(active.sumOf { (it.monthsCount - it.paidCount).toLong() * it.monthlyAmount }),
+                    compact = true,
+                )
+            }
+
+            item {
+                ReadoutGrid(
+                    cells = listOf(
+                        DashCell(
+                            label = stringResource(R.string.dash_installments_count),
+                            value = NumberFormatter.formatInt(installments.size, prefs.useArabicDigits),
+                        ),
+                        DashCell(
+                            label = stringResource(R.string.dash_active_installments),
+                            value = NumberFormatter.formatInt(
+                                installments.count { it.paidCount < it.monthsCount },
+                                prefs.useArabicDigits,
+                            ),
+                        ),
+                    )
+                )
+            }
+
+            item {
+                DashListRow(
+                    title = stringResource(R.string.installment_month_open_btn),
+                    showTopRule = true,
                     onClick = onOpenMonthBreakdown,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("open_installment_month_btn"),
-                    shape = RoundedCornerShape(14.dp),
-                ) {
-                    Icon(Icons.Filled.CalendarMonth, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.installment_month_open_btn))
-                }
+                    modifier = Modifier.testTag("open_installment_month_btn"),
+                )
             }
 
             if (installments.isEmpty()) {
@@ -287,14 +313,12 @@ private fun InstallmentCard(
     val ratio = (installment.paidCount.toFloat() / installment.monthsCount.coerceAtLeast(1)).coerceIn(0f, 1f)
     val remaining = (installment.monthsCount - installment.paidCount).coerceAtLeast(0)
 
-    Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    ) {
+    Column(Modifier.fillMaxWidth()) {
+        DashRule()
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(

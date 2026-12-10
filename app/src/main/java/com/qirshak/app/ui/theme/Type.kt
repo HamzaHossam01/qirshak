@@ -79,85 +79,28 @@ val QirshakAmountStyle = qirshakAmountStyle(isArabic = true)
 
 fun qirshakTypography(isArabic: Boolean): Typography {
     val family = ReadexProFontFamily
+    fun t(size: Float, line: Float, weight: FontWeight) = TextStyle(
+        fontFamily = family,
+        fontWeight = weight,
+        fontSize = size.sp,
+        lineHeight = line.sp,
+    )
     return Typography(
-        displayLarge = TextStyle(
-            fontFamily = family,
-            fontWeight = FontWeight.Black,
-            fontSize = 34.sp,
-            lineHeight = 42.sp,
-        ),
-        displayMedium = TextStyle(
-            fontFamily = family,
-            fontWeight = FontWeight.Black,
-            fontSize = 28.sp,
-            lineHeight = 36.sp,
-        ),
-        headlineLarge = TextStyle(
-            fontFamily = family,
-            fontWeight = FontWeight.Bold,
-            fontSize = 26.sp,
-            lineHeight = 34.sp,
-        ),
-        headlineMedium = TextStyle(
-            fontFamily = family,
-            fontWeight = FontWeight.Bold,
-            fontSize = 22.sp,
-            lineHeight = 30.sp,
-        ),
-        titleLarge = TextStyle(
-            fontFamily = family,
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-            lineHeight = 26.sp,
-        ),
-        titleMedium = TextStyle(
-            fontFamily = family,
-            fontWeight = FontWeight.Bold,
-            fontSize = 16.sp,
-            lineHeight = 24.sp,
-        ),
-        titleSmall = TextStyle(
-            fontFamily = family,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
-        ),
-        bodyLarge = TextStyle(
-            fontFamily = family,
-            fontWeight = FontWeight.Medium,
-            fontSize = 15.sp,
-            lineHeight = 24.sp,
-        ),
-        bodyMedium = TextStyle(
-            fontFamily = family,
-            fontWeight = FontWeight.Medium,
-            fontSize = 14.sp,
-            lineHeight = 22.sp,
-        ),
-        bodySmall = TextStyle(
-            fontFamily = family,
-            fontWeight = FontWeight.Medium,
-            fontSize = 12.sp,
-            lineHeight = 18.sp,
-        ),
-        labelLarge = TextStyle(
-            fontFamily = family,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
-        ),
-        labelMedium = TextStyle(
-            fontFamily = family,
-            fontWeight = FontWeight.Medium,
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
-        ),
-        labelSmall = TextStyle(
-            fontFamily = family,
-            fontWeight = FontWeight.Medium,
-            fontSize = 11.sp,
-            lineHeight = 15.sp,
-        ),
+        displayLarge = t(32f, 38f, FontWeight.Medium),
+        displayMedium = t(27f, 33f, FontWeight.Medium),
+        displaySmall = t(23f, 29f, FontWeight.Medium),
+        headlineLarge = t(21f, 27f, FontWeight.Medium),
+        headlineMedium = t(19f, 25f, FontWeight.Medium),
+        headlineSmall = t(17f, 23f, FontWeight.Medium),
+        titleLarge = t(17f, 23f, FontWeight.Medium),
+        titleMedium = t(15f, 20f, FontWeight.Medium),
+        titleSmall = t(13f, 17f, FontWeight.Medium),
+        bodyLarge = t(14.5f, 21f, FontWeight.Normal),
+        bodyMedium = t(13.5f, 19f, FontWeight.Normal),
+        bodySmall = t(11.5f, 16f, FontWeight.Normal),
+        labelLarge = t(12.5f, 17f, FontWeight.Medium),
+        labelMedium = t(11.5f, 15f, FontWeight.Medium),
+        labelSmall = t(10.5f, 14f, FontWeight.Normal),
     )
 }
 

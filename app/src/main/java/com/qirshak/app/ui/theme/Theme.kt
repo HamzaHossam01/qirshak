@@ -2,7 +2,9 @@ package com.qirshak.app.ui.theme
 
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -12,6 +14,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.LayoutDirection
@@ -148,6 +151,15 @@ internal val DarkColorScheme = darkColorScheme(
     outlineVariant = QirshakDarkProgressTrack,
 )
 
+/** Direction 2 containers are flat blocks with hairline rules, not rounded cards. */
+fun qirshakShapes(): Shapes = Shapes(
+    extraSmall = RoundedCornerShape(3.dp),
+    small = RoundedCornerShape(3.dp),
+    medium = RoundedCornerShape(3.dp),
+    large = RoundedCornerShape(10.dp),
+    extraLarge = RoundedCornerShape(12.dp),
+)
+
 @Composable
 fun QirshakTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -224,6 +236,7 @@ fun QirshakTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = qirshakTypography(isArabic = isArabic),
+            shapes = qirshakShapes(),
             content = content,
         )
     }

@@ -904,6 +904,7 @@ private fun QirshakAppShell(
                             onSetWeekStartDay = mainViewModel::setWeekStartDay,
                             onToggleWeeklySummaryNotif = mainViewModel::setWeeklySummaryNotifEnabled,
                             onOpenNotificationAccess = { navController.navigate("notification_access") },
+                            onOpenPermissions = { navController.navigate("permissions_review") },
                             onOpenLanguage = { navController.navigate("language_settings") },
                             onUpdateSmsSenders = mainViewModel::setSmsSenders,
                             onAddAccount = mainViewModel::addAccount,
@@ -911,6 +912,12 @@ private fun QirshakAppShell(
                             onSaveOptionalVoskPath = mainViewModel::setVoskModelPath,
                             onSaveOptionalTesseractPath = mainViewModel::setTesseractDataPath,
                             onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("permissions_review") {
+                        com.qirshak.app.ui.screens.PermissionsWelcomeScreen(
+                            onDone = { navController.popBackStack() },
                         )
                     }
 

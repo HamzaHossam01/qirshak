@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import com.qirshak.app.core.util.NumberFormatter
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -121,7 +122,11 @@ fun PermissionsWelcomeScreen(
     ) {
         DashHeader(
             wordmark = stringResource(R.string.app_name),
-            date = stringResource(R.string.perm_allowed_count, allowedCount, steps.size),
+            date = stringResource(
+                R.string.perm_allowed_count,
+                NumberFormatter.formatInt(allowedCount, true),
+                NumberFormatter.formatInt(steps.size, true),
+            ),
         ) {
             Text(
                 text = stringResource(R.string.perm_skip),

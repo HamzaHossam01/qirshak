@@ -896,10 +896,16 @@
     <string name="perm_exact_alarms_why">التنبيه يجي في معاده بالظبط. من غيرها ممكن يتأخر.</string>
     <string name="perm_state_on">مسموح</string>
     <string name="perm_state_off">مش مسموح</string>
-    <string name="perm_allowed_count">%1$d من %2$d</string>
+    <string name="perm_allowed_count">%1$s من %2$s</string>
     <string name="perm_skip">تخطي</string>
     <string name="perm_continue">كمّل الإعداد</string>
     <string name="perm_done">يلا ندخل</string>
     <string name="perm_enter_app">ادخل التطبيق من غير ما أظبطهم</string>
     <string name="perm_skip_note">مش هنقفل التطبيق لو رفضت. تقدر تظبطهم في أي وقت من الإعدادات.</string>
+    <string name="dash_monthly_commitment">الالتزام الشهري</string>
+    <string name="dash_paid">مدفوع</string>
+    <string name="dash_remaining">الباقي</string>
+    <string name="dash_installments_count">عدد الأقساط</string>
+    <string name="dash_active_installments">أقساط شغالة</string>
+    <string name="settings_permissions_btn">أذونات التطبيق</string>
 </resources>

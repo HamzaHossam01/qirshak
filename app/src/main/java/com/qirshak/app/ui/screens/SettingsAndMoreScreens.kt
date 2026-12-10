@@ -40,6 +40,7 @@ import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Repeat
@@ -356,6 +357,7 @@ fun SettingsScreen(
     onSetWeekStartDay: (Int) -> Unit = {},
     onToggleWeeklySummaryNotif: (Boolean) -> Unit = {},
     onOpenNotificationAccess: () -> Unit,
+    onOpenPermissions: () -> Unit = {},
     onOpenLanguage: () -> Unit = {},
     onUpdateSmsSenders: (List<String>) -> Unit,
     onAddAccount: (String, String?) -> Unit,
@@ -731,6 +733,17 @@ fun SettingsScreen(
                                 Icon(Icons.Filled.NotificationsActive, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text("إعداد إشعارات البنوك والقائمة البيضاء")
+                            }
+                            OutlinedButton(
+                                onClick = onOpenPermissions,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("settings_permissions_btn"),
+                                shape = RoundedCornerShape(14.dp),
+                            ) {
+                                Icon(Icons.Filled.VerifiedUser, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.settings_permissions_btn))
                             }
                         }
                     }
