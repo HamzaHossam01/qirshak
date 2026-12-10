@@ -184,6 +184,11 @@ class QirshakRepository(
         evaluateAllChallenges(notifyUser = true)
     }
 
+    suspend fun deleteTransactionById(id: Long) {
+        val tx = txDao.getById(id) ?: return
+        deleteTransaction(tx)
+    }
+
     suspend fun deleteTransaction(tx: TransactionEntity) {
         txDao.delete(tx)
         subscriptionDao.deleteChargeByTransactionId(tx.id)

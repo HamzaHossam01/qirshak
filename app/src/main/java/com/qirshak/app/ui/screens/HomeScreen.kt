@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -35,6 +36,8 @@ import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -63,6 +66,7 @@ import com.qirshak.app.data.local.entity.AccountEntity
 import com.qirshak.app.data.local.entity.CategoryEntity
 import com.qirshak.app.data.local.entity.TransactionEntity
 import com.qirshak.app.data.preferences.UserPreferences
+import com.qirshak.app.domain.duplicate.DuplicatePair
 import com.qirshak.app.domain.burnrate.BurnRateResult
 import com.qirshak.app.domain.dailyrule.DailyRuleCalculator
 import com.qirshak.app.domain.dailyrule.DailyRuleResult
@@ -102,6 +106,9 @@ fun HomeScreen(
     burnRate: BurnRateResult? = null,
     onOpenBurnRate: () -> Unit = {},
     onTogglePrivacyMask: (Boolean) -> Unit = {},
+    duplicateSuspects: List<DuplicatePair> = emptyList(),
+    onKeepBothDuplicates: (DuplicatePair) -> Unit = {},
+    onDeleteDuplicateCharge: (DuplicatePair) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val catMap = categories.associateBy { it.id }
@@ -129,6 +136,16 @@ fun HomeScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 104.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            if (duplicateSuspects.isNotEmpty()) {
+                item {
+                    DuplicateChargeCard(
+                        pair = duplicateSuspects.first(),
+                        prefs = prefs,
+                        onKeepBoth = { onKeepBothDuplicates(duplicateSuspects.first()) },
+                        onDeleteSecond = { onDeleteDuplicateCharge(duplicateSuspects.first()) },
+                    )
+                }
+            }
             // Top Header
             item {
                 Row(
@@ -927,6 +944,55 @@ private fun HomeDailyRuleCard(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DuplicateChargeCard(
+    pair: DuplicatePair,
+    prefs: UserPreferences,
+    onKeepBoth: () -> Unit,
+    onDeleteSecond: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Filled.ContentCopy,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.dup_warning_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
+            Text(
+                text = stringResource(
+                    R.string.dup_warning_body,
+                    NumberFormatter.formatMinorAmount(pair.amountMinor, "EGP", prefs.useArabicDigits),
+                    pair.label.ifBlank { "—" },
+                    pair.minutesApart.toInt(),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onKeepBoth) { Text(stringResource(R.string.dup_keep_both)) }
+                OutlinedButton(onClick = onDeleteSecond) { Text(stringResource(R.string.dup_delete_second)) }
             }
         }
     }

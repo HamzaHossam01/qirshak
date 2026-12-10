@@ -756,4 +756,11 @@
     <string name="ellemma_share_settlement">التسوية:</string>
     <string name="ellemma_share_transfer">• %1$s ← %2$s: %3$s</string>
     <string name="ellemma_share_none">مفيش تحويلات مطلوبة.</string>
+
+    <!-- كشف الخصم المكرر -->
+    <string name="dup_warning_title">ممكن تكون اتسجلت مرتين</string>
+    <string name="dup_warning_body">%1$s من %2$s، الفرق بينهم %3$d دقيقة</string>
+    <string name="dup_keep_both">احتفظ بالاتنين</string>
+    <string name="dup_delete_second">امسح التاني</string>
+    <string name="dup_deleted">الخصم المكرر اتمسح</string>
 </resources>

@@ -351,6 +351,7 @@ private fun QirshakAppShell(
     val statusMessage by mainViewModel.statusMessage.collectAsStateWithLifecycle()
     val ellemmaSessions by mainViewModel.ellemmaSessions.collectAsStateWithLifecycle()
     val allEllemmaPeople by mainViewModel.allEllemmaPeople.collectAsStateWithLifecycle()
+    val duplicateSuspects by mainViewModel.duplicateSuspects.collectAsStateWithLifecycle()
     val applyRulePrompt by mainViewModel.applyRulePrompt.collectAsStateWithLifecycle()
     val csvPreview by mainViewModel.csvPreview.collectAsStateWithLifecycle()
     val backupPreview by mainViewModel.backupPreview.collectAsStateWithLifecycle()
@@ -510,6 +511,9 @@ private fun QirshakAppShell(
                 ) {
                     composable("home") {
                         HomeScreen(
+                            duplicateSuspects = duplicateSuspects,
+                            onKeepBothDuplicates = mainViewModel::keepBothDuplicates,
+                            onDeleteDuplicateCharge = mainViewModel::deleteDuplicateCharge,
                             summary = summary,
                             categories = categories,
                             accounts = accounts,

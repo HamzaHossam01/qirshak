@@ -26,6 +26,9 @@ import com.qirshak.app.data.local.entity.ChallengeDayEntity
 import com.qirshak.app.data.local.entity.ChallengeEntity
 import com.qirshak.app.data.local.entity.DebtEntity
 import com.qirshak.app.data.local.entity.DebtPaymentEntity
+import com.qirshak.app.domain.duplicate.ChargeRecord
+import com.qirshak.app.domain.duplicate.DuplicateChargeDetector
+import com.qirshak.app.domain.duplicate.DuplicatePair
 import com.qirshak.app.data.local.entity.EllemmaPersonEntity
 import com.qirshak.app.data.local.entity.EllemmaSessionEntity
 import com.qirshak.app.data.local.entity.ExchangeRateCacheEntity
@@ -274,6 +277,39 @@ class MainViewModel(
 
     val allJameyaRounds: StateFlow<List<JameyaRoundEntity>> = repository.allJameyaRoundsFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val dismissedDuplicateIds = MutableStateFlow<Set<Long>>(emptySet())
+
+    /** Charges that look logged twice. Never removed automatically: the user decides. */
+    val duplicateSuspects: StateFlow<List<DuplicatePair>> = combine(
+        repository.transactionsFlow,
+        dismissedDuplicateIds,
+    ) { txs, dismissed ->
+        DuplicateChargeDetector.findDuplicates(
+            txs.map {
+                ChargeRecord(
+                    id = it.id,
+                    amountMinor = it.amount,
+                    label = if (it.merchant.isBlank()) it.note else it.merchant,
+                    timestamp = it.timestamp,
+                    isExpense = it.type == TransactionType.EXPENSE,
+                )
+            },
+        ).filterNot { dismissed.contains(it.firstId) || dismissed.contains(it.secondId) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun keepBothDuplicates(pair: DuplicatePair) {
+        dismissedDuplicateIds.value = dismissedDuplicateIds.value + pair.firstId + pair.secondId
+    }
+
+    fun deleteDuplicateCharge(pair: DuplicatePair) {
+        viewModelScope.launch {
+            dismissedDuplicateIds.value = dismissedDuplicateIds.value + pair.firstId + pair.secondId
+            runCatching { repository.deleteTransactionById(pair.secondId) }
+                .onSuccess { _statusMessage.value = locCtx().getString(R.string.dup_deleted) }
+                .onFailure { err -> _statusMessage.value = err.message }
+        }
+    }
 
     val ellemmaSessions: StateFlow<List<EllemmaSessionEntity>> = repository.ellemmaSessionsFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

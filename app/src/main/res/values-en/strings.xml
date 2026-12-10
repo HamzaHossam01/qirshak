@@ -733,4 +733,11 @@
     <string name="ellemma_share_settlement">Settlement:</string>
     <string name="ellemma_share_transfer">• %1$s → %2$s: %3$s</string>
     <string name="ellemma_share_none">No transfers needed.</string>
+
+    <!-- Duplicate charge warning -->
+    <string name="dup_warning_title">This may have been logged twice</string>
+    <string name="dup_warning_body">%1$s at %2$s, %3$d minutes apart</string>
+    <string name="dup_keep_both">Keep both</string>
+    <string name="dup_delete_second">Delete the second</string>
+    <string name="dup_deleted">Duplicate charge deleted</string>
 </resources>
