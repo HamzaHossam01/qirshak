@@ -31,6 +31,13 @@ class QirshakApp : Application(), Configuration.Provider {
                 modules(qirshakModule)
             }
         }
+        // قرشك عربي أولًا: لو المستخدم ما اختارش لغة بنفسه، التطبيق يفتح بالعربي
+        // حتى لو لغة الجهاز إنجليزي. شاشة اللغة تقدر تغيّر الاختيار في أي وقت.
+        if (androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().isEmpty) {
+            com.qirshak.app.core.util.LocaleController.applySelection(
+                com.qirshak.app.domain.locale.AppLanguageChoice.ARABIC,
+            )
+        }
         NotificationHelper.createChannels(this)
         CoroutineScope(Dispatchers.IO).launch {
             QirshakDatabase.seedDefaults(database)
