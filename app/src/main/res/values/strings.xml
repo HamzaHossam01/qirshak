@@ -16,7 +16,7 @@
     <string name="screen_about">عن قرشك</string>
     <string name="screen_savings_goals">أهداف التوفير</string>
     <string name="screen_review">صندوق المراجعة</string>
-    <string name="screen_backup">النسخ الاحتياطي و CSV</string>
+    <string name="screen_backup">النسخ الاحتياطي</string>
     <string name="screen_add_edit">تسجيل عملية</string>
     <string name="screen_voice">إضافة بالصوت</string>
     <string name="screen_receipt">تصوير فاتورة</string>
@@ -54,7 +54,7 @@
     <string name="screen_notification_access">الوصول لإشعارات البنوك</string>
     <string name="notif_status_enabled">القراءة التلقائية لإشعارات البنوك مفعّلة</string>
     <string name="notif_status_disabled">القراءة التلقائية لإشعارات البنوك غير مفعّلة</string>
-    <string name="notif_disclosure_title">إفصاح واضح قبل التفعيل (Notification Access)</string>
+    <string name="notif_disclosure_title">إفصاح واضح قبل التفعيل</string>
     <string name="notif_disclosure_body">• إيه اللي التطبيق هيقراه؟ إشعارات تطبيقات البنوك والمحافظ المصرية اللي أنت مفعّلها بنفسك في القائمة البيضاء تحت بس (مثل CIB، الأهلي، بنك مصر، QNB، InstaPay، فوري، فودافون كاش).\n• أي تطبيق تاني (واتساب، الرسايل الشخصية، الإيميل، وغيرها): بيتم تجاهله فورًا قبل قراءة أي نص.\n• المعالجة محلية ١٠٠٪: استخراج المبلغ والتاجر بيتم على جهازك فقط بدون إرسال أو مشاركة أي بيانات لأي سيرفر.\n• لا نخزّن رموز OTP أبدًا، ولا نخزّن نص الإشعار الخام لو مش عملية مالية.\n• إزاي تقفلها؟ تقدر توقف «الوصول للإشعارات» في أي وقت من إعدادات الأندرويد أو تعطل أي تطبيق من القائمة البيضاء هنا، والتطبيق بيشتغل بالكامل من غيرها.</string>
     <string name="notif_disclosure_consent_label">أفهم وأوافق على قراءة إشعارات تطبيقات البنوك والمحافظ المفعّلة فقط محليًا على جهازي</string>
     <string name="notif_consent_required_hint">علّم على الموافقة فوق علشان يظهرلك زر الانتقال لإعدادات «الوصول للإشعارات».</string>

@@ -68,3 +68,7 @@ val QirshakErrorContainerLight = Color(0xFFFFDAD6)
 val QirshakOnErrorContainerLight = Color(0xFF410002)
 val QirshakErrorContainerDark = Color(0xFF5C1515)
 val QirshakOnErrorContainerDark = Color(0xFFFFDAD6)
+
+/** الهوية: أزرق واحد لكل العناصر التفاعلية، والأخضر يبقى للدلالة على الدخل فقط. */
+val QirshakBrandBlue = Color(0xFF1E6BFF)
+val QirshakBrandBlueDark = Color(0xFF1E6BFF)

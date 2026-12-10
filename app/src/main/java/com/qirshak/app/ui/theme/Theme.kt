@@ -53,7 +53,7 @@ val LocalQirshakColors = staticCompositionLocalOf {
 }
 
 internal val LightColorScheme = lightColorScheme(
-    primary = QirshakGreenAccessibleLight,
+    primary = QirshakBrandBlue,
     onPrimary = QirshakPureWhite,
     primaryContainer = QirshakGreenContainerLight,
     onPrimaryContainer = QirshakGreenOnContainerLight,
@@ -85,7 +85,7 @@ internal val LightColorScheme = lightColorScheme(
 )
 
 internal val PureWhiteColorScheme = lightColorScheme(
-    primary = QirshakGreenAccessibleLight,
+    primary = QirshakBrandBlue,
     onPrimary = QirshakPureWhite,
     primaryContainer = QirshakGreenContainerLight,
     onPrimaryContainer = QirshakGreenOnContainerLight,
@@ -117,7 +117,7 @@ internal val PureWhiteColorScheme = lightColorScheme(
 )
 
 internal val DarkColorScheme = darkColorScheme(
-    primary = QirshakGreenBright,
+    primary = QirshakBrandBlueDark,
     onPrimary = QirshakDarkInk,
     primaryContainer = QirshakGreenContainerDark,
     onPrimaryContainer = QirshakGreenOnContainerDark,

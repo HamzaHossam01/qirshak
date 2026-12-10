@@ -451,7 +451,7 @@ fun BackupCsvScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Text(
-                                text = "تصدير واستيراد CSV (متوافق مع Excel)",
+                                text = "تصدير واستيراد ملفات CSV",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -461,13 +461,13 @@ fun BackupCsvScreen(
                             ) {
                                 Icon(Icons.Filled.Download, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("تصدير كل العمليات CSV")
+                                Text("تصدير كل العمليات إلى CSV")
                             }
                             OutlinedButton(
                                 onClick = { exportCsvMonthLauncher.launch("qirshak_month.csv") },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text("تصدير الشهر المالي الحالي CSV")
+                                Text("تصدير الشهر المالي الحالي إلى CSV")
                             }
                             OutlinedButton(
                                 onClick = { importCsvLauncher.launch(arrayOf("text/*", "text/csv")) },

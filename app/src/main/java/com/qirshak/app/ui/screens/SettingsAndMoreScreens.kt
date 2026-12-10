@@ -299,7 +299,7 @@ fun MoreScreen(
             }
             item { MoreMenuCard("استيراد كشف الحساب", "استيراد ملفات CSV ونصوص ولصق الحركات", Icons.Filled.CloudDownload, "more_statement_import", onOpenStatementImport) }
             item { MoreMenuCard("قواعد التصنيف الذكي", "قواعد المستخدم والقواعد المتعلمة", Icons.AutoMirrored.Filled.Rule, "more_rules", onOpenRules) }
-            item { MoreMenuCard("النسخ الاحتياطي و CSV", "تصدير واستيراد محلي آمن", Icons.Filled.Backup, "more_backup", onOpenBackup) }
+            item { MoreMenuCard("النسخ الاحتياطي", "تصدير واستيراد ملفات CSV محليًا بشكل آمن", Icons.Filled.Backup, "more_backup", onOpenBackup) }
             item { MoreMenuCard("الخصوصية والأمان", "البصمة ومنع التصوير وحذف البيانات", Icons.Filled.Security, "more_privacy", onOpenPrivacy) }
             item { MoreMenuCard("الإعدادات", "المظهر، الأرقام، العملة، بداية الشهر، الإشعارات", Icons.Filled.Settings, "more_settings", onOpenSettings) }
             item { MoreMenuCard("عن قرشك", "الإصدار، التراخيص والشفافية", Icons.Filled.Info, "more_about", onOpenAbout) }

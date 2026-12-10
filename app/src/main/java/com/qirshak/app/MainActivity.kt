@@ -55,7 +55,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
@@ -461,7 +463,15 @@ private fun QirshakAppShell(
                                     }
                                 },
                                 icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
-                                label = { Text(stringResource(tab.labelRes)) },
+                                label = {
+                                    Text(
+                                        text = stringResource(tab.labelRes),
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                        fontSize = 11.sp,
+                                    )
+                                },
                                 modifier = Modifier.testTag(tab.testTag),
                             )
                         }
@@ -469,7 +479,8 @@ private fun QirshakAppShell(
                 }
             },
             floatingActionButton = {
-                if (showTopLevelChrome) {
+                // الأقساط عندها زر إضافة خاص بيها، فمفيش داعي لزرار عائم تاني.
+                if (showTopLevelChrome && currentRoute != "installments") {
                     ExpandableSpeedDialFab(
                         expanded = fabExpanded,
                         onToggle = { fabExpanded = !fabExpanded },
@@ -504,7 +515,15 @@ private fun QirshakAppShell(
                                     }
                                 },
                                 icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
-                                label = { Text(stringResource(tab.labelRes)) },
+                                label = {
+                                    Text(
+                                        text = stringResource(tab.labelRes),
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                        fontSize = 11.sp,
+                                    )
+                                },
                                 modifier = Modifier.testTag(tab.testTag),
                             )
                         }
