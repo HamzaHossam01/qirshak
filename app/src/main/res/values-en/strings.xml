@@ -849,4 +849,15 @@
     <string name="ellemma_edit">Edit</string>
     <string name="ellemma_save_cta">Save</string>
     <string name="ellemma_total_short">Total</string>
+    <string name="dash_report_hero">Spent in %1$s</string>
+    <string name="dash_from">of</string>
+    <string name="dash_days_left">Left</string>
+    <string name="dash_avg_day">Daily average</string>
+    <string name="dash_biggest_cat">Biggest category</string>
+    <string name="dash_vs_prev">vs last month</string>
+    <string name="dash_no_spend_days">No-spend days</string>
+    <string name="dash_categories">Categories</string>
+    <string name="dash_categories_count">%1$d categories</string>
+    <string name="dash_report_note">Every figure here stays on the device. Nothing left the phone.</string>
+    <string name="dash_share_report">Share the report</string>
 </resources>

@@ -2,6 +2,7 @@ package com.qirshak.app.ui.screens
 
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -65,6 +66,12 @@ import com.qirshak.app.ui.components.HeroSlab
 import com.qirshak.app.ui.components.ReadoutGrid
 import com.qirshak.app.ui.components.dashMoney
 import com.qirshak.app.ui.theme.LocalDashColors
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.ui.graphics.SolidColor
+import com.qirshak.app.ui.theme.DashType
+import java.util.Locale
 
 private data class EllemmaPersonDraft(
     val name: String = "",
@@ -265,7 +272,7 @@ private fun EllemmaEditor(
     var title by remember { mutableStateOf(session?.title ?: "") }
     var totalText by remember {
         mutableStateOf(
-            session?.let { (it.totalMinor / 100).toString() } ?: "",
+            session?.let { minorToInput(it.totalMinor) } ?: "",
         )
     }
     var note by remember { mutableStateOf(session?.note ?: "") }
@@ -279,8 +286,8 @@ private fun EllemmaEditor(
                     add(
                         EllemmaPersonDraft(
                             name = it.name,
-                            adjustment = if (it.adjustmentMinor == 0L) "" else (it.adjustmentMinor / 100).toString(),
-                            paid = if (it.paidMinor == 0L) "" else (it.paidMinor / 100).toString(),
+                            adjustment = minorToInput(it.adjustmentMinor),
+                            paid = minorToInput(it.paidMinor),
                         ),
                     )
                 }
@@ -304,11 +311,20 @@ private fun EllemmaEditor(
     val shareText = shareSummary(shareTitle, plan, prefs)
 
     val dash = LocalDashColors.current
+    var showEditor by remember { mutableStateOf(session == null) }
     val paidCount = plan.shares.count { it.paidMinor > 0L }
     val ratio = if (plan.totalMinor > 0L) {
         plan.collectedMinor.toFloat() / plan.totalMinor.toFloat()
     } else {
         0f
+    }
+
+    fun shareNow() {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, shareText)
+        }
+        context.startActivity(Intent.createChooser(intent, shareTitle))
     }
 
     Column(
@@ -321,15 +337,7 @@ private fun EllemmaEditor(
             wordmark = stringResource(R.string.ellemma_title),
             date = shareTitle,
         ) {
-            IconButton(
-                onClick = {
-                    val intent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, shareText)
-                    }
-                    context.startActivity(Intent.createChooser(intent, shareTitle))
-                },
-            ) {
+            IconButton(onClick = { shareNow() }) {
                 Icon(
                     Icons.Filled.Share,
                     contentDescription = stringResource(R.string.ellemma_share),
@@ -381,7 +389,11 @@ private fun EllemmaEditor(
             )
         )
 
-        DashSectionHeader(title = stringResource(R.string.ellemma_people))
+        DashSectionHeader(
+            title = stringResource(R.string.ellemma_people),
+            action = if (showEditor) null else stringResource(R.string.ellemma_edit),
+            onAction = if (showEditor) null else ({ showEditor = true }),
+        )
         if (plan.shares.isEmpty()) {
             DashListRow(
                 title = stringResource(R.string.ellemma_empty),
@@ -416,97 +428,151 @@ private fun EllemmaEditor(
             DashRule()
         }
 
-        DashSectionHeader(
-            title = stringResource(R.string.ellemma_edit),
-            action = stringResource(R.string.ellemma_add_person),
-            onAction = { drafts.add(EllemmaPersonDraft()) },
-        )
+        if (showEditor) {
+            DashSectionHeader(
+                title = stringResource(R.string.ellemma_edit),
+                action = stringResource(R.string.ellemma_add_person),
+                onAction = { drafts.add(EllemmaPersonDraft()) },
+            )
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            OutlinedTextField(
-                value = title,
-                onValueChange = { title = it },
-                label = { Text(stringResource(R.string.ellemma_title)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = totalText,
-                onValueChange = { totalText = it },
-                label = { Text(stringResource(R.string.ellemma_total)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                DashField(
+                    label = stringResource(R.string.ellemma_title),
+                    value = title,
+                    onValueChange = { title = it },
+                )
+                DashField(
+                    label = stringResource(R.string.ellemma_total),
+                    value = totalText,
+                    onValueChange = { totalText = it },
+                    keyboardType = KeyboardType.Decimal,
+                )
+            }
 
             drafts.forEachIndexed { index, draft ->
-                Column(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                        .height(60.dp)
+                        .padding(start = 20.dp, end = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedTextField(
-                            value = draft.name,
-                            onValueChange = { drafts[index] = draft.copy(name = it) },
-                            label = { Text(stringResource(R.string.ellemma_person_name)) },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f),
-                        )
-                        IconButton(
-                            onClick = { if (drafts.size > 1) drafts.removeAt(index) },
-                        ) {
-                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.ellemma_delete))
-                        }
+                    DashField(
+                        label = stringResource(R.string.ellemma_person_name),
+                        value = draft.name,
+                        onValueChange = { drafts[index] = draft.copy(name = it) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    IconButton(
+                        onClick = {
+                            val next = parseMinor(draft.adjustment) - 100L
+                            drafts[index] = draft.copy(adjustment = minorToInput(next))
+                        },
+                        modifier = Modifier.size(28.dp),
+                    ) {
+                        Icon(Icons.Filled.Remove, contentDescription = null, tint = dash.ink3)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            value = draft.adjustment,
-                            onValueChange = { drafts[index] = draft.copy(adjustment = it) },
-                            label = { Text(stringResource(R.string.ellemma_adjustment)) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.weight(1f),
-                        )
-                        OutlinedTextField(
-                            value = draft.paid,
-                            onValueChange = { drafts[index] = draft.copy(paid = it) },
-                            label = { Text(stringResource(R.string.ellemma_paid)) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.weight(1f),
-                        )
+                    Text(
+                        text = if (draft.adjustment.isBlank()) "0" else dashMoney(parseMinor(draft.adjustment)),
+                        style = DashType.cellLabel,
+                        color = dash.ink2,
+                        maxLines = 1,
+                    )
+                    IconButton(
+                        onClick = {
+                            val next = parseMinor(draft.adjustment) + 100L
+                            drafts[index] = draft.copy(adjustment = minorToInput(next))
+                        },
+                        modifier = Modifier.size(28.dp),
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = null, tint = dash.ink3)
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    DashField(
+                        label = stringResource(R.string.ellemma_paid),
+                        value = draft.paid,
+                        onValueChange = { drafts[index] = draft.copy(paid = it) },
+                        keyboardType = KeyboardType.Decimal,
+                        modifier = Modifier.width(72.dp),
+                    )
+                    IconButton(
+                        onClick = { if (drafts.size > 1) drafts.removeAt(index) },
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.ellemma_delete), tint = dash.ink3)
                     }
                 }
             }
 
-            OutlinedTextField(
+            Spacer(Modifier.height(8.dp))
+            DashField(
+                label = stringResource(R.string.ellemma_note),
                 value = note,
                 onValueChange = { note = it },
-                label = { Text(stringResource(R.string.ellemma_note)) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp),
             )
         }
 
         DashPrimaryButton(
-            text = stringResource(R.string.ellemma_save_cta),
+            text = if (showEditor) stringResource(R.string.ellemma_save_cta) else stringResource(R.string.ellemma_share),
             onClick = {
-                onSave(
-                    title.ifBlank { shareTitle },
-                    totalMinor,
-                    note,
-                    namedDrafts.map { it.copy(name = it.name.trim()) },
-                )
+                if (showEditor) {
+                    onSave(
+                        title.ifBlank { shareTitle },
+                        totalMinor,
+                        note,
+                        namedDrafts.map { it.copy(name = it.name.trim()) },
+                    )
+                } else {
+                    shareNow()
+                }
             },
         )
         Spacer(Modifier.height(24.dp))
     }
+}
+
+@Composable
+private fun DashField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    keyboardType: KeyboardType = KeyboardType.Text,
+) {
+    val c = LocalDashColors.current
+    Column(modifier) {
+        Text(text = label, style = DashType.cellLabel, color = c.ink3, maxLines = 1)
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            textStyle = DashType.rowTitle.copy(color = c.ink),
+            cursorBrush = SolidColor(c.accent),
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp, bottom = 6.dp),
+        )
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(c.hair)
+        )
+    }
+}
+
+private fun minorToInput(minor: Long): String = when {
+    minor == 0L -> ""
+    minor % 100L == 0L -> (minor / 100L).toString()
+    else -> String.format(Locale.US, "%.2f", minor / 100.0)
 }
 
 @Composable

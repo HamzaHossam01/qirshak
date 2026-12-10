@@ -872,4 +872,15 @@
     <string name="ellemma_edit">تعديل</string>
     <string name="ellemma_save_cta">احفظ اللمة</string>
     <string name="ellemma_total_short">الإجمالي</string>
+    <string name="dash_report_hero">صرفت في %1$s</string>
+    <string name="dash_from">من</string>
+    <string name="dash_days_left">فاضل</string>
+    <string name="dash_avg_day">متوسط اليوم</string>
+    <string name="dash_biggest_cat">أكبر بند</string>
+    <string name="dash_vs_prev">مقارنة بالشهر اللي فات</string>
+    <string name="dash_no_spend_days">أيام بدون صرف</string>
+    <string name="dash_categories">البنود</string>
+    <string name="dash_categories_count">%1$d بنود</string>
+    <string name="dash_report_note">كل الأرقام دي على الجهاز. مفيش داتا خرجت من الموبايل.</string>
+    <string name="dash_share_report">شارك التقرير</string>
 </resources>

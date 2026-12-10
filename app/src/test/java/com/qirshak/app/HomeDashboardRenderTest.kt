@@ -160,6 +160,44 @@ class HomeDashboardRenderTest {
     }
 
     @Test
+    fun renderEllemmaEdit() {
+        val people = listOf(
+            com.qirshak.app.data.local.entity.EllemmaPersonEntity(sessionId = -1L, name = "يوسف", position = 0),
+            com.qirshak.app.data.local.entity.EllemmaPersonEntity(sessionId = -1L, name = "أحمد", paidMinor = 10667, position = 1),
+            com.qirshak.app.data.local.entity.EllemmaPersonEntity(sessionId = -1L, name = "كريم", position = 2),
+        )
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        activity.setContent {
+            QirshakTheme(themeMode = ThemeMode.LIGHT) {
+                com.qirshak.app.ui.screens.EllemmaScreen(
+                    sessions = emptyList(),
+                    allPeople = people,
+                    prefs = UserPreferences(useArabicDigits = false),
+                    onSave = { _, _, _, _, _ -> },
+                    onDelete = {},
+                    onBack = {},
+                    initialEditingId = -1L,
+                )
+            }
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        val view: View = activity.window.decorView
+        val metrics = activity.resources.displayMetrics
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
+        shadowOf(Looper.getMainLooper()).idle()
+        val bitmap = Bitmap.createBitmap(metrics.widthPixels, metrics.heightPixels, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val dir = File("/tmp/dash")
+        dir.mkdirs()
+        FileOutputStream(File(dir, "ellemma-edit.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
     fun renderHomeLight() = render(ThemeMode.LIGHT, "home-light.png")
 
     @Test
