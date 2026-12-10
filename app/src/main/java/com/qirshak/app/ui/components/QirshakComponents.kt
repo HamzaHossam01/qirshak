@@ -137,7 +137,8 @@ fun TransactionItemCard(
     val catColor = category?.let { CategoryIconMapper.colorFor(it.colorHex, MaterialTheme.colorScheme.primary) }
         ?: MaterialTheme.colorScheme.primary
     val isIncome = tx.type == TransactionType.INCOME
-    val amountColor = if (isIncome) qirshakColors.income else qirshakColors.expense
+    // direction 2: spending is ink, only income carries a colour
+    val amountColor = if (isIncome) qirshakColors.income else com.qirshak.app.ui.theme.LocalDashColors.current.ink
     val sign = if (isIncome) "+" else "-"
     val formattedPrimary = if (prefs.isPrivacyMaskEnabled) {
         "••••"
@@ -158,42 +159,36 @@ fun TransactionItemCard(
         null
     }
 
-    Card(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .testTag("transaction_item_${tx.id}")
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
     ) {
+        com.qirshak.app.ui.components.DashRule()
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .padding(horizontal = 20.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(catColor.copy(alpha = 0.16f)),
+                modifier = Modifier.size(26.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = CategoryIconMapper.iconFor(category?.icon ?: "category"),
                     contentDescription = category?.name ?: "تصنيف",
                     tint = catColor,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(19.dp),
                 )
             }
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(11.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = tx.merchant.ifBlank { category?.name ?: "عملية" },
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = com.qirshak.app.ui.theme.DashType.rowTitle,
+                    color = com.qirshak.app.ui.theme.LocalDashColors.current.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -204,8 +199,8 @@ fun TransactionItemCard(
                 ) {
                     Text(
                         text = category?.name ?: "أخرى",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = com.qirshak.app.ui.theme.DashType.rowSubtitle,
+                        color = com.qirshak.app.ui.theme.LocalDashColors.current.ink3,
                     )
                     Text(
                         text = "•",

@@ -886,4 +886,6 @@
     <string name="dash_active_installments">Active</string>
     <string name="settings_permissions_btn">App permissions</string>
     <string name="dash_months_left">Months left</string>
+    <string name="dash_count_of">%1$s entries</string>
+    <string name="dash_filter">Filter</string>
 </resources>

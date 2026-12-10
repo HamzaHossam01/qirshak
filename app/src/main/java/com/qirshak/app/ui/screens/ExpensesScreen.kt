@@ -43,6 +43,9 @@ import com.qirshak.app.data.local.entity.TransactionEntity
 import com.qirshak.app.data.local.entity.TransactionSource
 import com.qirshak.app.data.local.entity.TransactionType
 import com.qirshak.app.data.preferences.UserPreferences
+import com.qirshak.app.ui.components.DashHeader
+import com.qirshak.app.ui.theme.DashType
+import com.qirshak.app.ui.theme.LocalDashColors
 import com.qirshak.app.ui.components.EmptyStateCard
 import com.qirshak.app.ui.components.TransactionItemCard
 
@@ -90,13 +93,18 @@ fun ExpensesScreen(
                 .fillMaxSize()
                 .widthIn(max = 720.dp),
         ) {
-            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            DashHeader(
+                wordmark = stringResource(R.string.nav_expenses),
+                date = stringResource(R.string.dash_count_of, NumberFormatter.formatInt(filtered.size, prefs.useArabicDigits)),
+            ) {
                 Text(
-                    text = stringResource(R.string.nav_expenses),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
+                    text = stringResource(R.string.dash_filter),
+                    style = DashType.sectionAction,
+                    color = LocalDashColors.current.accent,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                 )
-                Spacer(modifier = Modifier.height(10.dp))
+            }
+            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
@@ -110,7 +118,7 @@ fun ExpensesScreen(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(3.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("expenses_search_input"),

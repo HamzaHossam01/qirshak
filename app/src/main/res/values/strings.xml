@@ -909,4 +909,6 @@
     <string name="dash_active_installments">أقساط شغالة</string>
     <string name="settings_permissions_btn">أذونات التطبيق</string>
     <string name="dash_months_left">أشهر متبقية</string>
+    <string name="dash_count_of">%1$s حركة</string>
+    <string name="dash_filter">فلتر</string>
 </resources>
