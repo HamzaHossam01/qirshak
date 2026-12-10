@@ -699,7 +699,7 @@
     <string name="backup_restore_merge_btn">Merge with current</string>
     <string name="backup_restore_replace_btn">Replace all</string>
 
-    <!-- Bill split (اللمة) -->
+    <!-- Bill split -->
     <string name="ellemma_title">Bill split</string>
     <string name="ellemma_new">New split</string>
     <string name="ellemma_empty">No saved splits yet. Start a new one and split the bill.</string>
@@ -767,7 +767,7 @@
 
     <!-- Envelopes -->
     <string name="envelope_title">Envelopes</string>
-    <string name="envelope_subtitle">Money that is not yours: a جمعية, other people\'s cash, house money. Kept apart, never counted in your balance or your budget.</string>
+    <string name="envelope_subtitle">Money that is not yours: a savings circle (gameya), other people\'s cash, house money. Kept apart, never counted in your balance or your budget.</string>
     <string name="envelope_new">New envelope</string>
     <string name="envelope_name">Envelope name</string>
     <string name="envelope_note">Note</string>
