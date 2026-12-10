@@ -89,6 +89,9 @@ import com.qirshak.app.domain.challenge.ChallengeStatus
 import com.qirshak.app.domain.challenge.ChallengeType
 import com.qirshak.app.ui.components.EmptyStateCard
 import com.qirshak.app.ui.theme.LocalQirshakColors
+import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.theme.DashType
+import com.qirshak.app.ui.theme.LocalDashColors
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -219,12 +222,12 @@ fun ChallengesScreen(
                             Icon(
                                 Icons.Filled.ErrorOutline,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
+                                tint = LocalQirshakColors.current.expense,
                                 modifier = Modifier.size(48.dp),
                             )
                             Text(
                                 text = errorMessage,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = DashType.rowTitle,
                                 textAlign = TextAlign.Center,
                             )
                             Button(
@@ -296,7 +299,7 @@ fun ChallengesScreen(
                             ) {
                                 Text(
                                     text = stringResource(R.string.challenges_active_section),
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = DashType.rowTitle,
                                     fontWeight = FontWeight.Bold,
                                 )
                                 OutlinedButton(
@@ -319,7 +322,7 @@ fun ChallengesScreen(
                                 Card(
                                     shape = RoundedCornerShape(16.dp),
                                     colors = CardDefaults.cardColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                        containerColor = LocalDashColors.current.bg,
                                     ),
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
@@ -329,8 +332,8 @@ fun ChallengesScreen(
                                     ) {
                                         Text(
                                             text = stringResource(R.string.challenges_no_active_hint),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            style = DashType.catLabel,
+                                            color = LocalDashColors.current.ink3,
                                         )
                                         Button(
                                             onClick = { showCreateDialog = true },
@@ -368,7 +371,7 @@ fun ChallengesScreen(
                             item {
                                 Text(
                                     text = stringResource(R.string.challenges_history_section),
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = DashType.rowTitle,
                                     fontWeight = FontWeight.Bold,
                                 )
                             }
@@ -385,7 +388,7 @@ fun ChallengesScreen(
                         item {
                             Text(
                                 text = stringResource(R.string.challenges_achievements_section),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = DashType.rowTitle,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
@@ -452,18 +455,13 @@ private fun StreakHeroCard(
     onStartNew: () -> Unit,
 ) {
     val qirshakColors = LocalQirshakColors.current
-    val gradient = Brush.linearGradient(
-        colors = listOf(qirshakColors.heroStart, qirshakColors.heroEnd),
-    )
-    Card(
-        shape = RoundedCornerShape(24.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    val dash = LocalDashColors.current
+    Column(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(gradient)
-                .padding(20.dp),
+                .background(dash.heroBg)
+                .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(
@@ -482,7 +480,7 @@ private fun StreakHeroCard(
                     )
                     Text(
                         text = stringResource(R.string.challenges_current_streak),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = DashType.rowTitle,
                         fontWeight = FontWeight.Bold,
                         color = qirshakColors.onHero,
                     )
@@ -506,7 +504,7 @@ private fun StreakHeroCard(
                         )
                         Text(
                             text = stringResource(R.string.challenges_new_btn),
-                            style = MaterialTheme.typography.labelLarge,
+                            style = DashType.sectionTitle,
                             fontWeight = FontWeight.Bold,
                             color = qirshakColors.onHero,
                         )
@@ -520,7 +518,7 @@ private fun StreakHeroCard(
             ) {
                 Text(
                     text = NumberFormatter.formatInt(currentStreak, useArabicDigits),
-                    style = MaterialTheme.typography.displayMedium,
+                    style = DashType.heroNumberSmall,
                     fontWeight = FontWeight.ExtraBold,
                     color = qirshakColors.onHero,
                     modifier = Modifier.testTag("challenges_current_streak_value"),
@@ -531,7 +529,7 @@ private fun StreakHeroCard(
                     } else {
                         stringResource(R.string.challenges_day_unit)
                     },
-                    style = MaterialTheme.typography.titleMedium,
+                    style = DashType.rowTitle,
                     color = qirshakColors.onHeroSecondary,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
@@ -549,12 +547,12 @@ private fun StreakHeroCard(
                     Column(modifier = Modifier.padding(10.dp)) {
                         Text(
                             text = stringResource(R.string.challenges_best_streak),
-                            style = MaterialTheme.typography.labelMedium,
+                            style = DashType.cellLabel,
                             color = qirshakColors.onHeroSecondary,
                         )
                         Text(
                             text = "${NumberFormatter.formatInt(bestStreak, useArabicDigits)} ${stringResource(R.string.challenges_day_unit)}",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = DashType.rowTitle,
                             fontWeight = FontWeight.Bold,
                             color = qirshakColors.onHero,
                         )
@@ -568,12 +566,12 @@ private fun StreakHeroCard(
                     Column(modifier = Modifier.padding(10.dp)) {
                         Text(
                             text = stringResource(R.string.challenges_clean_days_total),
-                            style = MaterialTheme.typography.labelMedium,
+                            style = DashType.cellLabel,
                             color = qirshakColors.onHeroSecondary,
                         )
                         Text(
                             text = "${NumberFormatter.formatInt(totalCleanDays, useArabicDigits)} ${stringResource(R.string.challenges_day_unit)}",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = DashType.rowTitle,
                             fontWeight = FontWeight.Bold,
                             color = qirshakColors.onHero,
                         )
@@ -616,14 +614,10 @@ private fun ActiveChallengeCard(
         ChallengeEvaluator.computeCurrentStreakForChallenge(evals, todayEpoch)
     }
 
-    Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        DashRule()
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
@@ -634,7 +628,7 @@ private fun ActiveChallengeCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = challenge.title,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = DashType.rowTitle,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
@@ -655,8 +649,8 @@ private fun ActiveChallengeCard(
                                 },
                             )
                         },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = DashType.rowSubtitle,
+                        color = LocalDashColors.current.ink3,
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -666,7 +660,7 @@ private fun ActiveChallengeCard(
                     ) {
                         Text(
                             text = "${NumberFormatter.formatInt(currentRun, prefs.useArabicDigits)} ${stringResource(R.string.challenges_day_unit)}",
-                            style = MaterialTheme.typography.labelLarge,
+                            style = DashType.sectionTitle,
                             fontWeight = FontWeight.Bold,
                             color = qirshakColors.income,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -676,7 +670,7 @@ private fun ActiveChallengeCard(
                         Icon(
                             Icons.Filled.Delete,
                             contentDescription = stringResource(R.string.challenges_delete_btn),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = LocalDashColors.current.ink3,
                         )
                     }
                 }
@@ -689,20 +683,20 @@ private fun ActiveChallengeCard(
                 ) {
                     Text(
                         text = stringResource(R.string.challenges_blocked_categories_prefix),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = DashType.cellLabel,
+                        color = LocalDashColors.current.ink3,
                         modifier = Modifier.align(Alignment.CenterVertically),
                     )
                     blockedIds.forEach { catId ->
                         val catName = categoryMap[catId]?.name ?: return@forEach
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            color = LocalDashColors.current.hair,
                         ) {
                             Text(
                                 text = catName,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                style = DashType.cellLabel,
+                                color = LocalDashColors.current.ink2,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             )
                         }
@@ -753,13 +747,10 @@ private fun CalendarPortfolioGridCard(
         }
     }
 
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        DashRule()
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
@@ -768,7 +759,7 @@ private fun CalendarPortfolioGridCard(
                 } else {
                     stringResource(R.string.challenges_grid_mode_month)
                 },
-                style = MaterialTheme.typography.titleSmall,
+                style = DashType.upcomingAmount,
                 fontWeight = FontWeight.Bold,
             )
             ChallengeDayCellsGrid(
@@ -814,12 +805,12 @@ private fun ChallengeDayCellsGrid(
             val bg = when (dayEval.status) {
                 ChallengeDayStatus.CLEAN -> qirshakColors.income.copy(alpha = 0.16f)
                 ChallengeDayStatus.SPENT -> qirshakColors.expense.copy(alpha = 0.16f)
-                ChallengeDayStatus.PENDING -> MaterialTheme.colorScheme.surfaceContainerHigh
+                ChallengeDayStatus.PENDING -> LocalDashColors.current.hair
             }
             val borderColor = when (dayEval.status) {
                 ChallengeDayStatus.CLEAN -> qirshakColors.income
                 ChallengeDayStatus.SPENT -> qirshakColors.expense
-                ChallengeDayStatus.PENDING -> MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+                ChallengeDayStatus.PENDING -> LocalDashColors.current.hair2.copy(alpha = 0.45f)
             }
             val icon = when (dayEval.status) {
                 ChallengeDayStatus.CLEAN -> Icons.Filled.Check
@@ -829,7 +820,7 @@ private fun ChallengeDayCellsGrid(
             val tint = when (dayEval.status) {
                 ChallengeDayStatus.CLEAN -> qirshakColors.income
                 ChallengeDayStatus.SPENT -> qirshakColors.expense
-                ChallengeDayStatus.PENDING -> MaterialTheme.colorScheme.onSurfaceVariant
+                ChallengeDayStatus.PENDING -> LocalDashColors.current.ink3
             }
 
             Column(
@@ -844,8 +835,8 @@ private fun ChallengeDayCellsGrid(
             ) {
                 Text(
                     text = dayNumberText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = DashType.rowSubtitle,
+                    color = LocalDashColors.current.ink,
                 )
                 Icon(
                     imageVector = icon,
@@ -867,7 +858,7 @@ private fun LegendPill(
     val dotColor = when (status) {
         ChallengeDayStatus.CLEAN -> qirshakColors.income
         ChallengeDayStatus.SPENT -> qirshakColors.expense
-        ChallengeDayStatus.PENDING -> MaterialTheme.colorScheme.onSurfaceVariant
+        ChallengeDayStatus.PENDING -> LocalDashColors.current.ink3
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -881,8 +872,8 @@ private fun LegendPill(
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = DashType.rowSubtitle,
+            color = LocalDashColors.current.ink3,
         )
     }
 }
@@ -907,18 +898,15 @@ private fun FinishedChallengeCard(
     val statusColor = when (status) {
         ChallengeStatus.DONE -> qirshakColors.income
         ChallengeStatus.FAILED -> qirshakColors.expense
-        ChallengeStatus.ACTIVE -> MaterialTheme.colorScheme.primary
+        ChallengeStatus.ACTIVE -> LocalDashColors.current.accent
     }
 
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        DashRule()
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -928,13 +916,13 @@ private fun FinishedChallengeCard(
             ) {
                 Text(
                     text = challenge.title,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = DashType.upcomingAmount,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
                     text = "${stringResource(R.string.challenges_clean_days_total)}: ${NumberFormatter.formatInt(cleanCount, prefs.useArabicDigits)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = DashType.rowSubtitle,
+                    color = LocalDashColors.current.ink3,
                 )
                 if (status == ChallengeStatus.FAILED && brokenSpent > 0L) {
                     val spentStr = if (prefs.isPrivacyMaskEnabled) {
@@ -944,7 +932,7 @@ private fun FinishedChallengeCard(
                     }
                     Text(
                         text = "${stringResource(R.string.challenges_spent_on_break)} $spentStr",
-                        style = MaterialTheme.typography.labelMedium,
+                        style = DashType.cellLabel,
                         color = qirshakColors.expense,
                     )
                 }
@@ -959,7 +947,7 @@ private fun FinishedChallengeCard(
                 ) {
                     Text(
                         text = statusLabel,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = DashType.cellLabel,
                         fontWeight = FontWeight.Bold,
                         color = statusColor,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -969,7 +957,7 @@ private fun FinishedChallengeCard(
                     Icon(
                         Icons.Filled.Delete,
                         contentDescription = stringResource(R.string.challenges_delete_btn),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = LocalDashColors.current.ink3,
                     )
                 }
             }
@@ -1005,28 +993,16 @@ private fun AchievementsGridCard(
                 AchievementKey.CLEAN_DAYS_50 -> R.string.achievement_clean_50_desc
             }
             val isUnlocked = unlocked != null
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isUnlocked) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerLow
-                    },
-                ),
-                border = if (isUnlocked) {
-                    BorderStroke(1.dp, qirshakColors.gold.copy(alpha = 0.6f))
-                } else {
-                    null
-                },
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("achievement_${key.key}"),
             ) {
+                DashRule()
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(14.dp),
+                        .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -1035,7 +1011,7 @@ private fun AchievementsGridCard(
                         color = if (isUnlocked) {
                             qirshakColors.gold.copy(alpha = 0.22f)
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainerHigh
+                            LocalDashColors.current.hair
                         },
                         modifier = Modifier.size(44.dp),
                     ) {
@@ -1043,20 +1019,20 @@ private fun AchievementsGridCard(
                             Icon(
                                 imageVector = if (isUnlocked) Icons.Filled.EmojiEvents else Icons.Filled.Lock,
                                 contentDescription = null,
-                                tint = if (isUnlocked) qirshakColors.gold else MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = if (isUnlocked) qirshakColors.gold else LocalDashColors.current.ink3,
                             )
                         }
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(titleRes),
-                            style = MaterialTheme.typography.titleSmall,
+                            style = DashType.upcomingAmount,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
                             text = stringResource(descRes),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = DashType.rowSubtitle,
+                            color = LocalDashColors.current.ink3,
                         )
                         if (unlocked != null) {
                             val dateStr = FiscalDateUtils.formatArabicDate(
@@ -1065,7 +1041,7 @@ private fun AchievementsGridCard(
                             )
                             Text(
                                 text = "${stringResource(R.string.challenges_unlocked_label)} • $dateStr",
-                                style = MaterialTheme.typography.labelSmall,
+                                style = DashType.rowSubtitle,
                                 color = qirshakColors.income,
                             )
                         }
@@ -1075,7 +1051,7 @@ private fun AchievementsGridCard(
                         color = if (isUnlocked) {
                             qirshakColors.income.copy(alpha = 0.16f)
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainerHigh
+                            LocalDashColors.current.hair
                         },
                     ) {
                         Text(
@@ -1084,9 +1060,9 @@ private fun AchievementsGridCard(
                             } else {
                                 stringResource(R.string.challenges_locked_label)
                             },
-                            style = MaterialTheme.typography.labelSmall,
+                            style = DashType.rowSubtitle,
                             fontWeight = FontWeight.Bold,
-                            color = if (isUnlocked) qirshakColors.income else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (isUnlocked) qirshakColors.income else LocalDashColors.current.ink3,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         )
                     }
@@ -1139,7 +1115,7 @@ private fun StartChallengeDialog(
 
                 Text(
                     text = stringResource(R.string.challenges_dialog_duration_label),
-                    style = MaterialTheme.typography.labelLarge,
+                    style = DashType.sectionTitle,
                     fontWeight = FontWeight.Bold,
                 )
                 Row(
@@ -1166,7 +1142,7 @@ private fun StartChallengeDialog(
 
                 Text(
                     text = stringResource(R.string.challenges_dialog_scope_label),
-                    style = MaterialTheme.typography.labelLarge,
+                    style = DashType.sectionTitle,
                     fontWeight = FontWeight.Bold,
                 )
                 Row(
@@ -1200,8 +1176,8 @@ private fun StartChallengeDialog(
                 if (selectedMode == ChallengeMode.BLOCK_CATEGORIES) {
                     Text(
                         text = stringResource(R.string.challenges_dialog_pick_categories),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = DashType.cellLabel,
+                        color = LocalDashColors.current.ink3,
                     )
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -1229,8 +1205,8 @@ private fun StartChallengeDialog(
                 if (validationError != null) {
                     Text(
                         text = validationError.orEmpty(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
+                        style = DashType.rowSubtitle,
+                        color = LocalQirshakColors.current.expense,
                     )
                 }
             }
