@@ -907,6 +907,26 @@ private fun HomeDailyRuleCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                Text(
+                    text = stringResource(R.string.daily_allowance_label),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                Text(
+                    text = if (isPrivacyMaskEnabled) "••••" else NumberFormatter.formatMinorAmount(
+                        result.dailyAllowanceMinor,
+                        "EGP",
+                        useArabicDigits,
+                    ),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = headlineColor,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

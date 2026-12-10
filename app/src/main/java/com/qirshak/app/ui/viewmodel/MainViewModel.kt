@@ -102,11 +102,13 @@ import com.qirshak.app.worker.WorkScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -604,12 +606,24 @@ class MainViewModel(
         DailyRuleCommitmentsSnapshot(insts, instPays, jameyaList, roundList)
     }
 
+    /** Re-emits at local midnight so the daily allowance recalculates without a restart. */
+    private val midnightTickFlow: Flow<Unit> = flow {
+        while (true) {
+            val now = java.time.ZonedDateTime.now()
+            val nextMidnight = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
+            val waitMs = java.time.Duration.between(now, nextMidnight).toMillis().coerceAtLeast(1_000L)
+            kotlinx.coroutines.delay(waitMs)
+            emit(Unit)
+        }
+    }
+
     val dailyRuleState: StateFlow<DailyRuleResult> = combine(
         budgets,
         transactions,
         dailyRuleCommitmentsFlow,
         localeRatesFlow,
-    ) { budgetList, txs, commitments, ctx ->
+        midnightTickFlow,
+    ) { budgetList, txs, commitments, ctx, _ ->
         val prefs = ctx.prefs
         DailyRuleCalculator.calculate(
             budgets = budgetList,

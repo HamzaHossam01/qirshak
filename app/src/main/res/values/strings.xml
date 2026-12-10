@@ -804,4 +804,5 @@
     <string name="envelope_spent">اتصرف</string>
     <string name="envelope_save">احفظ</string>
     <string name="envelope_cancel">إلغاء</string>
+    <string name="daily_allowance_label">تقدر تصرف النهاردة كام</string>
 </resources>
