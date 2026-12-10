@@ -360,7 +360,7 @@ private fun InstallmentCard(
 
             if (nextUnpaidPayment != null) {
                 OutlinedButton(
-                    onClick = { addDueDateToCalendar(nextUnpaidIndex!!) },
+                    onClick = { nextUnpaidIndex?.let { addDueDateToCalendar(it) } },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("add_inst_calendar_${installment.id}"),
