@@ -793,4 +793,13 @@
     <!-- Installment due dates to the calendar -->
     <string name="installment_calendar_add">Add next payment to calendar</string>
     <string name="installment_calendar_missing">No calendar app found on this device</string>
+    <!-- Read item prices from a receipt photo -->
+    <string name="unit_price_receipt_btn">From a receipt</string>
+    <string name="unit_price_receipt_hint">Pick a receipt photo and we read the items and fill the fields. You still press save.</string>
+    <string name="unit_price_receipt_title">Items from the receipt</string>
+    <string name="unit_price_receipt_explain">Pick an item to fill name, quantity and price. Check them before saving; anything unclear stays blank.</string>
+    <string name="unit_price_receipt_unreadable">Name not readable</string>
+    <string name="unit_price_receipt_nothing">No clear items in that photo. Try a closer, sharper shot.</string>
+    <string name="unit_price_receipt_failed">Could not read the image.</string>
+    <string name="unit_price_receipt_open_failed">Could not open the chosen image.</string>
 </resources>

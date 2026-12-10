@@ -1,5 +1,11 @@
 package com.qirshak.app.ui.screens
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,18 +21,23 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +46,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -48,7 +61,12 @@ import com.qirshak.app.domain.unitprice.ItemUnit
 import com.qirshak.app.domain.unitprice.PriceComparison
 import com.qirshak.app.domain.unitprice.PriceDirection
 import com.qirshak.app.domain.unitprice.PricePoint
+import com.qirshak.app.domain.unitprice.ReceiptLineItem
+import com.qirshak.app.domain.unitprice.ReceiptLineItemParser
 import com.qirshak.app.domain.unitprice.UnitPriceCalculator
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -67,6 +85,50 @@ fun UnitPriceScreen(
     var quantityText by remember { mutableStateOf("") }
     var totalText by remember { mutableStateOf("") }
     var unit by remember { mutableStateOf(ItemUnit.KG) }
+
+    val context = LocalContext.current
+    var isReadingReceipt by remember { mutableStateOf(false) }
+    var receiptItems by remember { mutableStateOf<List<ReceiptLineItem>>(emptyList()) }
+    var receiptError by remember { mutableStateOf<String?>(null) }
+    var showReceiptDialog by remember { mutableStateOf(false) }
+
+    fun prefillFrom(item: ReceiptLineItem) {
+        name = item.name.orEmpty()
+        quantityText = item.quantity?.let { formatQuantity(it) }.orEmpty()
+        totalText = item.lineTotalMinor?.let { formatMinorPlain(it) }.orEmpty()
+        unit = unitFromHint(item.unitHint)
+        showReceiptDialog = false
+    }
+
+    val receiptPickerLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val bitmap = decodeReceiptBitmap(context, uri)
+        if (bitmap == null) {
+            receiptError = context.getString(R.string.unit_price_receipt_open_failed)
+            receiptItems = emptyList()
+            showReceiptDialog = true
+            return@rememberLauncherForActivityResult
+        }
+        isReadingReceipt = true
+        receiptError = null
+        TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+            .process(InputImage.fromBitmap(bitmap, 0))
+            .addOnSuccessListener { text ->
+                isReadingReceipt = false
+                val items = ReceiptLineItemParser.parse(text.text)
+                receiptItems = items
+                receiptError = if (items.isEmpty()) context.getString(R.string.unit_price_receipt_nothing) else null
+                showReceiptDialog = true
+            }
+            .addOnFailureListener { err ->
+                isReadingReceipt = false
+                receiptItems = emptyList()
+                receiptError = context.getString(R.string.unit_price_receipt_failed) + " " + (err.localizedMessage ?: "")
+                showReceiptDialog = true
+            }
+    }
 
     val quantity = quantityText.replace(',', '.').toDoubleOrNull() ?: 0.0
     val totalMinor = NumberFormatter.parseAmountToMinor(totalText, "EGP") ?: 0L
@@ -154,6 +216,30 @@ fun UnitPriceScreen(
                         text = unitPriceLabel(unit.name) + ": " + money(unitPriceMinor, prefs),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            receiptPickerLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        enabled = !isReadingReceipt,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("unit_price_receipt_btn"),
+                    ) {
+                        if (isReadingReceipt) {
+                            CircularProgressIndicator(modifier = Modifier.height(18.dp).width(18.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.unit_price_receipt_btn))
+                    }
+                    Text(
+                        text = stringResource(R.string.unit_price_receipt_hint),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Button(
                         onClick = {
@@ -250,6 +336,50 @@ fun UnitPriceScreen(
             Spacer(Modifier.height(24.dp))
         }
     }
+
+    if (showReceiptDialog) {
+        AlertDialog(
+            onDismissRequest = { showReceiptDialog = false },
+            title = { Text(stringResource(R.string.unit_price_receipt_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.unit_price_receipt_explain),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    val error = receiptError
+                    if (error != null) {
+                        Text(text = error, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    receiptItems.forEach { item ->
+                        OutlinedButton(
+                            onClick = { prefillFrom(item) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    text = item.name ?: stringResource(R.string.unit_price_receipt_unreadable),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                val qty = item.quantity?.let { formatQuantity(it) }
+                                val total = item.lineTotalMinor?.let { money(it, prefs) }
+                                Text(
+                                    text = listOfNotNull(qty, total).joinToString(" · "),
+                                    style = MaterialTheme.typography.labelSmall,
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showReceiptDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
 }
 
 @Composable
@@ -288,3 +418,34 @@ private fun formatDate(timestamp: Long): String =
 @Composable
 private fun money(amountMinor: Long, prefs: UserPreferences): String =
     NumberFormatter.formatMinorAmount(amountMinor, "EGP", prefs.useArabicDigits)
+
+private fun formatQuantity(value: Double): String =
+    if (value == value.toLong().toDouble()) value.toLong().toString() else String.format(Locale.US, "%.2f", value)
+
+private fun formatMinorPlain(minor: Long): String = String.format(Locale.US, "%.2f", minor / 100.0)
+
+private fun unitFromHint(hint: String?): ItemUnit = when (hint?.lowercase()) {
+    null -> ItemUnit.KG
+    "كجم", "كيلو", "كيلوجرام", "kg", "kgs" -> ItemUnit.KG
+    "جم", "جرام", "g", "gr", "gram", "grams" -> ItemUnit.GRAM
+    "لتر", "l", "lt", "ltr", "liter", "litre" -> ItemUnit.LITRE
+    "مللي", "مل", "ml" -> ItemUnit.ML
+    else -> ItemUnit.PIECE
+}
+
+private fun decodeReceiptBitmap(context: android.content.Context, uri: Uri): Bitmap? = try {
+    val stream = context.contentResolver.openInputStream(uri)
+    val original = stream?.let { BitmapFactory.decodeStream(it) }
+    stream?.close()
+    original?.let {
+        val maxSide = 1600
+        val scale = maxSide.toFloat() / maxOf(it.width, it.height)
+        if (scale < 1f) {
+            Bitmap.createScaledBitmap(it, (it.width * scale).toInt(), (it.height * scale).toInt(), true)
+        } else {
+            it
+        }
+    }
+} catch (e: Exception) {
+    null
+}

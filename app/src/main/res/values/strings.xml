@@ -816,4 +816,13 @@
     <!-- إضافة مواعيد الأقساط للتقويم -->
     <string name="installment_calendar_add">أضف القسط الجاي للتقويم</string>
     <string name="installment_calendar_missing">مفيش تطبيق تقويم على الجهاز ده</string>
+    <!-- جلب أسعار الأصناف من صورة فاتورة -->
+    <string name="unit_price_receipt_btn">من الفاتورة</string>
+    <string name="unit_price_receipt_hint">صوّر الفاتورة أو اختار صورة، وهنقرأ الأصناف ونملا الخانات. انت اللي بتحفظ.</string>
+    <string name="unit_price_receipt_title">أصناف من الفاتورة</string>
+    <string name="unit_price_receipt_explain">اختار صنف وهنملا الاسم والكمية والسعر. راجعهم قبل الحفظ، وأي خانة مش واضحة هتفضل فاضية.</string>
+    <string name="unit_price_receipt_unreadable">اسم غير مقروء</string>
+    <string name="unit_price_receipt_nothing">مفيش أصناف واضحة في الصورة. جرّب صورة أقرب وأوضح.</string>
+    <string name="unit_price_receipt_failed">تعذر قراءة الصورة.</string>
+    <string name="unit_price_receipt_open_failed">تعذر فتح الصورة المختارة.</string>
 </resources>
