@@ -26,6 +26,8 @@ import com.qirshak.app.data.local.entity.ChallengeDayEntity
 import com.qirshak.app.data.local.entity.ChallengeEntity
 import com.qirshak.app.data.local.entity.DebtEntity
 import com.qirshak.app.data.local.entity.DebtPaymentEntity
+import com.qirshak.app.data.local.entity.EllemmaPersonEntity
+import com.qirshak.app.data.local.entity.EllemmaSessionEntity
 import com.qirshak.app.data.local.entity.ExchangeRateCacheEntity
 import com.qirshak.app.data.local.entity.InstallmentEntity
 import com.qirshak.app.data.local.entity.InstallmentPaymentEntity
@@ -271,6 +273,12 @@ class MainViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val allJameyaRounds: StateFlow<List<JameyaRoundEntity>> = repository.allJameyaRoundsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val ellemmaSessions: StateFlow<List<EllemmaSessionEntity>> = repository.ellemmaSessionsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val allEllemmaPeople: StateFlow<List<EllemmaPersonEntity>> = repository.allEllemmaPeopleFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val priceWatches: StateFlow<List<PriceWatchEntity>> = repository.priceWatchesFlow
@@ -1061,6 +1069,38 @@ class MainViewModel(
 
     fun clearJameyaError() {
         _jameyaError.value = null
+    }
+
+    fun saveEllemma(
+        id: Long,
+        title: String,
+        totalMinor: Long,
+        note: String,
+        people: List<EllemmaPersonEntity>,
+    ) {
+        viewModelScope.launch {
+            runCatching {
+                repository.saveEllemmaSession(
+                    id = id,
+                    title = title,
+                    totalMinor = totalMinor,
+                    note = note,
+                    people = people,
+                )
+            }.onSuccess {
+                _statusMessage.value = locCtx().getString(R.string.ellemma_saved)
+            }.onFailure { err ->
+                _statusMessage.value = err.message
+            }
+        }
+    }
+
+    fun deleteEllemma(id: Long) {
+        viewModelScope.launch {
+            runCatching { repository.deleteEllemmaSession(id) }
+                .onSuccess { _statusMessage.value = locCtx().getString(R.string.ellemma_deleted) }
+                .onFailure { err -> _statusMessage.value = err.message }
+        }
     }
 
     fun createJameya(

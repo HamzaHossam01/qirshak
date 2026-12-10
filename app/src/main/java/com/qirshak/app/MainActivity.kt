@@ -82,6 +82,7 @@ import com.qirshak.app.ui.screens.ChallengesScreen
 import com.qirshak.app.ui.screens.DailyRuleScreen
 import com.qirshak.app.ui.screens.DebtsScreen
 import com.qirshak.app.ui.screens.ExchangeRatesScreen
+import com.qirshak.app.ui.screens.EllemmaScreen
 import com.qirshak.app.ui.screens.ExpensesScreen
 import com.qirshak.app.ui.screens.GoldScreen
 import com.qirshak.app.ui.screens.HomeScreen
@@ -348,6 +349,8 @@ private fun QirshakAppShell(
     val smsPatterns by mainViewModel.smsPatterns.collectAsStateWithLifecycle()
     val savingsGoals by mainViewModel.savingsGoals.collectAsStateWithLifecycle()
     val statusMessage by mainViewModel.statusMessage.collectAsStateWithLifecycle()
+    val ellemmaSessions by mainViewModel.ellemmaSessions.collectAsStateWithLifecycle()
+    val allEllemmaPeople by mainViewModel.allEllemmaPeople.collectAsStateWithLifecycle()
     val applyRulePrompt by mainViewModel.applyRulePrompt.collectAsStateWithLifecycle()
     val csvPreview by mainViewModel.csvPreview.collectAsStateWithLifecycle()
     val backupPreview by mainViewModel.backupPreview.collectAsStateWithLifecycle()
@@ -591,6 +594,7 @@ private fun QirshakAppShell(
                             onOpenSettings = { navController.navigate("settings") },
                             onOpenAbout = { navController.navigate("about") },
                             onOpenJameya = { navController.navigate("jameya") },
+                            onOpenEllemma = { navController.navigate("ellemma") },
                             onOpenWeeklySummary = { navController.navigate("weekly_summary") },
                             topInflatedPreview = topInflatedPreview,
                             onOpenPriceWatch = { navController.navigate("price_watch") },
@@ -874,6 +878,17 @@ private fun QirshakAppShell(
                             prefs = prefs,
                             onOpenPrivacy = { navController.navigate("privacy") },
                             onOpenNotificationAccess = { navController.navigate("notification_access") },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("ellemma") {
+                        EllemmaScreen(
+                            sessions = ellemmaSessions,
+                            allPeople = allEllemmaPeople,
+                            prefs = prefs,
+                            onSave = mainViewModel::saveEllemma,
+                            onDelete = mainViewModel::deleteEllemma,
                             onBack = { navController.popBackStack() },
                         )
                     }

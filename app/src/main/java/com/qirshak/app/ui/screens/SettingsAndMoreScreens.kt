@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -109,6 +110,7 @@ fun MoreScreen(
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenJameya: () -> Unit = {},
+    onOpenEllemma: () -> Unit = {},
     onOpenWeeklySummary: () -> Unit = {},
     topInflatedPreview: TopInflatedWatchPreview? = null,
     onOpenPriceWatch: () -> Unit = {},
@@ -143,6 +145,15 @@ fun MoreScreen(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+                )
+            }
+            item {
+                MoreMenuCard(
+                    "اللمة",
+                    "اقسم فاتورة بين أصحابك، بالعزومة والتسوية بأقل تحويلات",
+                    Icons.Filled.ReceiptLong,
+                    "more_ellemma",
+                    onOpenEllemma,
                 )
             }
             item {

@@ -721,4 +721,39 @@
     <string name="backup_restore_mode_question">كيف تفضل استعادة البيانات؟</string>
     <string name="backup_restore_merge_btn">دمج مع الحالي</string>
     <string name="backup_restore_replace_btn">استبدال كامل</string>
+
+    <!-- اللمة: تقسيم الفواتير -->
+    <string name="ellemma_title">اللمة</string>
+    <string name="ellemma_new">لمّة جديدة</string>
+    <string name="ellemma_empty">لسه مفيش لمّات محفوظة. ابدأ لمّة جديدة واقسم الفاتورة.</string>
+    <string name="ellemma_total">إجمالي الفاتورة</string>
+    <string name="ellemma_note">ملاحظة (اختياري)</string>
+    <string name="ellemma_people">الأفراد</string>
+    <string name="ellemma_add_person">إضافة فرد</string>
+    <string name="ellemma_person_name">الاسم</string>
+    <string name="ellemma_adjustment">عزومة (+/-)</string>
+    <string name="ellemma_paid">دفع</string>
+    <string name="ellemma_even_share">حصة متساوية</string>
+    <string name="ellemma_shares">الأنصبة</string>
+    <string name="ellemma_unpaid">لسه ما دفعوش</string>
+    <string name="ellemma_transfers">التسوية بأقل تحويلات</string>
+    <string name="ellemma_all_settled">كله محسوب، مفيش تحويلات مطلوبة.</string>
+    <string name="ellemma_share">شارك</string>
+    <string name="ellemma_save">احفظ</string>
+    <string name="ellemma_delete">امسح</string>
+    <string name="ellemma_saved">اللمّة اتحفظت</string>
+    <string name="ellemma_deleted">اللمّة اتمسحت</string>
+    <string name="ellemma_collected">اللي اتجمع</string>
+    <string name="ellemma_outstanding">اللي لسه</string>
+    <string name="ellemma_people_count">%1$d فرد</string>
+    <string name="ellemma_share_summary_title">لمّة: %1$s</string>
+    <string name="ellemma_share_total">الإجمالي: %1$s</string>
+    <string name="ellemma_share_people">عدد الأفراد: %1$d</string>
+    <string name="ellemma_share_even">حصة كل واحد: %1$s</string>
+    <string name="ellemma_share_person">• %1$s: %2$s</string>
+    <string name="ellemma_share_paid">• %1$s: %2$s ✅</string>
+    <string name="ellemma_share_owes">• %1$s: %2$s (لسه)</string>
+    <string name="ellemma_share_settlement">التسوية:</string>
+    <string name="ellemma_share_transfer">• %1$s ← %2$s: %3$s</string>
+    <string name="ellemma_share_none">مفيش تحويلات مطلوبة.</string>
 </resources>

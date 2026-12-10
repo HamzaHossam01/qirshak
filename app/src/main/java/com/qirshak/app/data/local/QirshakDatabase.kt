@@ -13,6 +13,7 @@ import com.qirshak.app.data.local.dao.CategoryDao
 import com.qirshak.app.data.local.dao.CategoryRuleDao
 import com.qirshak.app.data.local.dao.ChallengeDao
 import com.qirshak.app.data.local.dao.DebtDao
+import com.qirshak.app.data.local.dao.EllemmaDao
 import com.qirshak.app.data.local.dao.ExchangeRateDao
 import com.qirshak.app.data.local.dao.GoldDao
 import com.qirshak.app.data.local.dao.InstallmentDao
@@ -33,6 +34,8 @@ import com.qirshak.app.data.local.entity.ChallengeEntity
 import com.qirshak.app.data.local.entity.Converters
 import com.qirshak.app.data.local.entity.DebtEntity
 import com.qirshak.app.data.local.entity.DebtPaymentEntity
+import com.qirshak.app.data.local.entity.EllemmaPersonEntity
+import com.qirshak.app.data.local.entity.EllemmaSessionEntity
 import com.qirshak.app.data.local.entity.ExchangeRateCacheEntity
 import com.qirshak.app.data.local.entity.GoldHoldingEntity
 import com.qirshak.app.data.local.entity.GoldPriceCacheEntity
@@ -80,8 +83,10 @@ import kotlinx.coroutines.launch
         SubscriptionEntity::class,
         SubscriptionChargeEntity::class,
         ExchangeRateCacheEntity::class,
+        EllemmaSessionEntity::class,
+        EllemmaPersonEntity::class,
     ],
-    version = 10,
+    version = 11,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -103,6 +108,7 @@ abstract class QirshakDatabase : RoomDatabase() {
     abstract fun challengeDao(): ChallengeDao
     abstract fun subscriptionDao(): SubscriptionDao
     abstract fun exchangeRateDao(): ExchangeRateDao
+    abstract fun ellemmaDao(): EllemmaDao
 
     companion object {
         const val DB_NAME = "qirshak_db"
@@ -381,6 +387,38 @@ abstract class QirshakDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `ellemma_session` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `totalMinor` INTEGER NOT NULL,
+                        `currency` TEXT NOT NULL,
+                        `note` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `ellemma_person` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `sessionId` INTEGER NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `adjustmentMinor` INTEGER NOT NULL,
+                        `paidMinor` INTEGER NOT NULL,
+                        `position` INTEGER NOT NULL,
+                        FOREIGN KEY(`sessionId`) REFERENCES `ellemma_session`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ellemma_person_sessionId` ON `ellemma_person` (`sessionId`)")
+            }
+        }
+
         val ALL_MIGRATIONS: Array<Migration> = arrayOf(
             MIGRATION_1_2,
             MIGRATION_2_3,
@@ -391,6 +429,7 @@ abstract class QirshakDatabase : RoomDatabase() {
             MIGRATION_7_8,
             MIGRATION_8_9,
             MIGRATION_9_10,
+            MIGRATION_10_11,
         )
 
         fun create(context: Context): QirshakDatabase {

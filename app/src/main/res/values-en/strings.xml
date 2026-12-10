@@ -698,4 +698,39 @@
     <string name="backup_restore_mode_question">How would you like to restore data?</string>
     <string name="backup_restore_merge_btn">Merge with current</string>
     <string name="backup_restore_replace_btn">Replace all</string>
+
+    <!-- Bill split (اللمة) -->
+    <string name="ellemma_title">Bill split</string>
+    <string name="ellemma_new">New split</string>
+    <string name="ellemma_empty">No saved splits yet. Start a new one and split the bill.</string>
+    <string name="ellemma_total">Bill total</string>
+    <string name="ellemma_note">Note (optional)</string>
+    <string name="ellemma_people">People</string>
+    <string name="ellemma_add_person">Add person</string>
+    <string name="ellemma_person_name">Name</string>
+    <string name="ellemma_adjustment">Treat (+/-)</string>
+    <string name="ellemma_paid">Paid</string>
+    <string name="ellemma_even_share">Even share</string>
+    <string name="ellemma_shares">Shares</string>
+    <string name="ellemma_unpaid">Not paid yet</string>
+    <string name="ellemma_transfers">Settlement (fewest transfers)</string>
+    <string name="ellemma_all_settled">All square, no transfers needed.</string>
+    <string name="ellemma_share">Share</string>
+    <string name="ellemma_save">Save</string>
+    <string name="ellemma_delete">Delete</string>
+    <string name="ellemma_saved">Split saved</string>
+    <string name="ellemma_deleted">Split deleted</string>
+    <string name="ellemma_collected">Collected</string>
+    <string name="ellemma_outstanding">Outstanding</string>
+    <string name="ellemma_people_count">%1$d people</string>
+    <string name="ellemma_share_summary_title">Bill split: %1$s</string>
+    <string name="ellemma_share_total">Total: %1$s</string>
+    <string name="ellemma_share_people">People: %1$d</string>
+    <string name="ellemma_share_even">Even share: %1$s</string>
+    <string name="ellemma_share_person">• %1$s: %2$s</string>
+    <string name="ellemma_share_paid">• %1$s: %2$s ✅</string>
+    <string name="ellemma_share_owes">• %1$s: %2$s (still owes)</string>
+    <string name="ellemma_share_settlement">Settlement:</string>
+    <string name="ellemma_share_transfer">• %1$s → %2$s: %3$s</string>
+    <string name="ellemma_share_none">No transfers needed.</string>
 </resources>

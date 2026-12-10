@@ -17,6 +17,8 @@ import com.qirshak.app.data.local.entity.ChallengeDayEntity
 import com.qirshak.app.data.local.entity.ChallengeEntity
 import com.qirshak.app.data.local.entity.DebtEntity
 import com.qirshak.app.data.local.entity.DebtPaymentEntity
+import com.qirshak.app.data.local.entity.EllemmaPersonEntity
+import com.qirshak.app.data.local.entity.EllemmaSessionEntity
 import com.qirshak.app.data.local.entity.InstallmentEntity
 import com.qirshak.app.data.local.entity.InstallmentPaymentEntity
 import com.qirshak.app.data.local.entity.JameyaEntity
@@ -91,6 +93,7 @@ class QirshakRepository(
     private val debtDao = db.debtDao()
     private val challengeDao = db.challengeDao()
     private val subscriptionDao = db.subscriptionDao()
+    private val ellemmaDao = db.ellemmaDao()
 
     val transactionsFlow: Flow<List<TransactionEntity>> = txDao.observeAll()
     val needsReviewFlow: Flow<List<TransactionEntity>> = txDao.observeNeedsReview()
@@ -115,6 +118,30 @@ class QirshakRepository(
     val allChallengeDaysFlow: Flow<List<ChallengeDayEntity>> = challengeDao.observeAllDays()
     val achievementsFlow: Flow<List<AchievementEntity>> = challengeDao.observeAllAchievements()
     val subscriptionsFlow: Flow<List<SubscriptionEntity>> = subscriptionDao.observeAllSubscriptions()
+    val ellemmaSessionsFlow: Flow<List<EllemmaSessionEntity>> = ellemmaDao.observeSessions()
+    val allEllemmaPeopleFlow: Flow<List<EllemmaPersonEntity>> = ellemmaDao.observeAllPeople()
+
+    suspend fun saveEllemmaSession(
+        id: Long,
+        title: String,
+        totalMinor: Long,
+        note: String,
+        people: List<EllemmaPersonEntity>,
+    ): Long {
+        val now = System.currentTimeMillis()
+        val existing = if (id > 0L) ellemmaDao.getSession(id) else null
+        val session = EllemmaSessionEntity(
+            id = id,
+            title = title,
+            totalMinor = totalMinor,
+            note = note,
+            createdAt = existing?.createdAt ?: now,
+            updatedAt = now,
+        )
+        return ellemmaDao.saveWithPeople(session, people)
+    }
+
+    suspend fun deleteEllemmaSession(id: Long) = ellemmaDao.deleteSession(id)
 
     suspend fun getTransactionById(id: Long): TransactionEntity? = txDao.getById(id)
     suspend fun getAllTransactionsSnapshot(): List<TransactionEntity> = txDao.getAllSnapshot()
