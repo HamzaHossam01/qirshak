@@ -64,6 +64,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.text.style.TextOverflow
+import com.qirshak.app.ui.components.DashCell
+import com.qirshak.app.ui.components.DashNote
+import com.qirshak.app.ui.components.ReadoutGrid
+import com.qirshak.app.ui.components.DashChip
+import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.theme.DashType
+import com.qirshak.app.ui.theme.LocalDashColors
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -249,79 +259,30 @@ fun DebtsScreen(
                             .fillMaxSize()
                             .widthIn(max = 720.dp),
                     ) {
-                        // Top Ledger Summary
-                        Card(
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = qirshakColors.income.copy(alpha = 0.12f),
-                                        modifier = Modifier.weight(1f),
-                                    ) {
-                                        Column(modifier = Modifier.padding(12.dp)) {
-                                            Text(
-                                                text = "ليّا عند الناس",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                            Text(
-                                                text = maskOrAmount(ledgerTotals.theyOweMeOpenEgpMinor),
-                                                style = MaterialTheme.typography.titleMedium,
-                                                fontWeight = FontWeight.Bold,
-                                                color = qirshakColors.income,
-                                                modifier = Modifier.testTag("debts_total_they_owe"),
-                                            )
-                                        }
-                                    }
-                                    Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = qirshakColors.expense.copy(alpha = 0.12f),
-                                        modifier = Modifier.weight(1f),
-                                    ) {
-                                        Column(modifier = Modifier.padding(12.dp)) {
-                                            Text(
-                                                text = "علَيّ للناس",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                            Text(
-                                                text = maskOrAmount(ledgerTotals.iOweThemOpenEgpMinor),
-                                                style = MaterialTheme.typography.titleMedium,
-                                                fontWeight = FontWeight.Bold,
-                                                color = qirshakColors.expense,
-                                                modifier = Modifier.testTag("debts_total_i_owe"),
-                                            )
-                                        }
-                                    }
-                                }
-
-                                val net = ledgerTotals.netBalanceEgpMinor
-                                val netLabel = when {
-                                    prefs.isPrivacyMaskEnabled -> "الصافي: ••••"
-                                    net > 0L -> "الصافي ليك: ${NumberFormatter.formatMinorAmount(net, "EGP", prefs.useArabicDigits)}"
-                                    net < 0L -> "الصافي عليك: ${NumberFormatter.formatMinorAmount(abs(net), "EGP", prefs.useArabicDigits)}"
-                                    else -> "الحسابات متوازنة (صفر)"
-                                }
-                                Text(
-                                    text = netLabel,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
+                        ReadoutGrid(
+                            modifier = Modifier.padding(bottom = 2.dp),
+                            cells = listOf(
+                                DashCell(
+                                    label = "ليّا عند الناس",
+                                    value = maskOrAmount(ledgerTotals.theyOweMeOpenEgpMinor),
+                                ),
+                                DashCell(
+                                    label = "علَيّ للناس",
+                                    value = maskOrAmount(ledgerTotals.iOweThemOpenEgpMinor),
+                                ),
+                            ),
+                        )
+                        val net = ledgerTotals.netBalanceEgpMinor
+                        DashNote(
+                            text = when {
+                                prefs.isPrivacyMaskEnabled -> "الصافي: ••••"
+                                net > 0L -> "الصافي ليك " +
+                                    NumberFormatter.formatMinorAmount(net, "EGP", prefs.useArabicDigits)
+                                net < 0L -> "الصافي عليك " +
+                                    NumberFormatter.formatMinorAmount(abs(net), "EGP", prefs.useArabicDigits)
+                                else -> "الحسابات متوازنة"
+                            },
+                        )
 
                         // Direction Tabs
                         SecondaryTabRow(selectedTabIndex = selectedTab) {
@@ -499,266 +460,206 @@ private fun DebtItemCard(
     onDeleteDebt: () -> Unit,
 ) {
     val debt = summary.debt
+    val dash = LocalDashColors.current
     val qirshakColors = LocalQirshakColors.current
     val isSettled = summary.status == DebtStatus.SETTLED
     var showPayments by remember { mutableStateOf(false) }
 
-    Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("debt_card_${debt.id}"),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+        DashRule()
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 4.dp, top = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = debt.personName,
+                    style = DashType.rowTitle,
+                    color = dash.ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val sub = listOfNotNull(
+                    debt.phone?.takeIf { it.isNotBlank() }
+                        ?.let { NumberFormatter.toDisplayDigits(it, prefs.useArabicDigits) },
+                    debt.note.takeIf { it.isNotBlank() },
+                ).joinToString(" · ")
+                if (sub.isNotEmpty()) {
                     Text(
-                        text = debt.personName,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        text = sub,
+                        style = DashType.rowSubtitle,
+                        color = dash.ink3,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                    if (!debt.phone.isNullOrBlank()) {
-                        Text(
-                            text = NumberFormatter.toDisplayDigits(debt.phone, prefs.useArabicDigits),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (debt.note.isNotBlank()) {
-                        Text(
-                            text = debt.note,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = if (isSettled) {
-                            qirshakColors.income.copy(alpha = 0.16f)
-                        } else {
-                            MaterialTheme.colorScheme.primaryContainer
-                        },
-                    ) {
-                        Text(
-                            text = summary.status.labelAr,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isSettled) qirshakColors.income else MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        )
-                    }
-                    IconButton(
-                        onClick = onDeleteDebt,
-                        modifier = Modifier.testTag("debt_delete_btn_${debt.id}"),
-                    ) {
-                        Icon(Icons.Filled.Delete, contentDescription = "حذف")
-                    }
                 }
             }
+            Text(
+                text = summary.status.labelAr,
+                style = DashType.rowSubtitle,
+                color = if (isSettled) qirshakColors.income else dash.accent,
+                maxLines = 1,
+            )
+            IconButton(
+                onClick = onDeleteDebt,
+                modifier = Modifier.testTag("debt_delete_btn_${debt.id}"),
+            ) {
+                Icon(
+                    Icons.Filled.Delete,
+                    contentDescription = "حذف",
+                    tint = dash.ink3,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
 
-            if (summary.isOverpaid) {
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = qirshakColors.warning.copy(alpha = 0.16f),
-                ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "الباقي " + maskOrAmount(summary.remainingMinor),
+                    style = DashType.upcomingAmount,
+                    color = dash.ink,
+                    maxLines = 1,
+                )
+                Text(
+                    text = "دفعت " + maskOrAmount(summary.paidMinor) + " من " + maskOrAmount(debt.amount),
+                    style = DashType.rowSubtitle,
+                    color = dash.ink3,
+                    maxLines = 1,
+                )
+            }
+        }
+
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(dash.hair)
+        ) {
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(summary.progressRatio.coerceIn(0f, 1f))
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(if (isSettled) qirshakColors.income else dash.accent)
+            )
+        }
+
+        if (summary.isOverpaid) {
+            Text(
+                text = "سداد زيادة " + maskOrAmount(summary.overpaidMinor),
+                style = DashType.rowSubtitle,
+                color = qirshakColors.warning,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp),
+            )
+        }
+
+        debt.dueDate?.let { dueEpochDay ->
+            val dueMillis = LocalDate.ofEpochDay(dueEpochDay)
+                .atStartOfDay(ZoneId.systemDefault())
+                .toInstant()
+                .toEpochMilli()
+            val overdue = !isSettled && LocalDate.now().toEpochDay() > dueEpochDay
+            Text(
+                text = (if (overdue) "فات ميعاد السداد: " else "ميعاد السداد: ") +
+                    FiscalDateUtils.formatFullArabicDate(dueMillis, prefs.useArabicDigits),
+                style = DashType.rowSubtitle,
+                color = if (overdue) qirshakColors.expense else dash.ink3,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp),
+            )
+        }
+
+        FlowRow(
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            DashChip(
+                text = "سجّل دفعة",
+                selected = false,
+                onClick = onPayClick,
+                modifier = Modifier.testTag("debt_pay_btn_${debt.id}"),
+            )
+            if (summary.direction == DebtDirection.THEY_OWE_ME && !isSettled) {
+                DashChip(
+                    text = "فكّره",
+                    selected = false,
+                    onClick = onRemindClick,
+                    modifier = Modifier.testTag("debt_remind_btn_${debt.id}"),
+                )
+            }
+            DashChip(
+                text = if (isSettled) "إعادة فتح" else "قفل كخالص",
+                selected = isSettled,
+                onClick = { onToggleSettled(!isSettled) },
+                modifier = Modifier.testTag("debt_toggle_btn_${debt.id}"),
+            )
+            if (payments.isNotEmpty()) {
+                DashChip(
+                    text = if (showPayments) {
+                        "إخفاء الدفعات"
+                    } else {
+                        "الدفعات (" + NumberFormatter.formatInt(payments.size, prefs.useArabicDigits) + ")"
+                    },
+                    selected = showPayments,
+                    onClick = { showPayments = !showPayments },
+                )
+            }
+        }
+
+        if (showPayments && payments.isNotEmpty()) {
+            Column(modifier = Modifier.padding(top = 10.dp)) {
+                payments.forEach { p ->
+                    DashRule()
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                            .height(40.dp)
+                            .padding(start = 20.dp, end = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Icon(
-                            Icons.Filled.WarningAmber,
-                            contentDescription = null,
-                            tint = qirshakColors.warning,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Text(
-                            text = "تم سداد زيادة قدرها ${maskOrAmount(summary.overpaidMinor)}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = qirshakColors.warning,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column {
-                    Text(
-                        text = "المبلغ الأصلي",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = maskOrAmount(debt.amount),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = "المدفوع",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = maskOrAmount(summary.paidMinor),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = qirshakColors.income,
-                    )
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = "الباقي",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = maskOrAmount(summary.remainingMinor),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (summary.remainingMinor > 0L) qirshakColors.expense else qirshakColors.income,
-                    )
-                }
-            }
-
-            LinearProgressIndicator(
-                progress = { summary.progressRatio },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(50)),
-                color = if (isSettled) qirshakColors.income else MaterialTheme.colorScheme.primary,
-                trackColor = qirshakColors.progressTrack,
-            )
-
-            debt.dueDate?.let { dueEpochDay ->
-                val dueMillis = LocalDate.ofEpochDay(dueEpochDay)
-                    .atStartOfDay(ZoneId.systemDefault())
-                    .toInstant()
-                    .toEpochMilli()
-                val overdue = !isSettled && LocalDate.now().toEpochDay() > dueEpochDay
-                Text(
-                    text = if (overdue) {
-                        "تاريخ السداد فات: ${FiscalDateUtils.formatFullArabicDate(dueMillis, prefs.useArabicDigits)}"
-                    } else {
-                        "ميعاد السداد: ${FiscalDateUtils.formatFullArabicDate(dueMillis, prefs.useArabicDigits)}"
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (overdue) qirshakColors.expense else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(
-                    onClick = onPayClick,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.testTag("debt_pay_btn_${debt.id}"),
-                ) {
-                    Icon(Icons.Filled.Payments, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("سجّل دفعة")
-                }
-
-                if (summary.direction == DebtDirection.THEY_OWE_ME && !isSettled) {
-                    OutlinedButton(
-                        onClick = onRemindClick,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.testTag("debt_remind_btn_${debt.id}"),
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("فكّره")
-                    }
-                }
-
-                OutlinedButton(
-                    onClick = { onToggleSettled(!isSettled) },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.testTag("debt_toggle_btn_${debt.id}"),
-                ) {
-                    Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (isSettled) "إعادة فتح" else "قفل كخالص")
-                }
-
-                if (payments.isNotEmpty()) {
-                    TextButton(onClick = { showPayments = !showPayments }) {
-                        Text(
-                            if (showPayments) {
-                                "إخفاء الدفعات"
-                            } else {
-                                "الدفعات (${NumberFormatter.formatInt(payments.size, prefs.useArabicDigits)})"
-                            },
-                        )
-                    }
-                }
-            }
-
-            if (showPayments && payments.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    payments.forEach { p ->
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = maskOrAmount(p.amount),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                    )
-                                    val dateStr = FiscalDateUtils.formatArabicDate(p.date, prefs.useArabicDigits)
-                                    val sub = if (p.note.isNotBlank()) "$dateStr • ${p.note}" else dateStr
-                                    Text(
-                                        text = sub,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                IconButton(onClick = { onDeletePayment(p) }) {
-                                    Icon(
-                                        Icons.Filled.Delete,
-                                        contentDescription = "حذف الدفعة",
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                }
-                            }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = maskOrAmount(p.amount),
+                                style = DashType.rowTitle,
+                                color = dash.ink,
+                                maxLines = 1,
+                            )
+                            val dateStr = FiscalDateUtils.formatArabicDate(p.date, prefs.useArabicDigits)
+                            Text(
+                                text = if (p.note.isNotBlank()) "$dateStr · ${p.note}" else dateStr,
+                                style = DashType.rowSubtitle,
+                                color = dash.ink3,
+                                maxLines = 1,
+                            )
+                        }
+                        IconButton(onClick = { onDeletePayment(p) }) {
+                            Icon(
+                                Icons.Filled.Delete,
+                                contentDescription = "حذف الدفعة",
+                                tint = dash.ink3,
+                                modifier = Modifier.size(16.dp),
+                            )
                         }
                     }
                 }
             }
         }
+        Spacer(Modifier.height(10.dp))
     }
 }
 
