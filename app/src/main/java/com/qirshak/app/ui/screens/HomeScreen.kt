@@ -203,6 +203,11 @@ fun HomeScreen(
 
         item { ReadoutGrid(cells = gridCells) }
 
+        item { ForecastCard(forecast = forecast, burnRate = burnRate, useArabicDigits = prefs.useArabicDigits, isPrivacyMaskEnabled = prefs.isPrivacyMaskEnabled, onOpenBurnRate = onOpenBurnRate) }
+        item { HomeDailyRuleCard(result = dailyRule, useArabicDigits = prefs.useArabicDigits, isPrivacyMaskEnabled = prefs.isPrivacyMaskEnabled, onClick = onOpenDailyRule) }
+        item { HomeWeeklySummaryCard(summary = weeklySummary, useArabicDigits = prefs.useArabicDigits, isPrivacyMaskEnabled = prefs.isPrivacyMaskEnabled, onClick = onOpenWeeklySummary) }
+        item { QuickShortcutRow(onOpenGold = onOpenGold, onOpenSavingsGoals = onOpenSavingsGoals, onOpenStats = onOpenStats, onOpenRules = onOpenRules, onOpenPrivacy = onOpenPrivacy, onOpenNotificationAccess = onOpenNotificationAccess) }
+
         if (needsReviewCount > 0) {
             item {
                 DashListRow(
@@ -292,80 +297,6 @@ fun HomeScreen(
             }
         }
 
-        item { DashGap(8) }
-
-        item {
-            DashSectionHeader(title = stringResource(R.string.dash_tools))
-        }
-        item {
-            DashListRow(
-                title = stringResource(R.string.dash_daily_rule),
-                subtitle = dailyRule.messageAr,
-                muted = true,
-                onClick = onOpenDailyRule,
-            )
-        }
-        item {
-            DashListRow(
-                title = stringResource(R.string.dash_forecast),
-                subtitle = forecastText,
-                muted = true,
-                onClick = onOpenBurnRate,
-            )
-        }
-        item {
-            DashListRow(
-                title = stringResource(R.string.dash_weekly),
-                subtitle = stringResource(
-                    R.string.dash_weekly_value,
-                    money(weeklySummary.totalExpenseMinor),
-                ),
-                muted = true,
-                onClick = onOpenWeeklySummary,
-            )
-        }
-        item {
-            DashListRow(
-                title = stringResource(R.string.dash_gold),
-                muted = true,
-                onClick = onOpenGold,
-            )
-        }
-        item {
-            DashListRow(
-                title = stringResource(R.string.dash_goals),
-                muted = true,
-                onClick = onOpenSavingsGoals,
-            )
-        }
-        item {
-            DashListRow(
-                title = stringResource(R.string.dash_stats),
-                muted = true,
-                onClick = onOpenStats,
-            )
-        }
-        item {
-            DashListRow(
-                title = stringResource(R.string.dash_rules),
-                muted = true,
-                onClick = onOpenRules,
-            )
-        }
-        item {
-            DashListRow(
-                title = stringResource(R.string.dash_privacy),
-                muted = true,
-                onClick = onOpenPrivacy,
-            )
-        }
-        item {
-            DashListRow(
-                title = stringResource(R.string.dash_notif),
-                muted = true,
-                onClick = onOpenNotificationAccess,
-            )
-        }
         item { DashRule() }
     }
 }

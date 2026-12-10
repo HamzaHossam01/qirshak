@@ -198,6 +198,39 @@ class HomeDashboardRenderTest {
     }
 
     @Test
+    fun renderReport() {
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        activity.setContent {
+            QirshakTheme(themeMode = ThemeMode.LIGHT) {
+                com.qirshak.app.ui.screens.MonthlyReportScreen(
+                    transactions = txs,
+                    categories = cats,
+                    budgets = listOf(
+                        com.qirshak.app.data.local.entity.BudgetEntity(categoryId = null, monthlyLimit = 700000),
+                    ),
+                    prefs = UserPreferences(useArabicDigits = false),
+                    onBack = {},
+                )
+            }
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        val view: View = activity.window.decorView
+        val metrics = activity.resources.displayMetrics
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
+        shadowOf(Looper.getMainLooper()).idle()
+        val bitmap = Bitmap.createBitmap(metrics.widthPixels, metrics.heightPixels, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val dir = File("/tmp/dash")
+        dir.mkdirs()
+        FileOutputStream(File(dir, "report-light.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
     fun renderHomeLight() = render(ThemeMode.LIGHT, "home-light.png")
 
     @Test

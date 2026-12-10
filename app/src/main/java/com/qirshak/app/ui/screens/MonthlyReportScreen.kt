@@ -56,6 +56,19 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import androidx.compose.foundation.background
+import com.qirshak.app.ui.components.DashCell
+import com.qirshak.app.ui.components.DashHeader
+import com.qirshak.app.ui.components.DashNote
+import com.qirshak.app.ui.components.DashPrimaryButton
+import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.components.DashSectionHeader
+import com.qirshak.app.ui.components.DashCategoryRow
+import com.qirshak.app.ui.components.HeroSlab
+import com.qirshak.app.ui.components.ReadoutGrid
+import com.qirshak.app.ui.components.dashMoney
+import com.qirshak.app.ui.theme.LocalDashColors
+import com.qirshak.app.core.util.NumberFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,6 +97,18 @@ fun MonthlyReportScreen(
     }
     val catNames = remember(categories) { categories.associate { it.id to it.name } }
 
+    val categorySpends = remember(monthTx, catNames) {
+        monthTx.filter { it.type == TransactionType.EXPENSE }
+            .groupBy { it.categoryId }
+            .map { (categoryId, txs) ->
+                CategorySpend(
+                    categoryId = categoryId,
+                    name = catNames[categoryId] ?: "",
+                    amountMinor = txs.sumOf { it.amount },
+                )
+            }
+    }
+
     val data = remember(monthTx, catNames, budgets, target) {
         val spends = monthTx
             .filter { it.type == TransactionType.EXPENSE }
@@ -91,16 +116,6 @@ fun MonthlyReportScreen(
                 DatedSpend(
                     dayOfMonth = Instant.ofEpochMilli(it.timestamp).atZone(zone).dayOfMonth,
                     amountMinor = it.amount,
-                )
-            }
-        val categorySpends = monthTx
-            .filter { it.type == TransactionType.EXPENSE }
-            .groupBy { it.categoryId }
-            .map { (categoryId, txs) ->
-                CategorySpend(
-                    categoryId = categoryId,
-                    name = catNames[categoryId] ?: "",
-                    amountMinor = txs.sumOf { it.amount },
                 )
             }
         val income = monthTx.filter { it.type == TransactionType.INCOME }.sumOf { it.amount }
@@ -130,82 +145,127 @@ fun MonthlyReportScreen(
         MonthlyReportRenderer.render(data, prefs.useArabicDigits, isArabic)
     }
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.month_report_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                IconButton(onClick = { monthOffset -= 1 }) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = stringResource(R.string.month_report_prev),
-                    )
-                }
-                Text(
-                    text = if (isArabic) data.monthLabel else data.monthLabelEn,
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                IconButton(
-                    onClick = { if (monthOffset < 0) monthOffset += 1 },
-                    enabled = monthOffset < 0,
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                        contentDescription = stringResource(R.string.month_report_next),
-                    )
-                }
-            }
-            if (data.totalSpentMinor <= 0L) {
-                Text(stringResource(R.string.month_report_empty), style = MaterialTheme.typography.bodyMedium)
-            }
-            Image(
-                bitmap = bitmap.asImageBitmap(),
-                contentDescription = null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1080f / 1350f),
-            )
-            Button(
-                onClick = {
-                    val dir = File(context.cacheDir, "reports").apply { mkdirs() }
-                    val file = File(dir, "qirshak-report-${data.year}-${data.month}.png")
-                    FileOutputStream(file).use { out ->
-                        bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
-                    }
-                    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-                    val intent = Intent(Intent.ACTION_SEND).apply {
-                        type = "image/png"
-                        putExtra(Intent.EXTRA_STREAM, uri)
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-                    context.startActivity(
-                        Intent.createChooser(intent, context.getString(R.string.month_report_share_chooser)),
-                    )
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(Icons.Filled.Share, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.month_report_share))
-            }
-            Spacer(Modifier.height(24.dp))
+    val dash = LocalDashColors.current
+    val monthLength = target.lengthOfMonth()
+    val daysLeft = (monthLength - data.elapsedDays).coerceAtLeast(0)
+    val ratio = data.budgetLimitMinor?.takeIf { it > 0L }?.let {
+        data.totalSpentMinor.toFloat() / it.toFloat()
+    } ?: 0f
+    val sortedCats = remember(categorySpends) { categorySpends.sortedByDescending { it.amountMinor } }
+    val maxCat = sortedCats.firstOrNull()?.amountMinor ?: 0L
+    val avgPerDay = if (data.elapsedDays > 0) data.totalSpentMinor / data.elapsedDays else 0L
+    val change = data.changePercentVsPrevious
+    val changeText = "\u2066" + (if (change >= 0) "+" else "") +
+        String.format(Locale.US, "%.1f", change) + "%\u2069"
+    val monthTitle = if (isArabic) data.monthLabel else data.monthLabelEn
+
+    fun shareReport() {
+        val dir = File(context.cacheDir, "reports").apply { mkdirs() }
+        val file = File(dir, "qirshak-report-${data.year}-${data.month}.png")
+        FileOutputStream(file).use { out ->
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
         }
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "image/png"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(
+            Intent.createChooser(intent, context.getString(R.string.month_report_share_chooser)),
+        )
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(dash.bg)
+            .verticalScroll(rememberScrollState()),
+    ) {
+        DashHeader(
+            wordmark = stringResource(R.string.month_report_title),
+            date = monthTitle,
+        ) {
+            IconButton(onClick = { monthOffset -= 1 }) {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = stringResource(R.string.month_report_prev),
+                    tint = dash.ink3,
+                )
+            }
+            IconButton(
+                onClick = { if (monthOffset < 0) monthOffset += 1 },
+                enabled = monthOffset < 0,
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    contentDescription = stringResource(R.string.month_report_next),
+                    tint = dash.ink3,
+                )
+            }
+        }
+
+        HeroSlab(
+            label = stringResource(R.string.dash_report_hero, monthTitle),
+            amount = dashMoney(data.totalSpentMinor),
+            ratio = ratio,
+            metaStartLabel = stringResource(R.string.dash_from),
+            metaStartValue = data.budgetLimitMinor?.let { dashMoney(it) } ?: "—",
+            metaEndLabel = stringResource(R.string.dash_days_left),
+            metaEndValue = NumberFormatter.formatInt(daysLeft, prefs.useArabicDigits),
+            compact = true,
+        )
+
+        ReadoutGrid(
+            cells = listOf(
+                DashCell(
+                    label = stringResource(R.string.dash_avg_day),
+                    value = dashMoney(avgPerDay),
+                ),
+                DashCell(
+                    label = stringResource(R.string.dash_biggest_cat),
+                    value = data.biggestCategory?.let { dashMoney(it.amountMinor) } ?: "—",
+                    meta = data.biggestCategory?.name,
+                ),
+                DashCell(
+                    label = stringResource(R.string.dash_vs_prev),
+                    value = changeText,
+                ),
+                DashCell(
+                    label = stringResource(R.string.dash_no_spend_days),
+                    value = NumberFormatter.formatInt(data.noSpendDays, prefs.useArabicDigits),
+                ),
+            )
+        )
+
+        if (data.totalSpentMinor <= 0L) {
+            DashNote(text = stringResource(R.string.month_report_empty))
+        } else {
+            DashSectionHeader(
+                title = stringResource(R.string.dash_categories),
+                action = stringResource(R.string.dash_categories_count, sortedCats.size),
+            )
+            sortedCats.forEach { cat ->
+                DashCategoryRow(
+                    label = cat.name,
+                    amount = dashMoney(cat.amountMinor),
+                    pct = String.format(
+                        Locale.US,
+                        "%d%%",
+                        if (data.totalSpentMinor > 0L) (cat.amountMinor * 100 / data.totalSpentMinor).toInt() else 0,
+                    ),
+                    ratio = if (maxCat > 0L) cat.amountMinor.toFloat() / maxCat.toFloat() else 0f,
+                )
+            }
+            DashRule()
+        }
+
+        DashNote(text = stringResource(R.string.dash_report_note))
+
+        DashPrimaryButton(
+            text = stringResource(R.string.dash_share_report),
+            onClick = { shareReport() },
+        )
+        Spacer(Modifier.height(24.dp))
     }
 }
