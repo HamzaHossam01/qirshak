@@ -49,6 +49,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextOverflow
+import com.qirshak.app.ui.components.DashNote
+import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.components.DashSearchField
+import com.qirshak.app.ui.theme.DashType
+import com.qirshak.app.ui.theme.LocalDashColors
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -77,6 +83,7 @@ fun RulesScreen(
     val catMap = remember(categories) { categories.associateBy { it.id } }
     var searchQuery by remember { mutableStateOf("") }
     var showAddDialog by remember { mutableStateOf(false) }
+    val dash = LocalDashColors.current
     var editingRule by remember { mutableStateOf<MerchantRuleEntity?>(null) }
     var deletingRule by remember { mutableStateOf<MerchantRuleEntity?>(null) }
 
@@ -122,119 +129,91 @@ fun RulesScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                item {
-                    Button(
-                        onClick = { showAddDialog = true },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                    ) {
-                        Icon(Icons.Filled.Add, contentDescription = null)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("إضافة قاعدة تصنيف جديدة")
-                    }
-                }
-
                 if (rules.isNotEmpty()) {
                     item {
-                        OutlinedTextField(
+                        DashSearchField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text("بحث في قواعد التصنيف...") },
-                            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                            trailingIcon = {
-                                if (searchQuery.isNotEmpty()) {
-                                    IconButton(onClick = { searchQuery = "" }) {
-                                        Icon(Icons.Filled.Close, contentDescription = "مسح")
-                                    }
-                                }
-                            },
-                            singleLine = true,
+                            hint = "بحث في قواعد التصنيف...",
+                            clearDescription = "مسح",
+                            searchDescription = "بحث",
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .padding(horizontal = 4.dp)
                                 .testTag("rules_search_input"),
-                            shape = RoundedCornerShape(14.dp),
                         )
                     }
                 }
 
                 if (filteredRules.isEmpty()) {
                     item {
-                        if (searchQuery.isNotBlank()) {
-                            EmptyStateCard(
-                                title = "لم يتم العثور على نتائج",
-                                subtitle = "لا توجد قواعد تطابق كلمة البحث «$searchQuery».",
-                            )
-                        } else {
-                            EmptyStateCard(
-                                title = "مفيش قواعد مخصصة لسه",
-                                subtitle = "أضف قواعد هنا أو اضغط «علّمني» داخل أي حركة ليتعلّم التطبيق تصنيف العمليات تلقائيًا على جهازك.",
-                            )
-                        }
+                        DashNote(
+                            text = if (searchQuery.isNotBlank()) {
+                                "مفيش قاعدة تطابق «$searchQuery»."
+                            } else {
+                                "مفيش قواعد مخصصة لسه. ضيف قاعدة من + فوق، أو اضغط «علّمني» جوه أي حركة والتطبيق يتعلم التصنيف على الجهاز."
+                            },
+                        )
                     }
                 } else {
                     items(filteredRules, key = { it.id }) { rule ->
-                        Card(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("rule_card_${rule.id}")
                                 .clickable { editingRule = rule },
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                         ) {
+                            DashRule()
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(14.dp),
+                                    .padding(start = 20.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = rule.pattern,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
+                                        style = DashType.rowTitle,
+                                        color = dash.ink,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Text(
-                                            text = "← ${catMap[rule.categoryId]?.name ?: "أخرى"}",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.primary,
-                                        )
-                                        Surface(
-                                            shape = RoundedCornerShape(6.dp),
-                                            color = MaterialTheme.colorScheme.secondaryContainer,
-                                        ) {
-                                            Text(
-                                                text = if (rule.source == RuleSource.USER) "يدوي" else "متعلمة (${NumberFormatter.formatInt(rule.hits, prefs.useArabicDigits)})",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                            )
-                                        }
-                                        if (rule.isRegex) {
-                                            Surface(
-                                                shape = RoundedCornerShape(6.dp),
-                                                color = MaterialTheme.colorScheme.tertiaryContainer,
-                                            ) {
-                                                Text(
-                                                    text = "Regex",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                                )
+                                    val sub = buildString {
+                                        append("← ")
+                                        append(catMap[rule.categoryId]?.name ?: "أخرى")
+                                        append(" · ")
+                                        append(
+                                            if (rule.source == RuleSource.USER) {
+                                                "يدوي"
+                                            } else {
+                                                "متعلمة (" + NumberFormatter.formatInt(rule.hits, prefs.useArabicDigits) + ")"
                                             }
-                                        }
+                                        )
+                                        if (rule.isRegex) append(" · Regex")
                                     }
+                                    Text(
+                                        text = sub,
+                                        style = DashType.rowSubtitle,
+                                        color = dash.ink3,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
                                 }
-
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    IconButton(onClick = { editingRule = rule }) {
-                                        Icon(Icons.Filled.Edit, contentDescription = "تعديل القاعدة")
-                                    }
-                                    IconButton(onClick = { deletingRule = rule }) {
-                                        Icon(Icons.Filled.Delete, contentDescription = "حذف القاعدة")
-                                    }
+                                IconButton(onClick = { editingRule = rule }) {
+                                    Icon(
+                                        Icons.Filled.Edit,
+                                        contentDescription = "تعديل القاعدة",
+                                        tint = dash.ink3,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                                IconButton(onClick = { deletingRule = rule }) {
+                                    Icon(
+                                        Icons.Filled.Delete,
+                                        contentDescription = "حذف القاعدة",
+                                        tint = dash.ink3,
+                                        modifier = Modifier.size(18.dp),
+                                    )
                                 }
                             }
                         }
