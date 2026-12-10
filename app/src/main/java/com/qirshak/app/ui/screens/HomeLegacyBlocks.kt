@@ -51,6 +51,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.theme.DashType
+import com.qirshak.app.ui.theme.LocalDashColors
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -368,99 +371,64 @@ internal fun HomeDailyRuleCard(
     isPrivacyMaskEnabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val qirshakColors = LocalQirshakColors.current
-    val headlineAmount = when {
-        isPrivacyMaskEnabled -> "••••"
-        result.status == DailyRuleStatus.NO_BUDGET -> "حدد الميزانية"
-        result.status == DailyRuleStatus.DEPLETED -> "0 ج.م"
-        result.status == DailyRuleStatus.OVERSPENT_TODAY ->
-            "-${NumberFormatter.formatMinorAmount(result.todayOverspentByMinor, "EGP", useArabicDigits)}"
-        else -> NumberFormatter.formatMinorAmount(result.todayRemainingMinor, "EGP", useArabicDigits)
+    // The hero above already carries today's allowance, what was spent and what is left.
+    // This row adds only what the hero does not say: the state of the day rule and the days left.
+    val dash = LocalDashColors.current
+    val stateLine = when {
+        isPrivacyMaskEnabled -> "الأرقام مخفية — اضغط للتفاصيل"
+        result.status == DailyRuleStatus.NO_BUDGET -> "مفيش ميزانية محددة — اضغط تحددها"
+        result.status == DailyRuleStatus.DEPLETED -> "حد النهاردة خلص"
+        result.status == DailyRuleStatus.OVERSPENT_TODAY -> "عدّيت حد النهاردة"
+        else -> "جوه حد النهاردة"
     }
-    val headlineColor = when (result.status) {
-        DailyRuleStatus.DEPLETED, DailyRuleStatus.OVERSPENT_TODAY -> qirshakColors.expense
-        else -> MaterialTheme.colorScheme.primary
+    val stateColor = if (
+        result.status == DailyRuleStatus.DEPLETED || result.status == DailyRuleStatus.OVERSPENT_TODAY
+    ) {
+        LocalQirshakColors.current.expense
+    } else {
+        dash.ink3
     }
-
-    Card(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("home_daily_rule_card")
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f)),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        DashRule()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(44.dp)
+                .padding(start = 20.dp, end = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.daily_allowance_label),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                Text(
-                    text = if (isPrivacyMaskEnabled) "••••" else NumberFormatter.formatMinorAmount(
-                        result.dailyAllowanceMinor,
-                        "EGP",
-                        useArabicDigits,
-                    ),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = headlineColor,
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Calculate,
-                        contentDescription = "قاعدة اليوم",
-                        tint = headlineColor,
-                    )
-                    Text(
-                        text = "قاعدة اليوم",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                Text(
-                    text = headlineAmount,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Black,
-                    color = headlineColor,
-                )
-            }
             Text(
-                text = if (isPrivacyMaskEnabled) {
-                    "الأرقام مخفية بوضع الخصوصية — اضغط للتفاصيل"
-                } else {
-                    result.messageAr
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = "قاعدة اليوم",
+                style = DashType.rowTitle,
+                color = dash.ink,
+                maxLines = 1,
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stateLine,
+                style = DashType.rowSubtitle,
+                color = stateColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
             if (result.status != DailyRuleStatus.NO_BUDGET && !isPrivacyMaskEnabled) {
                 Text(
-                    text = "باقي ${NumberFormatter.formatInt(result.daysRemaining, useArabicDigits)} يوم • بعد خصم الالتزامات الجاية",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    text = "باقي " + NumberFormatter.formatInt(result.daysRemaining, useArabicDigits) + " يوم",
+                    style = DashType.rowSubtitle,
+                    color = dash.ink3,
+                    maxLines = 1,
                 )
             }
         }
+        DashRule()
     }
 }
-
 
 @Composable
 internal fun QuickShortcutRow(
