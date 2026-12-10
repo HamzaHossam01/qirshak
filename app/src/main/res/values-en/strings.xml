@@ -740,4 +740,28 @@
     <string name="dup_keep_both">Keep both</string>
     <string name="dup_delete_second">Delete the second</string>
     <string name="dup_deleted">Duplicate charge deleted</string>
+
+    <!-- Unit price -->
+    <string name="unit_price_title">Unit price</string>
+    <string name="unit_price_add">Add item</string>
+    <string name="unit_price_name">Item name</string>
+    <string name="unit_price_qty">Quantity</string>
+    <string name="unit_price_total">Total price</string>
+    <string name="unit_price_unit">Unit</string>
+    <string name="unit_price_per_kg">per kg</string>
+    <string name="unit_price_per_litre">per litre</string>
+    <string name="unit_price_per_piece">per piece</string>
+    <string name="unit_price_up">Up %1$s%% on last time</string>
+    <string name="unit_price_down">Down %1$s%% on last time</string>
+    <string name="unit_price_same">Same as last time</string>
+    <string name="unit_price_first">First time</string>
+    <string name="unit_price_saved">Price saved</string>
+    <string name="unit_price_empty">No prices yet. Add the first item to see its price per kilo or litre.</string>
+    <string name="unit_price_last">Last bought: %1$s</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_gram">g</string>
+    <string name="unit_litre">litre</string>
+    <string name="unit_ml">ml</string>
+    <string name="unit_piece">piece</string>
+    <string name="unit_price_save_action">Save</string>
 </resources>

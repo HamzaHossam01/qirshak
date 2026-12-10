@@ -107,6 +107,7 @@ import com.qirshak.app.ui.screens.SmallChangeScreen
 import com.qirshak.app.ui.screens.SmsPasteScreen
 import com.qirshak.app.ui.screens.StatementImportScreen
 import com.qirshak.app.ui.screens.StatsScreen
+import com.qirshak.app.ui.screens.UnitPriceScreen
 import com.qirshak.app.ui.screens.VoiceExpenseScreen
 import com.qirshak.app.ui.screens.WeeklySummaryScreen
 import com.qirshak.app.ui.theme.QirshakTheme
@@ -352,6 +353,7 @@ private fun QirshakAppShell(
     val ellemmaSessions by mainViewModel.ellemmaSessions.collectAsStateWithLifecycle()
     val allEllemmaPeople by mainViewModel.allEllemmaPeople.collectAsStateWithLifecycle()
     val duplicateSuspects by mainViewModel.duplicateSuspects.collectAsStateWithLifecycle()
+    val itemPrices by mainViewModel.itemPrices.collectAsStateWithLifecycle()
     val applyRulePrompt by mainViewModel.applyRulePrompt.collectAsStateWithLifecycle()
     val csvPreview by mainViewModel.csvPreview.collectAsStateWithLifecycle()
     val backupPreview by mainViewModel.backupPreview.collectAsStateWithLifecycle()
@@ -599,6 +601,7 @@ private fun QirshakAppShell(
                             onOpenAbout = { navController.navigate("about") },
                             onOpenJameya = { navController.navigate("jameya") },
                             onOpenEllemma = { navController.navigate("ellemma") },
+                            onOpenUnitPrice = { navController.navigate("unit_price") },
                             onOpenWeeklySummary = { navController.navigate("weekly_summary") },
                             topInflatedPreview = topInflatedPreview,
                             onOpenPriceWatch = { navController.navigate("price_watch") },
@@ -882,6 +885,16 @@ private fun QirshakAppShell(
                             prefs = prefs,
                             onOpenPrivacy = { navController.navigate("privacy") },
                             onOpenNotificationAccess = { navController.navigate("notification_access") },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("unit_price") {
+                        UnitPriceScreen(
+                            itemPrices = itemPrices,
+                            prefs = prefs,
+                            onAdd = mainViewModel::addItemPrice,
+                            onDelete = mainViewModel::deleteItemPrice,
                             onBack = { navController.popBackStack() },
                         )
                     }

@@ -763,4 +763,28 @@
     <string name="dup_keep_both">احتفظ بالاتنين</string>
     <string name="dup_delete_second">امسح التاني</string>
     <string name="dup_deleted">الخصم المكرر اتمسح</string>
+
+    <!-- سعر الوحدة -->
+    <string name="unit_price_title">سعر الوحدة</string>
+    <string name="unit_price_add">إضافة صنف</string>
+    <string name="unit_price_name">اسم الصنف</string>
+    <string name="unit_price_qty">الكمية</string>
+    <string name="unit_price_total">السعر الإجمالي</string>
+    <string name="unit_price_unit">الوحدة</string>
+    <string name="unit_price_per_kg">للكيلو</string>
+    <string name="unit_price_per_litre">للتر</string>
+    <string name="unit_price_per_piece">للقطعة</string>
+    <string name="unit_price_up">زاد %1$s٪ عن آخر مرة</string>
+    <string name="unit_price_down">قل %1$s٪ عن آخر مرة</string>
+    <string name="unit_price_same">نفس آخر مرة</string>
+    <string name="unit_price_first">أول مرة</string>
+    <string name="unit_price_saved">السعر اتحفظ</string>
+    <string name="unit_price_empty">لسه مفيش أسعار مسجلة. سجّل أول صنف واعرف سعره للكيلو أو للتر.</string>
+    <string name="unit_price_last">آخر شراء: %1$s</string>
+    <string name="unit_kg">كجم</string>
+    <string name="unit_gram">جم</string>
+    <string name="unit_litre">لتر</string>
+    <string name="unit_ml">مل</string>
+    <string name="unit_piece">قطعة</string>
+    <string name="unit_price_save_action">احفظ</string>
 </resources>

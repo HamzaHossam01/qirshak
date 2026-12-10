@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -111,6 +112,7 @@ fun MoreScreen(
     onOpenAbout: () -> Unit,
     onOpenJameya: () -> Unit = {},
     onOpenEllemma: () -> Unit = {},
+    onOpenUnitPrice: () -> Unit = {},
     onOpenWeeklySummary: () -> Unit = {},
     topInflatedPreview: TopInflatedWatchPreview? = null,
     onOpenPriceWatch: () -> Unit = {},
@@ -145,6 +147,15 @@ fun MoreScreen(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+                )
+            }
+            item {
+                MoreMenuCard(
+                    "سعر الوحدة",
+                    "سعر الكيلو واللتر لكل صنف، وزاد ولا قل عن آخر مرة",
+                    Icons.Filled.Straighten,
+                    "more_unit_price",
+                    onOpenUnitPrice,
                 )
             }
             item {

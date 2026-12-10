@@ -15,6 +15,7 @@ import com.qirshak.app.data.local.dao.ChallengeDao
 import com.qirshak.app.data.local.dao.DebtDao
 import com.qirshak.app.data.local.dao.EllemmaDao
 import com.qirshak.app.data.local.dao.ExchangeRateDao
+import com.qirshak.app.data.local.dao.ItemPriceDao
 import com.qirshak.app.data.local.dao.GoldDao
 import com.qirshak.app.data.local.dao.InstallmentDao
 import com.qirshak.app.data.local.dao.JameyaDao
@@ -37,6 +38,7 @@ import com.qirshak.app.data.local.entity.DebtPaymentEntity
 import com.qirshak.app.data.local.entity.EllemmaPersonEntity
 import com.qirshak.app.data.local.entity.EllemmaSessionEntity
 import com.qirshak.app.data.local.entity.ExchangeRateCacheEntity
+import com.qirshak.app.data.local.entity.ItemPriceEntity
 import com.qirshak.app.data.local.entity.GoldHoldingEntity
 import com.qirshak.app.data.local.entity.GoldPriceCacheEntity
 import com.qirshak.app.data.local.entity.InstallmentEntity
@@ -85,8 +87,9 @@ import kotlinx.coroutines.launch
         ExchangeRateCacheEntity::class,
         EllemmaSessionEntity::class,
         EllemmaPersonEntity::class,
+        ItemPriceEntity::class,
     ],
-    version = 11,
+    version = 12,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -109,6 +112,7 @@ abstract class QirshakDatabase : RoomDatabase() {
     abstract fun subscriptionDao(): SubscriptionDao
     abstract fun exchangeRateDao(): ExchangeRateDao
     abstract fun ellemmaDao(): EllemmaDao
+    abstract fun itemPriceDao(): ItemPriceDao
 
     companion object {
         const val DB_NAME = "qirshak_db"
@@ -419,6 +423,27 @@ abstract class QirshakDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `item_price` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `itemKey` TEXT NOT NULL,
+                        `displayName` TEXT NOT NULL,
+                        `unit` TEXT NOT NULL,
+                        `quantity` REAL NOT NULL,
+                        `totalMinor` INTEGER NOT NULL,
+                        `unitPriceMinor` INTEGER NOT NULL,
+                        `recordedAt` INTEGER NOT NULL,
+                        `transactionId` INTEGER
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_item_price_itemKey` ON `item_price` (`itemKey`)")
+            }
+        }
+
         val ALL_MIGRATIONS: Array<Migration> = arrayOf(
             MIGRATION_1_2,
             MIGRATION_2_3,
@@ -430,6 +455,7 @@ abstract class QirshakDatabase : RoomDatabase() {
             MIGRATION_8_9,
             MIGRATION_9_10,
             MIGRATION_10_11,
+            MIGRATION_11_12,
         )
 
         fun create(context: Context): QirshakDatabase {

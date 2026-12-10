@@ -32,6 +32,7 @@ import com.qirshak.app.domain.duplicate.DuplicatePair
 import com.qirshak.app.data.local.entity.EllemmaPersonEntity
 import com.qirshak.app.data.local.entity.EllemmaSessionEntity
 import com.qirshak.app.data.local.entity.ExchangeRateCacheEntity
+import com.qirshak.app.data.local.entity.ItemPriceEntity
 import com.qirshak.app.data.local.entity.InstallmentEntity
 import com.qirshak.app.data.local.entity.InstallmentPaymentEntity
 import com.qirshak.app.data.local.entity.JameyaEntity
@@ -315,6 +316,9 @@ class MainViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val allEllemmaPeople: StateFlow<List<EllemmaPersonEntity>> = repository.allEllemmaPeopleFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val itemPrices: StateFlow<List<ItemPriceEntity>> = repository.itemPricesFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val priceWatches: StateFlow<List<PriceWatchEntity>> = repository.priceWatchesFlow
@@ -1105,6 +1109,35 @@ class MainViewModel(
 
     fun clearJameyaError() {
         _jameyaError.value = null
+    }
+
+    fun addItemPrice(
+        name: String,
+        unit: String,
+        quantity: Double,
+        totalMinor: Long,
+        unitPriceMinor: Long,
+    ) {
+        viewModelScope.launch {
+            runCatching {
+                repository.addItemPrice(
+                    ItemPriceEntity(
+                        itemKey = com.qirshak.app.domain.unitprice.UnitPriceCalculator.itemKey(name),
+                        displayName = name.trim(),
+                        unit = unit,
+                        quantity = quantity,
+                        totalMinor = totalMinor,
+                        unitPriceMinor = unitPriceMinor,
+                    ),
+                )
+            }.onSuccess {
+                _statusMessage.value = locCtx().getString(R.string.unit_price_saved)
+            }.onFailure { err -> _statusMessage.value = err.message }
+        }
+    }
+
+    fun deleteItemPrice(id: Long) {
+        viewModelScope.launch { runCatching { repository.deleteItemPrice(id) } }
     }
 
     fun saveEllemma(
