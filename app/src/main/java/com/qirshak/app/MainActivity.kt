@@ -92,6 +92,7 @@ import com.qirshak.app.ui.screens.InstallmentsScreen
 import com.qirshak.app.ui.screens.JameyaDetailScreen
 import com.qirshak.app.ui.screens.JameyaListScreen
 import com.qirshak.app.ui.screens.LanguageScreen
+import com.qirshak.app.ui.screens.MonthlyReportScreen
 import com.qirshak.app.ui.screens.MoreScreen
 import com.qirshak.app.ui.screens.NotificationAccessScreen
 import com.qirshak.app.ui.screens.OnboardingRestoreScreen
@@ -346,6 +347,7 @@ private fun QirshakAppShell(
     val categories by mainViewModel.categories.collectAsStateWithLifecycle()
     val accounts by mainViewModel.accounts.collectAsStateWithLifecycle()
     val budgetProgress by mainViewModel.budgetProgressList.collectAsStateWithLifecycle()
+    val budgets by mainViewModel.budgets.collectAsStateWithLifecycle()
     val installments by mainViewModel.installments.collectAsStateWithLifecycle()
     val rules by mainViewModel.merchantRules.collectAsStateWithLifecycle()
     val smsPatterns by mainViewModel.smsPatterns.collectAsStateWithLifecycle()
@@ -606,6 +608,7 @@ private fun QirshakAppShell(
                             onOpenEllemma = { navController.navigate("ellemma") },
                             onOpenUnitPrice = { navController.navigate("unit_price") },
                             onOpenEnvelopes = { navController.navigate("envelopes") },
+                            onOpenMonthReport = { navController.navigate("month_report") },
                             onOpenWeeklySummary = { navController.navigate("weekly_summary") },
                             topInflatedPreview = topInflatedPreview,
                             onOpenPriceWatch = { navController.navigate("price_watch") },
@@ -889,6 +892,16 @@ private fun QirshakAppShell(
                             prefs = prefs,
                             onOpenPrivacy = { navController.navigate("privacy") },
                             onOpenNotificationAccess = { navController.navigate("notification_access") },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("month_report") {
+                        MonthlyReportScreen(
+                            transactions = transactions,
+                            categories = categories,
+                            budgets = budgets,
+                            prefs = prefs,
                             onBack = { navController.popBackStack() },
                         )
                     }

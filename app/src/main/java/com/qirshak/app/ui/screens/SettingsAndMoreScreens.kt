@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Info
@@ -114,6 +115,7 @@ fun MoreScreen(
     onOpenEllemma: () -> Unit = {},
     onOpenUnitPrice: () -> Unit = {},
     onOpenEnvelopes: () -> Unit = {},
+    onOpenMonthReport: () -> Unit = {},
     onOpenWeeklySummary: () -> Unit = {},
     topInflatedPreview: TopInflatedWatchPreview? = null,
     onOpenPriceWatch: () -> Unit = {},
@@ -148,6 +150,15 @@ fun MoreScreen(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+                )
+            }
+            item {
+                MoreMenuCard(
+                    "تقرير الشهر كصورة",
+                    "صورة فيها أكبر فئة، أيام من غير صرف، والفرق عن الشهر اللي فات",
+                    Icons.Filled.Image,
+                    "more_month_report",
+                    onOpenMonthReport,
                 )
             }
             item {

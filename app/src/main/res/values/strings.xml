@@ -805,4 +805,12 @@
     <string name="envelope_save">احفظ</string>
     <string name="envelope_cancel">إلغاء</string>
     <string name="daily_allowance_label">تقدر تصرف النهاردة كام</string>
+
+    <!-- تقرير الشهر كصورة -->
+    <string name="month_report_title">تقرير الشهر كصورة</string>
+    <string name="month_report_share">شارك الصورة</string>
+    <string name="month_report_prev">الشهر السابق</string>
+    <string name="month_report_next">الشهر التالي</string>
+    <string name="month_report_empty">مفيش مصروفات في الشهر ده.</string>
+    <string name="month_report_share_chooser">شارك تقرير الشهر</string>
 </resources>
