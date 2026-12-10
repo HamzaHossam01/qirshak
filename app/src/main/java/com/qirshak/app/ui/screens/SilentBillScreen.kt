@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -103,7 +104,7 @@ fun SilentBillScreen(
     Scaffold(
         modifier = modifier.testTag("silent_bill_screen"),
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = {
                     Text(
                         text = stringResource(R.string.screen_silent_bill),

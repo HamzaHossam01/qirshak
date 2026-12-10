@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -145,7 +146,7 @@ fun UnitPriceScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = { Text(stringResource(R.string.unit_price_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

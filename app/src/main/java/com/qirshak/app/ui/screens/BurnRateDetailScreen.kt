@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -90,7 +91,7 @@ fun BurnRateDetailScreen(
     Scaffold(
         modifier = modifier.testTag("burn_rate_screen"),
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = {
                     Text(
                         text = stringResource(R.string.screen_burn_rate),

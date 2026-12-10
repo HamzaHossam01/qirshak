@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -91,7 +92,7 @@ fun InstallmentMonthScreen(
     Scaffold(
         modifier = modifier.testTag("installment_month_screen"),
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = {
                     Text(
                         text = stringResource(R.string.screen_installment_month),

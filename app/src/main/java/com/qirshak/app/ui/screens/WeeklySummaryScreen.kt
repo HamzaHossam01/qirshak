@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -117,7 +118,7 @@ fun WeeklySummaryScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = { Text("فلوسي راحت فين؟") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("weekly_summary_back_btn")) {

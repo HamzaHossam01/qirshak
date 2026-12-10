@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
@@ -121,7 +122,7 @@ fun StatementImportScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = { Text("استيراد كشف الحساب") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("statement_import_back_btn")) {

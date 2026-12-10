@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -163,7 +164,7 @@ fun ChallengesScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = { Text(stringResource(R.string.screen_challenges)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("challenges_back_btn")) {

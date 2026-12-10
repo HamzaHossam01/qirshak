@@ -612,3 +612,41 @@ fun DashNavBar(
         }
     }
 }
+
+/**
+ * Direction 2 top bar: flat page colour, ink title, no elevation, one hairline underneath.
+ * Same parameter surface as Material3 TopAppBar so screens can swap it in place.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun DashTopAppBar(
+    title: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    navigationIcon: @Composable () -> Unit = {},
+    actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
+    expandedHeight: androidx.compose.ui.unit.Dp = androidx.compose.material3.TopAppBarDefaults.TopAppBarExpandedHeight,
+    windowInsets: androidx.compose.foundation.layout.WindowInsets = androidx.compose.material3.TopAppBarDefaults.windowInsets,
+    colors: androidx.compose.material3.TopAppBarColors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(),
+    scrollBehavior: androidx.compose.material3.TopAppBarScrollBehavior? = null,
+) {
+    val c = LocalDashColors.current
+    Column {
+        androidx.compose.material3.TopAppBar(
+            title = title,
+            modifier = modifier,
+            navigationIcon = navigationIcon,
+            actions = actions,
+            expandedHeight = expandedHeight,
+            windowInsets = windowInsets,
+            colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                containerColor = c.bg,
+                scrolledContainerColor = c.bg,
+                titleContentColor = c.ink,
+                navigationIconContentColor = c.ink,
+                actionIconContentColor = c.ink,
+            ),
+            scrollBehavior = scrollBehavior,
+        )
+        DashRule()
+    }
+}

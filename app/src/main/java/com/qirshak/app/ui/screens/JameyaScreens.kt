@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -130,7 +131,7 @@ fun JameyaListScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = { Text("الجمعيات") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("jameya_back_btn")) {
@@ -389,7 +390,7 @@ fun JameyaDetailScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = { Text(jameya?.name ?: "تفاصيل الجمعية") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("jameya_detail_back_btn")) {

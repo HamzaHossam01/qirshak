@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -81,7 +82,7 @@ fun EnvelopeScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = { Text(stringResource(R.string.envelope_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

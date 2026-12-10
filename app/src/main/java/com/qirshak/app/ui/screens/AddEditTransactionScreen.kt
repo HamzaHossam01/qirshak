@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -154,7 +155,7 @@ fun AddEditTransactionScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = {
                     Text(
                         if (existingTx == null) stringResource(R.string.screen_add_edit)

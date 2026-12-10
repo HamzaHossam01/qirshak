@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -110,7 +111,7 @@ fun PriceWatchListScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = { Text("عدّاد غلاء الأسعار") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("price_watch_back_btn")) {
@@ -433,7 +434,7 @@ fun PriceWatchDetailScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = { Text(watch?.name ?: "تفاصيل السلعة") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("pw_detail_back_btn")) {

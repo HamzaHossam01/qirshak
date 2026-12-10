@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -104,7 +105,7 @@ fun SmsPasteScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = { Text(stringResource(R.string.sms_paste_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("sms_back_btn")) {
@@ -310,7 +311,7 @@ fun ReviewInboxScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = { Text(stringResource(R.string.screen_review)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("review_back_btn")) {

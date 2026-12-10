@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -127,7 +128,7 @@ fun BeforeBuyScreen(
     Scaffold(
         modifier = modifier.testTag("before_buy_screen"),
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = {
                     Text(
                         text = stringResource(R.string.screen_before_buy),

@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -148,7 +149,7 @@ fun ReceiptOcrScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = { Text(stringResource(R.string.screen_receipt)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("receipt_back_btn")) {

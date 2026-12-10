@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -212,7 +213,7 @@ fun VoiceExpenseScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = { Text(stringResource(R.string.screen_voice)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("voice_back_btn")) {

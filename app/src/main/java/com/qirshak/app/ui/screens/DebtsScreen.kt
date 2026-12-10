@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.DashTopAppBar
 import android.content.Intent
 import androidx.core.net.toUri
 import androidx.compose.foundation.layout.Arrangement
@@ -146,7 +147,7 @@ fun DebtsScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            DashTopAppBar(
                 title = { Text("سلف وديون الأصحاب") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("debts_back_btn")) {
