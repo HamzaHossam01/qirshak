@@ -50,6 +50,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxHeight
+import com.qirshak.app.ui.components.DashCell
+import com.qirshak.app.ui.components.DashChip
+import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.components.ReadoutGrid
+import com.qirshak.app.ui.theme.DashType
+import com.qirshak.app.ui.theme.LocalDashColors
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
@@ -176,43 +184,18 @@ fun SavingsGoalsScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         item {
-                            Card(
-                                shape = RoundedCornerShape(18.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Savings,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    )
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "إجمالي المدخر في الأهداف",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        )
-                                        Text(
-                                            text = "${maskOrAmount(totalSaved)} من ${maskOrAmount(totalTarget)}",
-                                            style = MaterialTheme.typography.titleLarge,
-                                            fontWeight = FontWeight.Black,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        )
-                                    }
-                                    Button(
-                                        onClick = { showAddDialog = true },
-                                        shape = RoundedCornerShape(12.dp),
-                                    ) {
-                                        Text("هدف جديد")
-                                    }
-                                }
-                            }
+                            ReadoutGrid(
+                                cells = listOf(
+                                    DashCell(
+                                        label = "المدخر في الأهداف",
+                                        value = maskOrAmount(totalSaved),
+                                    ),
+                                    DashCell(
+                                        label = "إجمالي الأهداف",
+                                        value = maskOrAmount(totalTarget),
+                                    ),
+                                ),
+                            )
                         }
 
                         if (goals.isEmpty()) {
@@ -233,15 +216,16 @@ fun SavingsGoalsScreen(
                                 }
                                 val reached = paceInfo.paceStatus == GoalPaceStatus.REACHED
 
-                                Card(
-                                    modifier = Modifier.testTag("savings_goal_card_${goal.id}"),
-                                    shape = RoundedCornerShape(18.dp),
-                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("savings_goal_card_${goal.id}"),
                                 ) {
+                                    DashRule()
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(16.dp),
+                                            .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
                                         verticalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
                                         Row(
@@ -260,18 +244,11 @@ fun SavingsGoalsScreen(
                                                         fontWeight = FontWeight.Bold,
                                                     )
                                                     if (goal.isPrimary) {
-                                                        Surface(
-                                                            shape = RoundedCornerShape(8.dp),
-                                                            color = MaterialTheme.colorScheme.primaryContainer,
-                                                        ) {
-                                                            Text(
-                                                                text = stringResource(R.string.goal_primary_badge),
-                                                                style = MaterialTheme.typography.labelSmall,
-                                                                fontWeight = FontWeight.Bold,
-                                                                color = MaterialTheme.colorScheme.primary,
-                                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                                            )
-                                                        }
+                                                        Text(
+                                                            text = stringResource(R.string.goal_primary_badge),
+                                                            style = DashType.rowSubtitle,
+                                                            color = LocalDashColors.current.accent,
+                                                        )
                                                     }
                                                 }
                                                 goal.deadlineMillis?.let { dl ->
@@ -316,15 +293,21 @@ fun SavingsGoalsScreen(
                                             }
                                         }
 
-                                        LinearProgressIndicator(
-                                            progress = { paceInfo.progressRatio },
-                                            modifier = Modifier
+                                        Box(
+                                            Modifier
                                                 .fillMaxWidth()
-                                                .height(10.dp)
-                                                .clip(RoundedCornerShape(6.dp)),
-                                            color = if (reached) qirshakColors.income else MaterialTheme.colorScheme.primary,
-                                            trackColor = qirshakColors.progressTrack,
-                                        )
+                                                .height(6.dp)
+                                                .clip(RoundedCornerShape(3.dp))
+                                                .background(LocalDashColors.current.hair)
+                                        ) {
+                                            Box(
+                                                Modifier
+                                                    .fillMaxHeight()
+                                                    .fillMaxWidth(paceInfo.progressRatio.coerceIn(0f, 1f))
+                                                    .clip(RoundedCornerShape(3.dp))
+                                                    .background(if (reached) qirshakColors.income else LocalDashColors.current.accent)
+                                            )
+                                        }
 
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
@@ -342,21 +325,14 @@ fun SavingsGoalsScreen(
                                         }
 
                                         // السطر الثابت
-                                        Surface(
-                                            shape = RoundedCornerShape(10.dp),
-                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        Text(
+                                            text = paceInfo.persistentStatusLineAr,
+                                            style = DashType.rowSubtitle,
+                                            color = if (reached) qirshakColors.income else LocalDashColors.current.ink3,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .testTag("goal_persistent_line_${goal.id}"),
-                                        ) {
-                                            Text(
-                                                text = paceInfo.persistentStatusLineAr,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = if (reached) qirshakColors.income else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                fontWeight = FontWeight.Medium,
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                            )
-                                        }
+                                        )
 
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
@@ -372,15 +348,12 @@ fun SavingsGoalsScreen(
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = if (reached) qirshakColors.income else MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
-                                            OutlinedButton(
+                                            DashChip(
+                                                text = "إيداع",
+                                                selected = false,
                                                 onClick = { contributeTarget = goal },
-                                                shape = RoundedCornerShape(12.dp),
                                                 modifier = Modifier.testTag("deposit_goal_${goal.id}"),
-                                            ) {
-                                                Icon(Icons.Filled.Add, contentDescription = null)
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text("إيداع")
-                                            }
+                                            )
                                         }
                                     }
                                 }
