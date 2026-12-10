@@ -83,6 +83,7 @@ import com.qirshak.app.ui.screens.DailyRuleScreen
 import com.qirshak.app.ui.screens.DebtsScreen
 import com.qirshak.app.ui.screens.ExchangeRatesScreen
 import com.qirshak.app.ui.screens.EllemmaScreen
+import com.qirshak.app.ui.screens.EnvelopeScreen
 import com.qirshak.app.ui.screens.ExpensesScreen
 import com.qirshak.app.ui.screens.GoldScreen
 import com.qirshak.app.ui.screens.HomeScreen
@@ -354,6 +355,8 @@ private fun QirshakAppShell(
     val allEllemmaPeople by mainViewModel.allEllemmaPeople.collectAsStateWithLifecycle()
     val duplicateSuspects by mainViewModel.duplicateSuspects.collectAsStateWithLifecycle()
     val itemPrices by mainViewModel.itemPrices.collectAsStateWithLifecycle()
+    val envelopes by mainViewModel.envelopes.collectAsStateWithLifecycle()
+    val envelopeEntries by mainViewModel.envelopeEntries.collectAsStateWithLifecycle()
     val applyRulePrompt by mainViewModel.applyRulePrompt.collectAsStateWithLifecycle()
     val csvPreview by mainViewModel.csvPreview.collectAsStateWithLifecycle()
     val backupPreview by mainViewModel.backupPreview.collectAsStateWithLifecycle()
@@ -602,6 +605,7 @@ private fun QirshakAppShell(
                             onOpenJameya = { navController.navigate("jameya") },
                             onOpenEllemma = { navController.navigate("ellemma") },
                             onOpenUnitPrice = { navController.navigate("unit_price") },
+                            onOpenEnvelopes = { navController.navigate("envelopes") },
                             onOpenWeeklySummary = { navController.navigate("weekly_summary") },
                             topInflatedPreview = topInflatedPreview,
                             onOpenPriceWatch = { navController.navigate("price_watch") },
@@ -885,6 +889,18 @@ private fun QirshakAppShell(
                             prefs = prefs,
                             onOpenPrivacy = { navController.navigate("privacy") },
                             onOpenNotificationAccess = { navController.navigate("notification_access") },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("envelopes") {
+                        EnvelopeScreen(
+                            envelopes = envelopes,
+                            entries = envelopeEntries,
+                            prefs = prefs,
+                            onCreate = mainViewModel::createEnvelope,
+                            onAddEntry = mainViewModel::addEnvelopeEntry,
+                            onDelete = mainViewModel::deleteEnvelope,
                             onBack = { navController.popBackStack() },
                         )
                     }

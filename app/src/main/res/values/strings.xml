@@ -787,4 +787,21 @@
     <string name="unit_ml">مل</string>
     <string name="unit_piece">قطعة</string>
     <string name="unit_price_save_action">احفظ</string>
+
+    <!-- الظروف -->
+    <string name="envelope_title">الظروف</string>
+    <string name="envelope_subtitle">فلوس مش بتاعتك: جمعية، فلوس ناس، فلوس البيت. بتتسجل لوحدها ومش بتتحسب في رصيدك ولا في ميزانيتك.</string>
+    <string name="envelope_new">ظرف جديد</string>
+    <string name="envelope_name">اسم الظرف</string>
+    <string name="envelope_note">ملاحظة</string>
+    <string name="envelope_total">إجمالي الظروف</string>
+    <string name="envelope_add_money">أضف فلوس</string>
+    <string name="envelope_spend">اصرف منها</string>
+    <string name="envelope_amount">المبلغ</string>
+    <string name="envelope_saved">اتحفظ</string>
+    <string name="envelope_empty">لسه مفيش ظروف. اعمل ظرف لأي فلوس مش بتاعتك.</string>
+    <string name="envelope_deposited">دخل</string>
+    <string name="envelope_spent">اتصرف</string>
+    <string name="envelope_save">احفظ</string>
+    <string name="envelope_cancel">إلغاء</string>
 </resources>

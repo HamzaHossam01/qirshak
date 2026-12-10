@@ -14,6 +14,7 @@ import com.qirshak.app.data.local.dao.CategoryRuleDao
 import com.qirshak.app.data.local.dao.ChallengeDao
 import com.qirshak.app.data.local.dao.DebtDao
 import com.qirshak.app.data.local.dao.EllemmaDao
+import com.qirshak.app.data.local.dao.EnvelopeDao
 import com.qirshak.app.data.local.dao.ExchangeRateDao
 import com.qirshak.app.data.local.dao.ItemPriceDao
 import com.qirshak.app.data.local.dao.GoldDao
@@ -37,6 +38,8 @@ import com.qirshak.app.data.local.entity.DebtEntity
 import com.qirshak.app.data.local.entity.DebtPaymentEntity
 import com.qirshak.app.data.local.entity.EllemmaPersonEntity
 import com.qirshak.app.data.local.entity.EllemmaSessionEntity
+import com.qirshak.app.data.local.entity.EnvelopeEntity
+import com.qirshak.app.data.local.entity.EnvelopeEntryEntity
 import com.qirshak.app.data.local.entity.ExchangeRateCacheEntity
 import com.qirshak.app.data.local.entity.ItemPriceEntity
 import com.qirshak.app.data.local.entity.GoldHoldingEntity
@@ -88,8 +91,10 @@ import kotlinx.coroutines.launch
         EllemmaSessionEntity::class,
         EllemmaPersonEntity::class,
         ItemPriceEntity::class,
+        EnvelopeEntity::class,
+        EnvelopeEntryEntity::class,
     ],
-    version = 12,
+    version = 13,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -113,6 +118,7 @@ abstract class QirshakDatabase : RoomDatabase() {
     abstract fun exchangeRateDao(): ExchangeRateDao
     abstract fun ellemmaDao(): EllemmaDao
     abstract fun itemPriceDao(): ItemPriceDao
+    abstract fun envelopeDao(): EnvelopeDao
 
     companion object {
         const val DB_NAME = "qirshak_db"
@@ -444,6 +450,34 @@ abstract class QirshakDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `envelope` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `note` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `envelope_entry` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `envelopeId` INTEGER NOT NULL,
+                        `amountMinor` INTEGER NOT NULL,
+                        `note` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        FOREIGN KEY(`envelopeId`) REFERENCES `envelope`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_envelope_entry_envelopeId` ON `envelope_entry` (`envelopeId`)")
+            }
+        }
+
         val ALL_MIGRATIONS: Array<Migration> = arrayOf(
             MIGRATION_1_2,
             MIGRATION_2_3,
@@ -456,6 +490,7 @@ abstract class QirshakDatabase : RoomDatabase() {
             MIGRATION_9_10,
             MIGRATION_10_11,
             MIGRATION_11_12,
+            MIGRATION_12_13,
         )
 
         fun create(context: Context): QirshakDatabase {

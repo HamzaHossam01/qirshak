@@ -32,6 +32,8 @@ import com.qirshak.app.domain.duplicate.DuplicatePair
 import com.qirshak.app.data.local.entity.EllemmaPersonEntity
 import com.qirshak.app.data.local.entity.EllemmaSessionEntity
 import com.qirshak.app.data.local.entity.ExchangeRateCacheEntity
+import com.qirshak.app.data.local.entity.EnvelopeEntity
+import com.qirshak.app.data.local.entity.EnvelopeEntryEntity
 import com.qirshak.app.data.local.entity.ItemPriceEntity
 import com.qirshak.app.data.local.entity.InstallmentEntity
 import com.qirshak.app.data.local.entity.InstallmentPaymentEntity
@@ -319,6 +321,12 @@ class MainViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val itemPrices: StateFlow<List<ItemPriceEntity>> = repository.itemPricesFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val envelopes: StateFlow<List<EnvelopeEntity>> = repository.envelopesFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val envelopeEntries: StateFlow<List<EnvelopeEntryEntity>> = repository.envelopeEntriesFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val priceWatches: StateFlow<List<PriceWatchEntity>> = repository.priceWatchesFlow
@@ -1109,6 +1117,34 @@ class MainViewModel(
 
     fun clearJameyaError() {
         _jameyaError.value = null
+    }
+
+    fun createEnvelope(name: String, note: String) {
+        if (name.isBlank()) return
+        viewModelScope.launch {
+            runCatching { repository.createEnvelope(name.trim(), note.trim()) }
+                .onSuccess { _statusMessage.value = locCtx().getString(R.string.envelope_saved) }
+                .onFailure { err -> _statusMessage.value = err.message }
+        }
+    }
+
+    fun addEnvelopeEntry(envelopeId: Long, amountMinor: Long, isSpend: Boolean, note: String) {
+        if (amountMinor <= 0L) return
+        viewModelScope.launch {
+            runCatching {
+                repository.addEnvelopeEntry(
+                    envelopeId = envelopeId,
+                    amountMinor = com.qirshak.app.domain.envelope.EnvelopeCalculator
+                        .signedAmount(amountMinor, isSpend),
+                    note = note.trim(),
+                )
+            }.onSuccess { _statusMessage.value = locCtx().getString(R.string.envelope_saved) }
+                .onFailure { err -> _statusMessage.value = err.message }
+        }
+    }
+
+    fun deleteEnvelope(id: Long) {
+        viewModelScope.launch { runCatching { repository.deleteEnvelope(id) } }
     }
 
     fun addItemPrice(

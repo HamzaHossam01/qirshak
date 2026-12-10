@@ -21,6 +21,8 @@ import com.qirshak.app.data.local.entity.EllemmaPersonEntity
 import com.qirshak.app.data.local.entity.EllemmaSessionEntity
 import com.qirshak.app.data.local.entity.InstallmentEntity
 import com.qirshak.app.data.local.entity.InstallmentPaymentEntity
+import com.qirshak.app.data.local.entity.EnvelopeEntity
+import com.qirshak.app.data.local.entity.EnvelopeEntryEntity
 import com.qirshak.app.data.local.entity.ItemPriceEntity
 import com.qirshak.app.data.local.entity.JameyaEntity
 import com.qirshak.app.data.local.entity.JameyaMemberEntity
@@ -96,6 +98,7 @@ class QirshakRepository(
     private val subscriptionDao = db.subscriptionDao()
     private val ellemmaDao = db.ellemmaDao()
     private val itemPriceDao = db.itemPriceDao()
+    private val envelopeDao = db.envelopeDao()
 
     val transactionsFlow: Flow<List<TransactionEntity>> = txDao.observeAll()
     val needsReviewFlow: Flow<List<TransactionEntity>> = txDao.observeNeedsReview()
@@ -123,6 +126,8 @@ class QirshakRepository(
     val ellemmaSessionsFlow: Flow<List<EllemmaSessionEntity>> = ellemmaDao.observeSessions()
     val allEllemmaPeopleFlow: Flow<List<EllemmaPersonEntity>> = ellemmaDao.observeAllPeople()
     val itemPricesFlow: Flow<List<ItemPriceEntity>> = itemPriceDao.observeAll()
+    val envelopesFlow: Flow<List<EnvelopeEntity>> = envelopeDao.observeEnvelopes()
+    val envelopeEntriesFlow: Flow<List<EnvelopeEntryEntity>> = envelopeDao.observeEntries()
 
     suspend fun saveEllemmaSession(
         id: Long,
@@ -147,6 +152,22 @@ class QirshakRepository(
     suspend fun deleteEllemmaSession(id: Long) = ellemmaDao.deleteSession(id)
 
     suspend fun addItemPrice(entry: ItemPriceEntity): Long = itemPriceDao.insert(entry)
+
+    suspend fun createEnvelope(name: String, note: String): Long =
+        envelopeDao.insertEnvelope(EnvelopeEntity(name = name, note = note))
+
+    suspend fun addEnvelopeEntry(envelopeId: Long, amountMinor: Long, note: String): Long =
+        envelopeDao.insertEntry(
+            EnvelopeEntryEntity(
+                envelopeId = envelopeId,
+                amountMinor = amountMinor,
+                note = note,
+            ),
+        )
+
+    suspend fun deleteEnvelope(id: Long) = envelopeDao.deleteEnvelope(id)
+
+    suspend fun deleteEnvelopeEntry(id: Long) = envelopeDao.deleteEntry(id)
 
     suspend fun deleteItemPrice(id: Long) = itemPriceDao.delete(id)
 

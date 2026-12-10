@@ -113,6 +113,7 @@ fun MoreScreen(
     onOpenJameya: () -> Unit = {},
     onOpenEllemma: () -> Unit = {},
     onOpenUnitPrice: () -> Unit = {},
+    onOpenEnvelopes: () -> Unit = {},
     onOpenWeeklySummary: () -> Unit = {},
     topInflatedPreview: TopInflatedWatchPreview? = null,
     onOpenPriceWatch: () -> Unit = {},
@@ -147,6 +148,15 @@ fun MoreScreen(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+                )
+            }
+            item {
+                MoreMenuCard(
+                    "الظروف",
+                    "فلوس مش بتاعتك في ظروف منفصلة، بره رصيدك وميزانيتك",
+                    Icons.Filled.Savings,
+                    "more_envelopes",
+                    onOpenEnvelopes,
                 )
             }
             item {

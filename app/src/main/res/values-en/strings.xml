@@ -764,4 +764,21 @@
     <string name="unit_ml">ml</string>
     <string name="unit_piece">piece</string>
     <string name="unit_price_save_action">Save</string>
+
+    <!-- Envelopes -->
+    <string name="envelope_title">Envelopes</string>
+    <string name="envelope_subtitle">Money that is not yours: a جمعية, other people\'s cash, house money. Kept apart, never counted in your balance or your budget.</string>
+    <string name="envelope_new">New envelope</string>
+    <string name="envelope_name">Envelope name</string>
+    <string name="envelope_note">Note</string>
+    <string name="envelope_total">All envelopes</string>
+    <string name="envelope_add_money">Add money</string>
+    <string name="envelope_spend">Spend from it</string>
+    <string name="envelope_amount">Amount</string>
+    <string name="envelope_saved">Saved</string>
+    <string name="envelope_empty">No envelopes yet. Create one for any money that is not yours.</string>
+    <string name="envelope_deposited">In</string>
+    <string name="envelope_spent">Spent</string>
+    <string name="envelope_save">Save</string>
+    <string name="envelope_cancel">Cancel</string>
 </resources>
