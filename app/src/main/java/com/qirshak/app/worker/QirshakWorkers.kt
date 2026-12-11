@@ -199,6 +199,35 @@ class InstallmentReminderWorker(
     }
 }
 
+class CreditCardBillReminderWorker(
+    appContext: Context,
+    params: WorkerParameters,
+    private val db: QirshakDatabase,
+    private val prefsRepo: PreferencesRepository,
+) : CoroutineWorker(appContext, params) {
+    override suspend fun doWork(): Result {
+        val prefs = prefsRepo.getSnapshot()
+        val today = LocalDate.now()
+        for (bill in db.creditCardBillDao().getOpenSnapshot()) {
+            val dueEpochDay = bill.dueDateEpochDay ?: continue
+            val daysUntil = ChronoUnit.DAYS.between(today, LocalDate.ofEpochDay(dueEpochDay)).toInt()
+            // Notify on the user's reminder day, on the due day, and once if it is already overdue.
+            val shouldNotify = daysUntil == bill.reminderDaysBefore || daysUntil == 0 || daysUntil == -1
+            if (!shouldNotify) continue
+            NotificationHelper.showCreditCardBillReminder(
+                context = applicationContext,
+                billId = bill.id,
+                bankName = bill.bankName,
+                amountMinor = bill.totalDueMinor ?: bill.minimumDueMinor,
+                currency = bill.currency,
+                daysUntilDue = daysUntil,
+                useArabicDigits = prefs.useArabicDigits,
+            )
+        }
+        return Result.success()
+    }
+}
+
 class JameyaReminderWorker(
     appContext: Context,
     params: WorkerParameters,
@@ -356,6 +385,7 @@ object WorkScheduler {
     private const val WORK_DAILY_RULE_MIDNIGHT = "qirshak_daily_rule_0005"
     private const val WORK_CHALLENGE_EVAL = "qirshak_challenge_eval_0010"
     private const val WORK_SUBSCRIPTION_REMINDER = "qirshak_subscription_reminder_9am"
+    private const val WORK_CARD_BILL_REMINDER = "qirshak_card_bill_reminder_10am"
 
     fun jameyaWorkName(jameyaId: Long): String = "qirshak_jameya_reminder_$jameyaId"
 
@@ -385,6 +415,7 @@ object WorkScheduler {
 
         scheduleInstallmentNineAm(wm)
         scheduleSubscriptionNineAm(wm)
+        scheduleCardBillReminderTenAm(wm)
         scheduleDailyRuleMidnightRefresh(wm)
         scheduleChallengeEvalMidnight(wm)
 
@@ -441,6 +472,21 @@ object WorkScheduler {
             .build()
         wm.enqueueUniquePeriodicWork(
             WORK_SUBSCRIPTION_REMINDER,
+            ExistingPeriodicWorkPolicy.UPDATE,
+            req,
+        )
+    }
+
+    private fun scheduleCardBillReminderTenAm(wm: WorkManager) {
+        val now = LocalDateTime.now()
+        var target = now.with(LocalTime.of(10, 0))
+        if (!target.isAfter(now)) target = target.plusDays(1)
+        val initialDelayMinutes = Duration.between(now, target).toMinutes().coerceAtLeast(1)
+        val req = PeriodicWorkRequestBuilder<CreditCardBillReminderWorker>(24, TimeUnit.HOURS)
+            .setInitialDelay(initialDelayMinutes, TimeUnit.MINUTES)
+            .build()
+        wm.enqueueUniquePeriodicWork(
+            WORK_CARD_BILL_REMINDER,
             ExistingPeriodicWorkPolicy.UPDATE,
             req,
         )

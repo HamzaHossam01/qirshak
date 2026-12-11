@@ -371,6 +371,66 @@ object NotificationHelper {
         notifySafely(context, notifId, notification)
     }
 
+    fun showCreditCardBillReminder(
+        context: Context,
+        billId: Long,
+        bankName: String,
+        amountMinor: Long?,
+        currency: String,
+        daysUntilDue: Int,
+        useArabicDigits: Boolean,
+    ) {
+        if (!canPostNotifications(context)) return
+        val locCtx = LocaleController.localizedContext(context)
+        val isAr = LocaleController.isArabicActive(locCtx)
+        val notifId = (4000 + billId).toInt()
+        val whenText = when {
+            daysUntilDue < 0 -> locCtx.getString(R.string.notif_cc_overdue)
+            daysUntilDue == 0 -> locCtx.getString(R.string.notif_cc_due_today)
+            daysUntilDue == 1 -> locCtx.getString(R.string.notif_cc_due_tomorrow)
+            else -> locCtx.getString(
+                R.string.notif_cc_due_in_days,
+                NumberFormatter.formatInt(daysUntilDue, useArabicDigits, isAr),
+            )
+        }
+        val amountStr = amountMinor?.let {
+            NumberFormatter.formatNotificationAmount(it, currency, useArabicDigits, isArabicLocale = isAr)
+        }
+
+        val openIntent = Intent(locCtx, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(EXTRA_OPEN_ROUTE, "home")
+        }
+        val openPending = PendingIntent.getActivity(
+            locCtx,
+            notifId,
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        val publicNotif = buildPublicNotification(
+            locCtx = locCtx,
+            channelId = CHANNEL_INSTALLMENTS_DUE,
+            contentText = locCtx.getString(R.string.notif_cc_public_summary),
+            accentColor = COLOR_DUE_RED,
+        )
+
+        val notification = NotificationCompat.Builder(locCtx, CHANNEL_INSTALLMENTS_DUE)
+            .setSmallIcon(R.drawable.ic_stat_qirshak)
+            .setColor(COLOR_DUE_RED)
+            .setSubText(locCtx.getString(R.string.notif_cc_sub))
+            .setContentTitle(locCtx.getString(R.string.notif_cc_title, bankName))
+            .setContentText(listOfNotNull(amountStr, whenText).joinToString(" • "))
+            .setContentIntent(openPending)
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(publicNotif)
+            .build()
+
+        notifySafely(context, notifId, notification)
+    }
+
     fun showJameyaReminder(
         context: Context,
         jameyaId: Long,

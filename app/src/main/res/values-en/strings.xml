@@ -896,4 +896,11 @@
     <string name="expenses_empty_sub">Change the filter or add an entry from the (+) button.</string>
     <string name="budgets_count">%1$s budgets</string>
     <string name="vm_sms_ignored_bill">This is a credit card statement, saved under commitments.</string>
+    <string name="notif_cc_title">Credit card bill (%1$s)</string>
+    <string name="notif_cc_overdue">Payment date has passed</string>
+    <string name="notif_cc_due_today">Payment is due today</string>
+    <string name="notif_cc_due_tomorrow">Payment is due tomorrow</string>
+    <string name="notif_cc_due_in_days">%1$s days until payment</string>
+    <string name="notif_cc_sub">Commitments</string>
+    <string name="notif_cc_public_summary">You have an upcoming payment</string>
 </resources>

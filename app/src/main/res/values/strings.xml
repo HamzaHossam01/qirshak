@@ -919,4 +919,11 @@
     <string name="expenses_empty_sub">جرب تغيّر الفلتر أو تسجل عملية جديدة من زر (+).</string>
     <string name="budgets_count">%1$s ميزانية</string>
     <string name="vm_sms_ignored_bill">دي فاتورة بطاقة ائتمان، اتحفظت في الالتزامات.</string>
+    <string name="notif_cc_title">فاتورة بطاقة %1$s</string>
+    <string name="notif_cc_overdue">فات ميعاد السداد</string>
+    <string name="notif_cc_due_today">السداد النهاردة</string>
+    <string name="notif_cc_due_tomorrow">السداد بكرة</string>
+    <string name="notif_cc_due_in_days">فاضل %1$s يوم للسداد</string>
+    <string name="notif_cc_sub">الالتزامات</string>
+    <string name="notif_cc_public_summary">عندك التزام سداد قريب</string>
 </resources>

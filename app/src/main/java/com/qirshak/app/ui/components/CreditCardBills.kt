@@ -47,6 +47,41 @@ fun CreditCardBillsSection(
 ) {
     if (bills.isEmpty()) return
     val c = LocalDashColors.current
+    val editingReminder = androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf<CreditCardBillEntity?>(null)
+    }
+    editingReminder.value?.let { bill ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { editingReminder.value = null },
+            title = { Text("التذكير قبل السداد بكام يوم؟", style = DashType.rowTitle, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "${bill.bankName} • بيتبعت إشعار قبل تاريخ السداد.",
+                        style = DashType.rowSubtitle,
+                        color = c.ink3,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(0, 1, 3, 5, 7).forEach { days ->
+                            DashChip(
+                                text = if (days == 0) "يوم السداد" else "قبل $days يوم",
+                                selected = bill.reminderDaysBefore == days,
+                                onClick = {
+                                    onChangeReminder(bill, days)
+                                    editingReminder.value = null
+                                },
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { editingReminder.value = null }) {
+                    Text("إلغاء", color = c.accent)
+                }
+            },
+        )
+    }
 
     Column(modifier = modifier.fillMaxWidth()) {
         DashSectionHeader(title = "الالتزامات", action = "بطاقات الائتمان")
@@ -58,7 +93,7 @@ fun CreditCardBillsSection(
                 onConfirm = onConfirm,
                 onReject = onReject,
                 onMarkPaid = onMarkPaid,
-                onChangeReminder = onChangeReminder,
+                onChangeReminder = { bill, _ -> editingReminder.value = bill },
             )
         }
         DashRule()
