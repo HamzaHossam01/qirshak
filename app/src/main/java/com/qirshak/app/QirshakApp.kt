@@ -44,5 +44,14 @@ class QirshakApp : Application(), Configuration.Provider {
             WorkScheduler.rescheduleAllJameyaReminders(this@QirshakApp, database)
         }
         WorkScheduler.scheduleDefaultJobs(this)
+        // الباك أب على درايف شغال بس لو المستخدم فعّله وربط حسابه.
+        CoroutineScope(Dispatchers.IO).launch {
+            val prefs = org.koin.core.context.GlobalContext.get()
+                .get<com.qirshak.app.data.preferences.PreferencesRepository>()
+                .getSnapshot()
+            if (prefs.driveBackupEnabled && prefs.driveBackupEmail.isNotBlank()) {
+                com.qirshak.app.worker.DriveBackupWorker.schedule(this@QirshakApp)
+            }
+        }
     }
 }

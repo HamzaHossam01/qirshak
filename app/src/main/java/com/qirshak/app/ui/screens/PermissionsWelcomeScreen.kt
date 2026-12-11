@@ -26,15 +26,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.qirshak.app.core.util.NumberFormatter
 import androidx.compose.ui.unit.dp
+import org.koin.core.component.inject
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.qirshak.app.R
@@ -57,6 +62,7 @@ fun PermissionsWelcomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val dash = LocalDashColors.current
     var tick by remember { mutableIntStateOf(0) }
 
@@ -104,6 +110,31 @@ fun PermissionsWelcomeScreen(
             runCatching { context.startActivity(intent) }
         }
         tick++
+    }
+
+    // باك أب اختياري على درايف: تسجيل دخول ظاهر، والتطبيق يكمّل عادي لو المستخدم ما سجلش.
+    val prefsRepo = remember { DriveDeps.preferences }
+    var driveEmail by remember { mutableStateOf("") }
+    var driveBusy by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        driveEmail = prefsRepo.getSnapshot().driveBackupEmail
+    }
+    val driveSignInLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val account = runCatching {
+            com.google.android.gms.auth.api.signin.GoogleSignIn
+                .getSignedInAccountFromIntent(result.data)
+                .result
+        }.getOrNull()
+        driveBusy = false
+        if (account?.email != null) {
+            driveEmail = account.email!!
+            scope.launch {
+                prefsRepo.setDriveBackupAccount(account.email)
+                com.qirshak.app.worker.DriveBackupWorker.schedule(context)
+            }
+        }
     }
 
     val steps = listOf(
@@ -187,6 +218,80 @@ fun PermissionsWelcomeScreen(
 
         DashNote(text = stringResource(R.string.perm_skip_note))
 
+        // بطاقة الباك أب الاختياري
+        Column(Modifier.fillMaxWidth()) {
+            DashRule()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.drive_backup_title),
+                    style = com.qirshak.app.ui.theme.DashType.rowTitle,
+                    color = dash.ink,
+                )
+                Text(
+                    text = stringResource(R.string.drive_backup_subtitle),
+                    style = com.qirshak.app.ui.theme.DashType.rowSubtitle,
+                    color = dash.ink3,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+                Text(
+                    text = if (driveEmail.isBlank()) {
+                        stringResource(R.string.drive_backup_not_connected)
+                    } else {
+                        stringResource(R.string.drive_backup_connected_as, driveEmail)
+                    },
+                    style = com.qirshak.app.ui.theme.DashType.sectionAction,
+                    color = if (driveEmail.isBlank()) dash.ink3 else dash.accent,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                if (driveEmail.isBlank()) {
+                    androidx.compose.material3.TextButton(
+                        onClick = {
+                            if (!driveBusy) {
+                                driveBusy = true
+                                runCatching {
+                                    driveSignInLauncher.launch(
+                                        com.qirshak.app.data.backup.GoogleDriveAuth.client(context).signInIntent,
+                                    )
+                                }.onFailure { driveBusy = false }
+                            }
+                        },
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                        modifier = Modifier.testTag("welcome_drive_sign_in"),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.drive_backup_sign_in),
+                            style = com.qirshak.app.ui.theme.DashType.sectionAction,
+                            color = dash.accent,
+                        )
+                    }
+                } else {
+                    androidx.compose.material3.TextButton(
+                        onClick = {
+                            scope.launch {
+                                runCatching { com.qirshak.app.data.backup.GoogleDriveAuth.client(context).signOut() }
+                                prefsRepo.setDriveBackupAccount(null)
+                                com.qirshak.app.worker.DriveBackupWorker.cancel(context)
+                                driveEmail = ""
+                            }
+                        },
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                        modifier = Modifier.testTag("welcome_drive_sign_out"),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.drive_backup_sign_out),
+                            style = com.qirshak.app.ui.theme.DashType.sectionAction,
+                            color = dash.ink3,
+                        )
+                    }
+                }
+            }
+        }
+        DashRule()
+
         DashPrimaryButton(
             text = if (allowedCount == steps.size) {
                 stringResource(R.string.perm_done)
@@ -222,4 +327,9 @@ fun PermissionsWelcomeScreen(
         }
         Spacer(Modifier.height(8.dp))
     }
+}
+
+/** وصول لريبو التفضيلات من غير ما نمرر باراميترات لكل شاشة. */
+private object DriveDeps : org.koin.core.component.KoinComponent {
+    val preferences: com.qirshak.app.data.preferences.PreferencesRepository by inject()
 }

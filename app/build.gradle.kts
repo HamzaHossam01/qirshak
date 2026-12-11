@@ -164,6 +164,7 @@ dependencies {
   // implementation(libs.play.services.location)
   implementation(libs.retrofit)
   implementation(libs.androidx.work.runtime.ktx)
+  implementation(libs.play.services.auth)
   // ML Kit text recognition removed: Tesseract (bundled Arabic + Latin data) is
   // the only OCR engine, which keeps the APK small and needs no Play services.
   // implementation(libs.mlkit.text.recognition)

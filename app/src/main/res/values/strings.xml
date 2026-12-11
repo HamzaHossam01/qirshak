@@ -964,4 +964,16 @@
     <string name="status_checking_size">جاري فحص الحجم من الخادم…</string>
     <string name="status_downloading">جاري التنزيل…</string>
     <string name="action_check_size">فحص الحجم</string>
+
+    <!-- باك أب اختياري على جوجل درايف -->
+    <string name="drive_backup_title">باك أب على جوجل درايف</string>
+    <string name="drive_backup_subtitle">نسخة مشفرة من بياناتك تترفع لوحدها في فولدر «قرشك». اختياري تمامًا — التطبيق شغال عادي من غيره.</string>
+    <string name="drive_backup_sign_in">سجّل بجوجل</string>
+    <string name="drive_backup_sign_out">افصل الحساب</string>
+    <string name="drive_backup_not_connected">مش متصل بحساب جوجل</string>
+    <string name="drive_backup_connected_as">متصل بحساب %1$s</string>
+    <string name="drive_backup_last_at">آخر نسخة اترفعت: %1$s</string>
+    <string name="drive_backup_never">لسه مرفعتش نسخة</string>
+    <string name="drive_backup_signin_failed">تسجيل الدخول ما كمّلش. جرّب تاني أو كمّل من غير باك أب.</string>
+    <string name="drive_backup_skip">كمّل من غير باك أب</string>
 </resources>

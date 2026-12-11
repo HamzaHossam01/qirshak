@@ -51,6 +51,11 @@ data class GoldHistoryPoint(
 )
 
 data class UserPreferences(
+    /** باك أب اختياري على جوجل درايف — التطبيق شغال عادي لو مفيش حساب. */
+    val driveBackupEnabled: Boolean = false,
+    val driveBackupEmail: String = "",
+    val driveBackupFolderId: String = "",
+    val driveBackupLastAtMillis: Long = 0L,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val appIcon: AppIconChoice = AppIconChoice.WALLET_C2,
     val useArabicDigits: Boolean = true,
@@ -128,6 +133,10 @@ class PreferencesRepository(private val context: Context) {
         val DAILY_SUMMARY = booleanPreferencesKey("daily_summary")
         val AUTO_BACKUP_ENABLED = booleanPreferencesKey("auto_backup_enabled")
         val AUTO_BACKUP_URI = stringPreferencesKey("auto_backup_uri")
+        val DRIVE_BACKUP_ENABLED = booleanPreferencesKey("drive_backup_enabled")
+        val DRIVE_BACKUP_EMAIL = stringPreferencesKey("drive_backup_email")
+        val DRIVE_BACKUP_FOLDER_ID = stringPreferencesKey("drive_backup_folder_id")
+        val DRIVE_BACKUP_LAST_AT = longPreferencesKey("drive_backup_last_at")
         val SMS_SENDERS = stringPreferencesKey("sms_senders_csv")
         val WHITELISTED_PACKAGES = stringPreferencesKey("whitelisted_notification_packages_csv")
         val CUSTOM_PACKAGES = stringPreferencesKey("custom_notification_packages_csv")
@@ -168,6 +177,10 @@ class PreferencesRepository(private val context: Context) {
         val history = parseGoldHistory(prefs[Keys.GOLD_HISTORY].orEmpty())
         val manualGold = prefs[Keys.MANUAL_GOLD_24]?.takeIf { it > 0.0 }
         UserPreferences(
+            driveBackupEnabled = prefs[Keys.DRIVE_BACKUP_ENABLED] ?: false,
+            driveBackupEmail = prefs[Keys.DRIVE_BACKUP_EMAIL] ?: "",
+            driveBackupFolderId = prefs[Keys.DRIVE_BACKUP_FOLDER_ID] ?: "",
+            driveBackupLastAtMillis = prefs[Keys.DRIVE_BACKUP_LAST_AT] ?: 0L,
             themeMode = ThemeMode.fromStored(prefs[Keys.THEME_MODE]),
             appIcon = AppIconChoice.fromStored(prefs[Keys.APP_ICON]),
             useArabicDigits = prefs[Keys.USE_ARABIC_DIGITS] ?: true,
@@ -506,4 +519,24 @@ class PreferencesRepository(private val context: Context) {
         }
         return out
     }
+
+    suspend fun setDriveBackupEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.DRIVE_BACKUP_ENABLED] = enabled }
+    }
+
+    suspend fun setDriveBackupAccount(email: String?) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.DRIVE_BACKUP_EMAIL] = email.orEmpty()
+            prefs[Keys.DRIVE_BACKUP_ENABLED] = !email.isNullOrBlank()
+        }
+    }
+
+    suspend fun setDriveBackupFolderId(folderId: String?) {
+        context.dataStore.edit { it[Keys.DRIVE_BACKUP_FOLDER_ID] = folderId.orEmpty() }
+    }
+
+    suspend fun setDriveBackupLastAt(millis: Long) {
+        context.dataStore.edit { it[Keys.DRIVE_BACKUP_LAST_AT] = millis }
+    }
+
 }
