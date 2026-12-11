@@ -67,4 +67,54 @@ class MoreRenderTest {
 
     @Test
     fun renderMoreDark() = render(ThemeMode.DARK, "more-dark.png")
+
+    @Test
+    fun renderSettingsLight() {
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        activity.setContent {
+            QirshakTheme(themeMode = ThemeMode.LIGHT) {
+                com.qirshak.app.ui.screens.SettingsScreen(
+                    prefs = com.qirshak.app.data.preferences.UserPreferences(useArabicDigits = false),
+                    accounts = listOf(
+                        com.qirshak.app.data.local.entity.AccountEntity(id = 1, name = "كاش", last4 = null),
+                        com.qirshak.app.data.local.entity.AccountEntity(id = 2, name = "فيزا CIB", last4 = "4412"),
+                    ),
+                    smsPatterns = listOf(
+                        com.qirshak.app.data.local.entity.SmsPatternEntity(id = 1, senderId = "CIB", regex = "شراء بمبلغ", fieldsMapping = "{}"),
+                    ),
+                    onSetThemeMode = {},
+                    onSetAppIcon = {},
+                    onToggleArabicDigits = {},
+                    onSetSecondaryCurrency = { _, _ -> },
+                    onSetFiscalStartDay = {},
+                    onToggleKeepReceipts = {},
+                    onToggleDailySummary = {},
+                    onOpenNotificationAccess = {},
+                    onUpdateSmsSenders = {},
+                    onAddAccount = { _, _ -> },
+                    onToggleSmsPattern = {},
+                    onSaveOptionalVoskPath = {},
+                    onSaveOptionalTesseractPath = {},
+                    onBack = {},
+                )
+            }
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        val view: View = activity.window.decorView
+        val metrics = activity.resources.displayMetrics
+        val widthSpec = View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY)
+        val heightSpec = View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY)
+        view.measure(widthSpec, heightSpec)
+        view.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
+        shadowOf(Looper.getMainLooper()).idle()
+        val bitmap = Bitmap.createBitmap(metrics.widthPixels, metrics.heightPixels, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val dir = File("/tmp/dash")
+        dir.mkdirs()
+        FileOutputStream(File(dir, "settings-light.png")).use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+        controller.pause().stop().destroy()
+    }
 }

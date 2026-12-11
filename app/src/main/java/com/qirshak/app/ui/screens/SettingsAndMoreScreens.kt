@@ -422,14 +422,13 @@ fun SettingsScreen(
             ) {
                 // Language
                 item {
-                    Card(
-                        shape = RoundedCornerShape(3.dp),
-                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("settings_language_btn")
                             .clickable { onOpenLanguage() },
                     ) {
+                        DashRule()
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -460,10 +459,9 @@ fun SettingsScreen(
 
                 // Display & Fiscal Month
                 item {
-                    Card(
-                        shape = RoundedCornerShape(3.dp),
-                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
+                    Column(
                     ) {
+                        DashRule()
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -530,10 +528,9 @@ fun SettingsScreen(
 
                 // App Icon Switcher (C2 Wallet default vs C1 Coins)
                 item {
-                    Card(
-                        shape = RoundedCornerShape(3.dp),
-                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
+                    Column(
                     ) {
+                        DashRule()
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -615,10 +612,9 @@ fun SettingsScreen(
 
                 // Secondary Currency
                 item {
-                    Card(
-                        shape = RoundedCornerShape(3.dp),
-                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
+                    Column(
                     ) {
+                        DashRule()
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -649,10 +645,9 @@ fun SettingsScreen(
 
                 // Notifications & Receipt Images
                 item {
-                    Card(
-                        shape = RoundedCornerShape(3.dp),
-                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
+                    Column(
                     ) {
+                        DashRule()
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -754,10 +749,9 @@ fun SettingsScreen(
 
                 // Accounts Manager
                 item {
-                    Card(
-                        shape = RoundedCornerShape(3.dp),
-                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
+                    Column(
                     ) {
+                        DashRule()
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -806,10 +800,9 @@ fun SettingsScreen(
 
                 // Bank SMS Senders & Patterns
                 item {
-                    Card(
-                        shape = RoundedCornerShape(3.dp),
-                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
+                    Column(
                     ) {
+                        DashRule()
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -872,10 +865,9 @@ fun SettingsScreen(
 
                 // Phase 9 Optional Offline Packs (reads actual Content-Length from server)
                 item {
-                    Card(
-                        shape = RoundedCornerShape(3.dp),
-                        colors = CardDefaults.cardColors(containerColor = LocalDashColors.current.bg),
+                    Column(
                     ) {
+                        DashRule()
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
