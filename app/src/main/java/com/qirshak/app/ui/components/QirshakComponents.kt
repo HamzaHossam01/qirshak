@@ -87,6 +87,7 @@ import com.qirshak.app.data.preferences.AppIconChoice
 import com.qirshak.app.data.preferences.UserPreferences
 import com.qirshak.app.ui.theme.LocalQirshakColors
 import com.qirshak.app.ui.theme.QirshakGreenDeep
+import androidx.compose.ui.res.stringResource
 
 object CategoryIconMapper {
     fun iconFor(key: String): ImageVector = when (key) {
@@ -198,7 +199,7 @@ fun TransactionItemCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = category?.name ?: "أخرى",
+                        text = category?.name ?: stringResource(R.string.label_other),
                         style = com.qirshak.app.ui.theme.DashType.rowSubtitle,
                         color = com.qirshak.app.ui.theme.LocalDashColors.current.ink3,
                     )
@@ -327,7 +328,7 @@ fun ExpandableSpeedDialFab(
                     },
                 )
                 SpeedDialItem(
-                    label = "يدوي",
+                    label = stringResource(R.string.label_manual),
                     icon = Icons.Filled.Edit,
                     tag = "fab_manual",
                     onClick = {

@@ -53,6 +53,8 @@ import com.qirshak.app.domain.dailyrule.DailyRuleResult
 import com.qirshak.app.domain.dailyrule.DailyRuleStatus
 import com.qirshak.app.ui.components.EmptyStateCard
 import com.qirshak.app.ui.theme.LocalQirshakColors
+import androidx.compose.ui.res.stringResource
+import com.qirshak.app.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,10 +78,10 @@ fun DailyRuleScreen(
         modifier = modifier,
         topBar = {
             DashTopAppBar(
-                title = { Text("قاعدة اليوم") },
+                title = { Text(stringResource(R.string.title_daily_rule)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("daily_rule_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
             )
@@ -130,7 +132,7 @@ fun DailyRuleScreen(
                             ) {
                                 Icon(Icons.Filled.Refresh, contentDescription = null)
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("إعادة المحاولة")
+                                Text(stringResource(R.string.action_retry))
                             }
                         }
                     }

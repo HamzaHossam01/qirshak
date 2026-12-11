@@ -110,7 +110,7 @@ fun GoldScreen(
                 title = { Text(stringResource(R.string.screen_gold)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("gold_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
                 actions = {
@@ -328,7 +328,7 @@ fun GoldScreen(
                             }
                         }
                         DashChip(
-                            text = "إضافة",
+                            text = stringResource(R.string.action_add),
                             selected = false,
                             onClick = { showAddHolding = true },
                             modifier = Modifier.testTag("add_gold_holding_btn"),

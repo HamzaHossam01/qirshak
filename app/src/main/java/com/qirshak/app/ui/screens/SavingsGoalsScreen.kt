@@ -115,7 +115,7 @@ fun SavingsGoalsScreen(
                 title = { Text(stringResource(R.string.screen_savings_goals)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("savings_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
                 actions = {
@@ -123,7 +123,7 @@ fun SavingsGoalsScreen(
                         onClick = { showAddDialog = true },
                         modifier = Modifier.testTag("add_savings_goal_btn"),
                     ) {
-                        Icon(Icons.Filled.Add, contentDescription = "إضافة هدف توفير")
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.action_add_savings_goal))
                     }
                 },
             )
@@ -375,7 +375,7 @@ fun SavingsGoalsScreen(
 
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
-            title = { Text("إضافة هدف توفير") },
+            title = { Text(stringResource(R.string.action_add_savings_goal)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
@@ -481,7 +481,7 @@ fun SavingsGoalsScreen(
                         }
                     },
                     modifier = Modifier.testTag("confirm_contribute_btn"),
-                ) { Text("إضافة") }
+                ) { Text(stringResource(R.string.action_add)) }
             },
             dismissButton = {
                 TextButton(onClick = { contributeTarget = null }) { Text(stringResource(R.string.cancel)) }

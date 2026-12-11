@@ -159,7 +159,7 @@ fun ReceiptOcrScreen(
                 title = { Text(stringResource(R.string.screen_receipt)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("receipt_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
             )
@@ -337,7 +337,7 @@ fun ReceiptOcrScreen(
                                 },
                                 modifier = Modifier.testTag("retry_receipt_ocr_btn"),
                             ) {
-                                Text("إعادة المحاولة")
+                                Text(stringResource(R.string.action_retry))
                             }
                         }
                     }
@@ -362,13 +362,13 @@ fun ReceiptOcrScreen(
                             } ?: "غير واضح — عدّله في الخطوة التالية"
                             Text("المحل: ${res.merchant}")
                             Text("الإجمالي المستخرج: $amtText")
-                            Text("التصنيف المقترح: ${catMap[res.suggestedCategoryId]?.name ?: "أخرى"}")
+                            Text("التصنيف المقترح: ${catMap[res.suggestedCategoryId]?.name ?: stringResource(R.string.label_other)}")
                             Button(
                                 shape = RoundedCornerShape(3.dp),
                                 onClick = { onProceedToConfirm(res, savedPath) },
                                 modifier = Modifier.fillMaxWidth().testTag("ocr_confirm_btn"),
                             ) {
-                                Text("مراجعة وتأكيد الحفظ")
+                                Text(stringResource(R.string.title_review_and_save))
                             }
                         }
                     }

@@ -132,10 +132,10 @@ fun JameyaListScreen(
         modifier = modifier,
         topBar = {
             DashTopAppBar(
-                title = { Text("الجمعيات") },
+                title = { Text(stringResource(R.string.title_jameya)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("jameya_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
                 actions = {
@@ -394,7 +394,7 @@ fun JameyaDetailScreen(
                 title = { Text(jameya?.name ?: "تفاصيل الجمعية") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("jameya_detail_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
                 actions = {
@@ -753,7 +753,7 @@ private fun JameyaErrorCard(
             OutlinedButton(onClick = onRetry) {
                 Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("إعادة المحاولة")
+                Text(stringResource(R.string.action_retry))
             }
         }
     }
@@ -875,12 +875,12 @@ private fun CreateJameyaDialog(
                                 if (myTurn > members.size) myTurn = members.size
                             }
                         }) {
-                            Icon(Icons.Filled.Remove, contentDescription = "حذف عضو")
+                            Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.action_remove_member))
                         }
                         IconButton(onClick = {
                             members.add("عضو ${NumberFormatter.formatInt(members.size + 1, prefs.useArabicDigits)}" to "")
                         }) {
-                            Icon(Icons.Filled.Add, contentDescription = "إضافة عضو")
+                            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.action_add_member))
                         }
                     }
                 }
@@ -900,7 +900,7 @@ private fun CreateJameyaDialog(
                         OutlinedTextField(
                             value = pair.first,
                             onValueChange = { members[idx] = it to pair.second },
-                            label = { Text("الاسم") },
+                            label = { Text(stringResource(R.string.label_name)) },
                             singleLine = true,
                             modifier = Modifier.weight(1f),
                         )
@@ -910,7 +910,7 @@ private fun CreateJameyaDialog(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("ملاحظة (اختياري)") },
+                    label = { Text(stringResource(R.string.label_note_optional)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -1001,11 +1001,11 @@ private fun EditMembersDialog(
                                 editable.removeAt(editable.lastIndex)
                                 if (myTurn > editable.size) myTurn = editable.size
                             }
-                        }) { Icon(Icons.Filled.Remove, contentDescription = "حذف عضو") }
+                        }) { Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.action_remove_member)) }
                         IconButton(onClick = {
                             val nextIdx = editable.size + 1
                             editable.add(QirshakRepository.JameyaMemberInput("عضو $nextIdx", null, nextIdx))
-                        }) { Icon(Icons.Filled.Add, contentDescription = "إضافة عضو") }
+                        }) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.action_add_member)) }
                     }
                 }
                 editable.forEachIndexed { idx, member ->
@@ -1023,7 +1023,7 @@ private fun EditMembersDialog(
                         OutlinedTextField(
                             value = member.name,
                             onValueChange = { editable[idx] = member.copy(name = it, turnIndex = turnNum) },
-                            label = { Text("الاسم") },
+                            label = { Text(stringResource(R.string.label_name)) },
                             singleLine = true,
                             modifier = Modifier.weight(1f),
                         )

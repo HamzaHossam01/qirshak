@@ -319,11 +319,11 @@ internal fun HomeWeeklySummaryCard(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Insights,
-                        contentDescription = "ملخص الأسبوع",
+                        contentDescription = stringResource(R.string.title_weekly_summary),
                         tint = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = "ملخص الأسبوع",
+                        text = stringResource(R.string.title_weekly_summary),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
@@ -400,7 +400,7 @@ internal fun HomeDailyRuleCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "قاعدة اليوم",
+                text = stringResource(R.string.title_daily_rule),
                 style = DashType.rowTitle,
                 color = dash.ink,
                 maxLines = 1,
@@ -448,7 +448,7 @@ internal fun QuickShortcutRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             QuickShortcutTile(
-                title = "أهداف التوفير",
+                title = stringResource(R.string.title_savings_goals),
                 icon = Icons.Filled.Savings,
                 tint = accent,
                 tag = "shortcut_savings",

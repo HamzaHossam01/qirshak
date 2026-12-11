@@ -94,7 +94,7 @@ fun SmallChangeScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "رجوع",
+                            contentDescription = stringResource(R.string.nav_back),
                         )
                     }
                 },

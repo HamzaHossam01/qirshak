@@ -186,7 +186,7 @@ fun BudgetsScreen(
                                     }) {
                                         Icon(
                                             Icons.Filled.Edit,
-                                            contentDescription = "تعديل الميزانية",
+                                            contentDescription = stringResource(R.string.title_edit_budget),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
@@ -254,7 +254,7 @@ fun BudgetsScreen(
         AlertDialog(
             onDismissRequest = { showAddEditDialog = false },
             title = {
-                Text(if (target != null) "تعديل الميزانية" else stringResource(R.string.add_budget))
+                Text(if (target != null) stringResource(R.string.title_edit_budget) else stringResource(R.string.add_budget))
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

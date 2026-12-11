@@ -140,7 +140,7 @@ fun BeforeBuyScreen(
                     IconButton(onClick = onBack, modifier = Modifier.testTag("before_buy_back_btn")) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "رجوع",
+                            contentDescription = stringResource(R.string.nav_back),
                         )
                     }
                 },

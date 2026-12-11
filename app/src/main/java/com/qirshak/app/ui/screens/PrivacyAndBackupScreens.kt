@@ -87,7 +87,7 @@ fun PrivacyScreen(
                 title = { Text(stringResource(R.string.screen_privacy)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("privacy_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
             )
@@ -313,7 +313,7 @@ fun BackupCsvScreen(
                 title = { Text(stringResource(R.string.screen_backup)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("backup_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
             )
@@ -547,7 +547,7 @@ fun BackupCsvScreen(
                             exportPassword = it
                             exportPasswordError = null
                         },
-                        label = { Text("كلمة السر") },
+                        label = { Text(stringResource(R.string.label_password)) },
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("export_password_input"),
@@ -616,7 +616,7 @@ fun BackupCsvScreen(
                     OutlinedTextField(
                         value = restorePassword,
                         onValueChange = { restorePassword = it },
-                        label = { Text("كلمة السر") },
+                        label = { Text(stringResource(R.string.label_password)) },
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("restore_password_input"),

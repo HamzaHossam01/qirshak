@@ -104,7 +104,7 @@ fun InstallmentMonthScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "رجوع",
+                            contentDescription = stringResource(R.string.nav_back),
                         )
                     }
                 },
@@ -309,7 +309,7 @@ fun InstallmentMonthScreen(
                                 FilterChip(
                                     selected = selectedFilter == null,
                                     onClick = { selectedFilter = null },
-                                    label = { Text("الكل") },
+                                    label = { Text(stringResource(R.string.label_all)) },
                                 )
                                 FilterChip(
                                     selected = selectedFilter == InstallmentItemStatus.OVERDUE,

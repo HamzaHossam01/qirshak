@@ -188,7 +188,7 @@ fun StatsScreen(
                 title = { Text(stringResource(R.string.screen_stats)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("stats_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
             )
@@ -255,7 +255,7 @@ fun StatsScreen(
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             item {
                                 DashChip(
-                                    text = "كل التصنيفات",
+                                    text = stringResource(R.string.label_all_categories),
                                     selected = categoryFilter == null,
                                     onClick = { categoryFilter = null },
                                 )

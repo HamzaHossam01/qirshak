@@ -88,6 +88,8 @@ import com.qirshak.app.ui.theme.DashType
 import com.qirshak.app.ui.theme.LocalDashColors
 import kotlinx.coroutines.flow.Flow
 import kotlin.math.abs
+import androidx.compose.ui.res.stringResource
+import com.qirshak.app.R
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -115,10 +117,10 @@ fun PriceWatchListScreen(
         modifier = modifier,
         topBar = {
             DashTopAppBar(
-                title = { Text("عدّاد غلاء الأسعار") },
+                title = { Text(stringResource(R.string.title_price_watch)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("price_watch_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
                 actions = {
@@ -170,7 +172,7 @@ fun PriceWatchListScreen(
                             Button(onClick = onRetry, modifier = Modifier.testTag("price_watch_retry_btn")) {
                                 Icon(Icons.Filled.Refresh, contentDescription = null)
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("إعادة المحاولة")
+                                Text(stringResource(R.string.action_retry))
                             }
                         }
                     }
@@ -267,7 +269,7 @@ fun PriceWatchListScreen(
                                                 color = LocalDashColors.current.hair,
                                             ) {
                                                 Text(
-                                                    text = summary.insufficientMessage ?: "محتاج شهرين على الأقل",
+                                                    text = summary.insufficientMessage ?: stringResource(R.string.hint_needs_two_months),
                                                     style = DashType.rowSubtitle,
                                                     color = LocalDashColors.current.ink3,
                                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -366,7 +368,7 @@ private fun CreatePriceWatchDialog(
                     FilterChip(
                         selected = selectedCatId == null,
                         onClick = { selectedCatId = null },
-                        label = { Text("كل التصنيفات") },
+                        label = { Text(stringResource(R.string.label_all_categories)) },
                     )
                     categories.take(8).forEach { cat ->
                         FilterChip(
@@ -388,7 +390,7 @@ private fun CreatePriceWatchDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("إلغاء") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -440,7 +442,7 @@ fun PriceWatchDetailScreen(
                 title = { Text(watch?.name ?: "تفاصيل السلعة") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("pw_detail_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
                 actions = {
@@ -555,7 +557,7 @@ fun PriceWatchDetailScreen(
                                         }
                                         if (!summary.hasEnoughData) {
                                             Text(
-                                                text = summary.insufficientMessage ?: "محتاج شهرين على الأقل",
+                                                text = summary.insufficientMessage ?: stringResource(R.string.hint_needs_two_months),
                                                 style = DashType.catLabel,
                                                 color = LocalDashColors.current.ink3,
                                             )
@@ -748,7 +750,7 @@ fun PriceWatchDetailScreen(
                 ) { Text("حفظ") }
             },
             dismissButton = {
-                TextButton(onClick = { showAddPointDialog = false }) { Text("إلغاء") }
+                TextButton(onClick = { showAddPointDialog = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }
@@ -826,7 +828,7 @@ fun PriceWatchDetailScreen(
                 }) { Text("حذف") }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) { Text("إلغاء") }
+                TextButton(onClick = { showDeleteConfirm = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }

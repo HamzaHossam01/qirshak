@@ -130,10 +130,10 @@ fun StatementImportScreen(
     Scaffold(
         topBar = {
             DashTopAppBar(
-                title = { Text("استيراد كشف الحساب") },
+                title = { Text(stringResource(R.string.title_statement_import)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("statement_import_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
                 actions = {
@@ -554,7 +554,7 @@ private fun StatementImportPreviewContent(
                     onClick = onClear,
                     shape = RoundedCornerShape(3.dp),
                 ) {
-                    Text("إلغاء")
+                    Text(stringResource(R.string.action_cancel))
                 }
                 Button(
                     onClick = onSaveSelected,
@@ -704,7 +704,7 @@ private fun StatementRowCard(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = category?.name ?: "أخرى",
+                                text = category?.name ?: stringResource(R.string.label_other),
                                 style = DashType.cellLabel,
                                 color = catColor,
                                 fontWeight = FontWeight.SemiBold,

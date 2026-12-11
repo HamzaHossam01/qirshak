@@ -70,6 +70,8 @@ import com.qirshak.app.domain.summary.WeeklySummaryGenerator
 import com.qirshak.app.ui.theme.LocalQirshakColors
 import java.time.DayOfWeek
 import java.time.LocalDate
+import androidx.compose.ui.res.stringResource
+import com.qirshak.app.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -119,10 +121,10 @@ fun WeeklySummaryScreen(
         modifier = modifier,
         topBar = {
             DashTopAppBar(
-                title = { Text("فلوسي راحت فين؟") },
+                title = { Text(stringResource(R.string.title_where_money_goes)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("weekly_summary_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
                 actions = {
@@ -189,7 +191,7 @@ fun WeeklySummaryScreen(
                             ) {
                                 Icon(Icons.Filled.Refresh, contentDescription = null)
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("إعادة المحاولة")
+                                Text(stringResource(R.string.action_retry))
                             }
                         }
                     }

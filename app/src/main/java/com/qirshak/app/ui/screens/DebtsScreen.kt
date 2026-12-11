@@ -97,6 +97,8 @@ import com.qirshak.app.ui.theme.LocalQirshakColors
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.abs
+import androidx.compose.ui.res.stringResource
+import com.qirshak.app.R
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -158,10 +160,10 @@ fun DebtsScreen(
         modifier = modifier,
         topBar = {
             DashTopAppBar(
-                title = { Text("سلف وديون الأصحاب") },
+                title = { Text(stringResource(R.string.title_debts_friends)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("debts_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
                 actions = {
@@ -220,7 +222,7 @@ fun DebtsScreen(
                             ) {
                                 Icon(Icons.Filled.Refresh, contentDescription = null)
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("إعادة المحاولة")
+                                Text(stringResource(R.string.action_retry))
                             }
                         }
                     }
@@ -248,7 +250,7 @@ fun DebtsScreen(
                         ) {
                             Icon(Icons.Filled.Add, contentDescription = null)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("إضافة سلفة / دين")
+                            Text(stringResource(R.string.action_add_debt))
                         }
                     }
                 }
@@ -440,7 +442,7 @@ fun DebtsScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { deleteTarget = null }) { Text("إلغاء") }
+                TextButton(onClick = { deleteTarget = null }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }
@@ -690,7 +692,7 @@ private fun AddDebtDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("إضافة سلفة / دين") },
+        title = { Text(stringResource(R.string.action_add_debt)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -808,7 +810,7 @@ private fun AddDebtDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("إلغاء") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -862,7 +864,7 @@ private fun RecordDebtPaymentDialog(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("ملاحظة (اختياري)") },
+                    label = { Text(stringResource(R.string.label_note_optional)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -905,7 +907,7 @@ private fun RecordDebtPaymentDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("إلغاء") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -970,16 +972,16 @@ private fun DebtReminderDialog(
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("مشاركة")
+                    Text(stringResource(R.string.action_share))
                 }
             }
         },
         dismissButton = {
             Row {
                 if (waUrl != null) {
-                    TextButton(onClick = { onShareText(messageText) }) { Text("مشاركة") }
+                    TextButton(onClick = { onShareText(messageText) }) { Text(stringResource(R.string.action_share)) }
                 }
-                TextButton(onClick = onDismiss) { Text("إلغاء") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
         },
     )

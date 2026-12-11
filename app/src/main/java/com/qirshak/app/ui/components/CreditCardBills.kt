@@ -27,6 +27,8 @@ import com.qirshak.app.ui.theme.LocalDashColors
 import com.qirshak.app.core.util.NumberFormatter
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import androidx.compose.ui.res.stringResource
+import com.qirshak.app.R
 
 /**
  * «الالتزامات» — credit-card statements detected from bank SMS.
@@ -77,7 +79,7 @@ fun CreditCardBillsSection(
             },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = { editingReminder.value = null }) {
-                    Text("إلغاء", color = c.accent)
+                    Text(stringResource(R.string.action_cancel), color = c.accent)
                 }
             },
         )

@@ -195,7 +195,7 @@ fun MoreScreen(
             }
             item {
                 MoreMenuCard(
-                    "الجمعيات",
+                    stringResource(R.string.title_jameya),
                     "متابعة أقساط الجمعيات وميعاد دورك",
                     Icons.Filled.Groups,
                     "more_jameya",
@@ -204,7 +204,7 @@ fun MoreScreen(
             }
             item {
                 MoreMenuCard(
-                    "فلوسي راحت فين؟",
+                    stringResource(R.string.title_where_money_goes),
                     "ملخص أسبوعي بالمصري ومقارنة بالأسبوع اللي فات",
                     Icons.Filled.Insights,
                     "more_weekly_summary",
@@ -216,7 +216,7 @@ fun MoreScreen(
                     "أعلى ارتفاع: ${it.watch.name} (+${NumberFormatter.formatPercent(it.overallChangePercent, prefs.useArabicDigits)})"
                 } ?: "متابعة تضخم أسعار السلع الشهرية تلقائيًا"
                 MoreMenuCard(
-                    "عدّاد غلاء الأسعار",
+                    stringResource(R.string.title_price_watch),
                     pwSubtitle,
                     Icons.AutoMirrored.Filled.TrendingUp,
                     "more_price_watch",
@@ -225,7 +225,7 @@ fun MoreScreen(
             }
             item {
                 MoreMenuCard(
-                    "سلف وديون الأصحاب",
+                    stringResource(R.string.title_debts_friends),
                     "الفلوس اللي ليك واللي عليك مع تذكير واتساب",
                     Icons.Filled.People,
                     "more_debts",
@@ -234,7 +234,7 @@ fun MoreScreen(
             }
             item {
                 MoreMenuCard(
-                    "قاعدة اليوم",
+                    stringResource(R.string.title_daily_rule),
                     "المبلغ المسموح تصرفه النهاردة بعد خصم التزامات الشهر",
                     Icons.Filled.Calculate,
                     "more_daily_rule",
@@ -277,7 +277,7 @@ fun MoreScreen(
                     onOpenBeforeBuy,
                 )
             }
-            item { MoreMenuCard("أهداف التوفير", "تابع خططك ومدخراتك بسهولة", Icons.Filled.Savings, "more_savings", onOpenSavingsGoals) }
+            item { MoreMenuCard(stringResource(R.string.title_savings_goals), "تابع خططك ومدخراتك بسهولة", Icons.Filled.Savings, "more_savings", onOpenSavingsGoals) }
             item { MoreMenuCard("أسعار الذهب ومدخراتي", "أسعار ٢٤ / ٢١ / ١٨ ومتابعة محفظتك", Icons.Filled.Diamond, "more_gold", onOpenGold) }
             item {
                 MoreMenuCard(
@@ -302,7 +302,7 @@ fun MoreScreen(
                 val badge = if (needsReviewCount > 0) " (${NumberFormatter.formatInt(needsReviewCount, prefs.useArabicDigits)})" else ""
                 MoreMenuCard("صندوق المراجعة$badge", "مراجعة العمليات ذات الثقة المنخفضة", Icons.Filled.Sms, "more_review", onOpenReview)
             }
-            item { MoreMenuCard("استيراد كشف الحساب", "استيراد ملفات CSV ونصوص ولصق الحركات", Icons.Filled.CloudDownload, "more_statement_import", onOpenStatementImport) }
+            item { MoreMenuCard(stringResource(R.string.title_statement_import), "استيراد ملفات CSV ونصوص ولصق الحركات", Icons.Filled.CloudDownload, "more_statement_import", onOpenStatementImport) }
             item { MoreMenuCard("قواعد التصنيف الذكي", "قواعد المستخدم والقواعد المتعلمة", Icons.AutoMirrored.Filled.Rule, "more_rules", onOpenRules) }
             item { MoreMenuCard("النسخ الاحتياطي", "تصدير واستيراد ملفات CSV محليًا بشكل آمن", Icons.Filled.Backup, "more_backup", onOpenBackup) }
             item { MoreMenuCard("الخصوصية والأمان", "البصمة ومنع التصوير وحذف البيانات", Icons.Filled.Security, "more_privacy", onOpenPrivacy) }
@@ -401,7 +401,7 @@ fun SettingsScreen(
                 title = { Text(stringResource(R.string.screen_settings)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("settings_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
             )
@@ -844,7 +844,7 @@ fun SettingsScreen(
                                         newSender = ""
                                     }
                                 }) {
-                                    Text("إضافة")
+                                    Text(stringResource(R.string.action_add))
                                 }
                             }
                             Spacer(modifier = Modifier.height(4.dp))
@@ -900,7 +900,7 @@ fun SettingsScreen(
                                     },
                                     modifier = Modifier.weight(1f),
                                 ) {
-                                    Text("فحص الحجم")
+                                    Text(stringResource(R.string.action_check_size))
                                 }
                                 Button(
                                     onClick = {
@@ -916,7 +916,7 @@ fun SettingsScreen(
                                 ) {
                                     Icon(Icons.Filled.CloudDownload, contentDescription = null)
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("تنزيل")
+                                    Text(stringResource(R.string.action_download))
                                 }
                             }
                             if (voskStatus != null || prefs.voskModelPath != null) {
@@ -944,7 +944,7 @@ fun SettingsScreen(
                                     },
                                     modifier = Modifier.weight(1f),
                                 ) {
-                                    Text("فحص الحجم")
+                                    Text(stringResource(R.string.action_check_size))
                                 }
                                 Button(
                                     onClick = {
@@ -960,7 +960,7 @@ fun SettingsScreen(
                                 ) {
                                     Icon(Icons.Filled.CloudDownload, contentDescription = null)
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("تنزيل")
+                                    Text(stringResource(R.string.action_download))
                                 }
                             }
                             if (tesseractStatus != null || prefs.tesseractDataPath != null) {

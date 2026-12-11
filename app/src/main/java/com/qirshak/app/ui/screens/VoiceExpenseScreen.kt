@@ -225,7 +225,7 @@ fun VoiceExpenseScreen(
                 title = { Text(stringResource(R.string.screen_voice)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("voice_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
             )
@@ -438,10 +438,10 @@ fun VoiceExpenseScreen(
                             )
                             val amountDisplay = preview.amountMinor?.let {
                                 NumberFormatter.formatMinorAmount(it, "EGP", prefs.useArabicDigits)
-                            } ?: "غير محدد"
+                            } ?: stringResource(R.string.label_unspecified)
                             Text("المبلغ: $amountDisplay")
                             Text("الوصف: ${preview.merchantOrDescription}")
-                            Text("التصنيف المقترح: ${catMap[preview.suggestedCategoryId]?.name ?: "أخرى"}")
+                            Text("التصنيف المقترح: ${catMap[preview.suggestedCategoryId]?.name ?: stringResource(R.string.label_other)}")
                             Text("التاريخ: ${FiscalDateUtils.formatArabicDate(preview.timestampMillis, prefs.useArabicDigits)}")
                             Spacer(modifier = Modifier.height(4.dp))
                             Button(
@@ -449,7 +449,7 @@ fun VoiceExpenseScreen(
                                 onClick = { onProceedToConfirm(preview) },
                                 modifier = Modifier.fillMaxWidth().testTag("voice_confirm_btn"),
                             ) {
-                                Text("مراجعة وتأكيد الحفظ")
+                                Text(stringResource(R.string.title_review_and_save))
                             }
                         }
                     }

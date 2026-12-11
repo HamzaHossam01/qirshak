@@ -105,7 +105,7 @@ fun RulesScreen(
                 title = { Text(stringResource(R.string.screen_rules)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("rules_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
                 actions = {
@@ -180,11 +180,11 @@ fun RulesScreen(
                                     )
                                     val sub = buildString {
                                         append("← ")
-                                        append(catMap[rule.categoryId]?.name ?: "أخرى")
+                                        append(catMap[rule.categoryId]?.name ?: stringResource(R.string.label_other))
                                         append(" · ")
                                         append(
                                             if (rule.source == RuleSource.USER) {
-                                                "يدوي"
+                                                stringResource(R.string.label_manual)
                                             } else {
                                                 "متعلمة (" + NumberFormatter.formatInt(rule.hits, prefs.useArabicDigits) + ")"
                                             }
@@ -240,13 +240,13 @@ fun RulesScreen(
                             pattern = it
                             validationError = null
                         },
-                        label = { Text("اسم التاجر أو الكلمة") },
+                        label = { Text(stringResource(R.string.label_merchant_or_word)) },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("new_rule_pattern_input"),
                     )
-                    Text("اختر التصنيف:", style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(R.string.label_pick_category), style = MaterialTheme.typography.labelMedium)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         categories.forEach { cat ->
                             FilterChip(
@@ -261,7 +261,7 @@ fun RulesScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("استخدام تعبير نمطي (Regex)", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.label_use_regex), style = MaterialTheme.typography.bodyMedium)
                         Switch(
                             checked = isRegex,
                             onCheckedChange = {
@@ -320,13 +320,13 @@ fun RulesScreen(
                             pattern = it
                             validationError = null
                         },
-                        label = { Text("اسم التاجر أو الكلمة") },
+                        label = { Text(stringResource(R.string.label_merchant_or_word)) },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("edit_rule_pattern_input"),
                     )
-                    Text("اختر التصنيف:", style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(R.string.label_pick_category), style = MaterialTheme.typography.labelMedium)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         categories.forEach { cat ->
                             FilterChip(
@@ -341,7 +341,7 @@ fun RulesScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("استخدام تعبير نمطي (Regex)", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.label_use_regex), style = MaterialTheme.typography.bodyMedium)
                         Switch(
                             checked = isRegex,
                             onCheckedChange = {

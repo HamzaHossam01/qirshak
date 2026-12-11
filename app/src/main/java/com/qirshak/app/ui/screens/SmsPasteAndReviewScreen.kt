@@ -115,7 +115,7 @@ fun SmsPasteScreen(
                 title = { Text(stringResource(R.string.sms_paste_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("sms_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
             )
@@ -321,7 +321,7 @@ fun ReviewInboxScreen(
                 title = { Text(stringResource(R.string.screen_review)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("review_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
             )

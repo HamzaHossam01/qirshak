@@ -110,7 +110,7 @@ fun NotificationAccessScreen(
                 title = { Text(stringResource(R.string.screen_notification_access)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("notif_access_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
             )
@@ -296,7 +296,7 @@ fun NotificationAccessScreen(
                             )
                         }
                         Row {
-                            TextButton(onClick = { onToggleAllDefaults(true) }) { Text("الكل") }
+                            TextButton(onClick = { onToggleAllDefaults(true) }) { Text(stringResource(R.string.label_all)) }
                             TextButton(onClick = { onToggleAllDefaults(false) }) { Text("إيقاف") }
                         }
                     }
@@ -396,7 +396,7 @@ fun NotificationAccessScreen(
                                     },
                                     modifier = Modifier.testTag("add_custom_pkg_btn"),
                                 ) {
-                                    Icon(Icons.Filled.Add, contentDescription = "إضافة")
+                                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.action_add))
                                 }
                             }
                             if (customInputError != null) {

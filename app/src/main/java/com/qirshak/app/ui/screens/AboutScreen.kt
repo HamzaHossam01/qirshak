@@ -59,7 +59,7 @@ fun AboutScreen(
                 title = { Text(stringResource(R.string.screen_about)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("about_back_btn")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
             )
