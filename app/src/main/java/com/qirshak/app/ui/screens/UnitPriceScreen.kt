@@ -44,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,14 +64,13 @@ import com.qirshak.app.domain.unitprice.PriceComparison
 import com.qirshak.app.domain.unitprice.PriceDirection
 import com.qirshak.app.domain.unitprice.PricePoint
 import com.qirshak.app.domain.unitprice.ReceiptLineItem
+import com.qirshak.app.data.ocr.TesseractArabicReader
 import com.qirshak.app.domain.unitprice.ReceiptLineItemParser
 import com.qirshak.app.domain.unitprice.UnitPriceCalculator
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,6 +88,8 @@ fun UnitPriceScreen(
     var unit by remember { mutableStateOf(ItemUnit.KG) }
 
     val context = LocalContext.current
+    val tesseractReader = remember { TesseractArabicReader(context) }
+    val scope = rememberCoroutineScope()
     var isReadingReceipt by remember { mutableStateOf(false) }
     var receiptItems by remember { mutableStateOf<List<ReceiptLineItem>>(emptyList()) }
     var receiptError by remember { mutableStateOf<String?>(null) }
@@ -114,21 +116,19 @@ fun UnitPriceScreen(
         }
         isReadingReceipt = true
         receiptError = null
-        TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-            .process(InputImage.fromBitmap(bitmap, 0))
-            .addOnSuccessListener { text ->
-                isReadingReceipt = false
-                val items = ReceiptLineItemParser.parse(text.text)
+        scope.launch {
+            val text = tesseractReader.read(bitmap)
+            isReadingReceipt = false
+            if (text == null) {
+                receiptItems = emptyList()
+                receiptError = context.getString(R.string.unit_price_receipt_failed)
+            } else {
+                val items = ReceiptLineItemParser.parse(text)
                 receiptItems = items
                 receiptError = if (items.isEmpty()) context.getString(R.string.unit_price_receipt_nothing) else null
-                showReceiptDialog = true
             }
-            .addOnFailureListener { err ->
-                isReadingReceipt = false
-                receiptItems = emptyList()
-                receiptError = context.getString(R.string.unit_price_receipt_failed) + " " + (err.localizedMessage ?: "")
-                showReceiptDialog = true
-            }
+            showReceiptDialog = true
+        }
     }
 
     val quantity = quantityText.replace(',', '.').toDoubleOrNull() ?: 0.0

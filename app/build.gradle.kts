@@ -49,9 +49,15 @@ android {
 
   buildTypes {
     release {
-      isCrunchPngs = false
-      isMinifyEnabled = true
-      isShrinkResources = true
+      // R8 is the heaviest step on a small build machine; -Pqirshak.skipMinify=true
+      // produces a signed, installable release without it for test builds.
+      val skipMinify = (project.findProperty("qirshak.skipMinify") as String?)?.toBoolean() == true
+      isCrunchPngs = true
+      // Native OCR libraries ship with symbols we never ship; stripping them keeps
+      // the test build inside the 25 MB delivery limit.
+      ndk { debugSymbolLevel = "none" }
+      isMinifyEnabled = !skipMinify
+      isShrinkResources = !skipMinify
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Signing is applied only when a release keystore is actually present. On a machine
       // without the keystore (CI) the release output stays unsigned, so the build still runs.
@@ -158,7 +164,9 @@ dependencies {
   // implementation(libs.play.services.location)
   implementation(libs.retrofit)
   implementation(libs.androidx.work.runtime.ktx)
-  implementation(libs.mlkit.text.recognition)
+  // ML Kit text recognition removed: Tesseract (bundled Arabic + Latin data) is
+  // the only OCR engine, which keeps the APK small and needs no Play services.
+  // implementation(libs.mlkit.text.recognition)
   implementation(libs.androidx.biometric)
   implementation(libs.androidx.glance.appwidget)
   implementation(libs.androidx.glance.material3)

@@ -78,7 +78,7 @@
     <!-- Camera / OCR -->
     <string name="camera_rationale_title">Camera Permission</string>
     <string name="camera_rationale_body">We need camera access to photograph the receipt and read its total locally on your device without uploading any photos.</string>
-    <string name="ocr_latin_notice">Printed receipts are read on the device with no internet: Arabic through a bundled engine (Tesseract), English and digits through ML Kit. Handwritten receipts, or ones that do not read, are entered by hand, and everything stays editable before saving.</string>
+    <string name="ocr_latin_notice">Printed receipts are read on the device with no internet, in Arabic and English. Handwritten receipts are entered by hand, and everything stays editable before saving.</string>
     <string name="pick_from_gallery">Choose from Gallery</string>
     <string name="take_photo">Scan Receipt</string>
 

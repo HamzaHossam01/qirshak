@@ -72,16 +72,12 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.scale
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.qirshak.app.R
-import com.qirshak.app.core.util.LocaleController
 import com.qirshak.app.core.util.NumberFormatter
 import com.qirshak.app.data.local.entity.CategoryEntity
 import com.qirshak.app.data.ocr.TesseractArabicReader
 import com.qirshak.app.data.preferences.UserPreferences
 import com.qirshak.app.domain.ocr.OcrTextQuality
 import com.qirshak.app.domain.parser.ReceiptParseResult
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
@@ -110,29 +106,8 @@ fun ReceiptOcrScreen(
     var savedPath by remember { mutableStateOf<String?>(null) }
 
     val imageCapture = remember { ImageCapture.Builder().build() }
-    val textRecognizer = remember { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     val tesseractReader = remember { TesseractArabicReader(context) }
     val scope = rememberCoroutineScope()
-    val arabicUi = LocaleController.isArabicUi()
-
-    fun finishWithText(text: String?, failure: String? = null) {
-        isProcessing = false
-        if (!OcrTextQuality.hasEnoughText(text)) {
-            parseResult = null
-            ocrError = failure
-                ?: "لم يتم العثور على نص واضح في الصورة. تأكد من الإضاءة أو جرّب صورة أوضح، أو اكتب الأصناف بإيدك."
-        } else {
-            ocrError = null
-            parseResult = onParseOcrText(text!!)
-        }
-    }
-
-    /** One Latin pass through ML Kit; null means the engine could not read it. */
-    fun readWithMlKit(bitmap: Bitmap, onDone: (String?) -> Unit) {
-        textRecognizer.process(InputImage.fromBitmap(bitmap, 0))
-            .addOnSuccessListener { visionText -> onDone(visionText.text) }
-            .addOnFailureListener { onDone(null) }
-    }
 
     fun processBitmap(bitmap: Bitmap) {
         isProcessing = true
@@ -141,32 +116,18 @@ fun ReceiptOcrScreen(
         val path = if (prefs.keepReceiptImages) saveCompressedReceipt(context, bitmap) else null
         savedPath = path
 
-        // Arabic receipts go through the bundled Arabic model first, Latin ones
-        // through ML Kit first. Whichever engine reads too little text, the other
-        // gets a turn before the screen reports a failure.
-        if (arabicUi) {
-            scope.launch {
-                val arabicText = tesseractReader.read(bitmap)
-                if (OcrTextQuality.hasEnoughText(arabicText)) {
-                    finishWithText(arabicText)
-                } else {
-                    readWithMlKit(bitmap) { latinText ->
-                        finishWithText(
-                            if (OcrTextQuality.hasEnoughText(latinText)) latinText else arabicText,
-                        )
-                    }
-                }
-            }
-        } else {
-            readWithMlKit(bitmap) { latinText ->
-                if (OcrTextQuality.hasEnoughText(latinText)) {
-                    finishWithText(latinText)
-                } else {
-                    scope.launch {
-                        val arabicText = tesseractReader.read(bitmap)
-                        finishWithText(if (OcrTextQuality.hasEnoughText(arabicText)) arabicText else latinText)
-                    }
-                }
+        // Tesseract ships with Arabic and Latin data, so one engine reads printed
+        // receipts in either language, offline. Anything it cannot read is typed
+        // by hand on the review screen.
+        scope.launch {
+            val text = tesseractReader.read(bitmap)
+            isProcessing = false
+            if (!OcrTextQuality.hasEnoughText(text)) {
+                parseResult = null
+                ocrError = "لم نقدر نقرا الصورة. جرّب صورة أوضح أو إضاءة أحسن، أو اكتب الأصناف بإيدك."
+            } else {
+                ocrError = null
+                parseResult = onParseOcrText(text!!)
             }
         }
     }
