@@ -1,181 +1,191 @@
-# Qirshak (قرشك)
+# قرشك (Qirshak)
 
-Qirshak is an offline-first personal finance app for the Egyptian market. It records spending from bank and wallet messages and notifications, keeps monthly budgets and a daily allowance, tracks installments, subscriptions, debts and gold savings, and reports on all of it. Everything runs on the device: no server, no account, no paid API, no analytics.
+تطبيق مصاريف مصري بيعمل كله على الموبايل: يسجّل العملية من رسالة البنك أو من إشعار المحفظة أو من صوتك أو من صورة الفاتورة، ويحسب الميزانية والحد اليومي والأقساط والاشتراكات، ويطلّع تقارير تفهمها من أول نظرة. مفيش سيرفر، ومفيش حساب، ومفيش API مدفوع، ومفيش تحليلات خارجية.
 
-The interface is Arabic by default with full RTL layout, Western digits for amounts, and Egyptian pound (EGP) as the base currency. An English interface ships as a secondary locale.
+الواجهة عربي بالكامل ومن اليمين للشمال، والأرقام غربية، والعملة الأساسية الجنيه المصري. ولو حبّ يقلبها إنجليزي، عنده الاختيار جوه التطبيق.
+
+---
+
+## لقطات من التطبيق
+
+<div align="center">
+  <img src="docs/screenshots/01-home.png" width="300" alt="الشاشة الرئيسية">
+  <br>
+  <sub><b>الرئيسية</b> — صرف النهاردة والحد اليومي في سطر واحد، وتحتهم الباقي معاك واتصرف ودخل الشهر، وآخر الحركات بأسماء التجار.</sub>
+</div>
+
+<div align="center">
+  <img src="docs/screenshots/02-add-expense.png" width="300" alt="تسجيل عملية">
+  <br>
+  <sub><b>تسجيل عملية</b> — المبلغ والنوع والفئة والحساب والتاريخ، وشاشة واحدة تكفي من غير خطوات زيادة.</sub>
+</div>
+
+<div align="center">
+  <img src="docs/screenshots/03-statistics.png" width="300" alt="الإحصائيات">
+  <br>
+  <sub><b>الإحصائيات</b> — متوسط اليوم، ونِسَب البنود، ورسم للصرف اليومي، وأعلى التجار اللي بتتعامل معاهم.</sub>
+</div>
+
+<div align="center">
+  <img src="docs/screenshots/04-subscriptions.png" width="300" alt="الفاتورة الصامتة">
+  <br>
+  <sub><b>الفاتورة الصامتة</b> — الاشتراكات المتكررة، مع تنبيه قبل الخصم الجاي بيومين، وتأكيد أو تجاهل.</sub>
+</div>
+
+<div align="center">
+  <img src="docs/screenshots/05-settings.png" width="300" alt="الإعدادات">
+  <br>
+  <sub><b>الإعدادات</b> — اللغة، والمظهر، والأرقام، وبداية الشهر المالي، وأيقونة التطبيق، والحسابات والبطاقات.</sub>
+</div>
+
+كل صورة فوق دي رندر حقيقي من الشاشات اللي في الكود ده، بعرض 390، مش موك-أب.
+
+## اللي بيعمله
+
+**تسجيل الحركات.** إدخال يدوي كامل، وسحب تلقائي من رسائل البنوك والمحافظ، ومن إشعارات تطبيقات الدفع اللي المستخدم يفعّلها بنفسه (InstaPay، فودافون كاش، البنوك)، وتسجيل بالصوت بالعربي على محرك الجهاز، وتصوير فاتورة واستخراج المبلغ منها، واستيراد كشف حساب من PDF أو CSV. أي عملية المحلل مش متأكد منها بتتحول لصندوق مراجعة، مش بتتسجل وخلاص. والتصنيف بيجي من اسم التاجر لوحده، وبيتحسّن بقواعد المستخدم.
+
+**الميزانية.** حد شهري لكل فئة مع ترحيل المتبقي للشهر الجاي، وحد يومي بيقول للمستخدم يصرف كام النهاردة، وميزانية أظرف لتقسيم الدخل، وتوقع لنهاية الشهر من واقع معدل الصرف الحالي.
+
+**التقارير.** إحصائيات برسم يومي ونِسَب للبنود وأعلى التجار، وملخص أسبوعي بصياغة عربية، وتقرير شهر كصورة يقدر يبعتها، وتصدير CSV لكل الحركات أو لفترة محددة يفتح على Excel بالعربي.
+
+**الالتزامات.** اكتشاف الاشتراكات المتكررة والتنبيه قبل الخصم، ومتابعة الأقساط شهر بشهر مع تعليم المدفوع، وفواتير البطاقات ومواعيدها.
+
+**الحسابات والناس.** حسابات متعددة (كاش وبنك ومحفظة) وبطاقات، وسلف وديون في الاتجاهين، وجمعيات بأدوارها ومواعيدها، وتقسيم فاتورة بين مجموعة.
+
+**أدوات.** عدّاد غلاء الأسعار، ومقارنة سعر الوحدة، وتسريب الفكة، وتحدي بلا صرف، ورأي في قرار الشراء قبل ما تشتري، وأسعار الذهب مع مدخراتك، وأسعار الصرف مع إجمالي بعملة تانية.
+
+**الأمان والتخصيص.** قفل بالبصمة وإخفاء المحتوى في قائمة التطبيقات المفتوحة، ونسخة احتياطية مشفرة بملف واحد، ونسخ تلقائي اختياري على درايف المستخدم. ولغة ومظهر وأرقام وبداية شهر مالي وأيقونة وويدجتس، كلها باختيار المستخدم.
+
+## التقنيات
+
+التطبيق مكتوب بالكامل بلغة Kotlin (إصدار 2.4) على منصة أندرويد، والواجهة كلها Jetpack Compose مع Material 3، والتنقل بين الشاشات بـNavigation Compose. البيانات محلية على الجهاز عبر Room (إصدار 2.7) مع KSP وترحيلات مكتوبة يدويًا، والإعدادات في DataStore، والمهام الدورية زي التذكيرات والنسخ الاحتياطي والملخصات على WorkManager، وحقن التبعيات بـKoin.
+
+الكاميرا بتاعت تصوير الفواتير بـCameraX، وقفل التطبيق بـBiometricPrompt، والويدجتس بـGlance. قراءة الفواتير نصيًا بتتم بمحرك Tesseract مع Leptonica مبني للأوزان الثلاثة (arm64-v8a وarmeabi-v7a وx86_64) وشغال أوفلاين، والتحليل المالي للرسائل والإشعارات وكشوف الحساب محللات مكتوبة بنفسنا بالكوتلن من غير أي خدمة خارجية. الشبكة مقصورة على مصدرين عامين للقراءة فقط (أسعار الذهب وأسعار الصرف) عبر OkHttp وMoshi، والنسخ الاحتياطي الاختياري بيسجل دخول جوجل ويستخدم Drive REST. الصور بتتحمل بـCoil، والاختبارات JUnit مع Robolectric بترند الشاشات الحقيقية لصور من غير جهاز، والبناء Gradle 9 مع Android Gradle Plugin 9.1.
+
+| الطبقة | التقنية |
+| --- | --- |
+| اللغة | Kotlin 2.4، وXML للموارد والرسومات |
+| الواجهة | Jetpack Compose، Material 3، Navigation Compose، Glance للويدجتس |
+| البيانات | Room 2.7 مع KSP، DataStore، WorkManager |
+| الربط والحقن | Koin |
+| الكاميرا والقفل | CameraX 1.5، BiometricPrompt |
+| التحليل المحلي | Tesseract + Leptonica، محللات SMS والإشعارات والكشوف، محرك قواعد للتصنيف |
+| الشبكة | OkHttp 4، Moshi، Google Sign-In، Drive REST |
+| الاختبار | JUnit 4، Robolectric 4.16 |
+| البناء | Gradle 9، AGP 9.1، minSdk 26، target 36 |
+
+## البناء والاختبار
+
+المتطلبات: JDK 21، وأندرويد SDK مع build-tools 36، ومفتاح توقيع لو عايز نسخة release موقعة.
+
+```bash
+./gradlew :app:assembleDebug          # نسخة تجريبية
+./gradlew :app:testDebugUnitTest      # الاختبارات
+./gradlew :app:assembleRelease        # نسخة موقعة
+```
+
+التوقيع بيقرا مسار المفتاح والاسم وكلمات السر من متغيرات البيئة `QIRSHAK_STORE_FILE` و`QIRSHAK_KEY_ALIAS` و`QIRSHAK_STORE_PASSWORD` و`QIRSHAK_KEY_PASSWORD`، فمفيش أي سر مكتوب جوه الريبو.
+
+## الخصوصية
+
+كل البيانات المالية في التخزين الخاص بالتطبيق على الجهاز. التحليل والتصنيف وقراءة الفواتير والتعرف على الصوت كله محلي. الوصول للإشعارات مقصور على التطبيقات اللي المستخدم يضيفها بنفسه، وأكواد التحقق مبتتخزنش أبدًا. الشبكة مقصورة على مصدرين عامين لأسعار الذهب والصرف، وعلى درايف المستخدم نفسه لو فعّل النسخ التلقائي. النسخة الاحتياطية محمية بـAES-GCM بمفتاح مشتق من كلمة سر المستخدم.
+
+## الرخصة
+
+التطبيق منشور تحت رخصة MIT. خط Noto Kufi Arabic موزع تحت SIL Open Font License 1.1، وتفاصيله في `OFL.txt`.
+
+---
+---
+
+# Qirshak
+
+An Egyptian personal finance app that does the whole job on the phone: it records a transaction from a bank message, a wallet notification, your voice or a photo of a receipt, then keeps budgets, a daily allowance, installments and subscriptions, and reports that read at a glance. No server, no account, no paid API, no third-party analytics.
+
+The interface is Arabic first, right to left, with Western digits and the Egyptian pound as the base currency. An English interface ships as a second locale for anyone who prefers it.
 
 ## Screenshots
 
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/01-home.png" width="240" alt="Home"><br><sub>Home: today's spend, daily allowance, month totals, recent transactions</sub></td>
-    <td align="center"><img src="docs/screenshots/02-add-expense.png" width="240" alt="Add expense"><br><sub>Recording a transaction</sub></td>
-    <td align="center"><img src="docs/screenshots/03-statistics.png" width="240" alt="Statistics"><br><sub>Statistics: burn rate, category shares, daily chart, top merchants</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/04-subscriptions.png" width="240" alt="Subscriptions"><br><sub>Recurring subscriptions with a warning before the next charge</sub></td>
-    <td align="center"><img src="docs/screenshots/05-settings.png" width="240" alt="Settings"><br><sub>Settings: language, theme, digits, fiscal month, icon, accounts</sub></td>
-    <td></td>
-  </tr>
-</table>
+<div align="center">
+  <img src="docs/screenshots/01-home.png" width="300" alt="Home screen">
+  <br>
+  <sub><b>Home</b> — today's spending and the daily allowance in one line, with the month's remaining, spent and income below, then the latest transactions by merchant.</sub>
+</div>
 
-Every screenshot above is a render of the real screens from this codebase, captured at 390 dp width, not a mockup.
+<div align="center">
+  <img src="docs/screenshots/02-add-expense.png" width="300" alt="Add expense screen">
+  <br>
+  <sub><b>Recording a transaction</b> — amount, type, category, account and date on a single screen, with no extra steps.</sub>
+</div>
 
-## Contents
+<div align="center">
+  <img src="docs/screenshots/03-statistics.png" width="300" alt="Statistics screen">
+  <br>
+  <sub><b>Statistics</b> — daily average, category shares, a day-by-day spending chart and the merchants you actually use.</sub>
+</div>
 
-- [What it does](#what-it-does)
-- [Screenshots](#screenshots)
-- [Technology stack](#technology-stack)
-- [Architecture](#architecture)
-- [Building and testing](#building-and-testing)
-- [Data and privacy](#data-and-privacy)
-- [License](#license)
+<div align="center">
+  <img src="docs/screenshots/04-subscriptions.png" width="300" alt="Subscriptions screen">
+  <br>
+  <sub><b>Subscriptions</b> — recurring charges with a two-day warning before the next one, ready to confirm or dismiss.</sub>
+</div>
+
+<div align="center">
+  <img src="docs/screenshots/05-settings.png" width="300" alt="Settings screen">
+  <br>
+  <sub><b>Settings</b> — language, theme, digits, fiscal month start, launcher icon, accounts and cards.</sub>
+</div>
+
+Every screenshot above is a render of the real screens in this codebase at 390 dp, not a mockup.
 
 ## What it does
 
-### Recording transactions
+**Recording transactions.** Full manual entry, automatic capture from bank and wallet SMS, automatic capture from the notifications of payment apps the user whitelists (InstaPay, Vodafone Cash, banks), voice entry in Egyptian Arabic on the on-device recogniser, receipt photos read by on-device OCR, and statement import from PDF or CSV. Anything the parser is unsure about goes to a review inbox instead of being posted silently, and categorisation is inferred from the merchant name and refined by the user's own rules.
 
-- Manual entry with amount, type, category, account, date and note.
-- Automatic capture from bank and wallet SMS, parsed locally.
-- Automatic capture from notifications of whitelisted bank and wallet apps (InstaPay, Vodafone Cash, CIB, NBE, Banque Misr, QNB and others the user enables).
-- Voice entry in Egyptian Arabic using the on-device speech recognizer.
-- Receipt capture with on-device OCR that extracts the total.
-- Statement import from PDF or CSV.
-- A review inbox for anything the parser is not confident about, so nothing is posted silently.
-- Automatic categorisation from the merchant name, refined by user-defined rules.
+**Budgeting.** A monthly limit per category with rollover of what is left, a daily allowance that tells the user what they can spend today, envelope budgeting for splitting income, and an end-of-month forecast based on the current burn rate.
 
-### Budgeting
+**Reporting.** Statistics with a daily chart, category shares and top merchants; a weekly summary written in Arabic; a monthly report exported as a shareable image; and CSV export of everything or of a chosen date range that opens cleanly in Excel.
 
-- Monthly limit per category with rollover of the remaining balance.
-- A daily allowance ("daily rule") with a plain-language verdict for the day.
-- Envelope budgeting for splitting income across purposes.
-- End-of-month forecast based on the current burn rate.
+**Commitments.** Recurring subscription detection with a warning before the next charge, installments tracked month by month with paid and unpaid state, and credit-card bills with their due dates.
 
-### Reporting
+**Accounts and people.** Multiple accounts (cash, bank, wallet) and cards, money lent and borrowed with settlement, money circles with turn order and dates, and bill splitting for a group.
 
-- Statistics with a daily spending chart, category shares and top merchants.
-- Weekly summary with an Arabic narrative.
-- Monthly report exported as a shareable image.
-- CSV export of all transactions, or of a chosen date range, encoded for Excel.
+**Tools.** Price watch on a tracked item, unit-price comparison, small-change leak detection, a no-spend challenge, a before-you-buy verdict, gold prices with a personal holdings tracker, and exchange rates with a secondary-currency total.
 
-### Commitments
+**Safety and customisation.** A fingerprint lock with content hidden in the recents screen, an encrypted single-file backup, and an optional automatic backup to the user's own Drive. Language, theme, digits, fiscal month start, launcher icon and home-screen widgets are all the user's choice.
 
-- Recurring subscription detection with a warning before the next charge.
-- Installments with a per-month view and paid/unpaid tracking.
-- Credit-card bills and their due dates.
+## Technology
 
-### People and accounts
+The app is written entirely in Kotlin 2.4 on Android. The interface is Jetpack Compose with Material 3, and navigation runs on Navigation Compose. Data lives on the device in Room 2.7 with KSP and hand-written migrations; settings sit in DataStore; periodic work such as reminders, backups and summaries runs on WorkManager; and dependencies are wired with Koin.
 
-- Multiple accounts (cash, bank, wallet) and cards.
-- Money lent and borrowed with settlement tracking.
-- Money circles (جمعية) with turn order and due dates.
-- Bill splitting for a group.
+Receipt capture uses CameraX, the app lock uses BiometricPrompt, and the home-screen widgets use Glance. Receipt text is read by Tesseract with Leptonica, built for all three ABIs (arm64-v8a, armeabi-v7a, x86_64) and running fully offline. The parsers for bank SMS, payment notifications, receipts and statements are written in Kotlin in this repository, with no external service involved. Networking is limited to two read-only public sources for gold and exchange rates over OkHttp and Moshi, plus the user's own Google Drive when they enable the optional backup. Images load with Coil, tests run on JUnit with Robolectric and render the real screens to images without a device, and the build runs on Gradle 9 with the Android Gradle Plugin 9.1.
 
-### Tools
-
-- Price watch for a tracked item.
-- Unit price comparison across products.
-- Small-change leak detection for recurring small purchases.
-- A no-spend challenge with streaks and badges.
-- A "before you buy" verdict based on the current budget.
-- Gold prices with a personal holdings tracker.
-- Exchange rates with a secondary-currency view.
-
-### Customisation and safety
-
-- Arabic or English interface, chosen by the user.
-- Four themes: system, light, dark, pure white.
-- Arabic-Indic or Western digits.
-- Configurable fiscal month start.
-- Two launcher icon styles.
-- Home-screen widgets (spending, daily allowance, recent transactions, gold, next installment).
-- Fingerprint lock, screenshot protection, and an encrypted single-file backup.
-- Optional automatic backup to a folder in the user's own Google Drive.
-
-## Technology stack
-
-**Languages**
-
-- Kotlin 2.4 — all application code, including the domain layer, parsers and UI.
-- XML for Android resources and vector drawables.
-- Gradle Kotlin DSL for the build.
-
-**Android platform**
-
-- Minimum SDK 26 (Android 8.0), compiled and targeted against SDK 36.
-- Jetpack Compose with Material 3 for the entire interface, Navigation Compose for routing.
-- Jetpack Glance for home-screen widgets.
-- Room 2.7 with KSP for the local database, including hand-written migrations.
-- DataStore Preferences for settings.
-- WorkManager for periodic jobs: reminders, backups, daily and weekly summaries.
-- NotificationListenerService for bank notification capture.
-- CameraX 1.5 for receipt capture.
-- BiometricPrompt for the app lock.
-- AppCompat per-app locales for the Arabic/English switch.
-
-**Native and parsing**
-
-- Tesseract and Leptonica compiled for arm64-v8a, armeabi-v7a and x86_64, driving the offline Arabic OCR.
-- Hand-written parsers for Egyptian bank SMS, notifications, receipts, PDF statements and CSV statements.
-- A rule engine for merchant categorisation.
-
-**Networking and data formats**
-
-- OkHttp 4 with Moshi for the two read-only public data sources (gold prices and exchange rates).
-- kotlinx.coroutines and Flow throughout the data layer.
-- Google Sign-In (play-services-auth) with the Drive REST API for the optional backup.
-- Coil for image loading.
-
-**Dependency injection and testing**
-
-- Koin for dependency injection.
-- JUnit 4 with Robolectric 4.16 for unit tests and for rendering real screens to PNG without a device.
-- Gradle 9 with the Android Gradle Plugin 9.1.
-
-## Architecture
-
-The codebase is a single-module Android app with a layered structure:
-
-```
-app/src/main/java/com/qirshak/app/
-├── data/          Room entities, DAOs, repositories, preferences, backup, OCR
-├── domain/        Parsers, calculators, detectors, locale and formatting rules
-├── ui/            Compose screens, components, theme, view models
-├── worker/        WorkManager jobs
-├── receiver/      Broadcast receivers
-├── service/       Notification listener service
-├── widget/        Glance widgets
-└── di/            Koin modules
-```
-
-Screens are stateless composables that receive data and callbacks from a view model; the view models read from repositories, and repositories own the Room and DataStore access. Parsers and calculators are pure Kotlin so they can be tested without Android.
+| Layer | Technology |
+| --- | --- |
+| Language | Kotlin 2.4, XML for resources and vector drawables |
+| Interface | Jetpack Compose, Material 3, Navigation Compose, Glance widgets |
+| Data | Room 2.7 with KSP, DataStore, WorkManager |
+| Wiring | Koin |
+| Camera and lock | CameraX 1.5, BiometricPrompt |
+| On-device processing | Tesseract and Leptonica, SMS/notification/statement parsers, rule engine for categorisation |
+| Networking | OkHttp 4, Moshi, Google Sign-In, Drive REST |
+| Testing | JUnit 4, Robolectric 4.16 |
+| Build | Gradle 9, AGP 9.1, minSdk 26, target 36 |
 
 ## Building and testing
 
-Requirements: JDK 21, Android SDK with build-tools 36, and a keystore for a signed release build.
+Requirements: JDK 21, the Android SDK with build-tools 36, and a keystore for a signed release build.
 
 ```bash
-# debug build
-./gradlew :app:assembleDebug
-
-# unit tests (JUnit + Robolectric)
-./gradlew :app:testDebugUnitTest
-
-# signed release build
-./gradlew :app:assembleRelease
+./gradlew :app:assembleDebug          # debug build
+./gradlew :app:testDebugUnitTest      # unit and render tests
+./gradlew :app:assembleRelease        # signed release build
 ```
 
 Release signing reads the keystore path, alias and passwords from the `QIRSHAK_STORE_FILE`, `QIRSHAK_KEY_ALIAS`, `QIRSHAK_STORE_PASSWORD` and `QIRSHAK_KEY_PASSWORD` environment variables, so no secret lives in the repository.
 
-The release APK is a single universal artifact containing arm64-v8a, armeabi-v7a and x86_64, with native libraries stored compressed to keep the download small.
+## Privacy
 
-## Data and privacy
-
-- All financial data stays in the app's private storage on the device.
-- Parsing, categorisation, OCR and speech recognition run locally.
-- Notification access is limited to the apps the user whitelists, and one-time passwords are never stored.
-- The only network calls are the public gold-price and exchange-rate sources, and the user's own Google Drive when they enable the optional backup.
-- The encrypted backup file is protected with AES-GCM and a key derived from the user's passphrase.
+All financial data stays in the app's private storage on the device. Parsing, categorisation, receipt reading and speech recognition all run locally. Notification access covers only the apps the user whitelists, and one-time passwords are never stored. Network access is limited to the two public price sources and, if the user enables it, their own Google Drive. The backup file is protected with AES-GCM using a key derived from the user's passphrase.
 
 ## License
 
