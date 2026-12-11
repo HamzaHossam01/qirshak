@@ -696,11 +696,10 @@ private fun StatementRowCard(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         ) {
-                            Icon(
-                                imageVector = CategoryIconMapper.iconFor(category?.icon ?: "category"),
-                                contentDescription = null,
+                            com.qirshak.app.ui.components.QirshakGlyphIcon(
+                                glyph = com.qirshak.app.ui.components.categoryGlyph(category?.icon ?: "category"),
                                 tint = catColor,
-                                modifier = Modifier.size(12.dp),
+                                size = 12.dp,
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(

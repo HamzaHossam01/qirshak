@@ -177,11 +177,10 @@ fun TransactionItemCard(
                 modifier = Modifier.size(26.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = CategoryIconMapper.iconFor(category?.icon ?: "category"),
-                    contentDescription = category?.name ?: "تصنيف",
+                QirshakGlyphIcon(
+                    glyph = categoryGlyph(category?.icon ?: "category"),
                     tint = catColor,
-                    modifier = Modifier.size(19.dp),
+                    size = 19.dp,
                 )
             }
             Spacer(modifier = Modifier.width(11.dp))

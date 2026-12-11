@@ -340,11 +340,10 @@ fun AddEditTransactionScreen(
                                     .background(color.copy(alpha = 0.18f)),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(
-                                    imageVector = CategoryIconMapper.iconFor(cat.icon),
-                                    contentDescription = cat.name,
+                                com.qirshak.app.ui.components.QirshakGlyphIcon(
+                                    glyph = com.qirshak.app.ui.components.categoryGlyph(cat.icon),
                                     tint = color,
-                                    modifier = Modifier.size(14.dp),
+                                    size = 14.dp,
                                 )
                             }
                             Spacer(modifier = Modifier.width(6.dp))
