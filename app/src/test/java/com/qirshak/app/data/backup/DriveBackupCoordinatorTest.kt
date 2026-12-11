@@ -50,6 +50,18 @@ class DriveBackupCoordinatorTest {
         override suspend fun delete(accessToken: String, fileId: String) {
             deleted += fileId
         }
+
+        // مزامنة مجلد التطبيق المخفي: مش مستخدمة في اختبارات الباك أب اليدوي.
+        override suspend fun findInAppData(accessToken: String, name: String): DriveFile? = null
+
+        override suspend fun uploadToAppData(
+            accessToken: String,
+            name: String,
+            bytes: ByteArray,
+            existingId: String?,
+        ): DriveFile = DriveFile(id = "appdata-file", name = name, createdAtMillis = 0L)
+
+        override suspend fun download(accessToken: String, fileId: String): ByteArray = ByteArray(0)
     }
 
     private val source = BackupSource { output: ByteArrayOutputStream, _: String? ->

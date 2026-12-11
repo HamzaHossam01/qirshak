@@ -14,6 +14,7 @@ data class DriveFile(
     val id: String,
     val name: String,
     val createdAtMillis: Long,
+    val modifiedAtMillis: Long = 0L,
 )
 
 /** الواجهة اللي الباك أب بيكلمها؛ interface عشان تتست بالـfake. */
@@ -28,6 +29,25 @@ interface DriveApi {
     ): DriveFile
     suspend fun listFiles(accessToken: String, folderId: String): List<DriveFile>
     suspend fun delete(accessToken: String, fileId: String)
+
+    // ---- مجلد التطبيق المخفي (App Data Folder) للمزامنة التلقائية ----
+
+    /** يلاقي ملف التقدم في مجلد التطبيق المخفي. */
+    suspend fun findInAppData(accessToken: String, name: String): DriveFile?
+
+    /**
+     * يرفع ملف التقدم في مجلد التطبيق المخفي: بينشئه أول مرة،
+     * وبعد كده بيحدّث نفس الملف عشان مايبقاش فيه نسخ مكررة.
+     */
+    suspend fun uploadToAppData(
+        accessToken: String,
+        name: String,
+        bytes: ByteArray,
+        existingId: String?,
+    ): DriveFile
+
+    /** ينزّل بايتات ملف من درايف. */
+    suspend fun download(accessToken: String, fileId: String): ByteArray
 }
 
 /**
@@ -142,6 +162,94 @@ class OkHttpDriveApi(
             .delete()
             .build()
         client.newCall(request).execute().close()
+    }
+
+    override suspend fun findInAppData(accessToken: String, name: String): DriveFile? {
+        val q = "name='${escape(name)}' and trashed=false"
+        val url = "$FILES_URL?q=${java.net.URLEncoder.encode(q, "UTF-8")}" +
+            "&fields=files(id,name,createdTime,modifiedTime)&spaces=appDataFolder&pageSize=1"
+        val request = Request.Builder()
+            .url(url)
+            .header("Authorization", "Bearer $accessToken")
+            .get()
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) return null
+            val files = JSONObject(response.body?.string().orEmpty()).optJSONArray("files") ?: JSONArray()
+            if (files.length() == 0) return null
+            val obj = files.getJSONObject(0)
+            return DriveFile(
+                id = obj.optString("id"),
+                name = obj.optString("name", name),
+                createdAtMillis = parseRfc3339(obj.optString("createdTime")),
+                modifiedAtMillis = parseRfc3339(obj.optString("modifiedTime")),
+            )
+        }
+    }
+
+    override suspend fun uploadToAppData(
+        accessToken: String,
+        name: String,
+        bytes: ByteArray,
+        existingId: String?,
+    ): DriveFile {
+        if (!existingId.isNullOrBlank()) {
+            // تحديث محتوى نفس الملف: مايخلقش نسخة جديدة.
+            val request = Request.Builder()
+                .url("$UPLOAD_URL/$existingId?uploadType=media&fields=id,name,createdTime,modifiedTime")
+                .header("Authorization", "Bearer $accessToken")
+                .patch(bytes.toRequestBody("application/octet-stream".toMediaType()))
+                .build()
+            client.newCall(request).execute().use { response ->
+                val text = response.body?.string().orEmpty()
+                if (!response.isSuccessful) error("drive_sync_update_failed_${response.code}")
+                val obj = JSONObject(text)
+                return DriveFile(
+                    id = obj.optString("id", existingId),
+                    name = obj.optString("name", name),
+                    createdAtMillis = parseRfc3339(obj.optString("createdTime")),
+                    modifiedAtMillis = parseRfc3339(obj.optString("modifiedTime")),
+                )
+            }
+        }
+
+        val metadata = JSONObject()
+            .put("name", name)
+            .put("parents", JSONArray().put("appDataFolder"))
+            .toString()
+        val body = MultipartBody.Builder()
+            .setType("multipart/related".toMediaType())
+            .addPart(metadata.toRequestBody(json))
+            .addPart(bytes.toRequestBody("application/octet-stream".toMediaType()))
+            .build()
+        val request = Request.Builder()
+            .url("$UPLOAD_URL?uploadType=multipart&fields=id,name,createdTime,modifiedTime")
+            .header("Authorization", "Bearer $accessToken")
+            .post(body)
+            .build()
+        client.newCall(request).execute().use { response ->
+            val text = response.body?.string().orEmpty()
+            if (!response.isSuccessful) error("drive_sync_upload_failed_${response.code}")
+            val obj = JSONObject(text)
+            return DriveFile(
+                id = obj.optString("id"),
+                name = obj.optString("name", name),
+                createdAtMillis = parseRfc3339(obj.optString("createdTime")),
+                modifiedAtMillis = parseRfc3339(obj.optString("modifiedTime")),
+            )
+        }
+    }
+
+    override suspend fun download(accessToken: String, fileId: String): ByteArray {
+        val request = Request.Builder()
+            .url("$FILES_URL/$fileId?alt=media")
+            .header("Authorization", "Bearer $accessToken")
+            .get()
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) error("drive_download_failed_${response.code}")
+            return response.body?.bytes() ?: ByteArray(0)
+        }
     }
 
     private fun escape(value: String) = value.replace("\\", "\\\\").replace("'", "\\'")
