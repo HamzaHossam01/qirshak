@@ -284,28 +284,28 @@ fun DebtsScreen(
                             },
                         )
 
-                        // Direction Tabs
-                        SecondaryTabRow(selectedTabIndex = selectedTab) {
-                            Tab(
-                                selected = selectedTab == 0,
-                                onClick = { selectedTab = 0 },
-                                text = {
-                                    Text(
-                                        "ليّا (${NumberFormatter.formatInt(ledgerTotals.theyOweMeOpenCount, prefs.useArabicDigits)})",
-                                    )
-                                },
-                                modifier = Modifier.testTag("debts_tab_they_owe"),
-                            )
-                            Tab(
-                                selected = selectedTab == 1,
-                                onClick = { selectedTab = 1 },
-                                text = {
-                                    Text(
-                                        "علَيّ (${NumberFormatter.formatInt(ledgerTotals.iOweThemOpenCount, prefs.useArabicDigits)})",
-                                    )
-                                },
-                                modifier = Modifier.testTag("debts_tab_i_owe"),
-                            )
+                        // Direction Tabs (dash chips + hairline)
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                DashChip(
+                                    text = "ليّا (${NumberFormatter.formatInt(ledgerTotals.theyOweMeOpenCount, prefs.useArabicDigits)})",
+                                    selected = selectedTab == 0,
+                                    onClick = { selectedTab = 0 },
+                                    modifier = Modifier.testTag("debts_tab_they_owe"),
+                                )
+                                DashChip(
+                                    text = "علَيّ (${NumberFormatter.formatInt(ledgerTotals.iOweThemOpenCount, prefs.useArabicDigits)})",
+                                    selected = selectedTab == 1,
+                                    onClick = { selectedTab = 1 },
+                                    modifier = Modifier.testTag("debts_tab_i_owe"),
+                                )
+                            }
+                            DashRule()
                         }
 
                         if (summaries.isEmpty()) {

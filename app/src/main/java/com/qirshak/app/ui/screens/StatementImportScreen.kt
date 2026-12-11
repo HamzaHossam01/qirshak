@@ -4,6 +4,7 @@ import com.qirshak.app.ui.theme.LocalDashColors
 
 import com.qirshak.app.ui.theme.DashType
 
+import com.qirshak.app.ui.components.DashChip
 import com.qirshak.app.ui.components.DashRule
 
 import com.qirshak.app.ui.components.DashTopAppBar
@@ -157,20 +158,28 @@ fun StatementImportScreen(
                     .widthIn(max = 760.dp),
             ) {
                 if (state.currentRows.isEmpty()) {
-                    // Input tabs: File vs Paste Text
-                    PrimaryTabRow(selectedTabIndex = selectedTab) {
-                        Tab(
-                            selected = selectedTab == 0,
-                            onClick = { selectedTab = 0 },
-                            text = { Text("ملف (CSV / TXT / PDF)") },
-                            modifier = Modifier.testTag("tab_import_file"),
-                        )
-                        Tab(
-                            selected = selectedTab == 1,
-                            onClick = { selectedTab = 1 },
-                            text = { Text("لصق نص الحركات") },
-                            modifier = Modifier.testTag("tab_import_paste"),
-                        )
+                    // Input tabs: File vs Paste Text (dash chips + hairline)
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            DashChip(
+                                text = "ملف (CSV / TXT / PDF)",
+                                selected = selectedTab == 0,
+                                onClick = { selectedTab = 0 },
+                                modifier = Modifier.testTag("tab_import_file"),
+                            )
+                            DashChip(
+                                text = "لصق نص الحركات",
+                                selected = selectedTab == 1,
+                                onClick = { selectedTab = 1 },
+                                modifier = Modifier.testTag("tab_import_paste"),
+                            )
+                        }
+                        DashRule()
                     }
 
                     if (state.isParsing) {
