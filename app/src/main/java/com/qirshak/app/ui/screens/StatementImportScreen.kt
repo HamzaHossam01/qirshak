@@ -1,5 +1,11 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.theme.LocalDashColors
+
+import com.qirshak.app.ui.theme.DashType
+
+import com.qirshak.app.ui.components.DashRule
+
 import com.qirshak.app.ui.components.DashTopAppBar
 import android.content.ClipboardManager
 import android.content.Context
@@ -191,12 +197,9 @@ fun StatementImportScreen(
                         ) {
                             if (state.errorMessage != null) {
                                 item {
-                                    Card(
-                                        colors = CardDefaults.cardColors(
-                                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                                        ),
-                                        shape = RoundedCornerShape(14.dp),
+                                    Column(
                                     ) {
+                                        DashRule()
                                         Row(
                                             modifier = Modifier.padding(14.dp),
                                             verticalAlignment = Alignment.CenterVertically,
@@ -204,13 +207,13 @@ fun StatementImportScreen(
                                             Icon(
                                                 Icons.Filled.ErrorOutline,
                                                 contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.error,
+                                                tint = LocalQirshakColors.current.expense,
                                             )
                                             Spacer(modifier = Modifier.width(10.dp))
                                             Text(
                                                 text = state.errorMessage,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                                style = DashType.rowTitle,
+                                                color = LocalDashColors.current.ink,
                                             )
                                         }
                                     }
@@ -219,12 +222,9 @@ fun StatementImportScreen(
 
                             if (selectedTab == 0) {
                                 item {
-                                    Card(
-                                        shape = RoundedCornerShape(18.dp),
-                                        colors = CardDefaults.cardColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                        ),
+                                    Column(
                                     ) {
+                                        DashRule()
                                         Column(
                                             modifier = Modifier
                                                 .fillMaxWidth()
@@ -235,23 +235,23 @@ fun StatementImportScreen(
                                             Icon(
                                                 imageVector = Icons.Filled.FileUpload,
                                                 contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
+                                                tint = LocalDashColors.current.accent,
                                                 modifier = Modifier.size(48.dp),
                                             )
                                             Text(
                                                 text = "اختر ملف كشف الحساب",
-                                                style = MaterialTheme.typography.titleMedium,
+                                                style = DashType.rowTitle,
                                                 fontWeight = FontWeight.Bold,
                                             )
                                             Text(
                                                 text = "يدعم ملفات CSV وجداول النصوص المنفصلة بفاصلة أو Tab، وملفات PDF.",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = DashType.rowSubtitle,
+                                                color = LocalDashColors.current.ink3,
                                             )
                                             Spacer(modifier = Modifier.height(4.dp))
                                             Button(
                                                 onClick = { filePicker.launch("*/*") },
-                                                shape = RoundedCornerShape(12.dp),
+                                                shape = RoundedCornerShape(3.dp),
                                                 modifier = Modifier.testTag("pick_statement_file_btn"),
                                             ) {
                                                 Icon(Icons.Filled.FileUpload, contentDescription = null)
@@ -264,12 +264,9 @@ fun StatementImportScreen(
 
                                 if (!PdfExtractor.isPdfBoxAvailable()) {
                                     item {
-                                        Card(
-                                            shape = RoundedCornerShape(14.dp),
-                                            colors = CardDefaults.cardColors(
-                                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            ),
+                                        Column(
                                         ) {
+                                            DashRule()
                                             Row(
                                                 modifier = Modifier.padding(14.dp),
                                                 verticalAlignment = Alignment.Top,
@@ -277,20 +274,20 @@ fun StatementImportScreen(
                                                 Icon(
                                                     Icons.Filled.Info,
                                                     contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    tint = LocalDashColors.current.accent,
                                                     modifier = Modifier.size(22.dp),
                                                 )
                                                 Spacer(modifier = Modifier.width(10.dp))
                                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                                     Text(
                                                         text = "ملاحظة حول ملفات الـ PDF",
-                                                        style = MaterialTheme.typography.titleSmall,
+                                                        style = DashType.catLabel,
                                                         fontWeight = FontWeight.Bold,
                                                     )
                                                     Text(
                                                         text = "إذا كان كشف حسابك بتنسيق PDF، يمكنك نسخ النص ولصقه مباشرة في تبويب «لصق نص الحركات» أو استخدام صيغة CSV للحصول على أعلى دقة.",
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        style = DashType.rowSubtitle,
+                                                        color = LocalDashColors.current.ink3,
                                                     )
                                                 }
                                             }
@@ -299,12 +296,9 @@ fun StatementImportScreen(
                                 }
                             } else {
                                 item {
-                                    Card(
-                                        shape = RoundedCornerShape(18.dp),
-                                        colors = CardDefaults.cardColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                        ),
+                                    Column(
                                     ) {
+                                        DashRule()
                                         Column(
                                             modifier = Modifier
                                                 .fillMaxWidth()
@@ -318,7 +312,7 @@ fun StatementImportScreen(
                                             ) {
                                                 Text(
                                                     text = "الصق نص الكشف أو عدة رسائل بنكية",
-                                                    style = MaterialTheme.typography.titleSmall,
+                                                    style = DashType.catLabel,
                                                     fontWeight = FontWeight.Bold,
                                                 )
                                                 OutlinedButton(
@@ -329,7 +323,7 @@ fun StatementImportScreen(
                                                             pastedText = clip
                                                         }
                                                     },
-                                                    shape = RoundedCornerShape(10.dp),
+                                                    shape = RoundedCornerShape(3.dp),
                                                     modifier = Modifier.testTag("paste_clipboard_btn"),
                                                 ) {
                                                     Icon(Icons.Filled.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -360,7 +354,7 @@ fun StatementImportScreen(
                                                     }
                                                 },
                                                 enabled = pastedText.isNotBlank(),
-                                                shape = RoundedCornerShape(12.dp),
+                                                shape = RoundedCornerShape(3.dp),
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .testTag("parse_statement_btn"),
@@ -430,15 +424,12 @@ private fun StatementImportPreviewContent(
 
     Column(modifier = Modifier.fillMaxSize()) {
         // Summary Card
-        Card(
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            ),
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
+            DashRule()
             Column(
                 modifier = Modifier.padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -451,7 +442,7 @@ private fun StatementImportPreviewContent(
                     Column {
                         Text(
                             text = "معاينة كشف الحساب",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = DashType.rowTitle,
                             fontWeight = FontWeight.Bold,
                         )
                         val totalStr = NumberFormatter.formatInt(totalCount, prefs.useArabicDigits)
@@ -459,16 +450,16 @@ private fun StatementImportPreviewContent(
                         val dupStr = NumberFormatter.formatInt(duplicateCount, prefs.useArabicDigits)
                         Text(
                             text = "إجمالي: $totalStr حركة • جديدة: $newStr • مكررة: $dupStr",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = DashType.rowSubtitle,
+                            color = LocalDashColors.current.ink3,
                         )
                     }
 
                     Text(
                         text = "محدد: ${NumberFormatter.formatInt(selectedCount, prefs.useArabicDigits)}",
-                        style = MaterialTheme.typography.titleSmall,
+                        style = DashType.catLabel,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = LocalDashColors.current.accent,
                     )
                 }
 
@@ -478,29 +469,32 @@ private fun StatementImportPreviewContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     OutlinedButton(
+                        shape = RoundedCornerShape(3.dp),
                         onClick = { onSelectAll(true) },
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     ) {
-                        Text("تحديد الكل", style = MaterialTheme.typography.labelMedium)
+                        Text("تحديد الكل", style = DashType.cellLabel)
                     }
                     OutlinedButton(
+                        shape = RoundedCornerShape(3.dp),
                         onClick = onSelectNewOnly,
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     ) {
-                        Text("الجديدة فقط", style = MaterialTheme.typography.labelMedium)
+                        Text("الجديدة فقط", style = DashType.cellLabel)
                     }
                     OutlinedButton(
+                        shape = RoundedCornerShape(3.dp),
                         onClick = { onSelectAll(false) },
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     ) {
-                        Text("إلغاء التحديد", style = MaterialTheme.typography.labelMedium)
+                        Text("إلغاء التحديد", style = DashType.cellLabel)
                     }
                 }
 
                 // Account target selector
                 Text(
                     text = "الحساب المستهدف:",
-                    style = MaterialTheme.typography.labelMedium,
+                    style = DashType.cellLabel,
                     fontWeight = FontWeight.SemiBold,
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -549,20 +543,20 @@ private fun StatementImportPreviewContent(
             ) {
                 OutlinedButton(
                     onClick = onClear,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(3.dp),
                 ) {
                     Text("إلغاء")
                 }
                 Button(
                     onClick = onSaveSelected,
                     enabled = selectedCount > 0 && !isSaving,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(3.dp),
                     modifier = Modifier
                         .weight(1f)
                         .testTag("save_imported_btn"),
                 ) {
                     if (isSaving) {
-                        CircularProgressIndicator(modifier = Modifier.size(18.dp), color = MaterialTheme.colorScheme.onPrimary)
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), color = LocalDashColors.current.heroInk)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("جاري الحفظ...")
                     } else {
@@ -584,7 +578,7 @@ private fun StatementImportPreviewContent(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         text = "التاجر: ${targetRow.merchant}",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = DashType.rowTitle,
                         fontWeight = FontWeight.Bold,
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -624,23 +618,16 @@ private fun StatementRowCard(
     val amountColor = if (isIncome) qirshakColors.income else qirshakColors.expense
     val sign = if (isIncome) "+" else "-"
     val formattedAmount = "$sign${NumberFormatter.formatMinorAmount(row.amountMinor, row.currency, prefs.useArabicDigits)}"
-    val catColor = category?.let { CategoryIconMapper.colorFor(it.colorHex, MaterialTheme.colorScheme.primary) }
-        ?: MaterialTheme.colorScheme.primary
+    val catColor = category?.let { CategoryIconMapper.colorFor(it.colorHex, LocalDashColors.current.accent) }
+        ?: LocalDashColors.current.accent
 
-    Card(
+    Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .testTag("import_row_${row.rawIndex}")
-            .clickable(onClick = onToggle),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (row.isDuplicate) {
-                MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f)
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerLow
-            },
-        ),
+        .fillMaxWidth()
+        .testTag("import_row_${row.rawIndex}")
+        .clickable(onClick = onToggle)
     ) {
+        DashRule()
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -663,7 +650,7 @@ private fun StatementRowCard(
                 ) {
                     Text(
                         text = row.merchant,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = DashType.rowTitle,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -672,7 +659,7 @@ private fun StatementRowCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = formattedAmount,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = DashType.rowTitle,
                         fontWeight = FontWeight.Black,
                         color = amountColor,
                     )
@@ -686,13 +673,13 @@ private fun StatementRowCard(
                 ) {
                     Text(
                         text = FiscalDateUtils.formatArabicDate(row.timestamp, prefs.useArabicDigits),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = DashType.rowSubtitle,
+                        color = LocalDashColors.current.ink3,
                     )
 
                     // Clickable Category Chip
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(3.dp),
                         color = catColor.copy(alpha = 0.16f),
                         modifier = Modifier.clickable(onClick = onChangeCategory),
                     ) {
@@ -709,7 +696,7 @@ private fun StatementRowCard(
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = category?.name ?: "أخرى",
-                                style = MaterialTheme.typography.labelSmall,
+                                style = DashType.cellLabel,
                                 color = catColor,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -718,7 +705,7 @@ private fun StatementRowCard(
 
                     if (row.isDuplicate) {
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RoundedCornerShape(3.dp),
                             color = qirshakColors.warning.copy(alpha = 0.2f),
                         ) {
                             Row(
@@ -734,7 +721,7 @@ private fun StatementRowCard(
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "مكررة",
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = DashType.cellLabel,
                                     color = qirshakColors.warning,
                                     fontWeight = FontWeight.Bold,
                                 )

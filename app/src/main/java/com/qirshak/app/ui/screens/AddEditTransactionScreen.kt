@@ -1,5 +1,13 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.theme.LocalQirshakColors
+
+import com.qirshak.app.ui.theme.LocalDashColors
+
+import com.qirshak.app.ui.theme.DashType
+
+import com.qirshak.app.ui.components.DashRule
+
 import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -176,7 +184,7 @@ fun AddEditTransactionScreen(
                             Icon(
                                 Icons.Filled.Delete,
                                 contentDescription = stringResource(R.string.delete),
-                                tint = MaterialTheme.colorScheme.error,
+                                tint = LocalQirshakColors.current.expense,
                             )
                         }
                     }
@@ -202,7 +210,7 @@ fun AddEditTransactionScreen(
                     SegmentedButton(
                         selected = type == TransactionType.EXPENSE,
                         onClick = { type = TransactionType.EXPENSE },
-                        shape = SegmentedButtonDefaults.itemShape(0, 2),
+                        shape = RoundedCornerShape(3.dp),
                         modifier = Modifier.testTag("type_expense_btn"),
                     ) {
                         Text(stringResource(R.string.expense))
@@ -210,7 +218,7 @@ fun AddEditTransactionScreen(
                     SegmentedButton(
                         selected = type == TransactionType.INCOME,
                         onClick = { type = TransactionType.INCOME },
-                        shape = SegmentedButtonDefaults.itemShape(1, 2),
+                        shape = RoundedCornerShape(3.dp),
                         modifier = Modifier.testTag("type_income_btn"),
                     ) {
                         Text(stringResource(R.string.income))
@@ -275,7 +283,7 @@ fun AddEditTransactionScreen(
                 // Category Selector Grid
                 Text(
                     text = stringResource(R.string.category),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = DashType.rowTitle,
                     fontWeight = FontWeight.SemiBold,
                 )
                 FlowRow(
@@ -287,15 +295,15 @@ fun AddEditTransactionScreen(
                         val color = CategoryIconMapper.colorFor(cat.colorHex)
                         Row(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(RoundedCornerShape(3.dp))
                                 .background(
                                     if (selected) color.copy(alpha = 0.22f)
-                                    else MaterialTheme.colorScheme.surfaceContainerLow
+                                    else LocalDashColors.current.bg
                                 )
                                 .border(
                                     width = if (selected) 1.5.dp else 1.dp,
-                                    color = if (selected) color else MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
-                                    shape = RoundedCornerShape(14.dp),
+                                    color = if (selected) color else LocalDashColors.current.hair2.copy(alpha = 0.2f),
+                                    shape = RoundedCornerShape(3.dp),
                                 )
                                 .clickable {
                                     categoryManuallyPicked = true
@@ -321,7 +329,7 @@ fun AddEditTransactionScreen(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = cat.name,
-                                style = MaterialTheme.typography.labelMedium,
+                                style = DashType.cellLabel,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                             )
                         }
@@ -329,17 +337,10 @@ fun AddEditTransactionScreen(
                 }
 
                 if (merchant.trim().length >= 2 && onTeachRule != null) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (ruleTaught) {
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
-                            },
-                        ),
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
                     ) {
+                        DashRule()
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -350,18 +351,19 @@ fun AddEditTransactionScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = if (ruleTaught) "تم حفظ القاعدة محليًا!" else "علّمني: تذكّر هذا التصنيف لـ «${merchant.trim()}»",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = DashType.rowSubtitle,
                                     fontWeight = FontWeight.SemiBold,
                                 )
                                 Text(
                                     text = "سيتم تصنيف أي حركة قادمة للتاجر ده تلقائيًا.",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = DashType.cellLabel,
+                                    color = LocalDashColors.current.ink3,
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             if (!ruleTaught) {
                                 Button(
+                                    shape = RoundedCornerShape(3.dp),
                                     onClick = {
                                         onTeachRule(merchant.trim(), categoryId)
                                         ruleTaught = true
@@ -369,13 +371,13 @@ fun AddEditTransactionScreen(
                                     modifier = Modifier.testTag("teach_rule_btn"),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                 ) {
-                                    Text("علّمني", style = MaterialTheme.typography.labelMedium)
+                                    Text("علّمني", style = DashType.cellLabel)
                                 }
                             } else {
                                 Icon(
                                     imageVector = Icons.Filled.Check,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = LocalDashColors.current.accent,
                                 )
                             }
                         }
@@ -385,7 +387,7 @@ fun AddEditTransactionScreen(
                 // Account Selector
                 Text(
                     text = stringResource(R.string.account),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = DashType.rowTitle,
                     fontWeight = FontWeight.SemiBold,
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -404,6 +406,7 @@ fun AddEditTransactionScreen(
 
                 // Date Row
                 OutlinedButton(
+                    shape = RoundedCornerShape(3.dp),
                     onClick = { showDatePicker = true },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -430,7 +433,7 @@ fun AddEditTransactionScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(180.dp)
-                            .clip(RoundedCornerShape(14.dp)),
+                            .clip(RoundedCornerShape(3.dp)),
                         contentScale = ContentScale.Crop,
                     )
                 }
@@ -463,9 +466,9 @@ fun AddEditTransactionScreen(
                         .fillMaxWidth()
                         .height(52.dp)
                         .testTag("save_tx_btn"),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(3.dp),
                 ) {
-                    Text(stringResource(R.string.save), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.save), style = DashType.rowTitle)
                 }
             }
         }
@@ -500,7 +503,7 @@ fun AddEditTransactionScreen(
                     onDelete(existingTx)
                     onBack()
                 }) {
-                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.delete), color = LocalQirshakColors.current.expense)
                 }
             },
             dismissButton = {

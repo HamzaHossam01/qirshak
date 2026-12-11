@@ -143,7 +143,7 @@ fun TransactionItemCard(
     val formattedPrimary = if (prefs.isPrivacyMaskEnabled) {
         "••••"
     } else {
-        "$sign${NumberFormatter.formatMinorAmount(tx.amount, tx.currency, prefs.useArabicDigits)}"
+        "\u2066$sign${NumberFormatter.formatMinorAmount(tx.amount, tx.currency, prefs.useArabicDigits)}\u2069"
     }
 
     val convertedSecondary = if (prefs.isPrivacyMaskEnabled) {

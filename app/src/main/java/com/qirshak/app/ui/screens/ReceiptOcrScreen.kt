@@ -1,5 +1,11 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.theme.LocalDashColors
+
+import com.qirshak.app.ui.theme.DashType
+
+import com.qirshak.app.ui.components.DashRule
+
 import com.qirshak.app.ui.components.DashTopAppBar
 import android.Manifest
 import android.content.Context
@@ -173,10 +179,9 @@ fun ReceiptOcrScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                Column(
                 ) {
+                    DashRule()
                     Row(
                         modifier = Modifier.padding(12.dp),
                         verticalAlignment = Alignment.Top,
@@ -185,13 +190,14 @@ fun ReceiptOcrScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.ocr_latin_notice),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = DashType.rowSubtitle,
                         )
                     }
                 }
 
                 // Zero-permission Photo Picker always available
                 OutlinedButton(
+                    shape = RoundedCornerShape(3.dp),
                     onClick = {
                         photoPickerLauncher.launch(
                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -205,24 +211,24 @@ fun ReceiptOcrScreen(
                 }
 
                 if (!hasCameraPermission) {
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    Column(
                     ) {
+                        DashRule()
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Text(
                                 text = stringResource(R.string.camera_rationale_title),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = DashType.rowTitle,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
                                 text = stringResource(R.string.camera_rationale_body),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = DashType.rowTitle,
                             )
                             Button(
+                                shape = RoundedCornerShape(3.dp),
                                 onClick = { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) },
                                 modifier = Modifier.fillMaxWidth().testTag("grant_camera_btn"),
                             ) {
@@ -235,7 +241,7 @@ fun ReceiptOcrScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(260.dp)
-                            .clip(RoundedCornerShape(18.dp)),
+                            .clip(RoundedCornerShape(3.dp)),
                     ) {
                         AndroidView(
                             factory = { ctx ->
@@ -263,6 +269,7 @@ fun ReceiptOcrScreen(
                     }
 
                     Button(
+                        shape = RoundedCornerShape(3.dp),
                         onClick = {
                             isProcessing = true
                             val outDir = File(context.cacheDir, "camera").apply { mkdirs() }
@@ -309,21 +316,21 @@ fun ReceiptOcrScreen(
                 }
 
                 if (ocrError != null) {
-                    Card(
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                        modifier = Modifier.fillMaxWidth(),
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
                     ) {
+                        DashRule()
                         Column(
                             modifier = Modifier.padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
                                 text = ocrError.orEmpty(),
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                style = MaterialTheme.typography.bodyMedium,
+                                color = LocalDashColors.current.ink,
+                                style = DashType.rowTitle,
                             )
                             OutlinedButton(
+                                shape = RoundedCornerShape(3.dp),
                                 onClick = {
                                     ocrError = null
                                     parseResult = null
@@ -338,17 +345,16 @@ fun ReceiptOcrScreen(
 
                 val res = parseResult
                 if (res != null) {
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    Column(
                     ) {
+                        DashRule()
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
                                 text = "نتيجة قراءة الفاتورة",
-                                style = MaterialTheme.typography.titleMedium,
+                                style = DashType.rowTitle,
                                 fontWeight = FontWeight.Bold,
                             )
                             val amtText = res.amountMinor?.let {
@@ -358,6 +364,7 @@ fun ReceiptOcrScreen(
                             Text("الإجمالي المستخرج: $amtText")
                             Text("التصنيف المقترح: ${catMap[res.suggestedCategoryId]?.name ?: "أخرى"}")
                             Button(
+                                shape = RoundedCornerShape(3.dp),
                                 onClick = { onProceedToConfirm(res, savedPath) },
                                 modifier = Modifier.fillMaxWidth().testTag("ocr_confirm_btn"),
                             ) {

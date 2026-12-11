@@ -1,5 +1,13 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.theme.LocalQirshakColors
+
+import com.qirshak.app.ui.theme.LocalDashColors
+
+import com.qirshak.app.ui.theme.DashType
+
+import com.qirshak.app.ui.components.DashRule
+
 import com.qirshak.app.ui.components.DashTopAppBar
 import android.Manifest
 import android.content.Intent
@@ -238,10 +246,9 @@ fun VoiceExpenseScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                Column(
                 ) {
+                    DashRule()
                     Column(
                         modifier = Modifier.padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -251,10 +258,11 @@ fun VoiceExpenseScreen(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = stringResource(R.string.voice_offline_note),
-                                style = MaterialTheme.typography.bodySmall,
+                                style = DashType.rowSubtitle,
                             )
                         }
                         OutlinedButton(
+                            shape = RoundedCornerShape(3.dp),
                             onClick = {
                                 val intent = Intent("com.android.settings.VOICE_INPUT_SETTINGS").apply {
                                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -279,18 +287,17 @@ fun VoiceExpenseScreen(
                         CircularProgressIndicator(modifier = Modifier.size(18.dp))
                         Text(
                             text = "جاري التحقق من حزمة العربية الأوفلاين على الجهاز…",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = DashType.rowSubtitle,
+                            color = LocalDashColors.current.ink3,
                         )
                     }
                 }
 
                 if (onDeviceBlocked) {
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                        modifier = Modifier.fillMaxWidth(),
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
                     ) {
+                        DashRule()
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -301,9 +308,9 @@ fun VoiceExpenseScreen(
                                 } else {
                                     "حزمة العربية الأوفلاين (ar-EG) غير مثبتة"
                                 },
-                                style = MaterialTheme.typography.titleMedium,
+                                style = DashType.rowTitle,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                color = LocalDashColors.current.ink,
                             )
                             Text(
                                 text = if (!onDeviceSupported || speechRecognizer == null) {
@@ -311,10 +318,11 @@ fun VoiceExpenseScreen(
                                 } else {
                                     "يرجى تنزيل حزمة العربية (ar-EG) للعمل بدون إنترنت من إعدادات اللغة الأوفلاين، أو متابعة التسجيل عبر الإدخال اليدوي."
                                 },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                style = DashType.rowSubtitle,
+                                color = LocalDashColors.current.ink,
                             )
                             Button(
+                                shape = RoundedCornerShape(3.dp),
                                 onClick = onOpenManualEntry,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -327,24 +335,24 @@ fun VoiceExpenseScreen(
                         }
                     }
                 } else if (!hasMicPermission) {
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    Column(
                     ) {
+                        DashRule()
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Text(
                                 text = stringResource(R.string.voice_rationale_title),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = DashType.rowTitle,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
                                 text = stringResource(R.string.voice_rationale_body),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = DashType.rowTitle,
                             )
                             Button(
+                                shape = RoundedCornerShape(3.dp),
                                 onClick = { micLauncher.launch(Manifest.permission.RECORD_AUDIO) },
                                 modifier = Modifier.fillMaxWidth().testTag("grant_mic_btn"),
                             ) {
@@ -364,7 +372,7 @@ fun VoiceExpenseScreen(
                         },
                         shape = CircleShape,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isListening) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                            containerColor = if (isListening) LocalQirshakColors.current.expense else LocalDashColors.current.accent,
                         ),
                         modifier = Modifier
                             .size(96.dp)
@@ -379,15 +387,15 @@ fun VoiceExpenseScreen(
                     Text(
                         text = if (isListening) stringResource(R.string.voice_listening)
                         else stringResource(R.string.voice_tap_to_speak),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = DashType.rowTitle,
                     )
                 }
 
                 if (errorMsg != null) {
                     Text(
                         text = errorMsg.orEmpty(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
+                        style = DashType.rowSubtitle,
+                        color = LocalQirshakColors.current.expense,
                     )
                 }
 
@@ -405,6 +413,7 @@ fun VoiceExpenseScreen(
                 )
 
                 FilledTonalButton(
+                    shape = RoundedCornerShape(3.dp),
                     onClick = { if (transcript.isNotBlank()) parsedPreview = onParseTranscript(transcript) },
                     enabled = transcript.isNotBlank(),
                     modifier = Modifier.fillMaxWidth(),
@@ -414,18 +423,17 @@ fun VoiceExpenseScreen(
 
                 val preview = parsedPreview
                 if (preview != null) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
                     ) {
+                        DashRule()
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
                                 text = "النتيجة المستخرجة",
-                                style = MaterialTheme.typography.titleMedium,
+                                style = DashType.rowTitle,
                                 fontWeight = FontWeight.Bold,
                             )
                             val amountDisplay = preview.amountMinor?.let {
@@ -437,6 +445,7 @@ fun VoiceExpenseScreen(
                             Text("التاريخ: ${FiscalDateUtils.formatArabicDate(preview.timestampMillis, prefs.useArabicDigits)}")
                             Spacer(modifier = Modifier.height(4.dp))
                             Button(
+                                shape = RoundedCornerShape(3.dp),
                                 onClick = { onProceedToConfirm(preview) },
                                 modifier = Modifier.fillMaxWidth().testTag("voice_confirm_btn"),
                             ) {

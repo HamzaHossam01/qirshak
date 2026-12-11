@@ -1,5 +1,11 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.theme.LocalDashColors
+
+import com.qirshak.app.ui.theme.DashType
+
+import com.qirshak.app.ui.components.DashRule
+
 import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -130,10 +136,9 @@ fun SmsPasteScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 // Primary Auto Route: Whitelisted Notification Access (no SMS permission)
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                Column(
                 ) {
+                    DashRule()
                     Column(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -149,7 +154,7 @@ fun SmsPasteScreen(
                                     Icons.Filled.NotificationsOff
                                 },
                                 contentDescription = null,
-                                tint = if (isListenerEnabled) qirshakColors.income else MaterialTheme.colorScheme.onSecondaryContainer,
+                                tint = if (isListenerEnabled) qirshakColors.income else LocalDashColors.current.ink2,
                             )
                             Text(
                                 text = if (isListenerEnabled) {
@@ -157,21 +162,21 @@ fun SmsPasteScreen(
                                 } else {
                                     "القراءة التلقائية لإشعارات البنوك غير مفعّلة"
                                 },
-                                style = MaterialTheme.typography.titleSmall,
+                                style = DashType.catLabel,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
                         Text(
                             text = stringResource(R.string.sms_privacy_notice),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            style = DashType.rowSubtitle,
+                            color = LocalDashColors.current.ink2,
                         )
                         Button(
                             onClick = onOpenNotificationAccess,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("open_notif_access_from_paste_btn"),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(3.dp),
                         ) {
                             Icon(Icons.Filled.NotificationsActive, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
@@ -185,7 +190,7 @@ fun SmsPasteScreen(
                 // Secondary / Fallback Option: Paste or Share bank text (uses same unified parser)
                 Text(
                     text = "بديل يدوي: لصق نص رسالة أو إشعار (أو مشاركته للتطبيق)",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = DashType.rowTitle,
                     fontWeight = FontWeight.Bold,
                 )
 
@@ -255,7 +260,7 @@ fun SmsPasteScreen(
                         .fillMaxWidth()
                         .height(50.dp)
                         .testTag("sms_parse_save_btn"),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(3.dp),
                 ) {
                     Icon(Icons.Filled.Sms, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
@@ -263,22 +268,22 @@ fun SmsPasteScreen(
                 }
 
                 if (lastResultText != null) {
-                    Card(
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    Column(
                     ) {
+                        DashRule()
                         Column(
                             modifier = Modifier.padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
                                 text = lastResultText.orEmpty(),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = DashType.rowTitle,
                                 fontWeight = FontWeight.SemiBold,
                             )
                             val savedId = lastSavedTxId
                             if (savedId != null) {
                                 OutlinedButton(
+                                    shape = RoundedCornerShape(3.dp),
                                     onClick = { onOpenTransaction(savedId) },
                                     modifier = Modifier.testTag("sms_edit_saved_btn"),
                                 ) {
@@ -356,6 +361,7 @@ fun ReviewInboxScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 OutlinedButton(
+                                    shape = RoundedCornerShape(3.dp),
                                     onClick = { onEdit(tx.id) },
                                     modifier = Modifier.weight(1f),
                                 ) {
@@ -364,6 +370,7 @@ fun ReviewInboxScreen(
                                     Text("تعديل")
                                 }
                                 Button(
+                                    shape = RoundedCornerShape(3.dp),
                                     onClick = { onApprove(tx) },
                                     modifier = Modifier
                                         .weight(1f)
