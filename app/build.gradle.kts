@@ -76,10 +76,9 @@ android {
   }
   defaultConfig {
     ndk {
-      // Phone-only build: the ML Kit OCR native pipeline ships per ABI at ~11 MB
-      // each, so x86/x86_64 (emulator) binaries are dropped. Universal builds for
-      // CI can re-add them there.
-      abiFilters += listOf("arm64-v8a")
+      // نسخة واحدة عالمية: كل الأجهزة اللي حمزة بيبعتها لأصحابه لازم تتركب.
+      // arm64-v8a للهواتف الجديدة، armeabi-v7a للقديمة، x86_64 للمحاكيات وأجهزة الكروم.
+      abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
     }
   }
   compileOptions {
