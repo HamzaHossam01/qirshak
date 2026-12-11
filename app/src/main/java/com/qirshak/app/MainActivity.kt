@@ -888,6 +888,13 @@ private fun QirshakAppShell(
                             accounts = accounts,
                             prefs = prefs,
                             onBack = { navController.popBackStack() },
+                            forecast = forecast,
+                            weeklySummary = weeklySummary,
+                            dailyRule = dailyRule,
+                            burnRate = burnRate,
+                            onOpenBurnRate = { navController.navigate("burn_rate") },
+                            onOpenWeekly = { navController.navigate("weekly_summary") },
+                            onOpenDailyRule = { navController.navigate("daily_rule") },
                         )
                     }
 

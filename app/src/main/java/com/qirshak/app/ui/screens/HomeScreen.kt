@@ -55,6 +55,7 @@ import com.qirshak.app.ui.components.DashHeader
 import com.qirshak.app.ui.components.DashListRow
 import com.qirshak.app.ui.components.DashNote
 import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.components.DashStatRow
 import com.qirshak.app.ui.components.DashSectionHeader
 import com.qirshak.app.ui.components.HeroSlab
 import com.qirshak.app.ui.components.dashMoney
@@ -219,19 +220,27 @@ fun HomeScreen(
             )
         }
 
-        item { ForecastCard(forecast = forecast, burnRate = burnRate, useArabicDigits = prefs.useArabicDigits, isPrivacyMaskEnabled = prefs.isPrivacyMaskEnabled, onOpenBurnRate = onOpenBurnRate) }
-
-        item { ReadoutGrid(cells = gridCells) }
-
+        // هادية: صفوف hairline بدل الكروت — التسمية يمين والرقم شمال.
         item {
-            HomeWeekCard(
-                summary = weeklySummary,
-                result = dailyRule,
-                useArabicDigits = prefs.useArabicDigits,
-                isPrivacyMaskEnabled = prefs.isPrivacyMaskEnabled,
-                onOpenWeekly = onOpenWeeklySummary,
-                onOpenDailyRule = onOpenDailyRule,
-            )
+            Column(Modifier.fillMaxWidth()) {
+                DashStatRow(
+                    label = stringResource(R.string.dash_month_left),
+                    value = money(dailyRule.remainingBudgetMinor),
+                    accent = true,
+                )
+                DashStatRow(
+                    label = stringResource(R.string.dash_month_spent),
+                    value = money(dailyRule.monthSpentMinor),
+                )
+                DashStatRow(
+                    label = stringResource(R.string.dash_month_income),
+                    value = money(summary.monthIncomeEgpMinor),
+                )
+                DashStatRow(
+                    label = stringResource(R.string.dash_due_soon_days),
+                    value = money(dailyRule.upcomingCommitmentsMinor),
+                )
+            }
         }
 
         if (creditCardBills.isNotEmpty()) {
@@ -249,7 +258,6 @@ fun HomeScreen(
             }
         }
 
-        item { QuickShortcutRow(onOpenGold = onOpenGold, onOpenSavingsGoals = onOpenSavingsGoals, onOpenStats = onOpenStats, onOpenRules = onOpenRules, onOpenPrivacy = onOpenPrivacy, onOpenNotificationAccess = onOpenNotificationAccess) }
 
         if (needsReviewCount > 0) {
             item {
@@ -309,39 +317,6 @@ fun HomeScreen(
                 )
             }
             item { DashRule() }
-        }
-
-        // Only show the breakdown when it adds information: one row would repeat the grid cell above.
-        val upcomingRows = listOf(
-            dailyRule.upcomingInstallmentsMinor > 0L,
-            dailyRule.upcomingJameyasMinor > 0L,
-        ).count { it }
-        if (upcomingRows >= 2) {
-            item {
-                DashSectionHeader(
-                    title = stringResource(R.string.dash_coming),
-                    action = stringResource(R.string.dash_next_days),
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-            }
-            if (dailyRule.upcomingInstallmentsMinor > 0L) {
-                item {
-                    UpcomingBlock(
-                        title = stringResource(R.string.dash_due_installments),
-                        sub = "",
-                        amount = money(dailyRule.upcomingInstallmentsMinor),
-                    )
-                }
-            }
-            if (dailyRule.upcomingJameyasMinor > 0L) {
-                item {
-                    UpcomingBlock(
-                        title = stringResource(R.string.dash_due_jameya),
-                        sub = "",
-                        amount = money(dailyRule.upcomingJameyasMinor),
-                    )
-                }
-            }
         }
 
         item { DashRule() }

@@ -26,7 +26,7 @@ import java.io.FileOutputStream
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "ar-rEG-w393dp-h1500dp-mdpi")
+@Config(sdk = [34], qualifiers = "ar-rEG-w390dp-h1500dp-mdpi")
 class StatsRenderTest {
 
     private val cats = listOf(

@@ -77,6 +77,15 @@ fun StatsScreen(
     accounts: List<AccountEntity>,
     prefs: UserPreferences,
     onBack: () -> Unit,
+    forecast: com.qirshak.app.domain.forecast.ForecastResult =
+        com.qirshak.app.domain.forecast.ForecastResult.InsufficientData(0),
+    weeklySummary: com.qirshak.app.domain.summary.WeeklySummaryResult =
+        com.qirshak.app.domain.summary.WeeklySummaryGenerator.generate(emptyList(), emptyList()),
+    dailyRule: com.qirshak.app.domain.dailyrule.DailyRuleResult? = null,
+    burnRate: com.qirshak.app.domain.burnrate.BurnRateResult? = null,
+    onOpenBurnRate: () -> Unit = {},
+    onOpenWeekly: () -> Unit = {},
+    onOpenDailyRule: () -> Unit = {},
 ) {
     var periodFilter by remember { mutableStateOf(StatsPeriodFilter.THIS_FISCAL) }
     var accountFilter by remember { mutableStateOf<Long?>(null) }
@@ -206,6 +215,29 @@ fun StatsScreen(
                     .widthIn(max = 720.dp),
                 contentPadding = PaddingValues(bottom = 104.dp),
             ) {
+                // انتقلت هنا من الرئيسية: «مرتبك هيخلص يوم كام؟» و«ملخص الأسبوع».
+                item {
+                    Column(Modifier.padding(top = 8.dp)) {
+                        ForecastCard(
+                            forecast = forecast,
+                            burnRate = burnRate,
+                            useArabicDigits = prefs.useArabicDigits,
+                            isPrivacyMaskEnabled = prefs.isPrivacyMaskEnabled,
+                            onOpenBurnRate = onOpenBurnRate,
+                        )
+                        if (dailyRule != null) {
+                            Spacer(Modifier.height(12.dp))
+                            HomeWeekCard(
+                                summary = weeklySummary,
+                                result = dailyRule,
+                                useArabicDigits = prefs.useArabicDigits,
+                                isPrivacyMaskEnabled = prefs.isPrivacyMaskEnabled,
+                                onOpenWeekly = onOpenWeekly,
+                                onOpenDailyRule = onOpenDailyRule,
+                            )
+                        }
+                    }
+                }
                 item {
                     Column(
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),

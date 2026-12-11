@@ -152,7 +152,7 @@ internal fun ForecastCard(
             .testTag("home_forecast_card")
             .clickable(onClick = onOpenBurnRate),
         shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, dash.gold.copy(alpha = 0.7f)),
+        border = BorderStroke(1.dp, dash.hair),
         colors = CardDefaults.cardColors(containerColor = dash.heroBg),
     ) {
         Column(
@@ -171,7 +171,7 @@ internal fun ForecastCard(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.TrendingUp,
                         contentDescription = "توقع آخر الشهر",
-                        tint = dash.gold,
+                        tint = dash.accent,
                     )
                     Text(
                         text = "مرتبك هيخلص يوم كام؟",

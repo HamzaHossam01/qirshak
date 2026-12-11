@@ -194,9 +194,8 @@ fun HeroSlab(
     }
 
     BoxWithConstraints(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(c.heroBg)
+        // هادية: من غير كارت ولا fill، المساحة والخطوط الرفيعة هي الفواصل.
+        modifier = modifier.fillMaxWidth()
     ) {
         val available = maxWidth - 40.dp
         val candidates = if (compact) listOf(54, 48, 42, 36, 30) else listOf(70, 62, 54, 46, 40, 34)
@@ -258,15 +257,15 @@ fun HeroSlab(
                 Modifier
                     .fillMaxWidth()
                     .padding(top = if (compact) 18.dp else 24.dp)
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp))
+                    .height(3.dp)
+                    .clip(RoundedCornerShape(2.dp))
                     .background(c.heroTrack)
             ) {
                 Box(
                     Modifier
                         .fillMaxHeight()
                         .fillMaxWidth(ratio.coerceIn(0f, 1f))
-                        .clip(RoundedCornerShape(3.dp))
+                        .clip(RoundedCornerShape(2.dp))
                         .background(c.meterFill)
                 )
             }
@@ -279,6 +278,48 @@ fun HeroSlab(
                 HeroMetaText(label = metaStartLabel, value = metaStartValue, color = c.heroInk2)
                 HeroMetaText(label = metaEndLabel, value = metaEndValue, color = c.heroInk2)
             }
+        }
+    }
+}
+
+/** صف hairline واحد: التسمية على اليمين والرقم على الشمال، من غير أي كارت حواليهم. */
+@Composable
+fun DashStatRow(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    accent: Boolean = false,
+    onClick: (() -> Unit)? = null,
+) {
+    val c = LocalDashColors.current
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .let { base -> if (onClick != null) base.clickable(onClick = onClick) else base }
+    ) {
+        DashRule()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp)
+                .padding(start = 20.dp, end = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                style = DashType.rowTitle,
+                color = c.ink2,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                text = value,
+                style = DashType.rowAmount,
+                color = if (accent) c.accent else c.ink,
+                maxLines = 1,
+            )
         }
     }
 }

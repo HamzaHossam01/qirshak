@@ -158,6 +158,17 @@ fun MoreScreen(
                 )
             }
             item {
+                // الاختصارات الستة انتقلت هنا من الرئيسية.
+                QuickShortcutRow(
+                    onOpenGold = onOpenGold,
+                    onOpenSavingsGoals = onOpenSavingsGoals,
+                    onOpenStats = onOpenStats,
+                    onOpenRules = onOpenRules,
+                    onOpenPrivacy = onOpenPrivacy,
+                    onOpenNotificationAccess = onOpenNotificationAccess,
+                )
+            }
+            item {
                 MoreMenuCard(
                     "تقرير الشهر كصورة",
                     "صورة فيها أكبر فئة، أيام من غير صرف، والفرق عن الشهر اللي فات",
