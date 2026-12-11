@@ -18,10 +18,16 @@ object GoogleDriveAuth {
 
     val DRIVE_FILE_SCOPE = "https://www.googleapis.com/auth/drive.file"
 
+    /**
+     * مجلد التطبيق المخفي (App Data Folder) للمزامنة التلقائية.
+     * المستخدم مش بيشوف الملف في درايف، والتطبيق بس اللي بيوصله.
+     */
+    val APP_DATA_SCOPE = "https://www.googleapis.com/auth/drive.appdata"
+
     fun client(context: Context): GoogleSignInClient {
         val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestEmail()
-            .requestScopes(Scope(DRIVE_FILE_SCOPE))
+            .requestScopes(Scope(DRIVE_FILE_SCOPE), Scope(APP_DATA_SCOPE))
             .build()
         return GoogleSignIn.getClient(context, options)
     }
@@ -35,17 +41,23 @@ object GoogleDriveAuth {
      * توكن وصول لدرايف. بيتجاب على IO thread.
      * بيرجع null لو مفيش حساب أو لو المستخدم سحب الصلاحية.
      */
-    suspend fun accessToken(context: Context): String? {
+    suspend fun accessToken(
+        context: Context,
+        scope: String = DRIVE_FILE_SCOPE,
+    ): String? {
         val account = lastAccount(context) ?: return null
         val email = account.email ?: return null
         return runCatching {
             GoogleAuthUtil.getToken(
                 context,
                 Account(email, GoogleAuthUtil.GOOGLE_ACCOUNT_TYPE),
-                "oauth2:$DRIVE_FILE_SCOPE",
+                "oauth2:$scope",
             )
         }.getOrNull()
     }
+
+    /** توكن لسكوب مجلد التطبيق المخفي، للمزامنة التلقائية. */
+    suspend fun appDataToken(context: Context): String? = accessToken(context, APP_DATA_SCOPE)
 
     /** رسالة عربية للعرض، عشان مفيش إنجليزي ظاهر. */
     fun statusLabel(context: Context, email: String?): String =

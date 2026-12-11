@@ -56,6 +56,12 @@ data class UserPreferences(
     val driveBackupEmail: String = "",
     val driveBackupFolderId: String = "",
     val driveBackupLastAtMillis: Long = 0L,
+    /** مزامنة تلقائية مع مجلد التطبيق المخفي على درايف. اختيارية بالكامل. */
+    val driveSyncEnabled: Boolean = false,
+    val driveSyncFileId: String = "",
+    val driveSyncLocalChangedAtMillis: Long = 0L,
+    val driveSyncLastAtMillis: Long = 0L,
+    val driveSyncLastError: String? = null,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val appIcon: AppIconChoice = AppIconChoice.WALLET_C2,
     val useArabicDigits: Boolean = true,
@@ -137,6 +143,11 @@ class PreferencesRepository(private val context: Context) {
         val DRIVE_BACKUP_EMAIL = stringPreferencesKey("drive_backup_email")
         val DRIVE_BACKUP_FOLDER_ID = stringPreferencesKey("drive_backup_folder_id")
         val DRIVE_BACKUP_LAST_AT = longPreferencesKey("drive_backup_last_at")
+        val DRIVE_SYNC_ENABLED = booleanPreferencesKey("drive_sync_enabled")
+        val DRIVE_SYNC_FILE_ID = stringPreferencesKey("drive_sync_file_id")
+        val DRIVE_SYNC_LOCAL_CHANGED_AT = longPreferencesKey("drive_sync_local_changed_at")
+        val DRIVE_SYNC_LAST_AT = longPreferencesKey("drive_sync_last_at")
+        val DRIVE_SYNC_LAST_ERROR = stringPreferencesKey("drive_sync_last_error")
         val SMS_SENDERS = stringPreferencesKey("sms_senders_csv")
         val WHITELISTED_PACKAGES = stringPreferencesKey("whitelisted_notification_packages_csv")
         val CUSTOM_PACKAGES = stringPreferencesKey("custom_notification_packages_csv")
@@ -181,6 +192,11 @@ class PreferencesRepository(private val context: Context) {
             driveBackupEmail = prefs[Keys.DRIVE_BACKUP_EMAIL] ?: "",
             driveBackupFolderId = prefs[Keys.DRIVE_BACKUP_FOLDER_ID] ?: "",
             driveBackupLastAtMillis = prefs[Keys.DRIVE_BACKUP_LAST_AT] ?: 0L,
+            driveSyncEnabled = prefs[Keys.DRIVE_SYNC_ENABLED] ?: false,
+            driveSyncFileId = prefs[Keys.DRIVE_SYNC_FILE_ID] ?: "",
+            driveSyncLocalChangedAtMillis = prefs[Keys.DRIVE_SYNC_LOCAL_CHANGED_AT] ?: 0L,
+            driveSyncLastAtMillis = prefs[Keys.DRIVE_SYNC_LAST_AT] ?: 0L,
+            driveSyncLastError = prefs[Keys.DRIVE_SYNC_LAST_ERROR],
             themeMode = ThemeMode.fromStored(prefs[Keys.THEME_MODE]),
             appIcon = AppIconChoice.fromStored(prefs[Keys.APP_ICON]),
             useArabicDigits = prefs[Keys.USE_ARABIC_DIGITS] ?: true,
@@ -537,6 +553,30 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setDriveBackupLastAt(millis: Long) {
         context.dataStore.edit { it[Keys.DRIVE_BACKUP_LAST_AT] = millis }
+    }
+
+    suspend fun setDriveSyncEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.DRIVE_SYNC_ENABLED] = enabled }
+    }
+
+    suspend fun setDriveSyncFileId(fileId: String?) {
+        context.dataStore.edit { it[Keys.DRIVE_SYNC_FILE_ID] = fileId.orEmpty() }
+    }
+
+    /** بيتنادى مع أي تغيير في البيانات، عشان نعرف مين الأحدث عند المزامنة. */
+    suspend fun markDriveSyncLocalChanged(millis: Long = System.currentTimeMillis()) {
+        context.dataStore.edit { it[Keys.DRIVE_SYNC_LOCAL_CHANGED_AT] = millis }
+    }
+
+    suspend fun setDriveSyncLastAt(millis: Long) {
+        context.dataStore.edit { it[Keys.DRIVE_SYNC_LAST_AT] = millis }
+    }
+
+    suspend fun setDriveSyncLastError(message: String?) {
+        context.dataStore.edit {
+            if (message.isNullOrBlank()) it.remove(Keys.DRIVE_SYNC_LAST_ERROR)
+            else it[Keys.DRIVE_SYNC_LAST_ERROR] = message
+        }
     }
 
 }
