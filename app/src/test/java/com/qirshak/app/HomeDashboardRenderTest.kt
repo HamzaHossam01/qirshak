@@ -72,7 +72,7 @@ class HomeDashboardRenderTest {
         messageAr = "تصرف 245.50 النهاردة",
     )
 
-    private fun render(mode: ThemeMode, fileName: String) {
+    private fun render(mode: ThemeMode, fileName: String, bills: List<com.qirshak.app.data.local.entity.CreditCardBillEntity> = emptyList()) {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()
         activity.setContent {
@@ -90,6 +90,7 @@ class HomeDashboardRenderTest {
                     accounts = emptyList(),
                     prefs = UserPreferences(useArabicDigits = false),
                     needsReviewCount = 2,
+                    creditCardBills = bills,
                     forecast = ForecastResult.InsufficientData(3),
                     weeklySummary = WeeklySummaryGenerator.generate(txs, cats),
                     dailyRule = rule,
@@ -459,4 +460,40 @@ class HomeDashboardRenderTest {
 
     @Test
     fun renderInstallmentsDark() = renderInstallments(ThemeMode.DARK, "installments-dark.png")
+
+    @Test
+    fun renderHomeWithCommitments() {
+        val today = java.time.LocalDate.now()
+        val bills = listOf(
+            com.qirshak.app.data.local.entity.CreditCardBillEntity(
+                id = 1L,
+                bankName = "بنك مصر",
+                bankId = "BANQUE_MISR",
+                totalDueMinor = 850000L,
+                minimumDueMinor = 42500L,
+                dueDateEpochDay = today.plusDays(5).toEpochDay(),
+                cardLast4 = "4321",
+                confidence = "CERTAIN",
+                score = 14,
+                rawBody = "statement is issued",
+                status = com.qirshak.app.data.local.entity.CreditCardBillEntity.STATUS_OPEN,
+                reminderDaysBefore = 3,
+            ),
+            com.qirshak.app.data.local.entity.CreditCardBillEntity(
+                id = 2L,
+                bankName = "CIB",
+                bankId = "CIB",
+                totalDueMinor = 2331758L,
+                minimumDueMinor = 381317L,
+                dueDateEpochDay = today.plusDays(12).toEpochDay(),
+                cardLast4 = "8016",
+                confidence = "NEEDS_CONFIRMATION",
+                score = 6,
+                rawBody = "possible bill",
+                status = com.qirshak.app.data.local.entity.CreditCardBillEntity.STATUS_NEEDS_CONFIRMATION,
+                reminderDaysBefore = 3,
+            ),
+        )
+        render(ThemeMode.LIGHT, "home-commitments-light.png", bills)
+    }
 }

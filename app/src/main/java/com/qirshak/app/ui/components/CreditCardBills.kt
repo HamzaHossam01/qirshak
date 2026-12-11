@@ -1,0 +1,216 @@
+package com.qirshak.app.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.qirshak.app.data.local.entity.CreditCardBillEntity
+import com.qirshak.app.ui.theme.DashType
+import com.qirshak.app.ui.theme.LocalDashColors
+import com.qirshak.app.core.util.NumberFormatter
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+/**
+ * «الالتزامات» — credit-card statements detected from bank SMS.
+ *
+ * Deliberately its own section with its own badge and colour: a statement is a commitment to pay,
+ * not a transaction, and it must never be buried inside the transactions list.
+ */
+@Composable
+fun CreditCardBillsSection(
+    bills: List<CreditCardBillEntity>,
+    useArabicDigits: Boolean,
+    today: LocalDate,
+    onConfirm: (CreditCardBillEntity) -> Unit,
+    onReject: (CreditCardBillEntity) -> Unit,
+    onMarkPaid: (CreditCardBillEntity) -> Unit,
+    onChangeReminder: (CreditCardBillEntity, Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (bills.isEmpty()) return
+    val c = LocalDashColors.current
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        DashSectionHeader(title = "الالتزامات", action = "بطاقات الائتمان")
+        bills.forEach { bill ->
+            CreditCardBillBlock(
+                bill = bill,
+                useArabicDigits = useArabicDigits,
+                today = today,
+                onConfirm = onConfirm,
+                onReject = onReject,
+                onMarkPaid = onMarkPaid,
+                onChangeReminder = onChangeReminder,
+            )
+        }
+        DashRule()
+    }
+}
+
+@Composable
+private fun CreditCardBillBlock(
+    bill: CreditCardBillEntity,
+    useArabicDigits: Boolean,
+    today: LocalDate,
+    onConfirm: (CreditCardBillEntity) -> Unit,
+    onReject: (CreditCardBillEntity) -> Unit,
+    onMarkPaid: (CreditCardBillEntity) -> Unit,
+    onChangeReminder: (CreditCardBillEntity, Int) -> Unit,
+) {
+    val c = LocalDashColors.current
+    val needsConfirmation = bill.status == CreditCardBillEntity.STATUS_NEEDS_CONFIRMATION
+    val primaryMinor = bill.totalDueMinor ?: bill.minimumDueMinor
+    val primaryLabel = if (bill.totalDueMinor == null) "الحد الأدنى" else "المستحق"
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        DashRule()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .padding(top = 12.dp),
+        ) {
+            Box(
+                Modifier
+                    .width(3.dp)
+                    .fillMaxHeight()
+                    .background(if (needsConfirmation) c.ink3 else c.accent),
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BillBadge(
+                        text = when {
+                            needsConfirmation -> "محتاجة تأكيد"
+                            bill.confidence == "LIKELY" -> "فاتورة بطاقة • أكّد"
+                            else -> "فاتورة بطاقة"
+                        },
+                        muted = needsConfirmation,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = bill.bankName + (bill.cardLast4?.let { " • $it" } ?: ""),
+                        style = DashType.rowTitle,
+                        fontWeight = FontWeight.Bold,
+                        color = c.ink,
+                        maxLines = 1,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = primaryLabel,
+                    style = DashType.cellLabel,
+                    color = c.ink3,
+                    maxLines = 1,
+                )
+                Text(
+                    text = NumberFormatter.formatMinorAmount(primaryMinor ?: 0L, bill.currency, useArabicDigits),
+                    style = DashType.cellValue,
+                    color = c.ink,
+                    maxLines = 1,
+                )
+                if (bill.totalDueMinor != null && bill.minimumDueMinor != null) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "الحد الأدنى " +
+                            NumberFormatter.formatMinorAmount(bill.minimumDueMinor, bill.currency, useArabicDigits),
+                        style = DashType.rowSubtitle,
+                        color = c.ink3,
+                        maxLines = 1,
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = dueText(bill, today, useArabicDigits),
+                    style = DashType.rowSubtitle,
+                    color = if (isOverdue(bill, today)) c.accent else c.ink2,
+                    maxLines = 1,
+                )
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp, bottom = 12.dp, start = 15.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (needsConfirmation) {
+                DashChip(text = "أيوه دي فاتورة", selected = true, onClick = { onConfirm(bill) })
+                DashChip(text = "مش فاتورة", selected = false, onClick = { onReject(bill) })
+            } else {
+                DashChip(text = "تم السداد", selected = false, onClick = { onMarkPaid(bill) })
+            }
+            DashChip(
+                text = "تذكير قبل " + NumberFormatter.formatInt(bill.reminderDaysBefore, useArabicDigits) + " يوم",
+                selected = false,
+                onClick = { onChangeReminder(bill, bill.reminderDaysBefore) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun BillBadge(text: String, muted: Boolean) {
+    val c = LocalDashColors.current
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(3.dp))
+            .background(if (muted) c.hair else c.accent)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    ) {
+        Text(
+            text = text,
+            style = DashType.cellLabel,
+            fontWeight = FontWeight.SemiBold,
+            color = if (muted) c.ink2 else c.heroInk,
+        )
+    }
+}
+
+private fun dueEpochDay(bill: CreditCardBillEntity): LocalDate? =
+    bill.dueDateEpochDay?.let { LocalDate.ofEpochDay(it) }
+
+private fun isOverdue(bill: CreditCardBillEntity, today: LocalDate): Boolean =
+    dueEpochDay(bill)?.isBefore(today) == true
+
+private fun formatDueDate(due: LocalDate, useArabicDigits: Boolean): String {
+    val formatter = java.text.SimpleDateFormat("d MMMM", java.util.Locale("ar", "EG"))
+    val raw = formatter.format(java.util.Date(due.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()))
+    return NumberFormatter.toDisplayDigits(raw, useArabicDigits)
+}
+
+private fun dueText(bill: CreditCardBillEntity, today: LocalDate, useArabicDigits: Boolean): String {
+    val due = dueEpochDay(bill) ?: return "تاريخ السداد مش واضح في الرسالة"
+    val dateText = formatDueDate(due, useArabicDigits)
+    val days = ChronoUnit.DAYS.between(today, due).toInt()
+    val relative = when {
+        days < 0 -> "فات ميعاد السداد"
+        days == 0 -> "السداد النهاردة"
+        days == 1 -> "السداد بكرة"
+        else -> "فاضل ${NumberFormatter.formatInt(days, useArabicDigits)} يوم"
+    }
+    return "السداد $dateText • $relative"
+}

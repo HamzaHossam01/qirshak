@@ -12,6 +12,7 @@ import com.qirshak.app.data.local.dao.BudgetDao
 import com.qirshak.app.data.local.dao.CategoryDao
 import com.qirshak.app.data.local.dao.CategoryRuleDao
 import com.qirshak.app.data.local.dao.ChallengeDao
+import com.qirshak.app.data.local.dao.CreditCardBillDao
 import com.qirshak.app.data.local.dao.DebtDao
 import com.qirshak.app.data.local.dao.EllemmaDao
 import com.qirshak.app.data.local.dao.EnvelopeDao
@@ -34,6 +35,7 @@ import com.qirshak.app.data.local.entity.CategoryRuleEntity
 import com.qirshak.app.data.local.entity.ChallengeDayEntity
 import com.qirshak.app.data.local.entity.ChallengeEntity
 import com.qirshak.app.data.local.entity.Converters
+import com.qirshak.app.data.local.entity.CreditCardBillEntity
 import com.qirshak.app.data.local.entity.DebtEntity
 import com.qirshak.app.data.local.entity.DebtPaymentEntity
 import com.qirshak.app.data.local.entity.EllemmaPersonEntity
@@ -93,8 +95,9 @@ import kotlinx.coroutines.launch
         ItemPriceEntity::class,
         EnvelopeEntity::class,
         EnvelopeEntryEntity::class,
+        CreditCardBillEntity::class,
     ],
-    version = 13,
+    version = 14,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -119,6 +122,7 @@ abstract class QirshakDatabase : RoomDatabase() {
     abstract fun ellemmaDao(): EllemmaDao
     abstract fun itemPriceDao(): ItemPriceDao
     abstract fun envelopeDao(): EnvelopeDao
+    abstract fun creditCardBillDao(): CreditCardBillDao
 
     companion object {
         const val DB_NAME = "qirshak_db"
@@ -478,6 +482,38 @@ abstract class QirshakDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `credit_card_bill` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `bankName` TEXT NOT NULL,
+                        `bankId` TEXT,
+                        `totalDueMinor` INTEGER,
+                        `minimumDueMinor` INTEGER,
+                        `currency` TEXT NOT NULL,
+                        `dueDateEpochDay` INTEGER,
+                        `dueDateAmbiguous` INTEGER NOT NULL,
+                        `yearInferred` INTEGER NOT NULL,
+                        `cardLast4` TEXT,
+                        `confidence` TEXT NOT NULL,
+                        `score` INTEGER NOT NULL,
+                        `rawBody` TEXT NOT NULL,
+                        `sender` TEXT,
+                        `receivedAt` INTEGER NOT NULL,
+                        `status` TEXT NOT NULL,
+                        `reminderDaysBefore` INTEGER NOT NULL,
+                        `reminderAtMillis` INTEGER,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_credit_card_bill_status` ON `credit_card_bill` (`status`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_credit_card_bill_dueDateEpochDay` ON `credit_card_bill` (`dueDateEpochDay`)")
+            }
+        }
+
         val ALL_MIGRATIONS: Array<Migration> = arrayOf(
             MIGRATION_1_2,
             MIGRATION_2_3,
@@ -491,6 +527,7 @@ abstract class QirshakDatabase : RoomDatabase() {
             MIGRATION_10_11,
             MIGRATION_11_12,
             MIGRATION_12_13,
+            MIGRATION_13_14,
         )
 
         fun create(context: Context): QirshakDatabase {

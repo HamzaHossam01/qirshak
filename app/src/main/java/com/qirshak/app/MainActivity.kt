@@ -368,6 +368,7 @@ private fun QirshakAppShell(
     val ellemmaSessions by mainViewModel.ellemmaSessions.collectAsStateWithLifecycle()
     val allEllemmaPeople by mainViewModel.allEllemmaPeople.collectAsStateWithLifecycle()
     val duplicateSuspects by mainViewModel.duplicateSuspects.collectAsStateWithLifecycle()
+    val creditCardBills by mainViewModel.creditCardBills.collectAsStateWithLifecycle()
     val itemPrices by mainViewModel.itemPrices.collectAsStateWithLifecycle()
     val envelopes by mainViewModel.envelopes.collectAsStateWithLifecycle()
     val envelopeEntries by mainViewModel.envelopeEntries.collectAsStateWithLifecycle()
@@ -555,6 +556,11 @@ private fun QirshakAppShell(
 
                     composable("home") {
                         HomeScreen(
+                            creditCardBills = creditCardBills,
+                            onConfirmCreditCardBill = mainViewModel::confirmCreditCardBill,
+                            onRejectCreditCardBill = mainViewModel::rejectCreditCardBill,
+                            onMarkCreditCardBillPaid = mainViewModel::markCreditCardBillPaid,
+                            onChangeCreditCardBillReminder = mainViewModel::setCreditCardBillReminderDays,
                             duplicateSuspects = duplicateSuspects,
                             onKeepBothDuplicates = mainViewModel::keepBothDuplicates,
                             onDeleteDuplicateCharge = mainViewModel::deleteDuplicateCharge,

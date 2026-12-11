@@ -12,6 +12,7 @@ import com.qirshak.app.data.local.entity.AccountEntity
 import com.qirshak.app.data.local.entity.AchievementEntity
 import com.qirshak.app.data.local.entity.BudgetEntity
 import com.qirshak.app.data.local.entity.CategoryEntity
+import com.qirshak.app.data.local.entity.CreditCardBillEntity
 import com.qirshak.app.data.local.entity.CategoryRuleEntity
 import com.qirshak.app.data.local.entity.ChallengeDayEntity
 import com.qirshak.app.data.local.entity.ChallengeEntity
@@ -58,6 +59,10 @@ import com.qirshak.app.domain.notification.BankAppWhitelist
 import com.qirshak.app.domain.notification.NotificationWhitelistFilter
 import com.qirshak.app.domain.parser.IgnoreReason
 import com.qirshak.app.domain.parser.SmartCategorizer
+import com.qirshak.app.domain.bill.BillDetector
+import com.qirshak.app.domain.bill.BillSmsPolicy
+import com.qirshak.app.domain.bill.Confidence
+import com.qirshak.app.domain.bill.SmsIn
 import com.qirshak.app.domain.parser.SmsParseOutcome
 import com.qirshak.app.domain.parser.SmsTransactionParser
 import com.qirshak.app.domain.pricewatch.PriceInflationCalculator
@@ -84,6 +89,7 @@ class QirshakRepository(
     private val txDao = db.transactionDao()
     private val categoryDao = db.categoryDao()
     private val accountDao = db.accountDao()
+    private val creditCardBillDao = db.creditCardBillDao()
     private val budgetDao = db.budgetDao()
     private val installmentDao = db.installmentDao()
     private val ruleDao = db.merchantRuleDao()
@@ -235,6 +241,88 @@ class QirshakRepository(
         return categorizer.recordMerchantEdit(merchant, categoryId, applyToAll)
     }
 
+    fun observeCreditCardBills() = creditCardBillDao.observeAll()
+
+    suspend fun getCreditCardBillsSnapshot(): List<CreditCardBillEntity> = creditCardBillDao.getAllSnapshot()
+
+    suspend fun setCreditCardBillStatus(bill: CreditCardBillEntity, status: String) {
+        creditCardBillDao.update(bill.copy(status = status))
+    }
+
+    suspend fun setCreditCardBillReminderDays(bill: CreditCardBillEntity, days: Int) {
+        creditCardBillDao.update(bill.copy(reminderDaysBefore = days.coerceIn(0, 30)))
+    }
+
+    suspend fun deleteCreditCardBill(bill: CreditCardBillEntity) {
+        creditCardBillDao.delete(bill)
+    }
+
+    /**
+     * Runs the bill detector over one bank message and stores the obligation it found.
+     * Returns the stored bill, or null when the message is not a credit-card statement.
+     */
+    suspend fun ingestCreditCardBill(
+        rawBody: String,
+        sender: String?,
+        timestampMillis: Long = System.currentTimeMillis(),
+    ): CreditCardBillEntity? {
+        val receivedAt = java.time.Instant.ofEpochMilli(timestampMillis)
+            .atZone(java.time.ZoneId.systemDefault())
+            .toLocalDate()
+        val result = try {
+            BillDetector.classify(SmsIn(rawBody, sender, receivedAt))
+        } catch (e: Exception) {
+            return null
+        }
+        if (result.confidence == Confidence.NOT_A_BILL) return null
+        if (creditCardBillDao.countByRawBody(rawBody) > 0) return null
+
+        val bankName = result.bank?.let { bankDisplayName(it) } ?: "بطاقة ائتمان"
+        val status = if (result.confidence == Confidence.NEEDS_CONFIRMATION) {
+            CreditCardBillEntity.STATUS_NEEDS_CONFIRMATION
+        } else {
+            CreditCardBillEntity.STATUS_OPEN
+        }
+        val entity = CreditCardBillEntity(
+            bankName = bankName,
+            bankId = result.bank?.name,
+            totalDueMinor = result.totalDue?.let { Math.round(it.amount * 100.0) },
+            minimumDueMinor = result.minimumDue?.let { Math.round(it.amount * 100.0) },
+            currency = if (result.totalDue?.currency == "unknown") "EGP" else "EGP",
+            dueDateEpochDay = result.dueDate?.toEpochDay(),
+            dueDateAmbiguous = result.dueDateAmbiguous,
+            yearInferred = result.yearInferred,
+            cardLast4 = result.cardLast4,
+            confidence = result.confidence.name,
+            score = result.score,
+            rawBody = rawBody,
+            sender = sender,
+            receivedAt = timestampMillis,
+            status = status,
+            reminderDaysBefore = CreditCardBillEntity.DEFAULT_REMINDER_DAYS,
+        )
+        val id = creditCardBillDao.insert(entity)
+        return entity.copy(id = id)
+    }
+
+    private fun bankDisplayName(id: com.qirshak.app.domain.bill.BankId): String = when (id) {
+        com.qirshak.app.domain.bill.BankId.NBE -> "البنك الأهلي المصري"
+        com.qirshak.app.domain.bill.BankId.CIB -> "CIB"
+        com.qirshak.app.domain.bill.BankId.BANQUE_MISR -> "بنك مصر"
+        com.qirshak.app.domain.bill.BankId.QNB_ALAHALI -> "QNB الأهلي"
+        com.qirshak.app.domain.bill.BankId.HSBC_EG -> "HSBC مصر"
+        com.qirshak.app.domain.bill.BankId.ALEXBANK -> "بنك الإسكندرية"
+        com.qirshak.app.domain.bill.BankId.BANQUE_DU_CAIRE -> "بنك القاهرة"
+        com.qirshak.app.domain.bill.BankId.AAIB -> "AAIB"
+        com.qirshak.app.domain.bill.BankId.ADIB_EG -> "ADIB مصر"
+        com.qirshak.app.domain.bill.BankId.EBANK -> "EBank"
+        com.qirshak.app.domain.bill.BankId.UNITED_BANK -> "المصرف المتحد"
+        com.qirshak.app.domain.bill.BankId.MASHREQ_EG -> "Mashreq مصر"
+        com.qirshak.app.domain.bill.BankId.NBK_EG -> "NBK مصر"
+        com.qirshak.app.domain.bill.BankId.FABMISR -> "FABMISR"
+        com.qirshak.app.domain.bill.BankId.OTHER -> "بطاقة ائتمان"
+    }
+
     suspend fun parseAndSaveNotification(
         rawBody: String,
         packageName: String,
@@ -262,6 +350,11 @@ class QirshakRepository(
         notifyUser: Boolean = true,
         source: TransactionSource = TransactionSource.SMS,
     ): SmsSaveResult {
+        // A credit-card statement is a commitment to pay, never an expense: detect it before the
+        // transaction parser so the same SMS cannot be logged twice.
+        ingestCreditCardBill(rawBody, sender, timestampMillis)?.let {
+            return SmsSaveResult.Ignored(IgnoreReason.BILL_DETECTED)
+        }
         val customPatterns = smsPatternDao.getEnabledSnapshot()
         when (val outcome = smsParser.parse(rawBody, sender, timestampMillis, customPatterns)) {
             is SmsParseOutcome.Ignored -> return SmsSaveResult.Ignored(outcome.reason)

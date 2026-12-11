@@ -92,6 +92,11 @@ fun HomeScreen(
     burnRate: BurnRateResult? = null,
     onOpenBurnRate: () -> Unit = {},
     onTogglePrivacyMask: (Boolean) -> Unit = {},
+    creditCardBills: List<com.qirshak.app.data.local.entity.CreditCardBillEntity> = emptyList(),
+    onConfirmCreditCardBill: (com.qirshak.app.data.local.entity.CreditCardBillEntity) -> Unit = {},
+    onRejectCreditCardBill: (com.qirshak.app.data.local.entity.CreditCardBillEntity) -> Unit = {},
+    onMarkCreditCardBillPaid: (com.qirshak.app.data.local.entity.CreditCardBillEntity) -> Unit = {},
+    onChangeCreditCardBillReminder: (com.qirshak.app.data.local.entity.CreditCardBillEntity, Int) -> Unit = { _, _ -> },
     duplicateSuspects: List<DuplicatePair> = emptyList(),
     onKeepBothDuplicates: (DuplicatePair) -> Unit = {},
     onDeleteDuplicateCharge: (DuplicatePair) -> Unit = {},
@@ -202,6 +207,21 @@ fun HomeScreen(
         }
 
         item { ReadoutGrid(cells = gridCells) }
+
+        if (creditCardBills.isNotEmpty()) {
+            item {
+                com.qirshak.app.ui.components.CreditCardBillsSection(
+                    bills = creditCardBills,
+                    useArabicDigits = prefs.useArabicDigits,
+                    today = java.time.LocalDate.now(),
+                    onConfirm = onConfirmCreditCardBill,
+                    onReject = onRejectCreditCardBill,
+                    onMarkPaid = onMarkCreditCardBillPaid,
+                    onChangeReminder = onChangeCreditCardBillReminder,
+                    modifier = Modifier.testTag("commitments_section"),
+                )
+            }
+        }
 
         item { ForecastCard(forecast = forecast, burnRate = burnRate, useArabicDigits = prefs.useArabicDigits, isPrivacyMaskEnabled = prefs.isPrivacyMaskEnabled, onOpenBurnRate = onOpenBurnRate) }
         item { HomeDailyRuleCard(result = dailyRule, useArabicDigits = prefs.useArabicDigits, isPrivacyMaskEnabled = prefs.isPrivacyMaskEnabled, onClick = onOpenDailyRule) }

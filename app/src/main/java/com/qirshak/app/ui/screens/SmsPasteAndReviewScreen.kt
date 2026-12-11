@@ -250,6 +250,7 @@ fun SmsPasteScreen(
                                         IgnoreReason.OTP -> "تم تجاهل النص لأنه رمز تحقق (OTP)."
                                         IgnoreReason.PROMO_OR_NO_TRANSACTION -> "النص يبدو عرضًا دعائيًا بدون عملية مالية."
                                         IgnoreReason.NO_AMOUNT -> "مقدرناش نلاقي مبلغ في النص ده."
+                                        IgnoreReason.BILL_DETECTED -> "دي فاتورة بطاقة ائتمان، اتحفظت في الالتزامات مش كمصروف."
                                     }
                                 }
                             }

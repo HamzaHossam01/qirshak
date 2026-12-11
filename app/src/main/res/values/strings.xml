@@ -918,4 +918,5 @@
     <string name="expenses_empty_title">مفيش عمليات مطابقة</string>
     <string name="expenses_empty_sub">جرب تغيّر الفلتر أو تسجل عملية جديدة من زر (+).</string>
     <string name="budgets_count">%1$s ميزانية</string>
+    <string name="vm_sms_ignored_bill">دي فاتورة بطاقة ائتمان، اتحفظت في الالتزامات.</string>
 </resources>

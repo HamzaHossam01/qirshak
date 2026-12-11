@@ -25,6 +25,7 @@ enum class IgnoreReason {
     OTP,
     PROMO_OR_NO_TRANSACTION,
     NO_AMOUNT,
+    BILL_DETECTED,
 }
 
 class SmsTransactionParser {

@@ -195,6 +195,10 @@ class MainViewModel(
     val preferences: StateFlow<UserPreferences> = prefsRepo.preferencesFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UserPreferences())
 
+    val creditCardBills: StateFlow<List<com.qirshak.app.data.local.entity.CreditCardBillEntity>> =
+        repository.observeCreditCardBills()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     val exchangeRates: StateFlow<List<ExchangeRateCacheEntity>> =
         (exchangeRateRepository?.cachedRatesFlow ?: kotlinx.coroutines.flow.flowOf(emptyList()))
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -967,6 +971,7 @@ class MainViewModel(
                         IgnoreReason.OTP -> loc.getString(R.string.vm_sms_ignored_otp)
                         IgnoreReason.PROMO_OR_NO_TRANSACTION -> loc.getString(R.string.vm_sms_ignored_promo)
                         IgnoreReason.NO_AMOUNT -> loc.getString(R.string.vm_sms_ignored_no_amount)
+                        IgnoreReason.BILL_DETECTED -> loc.getString(R.string.vm_sms_ignored_bill)
                     }
                 }
             }
@@ -2203,5 +2208,21 @@ class MainViewModel(
 
     private suspend fun refreshWidget() {
         QirshakWidgetUpdater.updateAll(appContext)
+    }
+
+    fun confirmCreditCardBill(bill: com.qirshak.app.data.local.entity.CreditCardBillEntity) {
+        viewModelScope.launch { repository.setCreditCardBillStatus(bill, com.qirshak.app.data.local.entity.CreditCardBillEntity.STATUS_OPEN) }
+    }
+
+    fun rejectCreditCardBill(bill: com.qirshak.app.data.local.entity.CreditCardBillEntity) {
+        viewModelScope.launch { repository.setCreditCardBillStatus(bill, com.qirshak.app.data.local.entity.CreditCardBillEntity.STATUS_DISMISSED) }
+    }
+
+    fun markCreditCardBillPaid(bill: com.qirshak.app.data.local.entity.CreditCardBillEntity) {
+        viewModelScope.launch { repository.setCreditCardBillStatus(bill, com.qirshak.app.data.local.entity.CreditCardBillEntity.STATUS_PAID) }
+    }
+
+    fun setCreditCardBillReminderDays(bill: com.qirshak.app.data.local.entity.CreditCardBillEntity, days: Int) {
+        viewModelScope.launch { repository.setCreditCardBillReminderDays(bill, days) }
     }
 }
