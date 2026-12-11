@@ -1,0 +1,10 @@
+Tesseract OCR and the Arabic language data
+==========================================
+
+tesseract4android (cz.adaptech.tesseract4android) — Apache License 2.0
+Tesseract OCR — Apache License 2.0 (https://github.com/tesseract-ocr/tesseract)
+Arabic traineddata (ara.traineddata, "standard" set) — Apache License 2.0
+  source: https://github.com/tesseract-ocr/tessdata
+
+The file app/src/main/assets/tessdata/ara.traineddata is bundled so Arabic
+receipts can be read on the device without a network call.

@@ -167,7 +167,7 @@ dependencies {
   implementation(libs.koin.androidx.compose)
   implementation(libs.koin.androidx.workmanager)
   // implementation(libs.vosk.android)
-  // implementation(libs.tesseract.android)
+  implementation(libs.tesseract.android)
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)
