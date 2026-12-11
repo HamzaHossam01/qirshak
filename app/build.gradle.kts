@@ -74,6 +74,13 @@ android {
       signingConfig = signingConfigs.getByName("debugConfig")
     }
   }
+  packaging {
+    // المكتبات الأصلية تتخزن مضغوطة جوه الـAPK: بيقلل الحجم بحوالي 10 ميجا،
+    // والأندرويد بيفكّها وقت التثبيت.
+    jniLibs {
+      useLegacyPackaging = true
+    }
+  }
   defaultConfig {
     ndk {
       // نسخة واحدة عالمية: كل الأجهزة اللي حمزة بيبعتها لأصحابه لازم تتركب.
