@@ -86,7 +86,7 @@ class DriveBackupCoordinatorTest {
         result as DriveBackupResult.Success
         assertEquals("folder-new", result.folderId)
         assertEquals(2048, result.bytes)
-        assertEquals("qirshak-2026-12-11-1830.qirshak", api.uploadedName)
+        assertEquals("Qirshak-backup-2026-12-11.qirshak", api.uploadedName)
     }
 
     @Test
@@ -108,9 +108,9 @@ class DriveBackupCoordinatorTest {
         val result = DriveBackupCoordinator(api, source, fixedNow)
             .run(accessToken = "token", folderId = null)
         result as DriveBackupResult.Success
-        // ١٢ ملف قديم + النسخة الجديدة = ١٣، والاحتفاظ بـ١٠ يعني مسح ٣ (منهم الجديدة مستثناة).
-        assertEquals(2, result.prunedCount)
-        assertEquals(2, api.deleted.size)
+        // ملف واحد بس: الـ١٢ القديمين بيتشالوا كلهم والجديد بيفضل.
+        assertEquals(12, result.prunedCount)
+        assertEquals(12, api.deleted.size)
     }
 
     @Test

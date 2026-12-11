@@ -30,11 +30,20 @@ object DriveBackupPlan {
     /** اسم الفولدر على درايف زي ما حمزة طلب. */
     const val FOLDER_NAME = "قرشك"
 
-    /** بنحتفظ بآخر ١٠ نسخ بس عشان مساحة الحساب. */
-    const val KEEP_COUNT = 10
+    /**
+     * ملف واحد بس في الفولدر، واسمه بيقول آخر مرة اتحفظ فيها.
+     * كل رفعة بتشيل القديم وتحط الجديد، عشان الفولدر ما يتوهش.
+     */
+    const val KEEP_COUNT = 1
 
     fun fileName(now: java.time.LocalDateTime = java.time.LocalDateTime.now()): String =
-        BackupManager.generateBackupFileName(now)
+        String.format(
+            java.util.Locale.US,
+            "Qirshak-backup-%04d-%02d-%02d.qirshak",
+            now.year,
+            now.monthValue,
+            now.dayOfMonth,
+        )
 
     /** الباك أب يشتغل بس لو المستخدم فعّله وعنده حساب مسجل. */
     fun shouldRun(enabled: Boolean, hasAccount: Boolean): Boolean = enabled && hasAccount
@@ -86,12 +95,13 @@ class DriveBackupCoordinator(
         }
     }
 
+    /**
+     * فولدر فيه ملف واحد بس: أي نسخة قديمة بتتشال بعد ما الجديدة ترفع،
+     * فالاسم بيفضل يقول آخر مرة اتحفظ فيها.
+     */
     private suspend fun prune(accessToken: String, folderId: String, keepId: String): Int {
-        val files = api.listFiles(accessToken, folderId)
-            .filter { it.name.endsWith(".qirshak") }
-            .sortedByDescending { it.createdAtMillis }
-        if (files.size <= DriveBackupPlan.KEEP_COUNT) return 0
-        val toDelete = files.drop(DriveBackupPlan.KEEP_COUNT).filter { it.id != keepId }
+        val toDelete = api.listFiles(accessToken, folderId)
+            .filter { it.name.endsWith(".qirshak") && it.id != keepId }
         toDelete.forEach { file -> runCatching { api.delete(accessToken, file.id) } }
         return toDelete.size
     }
