@@ -230,15 +230,15 @@ fun HeroSlab(
                     .fillMaxWidth()
                     .padding(top = if (compact) 8.dp else 10.dp),
                 horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.Bottom,
             ) {
                 // في RTL أول عنصر بيروح يمين، فبنحط الوحدة الأول عشان تظهر بعد الرقم (رقم ثم ج.م).
+                // نفس خط الأساس بالظبط، ومش لازق في شريط التقدم.
                 Text(
                     text = unit,
                     style = DashType.heroUnit,
                     color = c.heroInk2,
                     maxLines = 1,
-                    modifier = Modifier.padding(bottom = (chosen / 6).dp),
+                    modifier = Modifier.alignByBaseline(),
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
@@ -251,6 +251,7 @@ fun HeroSlab(
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Clip,
+                    modifier = Modifier.alignByBaseline(),
                 )
             }
             Box(
@@ -301,7 +302,7 @@ fun DashStatRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(50.dp)
+                .height(56.dp)
                 .padding(start = 20.dp, end = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -311,14 +312,14 @@ fun DashStatRow(
                 color = c.ink2,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.weight(1f))
             Text(
                 text = value,
                 style = DashType.rowAmount,
                 color = if (accent) c.accent else c.ink,
                 maxLines = 1,
+                textAlign = TextAlign.End,
             )
         }
     }

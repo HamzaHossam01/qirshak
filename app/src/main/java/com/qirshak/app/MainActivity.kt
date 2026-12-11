@@ -24,6 +24,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
@@ -445,11 +450,11 @@ private fun QirshakAppShell(
 
     val topTabs = remember {
         listOf(
-            TopTab("home", R.string.nav_home, Icons.Filled.Home, "nav_home"),
-            TopTab("expenses", R.string.nav_expenses, Icons.AutoMirrored.Filled.ReceiptLong, "nav_expenses"),
-            TopTab("budgets", R.string.nav_budgets, Icons.Filled.AccountBalanceWallet, "nav_budgets"),
-            TopTab("installments", R.string.nav_installments, Icons.Filled.CalendarMonth, "nav_installments"),
-            TopTab("more", R.string.nav_more, Icons.Filled.Apps, "nav_more"),
+            TopTab("home", R.string.nav_home, Icons.Outlined.Home, "nav_home"),
+            TopTab("expenses", R.string.nav_expenses, Icons.AutoMirrored.Outlined.ReceiptLong, "nav_expenses"),
+            TopTab("budgets", R.string.nav_budgets, Icons.Outlined.AccountBalanceWallet, "nav_budgets"),
+            TopTab("installments", R.string.nav_installments, Icons.Outlined.CalendarMonth, "nav_installments"),
+            TopTab("more", R.string.nav_more, Icons.Outlined.Apps, "nav_more"),
         )
     }
 

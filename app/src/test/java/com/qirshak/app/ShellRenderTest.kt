@@ -11,11 +11,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Savings
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -81,12 +81,13 @@ class ShellRenderTest {
         messageAr = "تصرف 245.50 النهاردة",
     )
 
+    // نفس تابات التطبيق الحقيقية (أيقونات outline، والتبويب النشط لونه زمردي بس).
     private val navItems = listOf(
-        DashNavItem(label = "الرئيسية", icon = Icons.Filled.Home, testTag = "tab_home"),
-        DashNavItem(label = "المصروفات", icon = Icons.Filled.ReceiptLong, testTag = "tab_expenses"),
-        DashNavItem(label = "التقارير", icon = Icons.Filled.Insights, testTag = "tab_stats"),
-        DashNavItem(label = "الذهب", icon = Icons.Filled.Savings, testTag = "tab_gold"),
-        DashNavItem(label = "المزيد", icon = Icons.Filled.Apps, testTag = "tab_more"),
+        DashNavItem(label = "الرئيسية", icon = Icons.Outlined.Home, testTag = "nav_home"),
+        DashNavItem(label = "المصاريف", icon = Icons.AutoMirrored.Outlined.ReceiptLong, testTag = "nav_expenses"),
+        DashNavItem(label = "الميزانيات", icon = Icons.Outlined.AccountBalanceWallet, testTag = "nav_budgets"),
+        DashNavItem(label = "الأقساط", icon = Icons.Outlined.CalendarMonth, testTag = "nav_installments"),
+        DashNavItem(label = "المزيد", icon = Icons.Outlined.Apps, testTag = "nav_more"),
     )
 
     @Test

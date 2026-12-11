@@ -342,9 +342,13 @@ fun ExpandableSpeedDialFab(
         if (showButton) {
             FloatingActionButton(
                 onClick = onToggle,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.testTag("main_add_fab"),
+                // أصغر وأهدى: زمردي غامق بدل الأخضر الفاتح، وradius متناسق مع باقي العناصر.
+                containerColor = com.qirshak.app.ui.theme.QirshakGreenDeep,
+                contentColor = androidx.compose.ui.graphics.Color.White,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .size(48.dp)
+                    .testTag("main_add_fab"),
             ) {
                 Icon(
                     imageVector = if (expanded) Icons.Filled.Close else Icons.Filled.Add,
