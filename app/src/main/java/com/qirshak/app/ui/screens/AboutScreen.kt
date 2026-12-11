@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -40,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -216,7 +216,10 @@ fun AboutScreen(
                                 modifier = Modifier.weight(1f).testTag("about_instagram_btn"),
                                 shape = RoundedCornerShape(14.dp),
                             ) {
-                                Icon(Icons.Filled.Public, contentDescription = null)
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_instagram),
+                                    contentDescription = null,
+                                )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text("إنستجرام")
                             }
@@ -225,7 +228,10 @@ fun AboutScreen(
                                 modifier = Modifier.weight(1f).testTag("about_facebook_btn"),
                                 shape = RoundedCornerShape(14.dp),
                             ) {
-                                Icon(Icons.Filled.Public, contentDescription = null)
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_facebook),
+                                    contentDescription = null,
+                                )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text("فيسبوك")
                             }
