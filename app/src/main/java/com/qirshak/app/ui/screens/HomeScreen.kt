@@ -175,7 +175,7 @@ fun HomeScreen(
         modifier = modifier
             .fillMaxSize()
             .background(dash.bg),
-        contentPadding = PaddingValues(bottom = 100.dp),
+        contentPadding = PaddingValues(bottom = 132.dp),
     ) {
         item {
             DashHeader(

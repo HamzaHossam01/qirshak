@@ -102,26 +102,16 @@ class ShellRenderTest {
             QirshakTheme(themeMode = mode) {
                 Scaffold(
                     bottomBar = {
-                        DashNavBar(
-                            items = navItems,
-                            selectedIndex = 0,
-                            onSelect = {},
-                            action = {
-                                androidx.compose.material3.Surface(
-                                    onClick = {},
-                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                                    color = com.qirshak.app.ui.theme.LocalDashColors.current.accent,
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .testTag("main_add_fab"),
-                                ) {
-                                    androidx.compose.foundation.layout.Box(
-                                        contentAlignment = androidx.compose.ui.Alignment.Center,
-                                    ) {
-                                        androidx.compose.material3.Text("+", color = androidx.compose.ui.graphics.Color(0xFF0D1311))
-                                    }
-                                }
-                            },
+                        DashNavBar(items = navItems, selectedIndex = 0, onSelect = {})
+                    },
+                    floatingActionButton = {
+                        com.qirshak.app.ui.components.ExpandableSpeedDialFab(
+                            expanded = false,
+                            onToggle = {},
+                            onManual = {},
+                            onVoice = {},
+                            onCamera = {},
+                            onPasteSms = {},
                         )
                     },
                 ) { padding ->
