@@ -26,6 +26,10 @@ object ReceiptLineItemParser {
         "date", "time", "tel", "phone", "cashier", "thank", "welcome", "card", "visa", "master",
         "الإجمالي", "الاجمالي", "المجموع", "الصافي", "ضريبة", "خصم", "كاش", "باقي", "الباقي",
         "فاتورة", "تاريخ", "وقت", "شكرا", "شكراً", "كارت", "فيزا", "الدفع",
+        // column headers and receipt furniture that would otherwise read as an item
+        "الصنف", "الاصناف", "الأصناف", "الكمية", "السعر", "الاجمالي", "الرقم الضريبي",
+        "رقم الفاتورة", "كاشير", "العنوان", "موبايل", "فودافون", "انستاباي", "instapay",
+        "qty", "price", "amount", "item", "items", "subtotal", "balance", "paid",
     )
 
     private val numberRegex = Regex("""\d[\d,]*(?:\.\d{1,2})?""")
@@ -41,16 +45,28 @@ object ReceiptLineItemParser {
             val lower = line.lowercase()
             if (skipLineWords.any { containsToken(lower, it) }) return@forEach
 
-            val numbers = numberRegex.findAll(line).map { it.value }.toList()
+            val matches = numberRegex.findAll(line).toList()
+            val numbers = matches.map { it.value }
             if (numbers.isEmpty()) return@forEach
 
-            val totalRaw = numbers.last()
+            val unitHint = unitWords.firstOrNull { containsToken(lower, it) }
+            val unitIndex = unitHint?.let { unitPosition(line, it) } ?: -1
+
+            // The number sitting right before a unit is the quantity; the price is
+            // whatever is left, and among those the money-shaped one wins.
+            val quantityMatch = if (unitIndex >= 0) {
+                matches.lastOrNull { it.range.last < unitIndex }
+            } else {
+                null
+            }
+            val priceCandidates = matches.filter { it !== quantityMatch }.map { it.value }
+            val moneyLike = priceCandidates.filter { it.contains('.') || it.contains(',') }
+            val totalRaw = moneyLike.lastOrNull() ?: priceCandidates.lastOrNull() ?: numbers.last()
             val totalMinor = parseMinor(totalRaw) ?: return@forEach
             if (totalMinor <= 0L) return@forEach
 
-            val unitHint = unitWords.firstOrNull { containsToken(lower, it) }
-            val quantity = if (unitHint != null && numbers.size >= 2) {
-                numbers.first().replace(",", "").toDoubleOrNull()
+            val quantity = if (quantityMatch != null && priceCandidates.isNotEmpty()) {
+                quantityMatch.value.replace(",", "").toDoubleOrNull()?.takeIf { it > 0.0 }
             } else {
                 null
             }
@@ -66,6 +82,17 @@ object ReceiptLineItemParser {
             )
         }
         return items
+    }
+
+    /** Where the unit word starts, using whole-word matching for short latin tokens. */
+    private fun unitPosition(line: String, unitHint: String): Int {
+        val lower = line.lowercase()
+        val token = unitHint.lowercase()
+        return if (token.length <= 3 && token.all { it.code < 128 }) {
+            Regex("(?<![a-z])${Regex.escape(token)}(?![a-z])").find(lower)?.range?.first ?: -1
+        } else {
+            lower.indexOf(token)
+        }
     }
 
     /** Short latin tokens like "g" or "l" only count as whole words, never inside a name. */
