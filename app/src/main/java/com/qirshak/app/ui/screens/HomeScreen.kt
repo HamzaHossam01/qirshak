@@ -131,7 +131,7 @@ fun HomeScreen(
             meta = budgetLimit?.let { stringResource(R.string.dash_budget_of, money(it)) },
         ),
         DashCell(
-            label = stringResource(R.string.dash_due_soon),
+            label = stringResource(R.string.dash_due_soon_days),
             value = money(dailyRule.upcomingCommitmentsMinor),
             accent = dailyRule.upcomingCommitmentsMinor > 0L,
         ),
@@ -268,8 +268,12 @@ fun HomeScreen(
             item { DashRule() }
         }
 
-        val hasUpcoming = dailyRule.upcomingInstallmentsMinor > 0L || dailyRule.upcomingJameyasMinor > 0L
-        if (hasUpcoming) {
+        // Only show the breakdown when it adds information: one row would repeat the grid cell above.
+        val upcomingRows = listOf(
+            dailyRule.upcomingInstallmentsMinor > 0L,
+            dailyRule.upcomingJameyasMinor > 0L,
+        ).count { it }
+        if (upcomingRows >= 2) {
             item {
                 DashSectionHeader(
                     title = stringResource(R.string.dash_coming),
@@ -281,7 +285,7 @@ fun HomeScreen(
                 item {
                     UpcomingBlock(
                         title = stringResource(R.string.dash_due_installments),
-                        sub = stringResource(R.string.dash_next_days),
+                        sub = "",
                         amount = money(dailyRule.upcomingInstallmentsMinor),
                     )
                 }
@@ -290,7 +294,7 @@ fun HomeScreen(
                 item {
                     UpcomingBlock(
                         title = stringResource(R.string.dash_due_jameya),
-                        sub = stringResource(R.string.dash_next_days),
+                        sub = "",
                         amount = money(dailyRule.upcomingJameyasMinor),
                     )
                 }

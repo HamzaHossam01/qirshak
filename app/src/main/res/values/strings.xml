@@ -832,6 +832,7 @@
     <string name="dash_month_spent">صرفت الشهر</string>
     <string name="dash_month_left">فاضل في الشهر</string>
     <string name="dash_due_soon">مستحق قريباً</string>
+    <string name="dash_due_soon_days">مستحق خلال 8 أيام</string>
     <string name="dash_month_installments">أقساط الشهر</string>
     <string name="dash_last_moves">آخر الحركات</string>
     <string name="dash_all">الكل</string>

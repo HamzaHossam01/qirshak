@@ -388,13 +388,15 @@ fun UpcomingBlock(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(text = title, style = DashType.upcomingTitle, color = c.ink, maxLines = 1)
-            Text(
-                text = sub,
-                style = DashType.upcomingSub,
-                color = c.ink3,
-                maxLines = 1,
-                modifier = Modifier.padding(top = 2.dp),
-            )
+            if (sub.isNotBlank()) {
+                Text(
+                    text = sub,
+                    style = DashType.upcomingSub,
+                    color = c.ink3,
+                    maxLines = 1,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
         }
         Spacer(Modifier.width(10.dp))
         Text(text = amount, style = DashType.upcomingAmount, color = c.ink, maxLines = 1)

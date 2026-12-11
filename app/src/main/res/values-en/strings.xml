@@ -809,6 +809,7 @@
     <string name="dash_month_spent">Spent this month</string>
     <string name="dash_month_left">Left this month</string>
     <string name="dash_due_soon">Due soon</string>
+    <string name="dash_due_soon_days">Due in 8 days</string>
     <string name="dash_month_installments">Installments</string>
     <string name="dash_last_moves">Recent</string>
     <string name="dash_all">All</string>
