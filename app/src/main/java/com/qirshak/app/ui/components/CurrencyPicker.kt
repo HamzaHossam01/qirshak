@@ -87,7 +87,8 @@ fun CurrencySelectorRow(
                 color = MaterialTheme.colorScheme.primaryContainer,
             ) {
                 Text(
-                    text = info?.code ?: selectedCode.uppercase(),
+                    // عربي بس: بنعرض رمز العملة العربي (ج.م) بدل كود لاتيني ظاهر للمستخدم.
+                    text = if (isArabic) symbol else (info?.code ?: selectedCode.uppercase()),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,

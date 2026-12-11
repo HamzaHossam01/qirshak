@@ -26,6 +26,9 @@ import java.util.Locale
 
 object LocaleController {
 
+    /** اللغة الافتراضية للتطبيق لما المستخدم ما يختارش: عربي. */
+    const val DEFAULT_LANGUAGE_TAG = "ar"
+
     fun currentSelection(): AppLanguageChoice {
         val locales = AppCompatDelegate.getApplicationLocales()
         if (locales.isEmpty) return AppLanguageChoice.SYSTEM
@@ -43,11 +46,10 @@ object LocaleController {
 
     fun activeLanguageTag(context: Context): String {
         val appLocales = AppCompatDelegate.getApplicationLocales()
-        val raw = if (!appLocales.isEmpty) {
-            appLocales[0]?.language
-        } else {
-            context.resources.configuration.locales[0]?.language ?: Locale.getDefault().language
-        }
+        // قرشك عربي أولًا: نفس قاعدة QirshakApp. لو المستخدم ما اختارش لغة، العربي هو الافتراضي
+        // حتى في العمليات اللي مالهاش Activity (الويدجت)، ومش بنمشي ورا لغة الجهاز.
+        if (appLocales.isEmpty) return DEFAULT_LANGUAGE_TAG
+        val raw = appLocales[0]?.language ?: DEFAULT_LANGUAGE_TAG
         return AppLocaleHelper.resolveSupportedLanguageTag(raw)
     }
 
@@ -65,11 +67,8 @@ object LocaleController {
 
     fun isArabicConfiguration(configuration: Configuration): Boolean {
         val appLocales = AppCompatDelegate.getApplicationLocales()
-        val lang = if (!appLocales.isEmpty) {
-            appLocales[0]?.language
-        } else {
-            configuration.locales[0]?.language ?: Locale.getDefault().language
-        }
+        if (appLocales.isEmpty) return true
+        val lang = appLocales[0]?.language ?: DEFAULT_LANGUAGE_TAG
         return AppLocaleHelper.isArabicLanguageTag(lang)
     }
 

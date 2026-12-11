@@ -828,11 +828,11 @@
 
     <string name="dash_home_hero">المتاح النهاردة</string>
     <string name="dash_spent">صرفت</string>
-    <string name="dash_limit">الحد</string>
-    <string name="dash_month_spent">صرفت الشهر</string>
-    <string name="dash_month_left">فاضل في الشهر</string>
+    <string name="dash_limit">الحد اليومي</string>
+    <string name="dash_month_spent">اتصرف الشهر ده</string>
+    <string name="dash_month_left">الباقي معاك</string>
     <string name="dash_due_soon">مستحق قريباً</string>
-    <string name="dash_due_soon_days">مستحق خلال 8 أيام</string>
+    <string name="dash_due_soon_days">التزامات بعد 8 أيام</string>
     <string name="dash_month_installments">أقساط الشهر</string>
     <string name="dash_last_moves">آخر الحركات</string>
     <string name="dash_all">الكل</string>
@@ -862,7 +862,7 @@
     <string name="dash_settings">الإعدادات</string>
     <string name="dash_am">ص</string>
     <string name="dash_pm">م</string>
-    <string name="dash_month_income">دخل الشهر</string>
+    <string name="dash_month_income">دخل الشهر ده</string>
     <string name="ellemma_you_are_owed">ليك عند</string>
     <string name="ellemma_per_person">نصيب الفرد</string>
     <string name="ellemma_people_total">عدد الأفراد</string>

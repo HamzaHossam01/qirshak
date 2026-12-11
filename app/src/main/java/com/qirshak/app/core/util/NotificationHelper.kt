@@ -45,7 +45,7 @@ object NotificationHelper {
     const val EXTRA_SUBSCRIPTION_ID = "extra_subscription_id"
     const val EXTRA_NOTIFICATION_ID = "extra_notification_id"
 
-    private const val COLOR_BRAND_GREEN = 0xFF2FDB6E.toInt()
+    private const val COLOR_BRAND_GREEN = 0xFF10B981.toInt()
     private const val COLOR_WARNING_AMBER = 0xFFFFB020.toInt()
     private const val COLOR_DUE_RED = 0xFFFF5C5C.toInt()
 

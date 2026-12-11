@@ -67,6 +67,18 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/** «ديسمبر • الأسبوع التاني»: الشهر الحالي وترتيب الأسبوع جواه. */
+private fun monthAndWeekLabel(): String {
+    val today = java.time.LocalDate.now()
+    val months = listOf(
+        "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+        "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+    )
+    val weeks = listOf("الأول", "التاني", "التالت", "الرابع", "الخامس")
+    val weekIndex = (((today.dayOfMonth - 1) / 7) + 1).coerceIn(1, 5)
+    return months[today.monthValue - 1] + " • الأسبوع " + weeks[weekIndex - 1]
+}
+
 @Composable
 fun HomeScreen(
     summary: DashboardSummaryUi,
@@ -117,7 +129,7 @@ fun HomeScreen(
         if (prefs.isPrivacyMaskEnabled) "••••" else dashMoney(minor)
 
     val hasBudget = dailyRule.dailyAllowanceMinor > 0L
-    val heroAmount = money(if (hasBudget) dailyRule.todayRemainingMinor else dailyRule.todaySpentMinor)
+    val heroAmount = money(dailyRule.todaySpentMinor)
     val heroRatio = if (hasBudget) {
         dailyRule.todaySpentMinor.toFloat() / dailyRule.dailyAllowanceMinor.toFloat()
     } else {
@@ -134,6 +146,7 @@ fun HomeScreen(
             label = stringResource(R.string.dash_month_left),
             value = money(dailyRule.remainingBudgetMinor),
             meta = budgetLimit?.let { stringResource(R.string.dash_budget_of, money(it)) },
+            accent = true,
         ),
         DashCell(
             label = stringResource(R.string.dash_due_soon_days),
@@ -161,12 +174,12 @@ fun HomeScreen(
         modifier = modifier
             .fillMaxSize()
             .background(dash.bg),
-        contentPadding = PaddingValues(bottom = 96.dp),
+        contentPadding = PaddingValues(bottom = 140.dp),
     ) {
         item {
             DashHeader(
                 wordmark = stringResource(R.string.app_name),
-                date = summary.fiscalHeader,
+                date = monthAndWeekLabel(),
             ) {
                 IconButton(
                     onClick = { onTogglePrivacyMask(!prefs.isPrivacyMaskEnabled) },
@@ -196,7 +209,7 @@ fun HomeScreen(
 
         item {
             HeroSlab(
-                label = if (hasBudget) stringResource(R.string.dash_home_hero) else stringResource(R.string.today_spend),
+                label = stringResource(R.string.today_spend),
                 amount = heroAmount,
                 ratio = heroRatio,
                 metaStartLabel = stringResource(R.string.dash_spent),
@@ -206,7 +219,20 @@ fun HomeScreen(
             )
         }
 
+        item { ForecastCard(forecast = forecast, burnRate = burnRate, useArabicDigits = prefs.useArabicDigits, isPrivacyMaskEnabled = prefs.isPrivacyMaskEnabled, onOpenBurnRate = onOpenBurnRate) }
+
         item { ReadoutGrid(cells = gridCells) }
+
+        item {
+            HomeWeekCard(
+                summary = weeklySummary,
+                result = dailyRule,
+                useArabicDigits = prefs.useArabicDigits,
+                isPrivacyMaskEnabled = prefs.isPrivacyMaskEnabled,
+                onOpenWeekly = onOpenWeeklySummary,
+                onOpenDailyRule = onOpenDailyRule,
+            )
+        }
 
         if (creditCardBills.isNotEmpty()) {
             item {
@@ -223,9 +249,6 @@ fun HomeScreen(
             }
         }
 
-        item { ForecastCard(forecast = forecast, burnRate = burnRate, useArabicDigits = prefs.useArabicDigits, isPrivacyMaskEnabled = prefs.isPrivacyMaskEnabled, onOpenBurnRate = onOpenBurnRate) }
-        item { HomeDailyRuleCard(result = dailyRule, useArabicDigits = prefs.useArabicDigits, isPrivacyMaskEnabled = prefs.isPrivacyMaskEnabled, onClick = onOpenDailyRule) }
-        item { HomeWeeklySummaryCard(summary = weeklySummary, useArabicDigits = prefs.useArabicDigits, isPrivacyMaskEnabled = prefs.isPrivacyMaskEnabled, onClick = onOpenWeeklySummary) }
         item { QuickShortcutRow(onOpenGold = onOpenGold, onOpenSavingsGoals = onOpenSavingsGoals, onOpenStats = onOpenStats, onOpenRules = onOpenRules, onOpenPrivacy = onOpenPrivacy, onOpenNotificationAccess = onOpenNotificationAccess) }
 
         if (needsReviewCount > 0) {

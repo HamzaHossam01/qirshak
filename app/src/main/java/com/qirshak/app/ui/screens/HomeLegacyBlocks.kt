@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -142,13 +143,15 @@ internal fun ForecastCard(
     onOpenBurnRate: () -> Unit = {},
 ) {
     val qirshakColors = LocalQirshakColors.current
+    val dash = LocalDashColors.current
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("home_forecast_card")
             .clickable(onClick = onOpenBurnRate),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f)),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, dash.gold.copy(alpha = 0.7f)),
+        colors = CardDefaults.cardColors(containerColor = dash.heroBg),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -166,12 +169,13 @@ internal fun ForecastCard(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.TrendingUp,
                         contentDescription = "توقع آخر الشهر",
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = dash.gold,
                     )
                     Text(
-                        text = "هيخلص يوم كام؟",
+                        text = "مرتبك هيخلص يوم كام؟",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
+                        color = dash.ink,
                     )
                 }
                 Icon(
@@ -200,22 +204,28 @@ internal fun ForecastCard(
 
             when (forecast) {
                 is ForecastResult.InsufficientData -> {
-                    // one line only: the recorded days against the days the forecast needs
+                    Text(
+                        text = "حدد ميزانيتك الشهرية عشان نحسبلك فلوسك هتكفي لحد إمتى",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = dash.ink2,
+                    )
+                    // سطر صغير: كام يوم بيانات اتسجلوا من كام محتاجين
                     val reqStr = NumberFormatter.formatInt(forecast.requiredDays, useArabicDigits)
                     val haveStr = NumberFormatter.formatInt(forecast.daysWithData, useArabicDigits)
-                    Text(
-                        text = "$haveStr من $reqStr أيام بيانات",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                     val progress = (forecast.daysWithData.toFloat() / forecast.requiredDays.toFloat()).coerceIn(0f, 1f)
                     LinearProgressIndicator(
                         progress = { progress },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(4.dp)),
-                        trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(2.dp)),
+                        color = dash.gold,
+                        trackColor = dash.hair,
+                    )
+                    Text(
+                        text = "$haveStr من $reqStr أيام بيانات",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = dash.ink3,
                     )
                 }
 
@@ -357,6 +367,125 @@ internal fun HomeWeeklySummaryCard(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
+        }
+    }
+}
+
+/**
+ * بطاقة واحدة في آخر الملخص: ملخص الأسبوع + حالة حد النهاردة.
+ * (حمزة: «قاعدة اليوم وملخص الأسبوع يتدمجوا في بطاقة واحدة بعنوان ملخص الأسبوع».)
+ */
+@Composable
+internal fun HomeWeekCard(
+    summary: WeeklySummaryResult,
+    result: DailyRuleResult,
+    useArabicDigits: Boolean,
+    isPrivacyMaskEnabled: Boolean,
+    onOpenWeekly: () -> Unit,
+    onOpenDailyRule: () -> Unit,
+) {
+    val dash = LocalDashColors.current
+    val qirshak = LocalQirshakColors.current
+    val stateLine = when {
+        isPrivacyMaskEnabled -> "الأرقام مخفية — اضغط للتفاصيل"
+        result.status == DailyRuleStatus.NO_BUDGET -> "مفيش ميزانية محددة — اضغط تحددها"
+        result.status == DailyRuleStatus.DEPLETED -> "حد النهاردة خلص"
+        result.status == DailyRuleStatus.OVERSPENT_TODAY -> "عدّيت حد النهاردة"
+        else -> "جوه حد النهاردة"
+    }
+    val stateColor = if (
+        result.status == DailyRuleStatus.DEPLETED || result.status == DailyRuleStatus.OVERSPENT_TODAY
+    ) {
+        qirshak.expense
+    } else {
+        dash.ink2
+    }
+
+    Surface(
+        color = dash.heroBg,
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("home_week_card")
+            .clickable(onClick = onOpenWeekly),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Insights,
+                    contentDescription = stringResource(R.string.title_weekly_summary),
+                    tint = dash.gold,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.title_weekly_summary),
+                    style = DashType.rowTitle,
+                    fontWeight = FontWeight.SemiBold,
+                    color = dash.ink,
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = if (isPrivacyMaskEnabled) {
+                        "••••"
+                    } else {
+                        NumberFormatter.formatMinorAmount(summary.totalExpenseMinor, "EGP", useArabicDigits)
+                    },
+                    style = DashType.rowAmount,
+                    fontWeight = FontWeight.Bold,
+                    color = dash.gold,
+                )
+            }
+            Text(
+                text = if (isPrivacyMaskEnabled) {
+                    "الأرقام مخفية بوضع الخصوصية — اضغط لفتح ملخص الأسبوع"
+                } else {
+                    summary.narrative
+                },
+                style = DashType.rowSubtitle,
+                color = dash.ink2,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp)
+                    .height(1.dp)
+                    .background(dash.hair)
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenDailyRule),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.title_daily_rule),
+                    style = DashType.rowSubtitle,
+                    color = dash.ink3,
+                    maxLines = 1,
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stateLine,
+                    style = DashType.rowSubtitle,
+                    color = stateColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (result.status != DailyRuleStatus.NO_BUDGET && !isPrivacyMaskEnabled) {
+                    Text(
+                        text = "باقي " + NumberFormatter.formatInt(result.daysRemaining, useArabicDigits) + " يوم",
+                        style = DashType.rowSubtitle,
+                        color = dash.ink3,
+                        maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }

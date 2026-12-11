@@ -37,7 +37,7 @@ import androidx.compose.ui.Modifier
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "ar-rEG-w393dp-h1500dp-mdpi")
+@Config(sdk = [34], qualifiers = "ar-rEG-w390dp-h1500dp-mdpi")
 class HomeDashboardRenderTest {
 
     private val cats = listOf(
@@ -125,7 +125,9 @@ class HomeDashboardRenderTest {
     }
 
     @Test
-    fun renderEllemma() {
+    fun renderEllemmaLight() = renderEllemma(ThemeMode.LIGHT, "ellemma-light.png")
+
+    private fun renderEllemma(mode: ThemeMode, fileName: String) {
         val session = com.qirshak.app.data.local.entity.EllemmaSessionEntity(
             id = 1L, title = "فاتورة عشاء الأربع", totalMinor = 64000,
         )
@@ -140,7 +142,7 @@ class HomeDashboardRenderTest {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()
         activity.setContent {
-            QirshakTheme(themeMode = ThemeMode.LIGHT) {
+            QirshakTheme(themeMode = mode) {
                 com.qirshak.app.ui.screens.EllemmaScreen(
                     sessions = listOf(session),
                     allPeople = people,
@@ -165,8 +167,11 @@ class HomeDashboardRenderTest {
         view.draw(Canvas(bitmap))
         val dir = File("/tmp/dash")
         dir.mkdirs()
-        FileOutputStream(File(dir, "ellemma-light.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(File(dir, fileName)).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    @Test
+    fun renderEllemmaDark() = renderEllemma(ThemeMode.DARK, "ellemma-dark.png")
 
     @Test
     fun renderEllemmaEdit() {
@@ -417,7 +422,7 @@ class HomeDashboardRenderTest {
     }
 
     @Test
-    @Config(sdk = [34], qualifiers = "ar-rEG-w393dp-h2600dp-mdpi")
+    @Config(sdk = [34], qualifiers = "ar-rEG-w390dp-h2600dp-mdpi")
     fun renderHomeFull() {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()

@@ -42,6 +42,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.em
@@ -64,7 +70,42 @@ fun DashRule(modifier: Modifier = Modifier) {
     )
 }
 
-/** Header block: accent dot + wordmark on the inline-start edge, date on the inline-end edge. */
+/**
+ * أيقونة عملة مرسومة بإيدينا (مش أيقونة جاهزة): دايرة + حلقة داخلية + شرطة في النص.
+ * مفيش حروف جواها خالص.
+ */
+@Composable
+fun CoinMark(
+    color: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 18.dp,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val stroke = this.size.minDimension * 0.10f
+        drawCircle(
+            color = color,
+            radius = this.size.minDimension / 2f - stroke / 2f,
+            style = Stroke(width = stroke),
+        )
+        drawCircle(
+            color = color.copy(alpha = 0.55f),
+            radius = this.size.minDimension * 0.22f,
+            style = Stroke(width = stroke * 0.8f),
+        )
+        drawLine(
+            color = color.copy(alpha = 0.65f),
+            start = Offset(center.x, this.size.height * 0.32f),
+            end = Offset(center.x, this.size.height * 0.68f),
+            strokeWidth = stroke * 0.7f,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+/**
+ * Header block: أيقونة العملة + الاسم على حرف البداية (يمين في RTL)،
+ * وأزرار العين والإعدادات على الحرف التاني، وتحتها التاريخ بخط صغير.
+ */
 @Composable
 fun DashHeader(
     wordmark: String,
@@ -73,23 +114,31 @@ fun DashHeader(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val c = LocalDashColors.current
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(start = 20.dp, end = 12.dp, top = 10.dp, bottom = 8.dp),
     ) {
-        Box(
-            Modifier
-                .size(5.dp)
-                .clip(CircleShape)
-                .background(c.accent)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CoinMark(color = c.gold)
+            Spacer(Modifier.width(8.dp))
+            Text(text = wordmark, style = DashType.wordmark, color = c.ink, maxLines = 1)
+            Spacer(Modifier.weight(1f))
+            actions()
+        }
+        Text(
+            text = date,
+            style = DashType.date,
+            color = c.ink3,
+            maxLines = 1,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 2.dp, end = 8.dp),
+            textAlign = TextAlign.End,
         )
-        Spacer(Modifier.width(6.dp))
-        Text(text = wordmark, style = DashType.wordmark, color = c.ink3, maxLines = 1)
-        Spacer(Modifier.weight(1f))
-        actions()
-        Text(text = date, style = DashType.date, color = c.ink3, maxLines = 1)
     }
 }
 
@@ -168,28 +217,55 @@ fun HeroSlab(
                     bottom = if (compact) 16.dp else 20.dp,
                 )
         ) {
-            Text(text = label, style = DashType.heroLabel, color = c.heroInk2, maxLines = 1)
             Text(
-                text = heroAnnotated(chosen),
-                style = DashType.heroNumber,
+                text = label,
+                style = DashType.heroLabel,
+                color = c.heroInk2,
                 maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Clip,
-                modifier = Modifier.padding(top = if (compact) 8.dp else 10.dp),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
             )
+            // الرقم والوحدة في صف واحد بخط أساس واحد: الوحدة مش بتنزل سطر لوحدها في RTL.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = if (compact) 8.dp else 10.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                Text(
+                    text = amount,
+                    style = DashType.heroNumber.copy(
+                        fontSize = chosen.sp,
+                        lineHeight = (chosen + 8).sp,
+                    ),
+                    color = c.heroInk,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip,
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = unit,
+                    style = DashType.heroUnit,
+                    color = c.heroInk2,
+                    maxLines = 1,
+                    modifier = Modifier.padding(bottom = (chosen / 6).dp),
+                )
+            }
             Box(
                 Modifier
                     .fillMaxWidth()
                     .padding(top = if (compact) 18.dp else 24.dp)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
                     .background(c.heroTrack)
             ) {
                 Box(
                     Modifier
                         .fillMaxHeight()
                         .fillMaxWidth(ratio.coerceIn(0f, 1f))
-                        .clip(RoundedCornerShape(2.dp))
+                        .clip(RoundedCornerShape(3.dp))
                         .background(c.meterFill)
                 )
             }

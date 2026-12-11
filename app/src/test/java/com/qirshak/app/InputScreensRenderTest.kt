@@ -20,7 +20,7 @@ import java.io.FileOutputStream
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "ar-rEG-w393dp-h1500dp-mdpi")
+@Config(sdk = [34], qualifiers = "ar-rEG-w390dp-h1500dp-mdpi")
 class InputScreensRenderTest {
 
     private val prefs = com.qirshak.app.data.preferences.UserPreferences(useArabicDigits = false)
@@ -54,12 +54,32 @@ class InputScreensRenderTest {
         }
     }
 
-    private fun render(fileName: String, content: @androidx.compose.runtime.Composable () -> Unit) {
+    private fun render(
+        fileName: String,
+        mode: ThemeMode = ThemeMode.LIGHT,
+        content: @androidx.compose.runtime.Composable () -> Unit,
+    ) {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()
-        activity.setContent { QirshakTheme(themeMode = ThemeMode.LIGHT) { content() } }
+        activity.setContent { QirshakTheme(themeMode = mode) { content() } }
         capture(activity, fileName)
         controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun renderAddEditDark() = render("addedit-dark.png", ThemeMode.DARK) {
+        com.qirshak.app.ui.screens.AddEditTransactionScreen(
+            existingTx = null,
+            initialAmountMajor = "245.50",
+            initialMerchant = "سوبر ماركت الأمانة",
+            categories = cats,
+            accounts = accounts,
+            prefs = prefs,
+            onSuggestCategory = { _, _ -> 1L },
+            onSave = { _, _, _, _, _, _, _, _, _, _, _, _, _, _ -> },
+            onDelete = null,
+            onBack = {},
+        )
     }
 
     @Test
