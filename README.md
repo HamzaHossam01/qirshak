@@ -4,9 +4,27 @@ Qirshak is an offline-first personal finance app for the Egyptian market. It rec
 
 The interface is Arabic by default with full RTL layout, Western digits for amounts, and Egyptian pound (EGP) as the base currency. An English interface ships as a secondary locale.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/01-home.png" width="240" alt="Home"><br><sub>Home: today's spend, daily allowance, month totals, recent transactions</sub></td>
+    <td align="center"><img src="docs/screenshots/02-add-expense.png" width="240" alt="Add expense"><br><sub>Recording a transaction</sub></td>
+    <td align="center"><img src="docs/screenshots/03-statistics.png" width="240" alt="Statistics"><br><sub>Statistics: burn rate, category shares, daily chart, top merchants</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/04-subscriptions.png" width="240" alt="Subscriptions"><br><sub>Recurring subscriptions with a warning before the next charge</sub></td>
+    <td align="center"><img src="docs/screenshots/05-settings.png" width="240" alt="Settings"><br><sub>Settings: language, theme, digits, fiscal month, icon, accounts</sub></td>
+    <td></td>
+  </tr>
+</table>
+
+Every screenshot above is a render of the real screens from this codebase, captured at 390 dp width, not a mockup.
+
 ## Contents
 
 - [What it does](#what-it-does)
+- [Screenshots](#screenshots)
 - [Technology stack](#technology-stack)
 - [Architecture](#architecture)
 - [Building and testing](#building-and-testing)
