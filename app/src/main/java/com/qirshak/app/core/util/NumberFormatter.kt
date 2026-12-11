@@ -94,7 +94,9 @@ object NumberFormatter {
         val effectiveArabicDigits = useArabicDigits && isArabicLocale
         val localized = toDisplayDigits(formatted, effectiveArabicDigits)
         if (!includeSymbol) return localized
-        return "$localized ${currencySymbol(currencyCode, isArabicLocale)}"
+        // عزل ثنائي الاتجاه: الرقم والعملة يتقروا زي ما اتكتبوا (الرقم الأول وبعده العملة)
+        // بدل ما الاتجاه العربي يقلبهم لـ«ج.م 260».
+        return "\u2066$localized ${currencySymbol(currencyCode, isArabicLocale)}\u2069"
     }
 
     fun formatMajorAmount(

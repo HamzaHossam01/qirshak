@@ -125,6 +125,6 @@ class SecurityAndPrivacyTest {
         prefsRepo.setUseArabicDigits(false)
         val snapshotUnmasked = widgetRepo.loadSnapshot()
         assertFalse(snapshotUnmasked.isPrivacyMaskEnabled)
-        assertEquals("150 ج.م", NumberFormatter.formatMinorAmount(15000L, "EGP", useArabicDigits = false))
+        assertEquals("\u2066150 ج.م\u2069", NumberFormatter.formatMinorAmount(15000L, "EGP", useArabicDigits = false))
     }
 }

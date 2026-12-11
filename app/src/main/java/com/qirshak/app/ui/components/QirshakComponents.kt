@@ -279,6 +279,7 @@ fun ExpandableSpeedDialFab(
     onCamera: () -> Unit,
     onPasteSms: () -> Unit,
     modifier: Modifier = Modifier,
+    showButton: Boolean = true,
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 45f else 0f,
@@ -339,17 +340,19 @@ fun ExpandableSpeedDialFab(
             }
         }
 
-        FloatingActionButton(
-            onClick = onToggle,
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.testTag("main_add_fab"),
-        ) {
-            Icon(
-                imageVector = if (expanded) Icons.Filled.Close else Icons.Filled.Add,
-                contentDescription = "إضافة عملية",
-                modifier = Modifier.rotate(rotation),
-            )
+        if (showButton) {
+            FloatingActionButton(
+                onClick = onToggle,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.testTag("main_add_fab"),
+            ) {
+                Icon(
+                    imageVector = if (expanded) Icons.Filled.Close else Icons.Filled.Add,
+                    contentDescription = "إضافة عملية",
+                    modifier = Modifier.rotate(rotation),
+                )
+            }
         }
     }
 }

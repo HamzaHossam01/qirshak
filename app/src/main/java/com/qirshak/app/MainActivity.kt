@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Apps
@@ -481,15 +483,26 @@ private fun QirshakAppShell(
                                 restoreState = true
                             }
                         },
+                        // زرار الإضافة بقى جزء من الشريط السفلي: مش عائم فوق المحتوى، فمش بيغطي أي كلام.
+                        action = if (currentRoute != "installments") {
+                            {
+                                AddActionButton(
+                                    expanded = fabExpanded,
+                                    onClick = { fabExpanded = !fabExpanded },
+                                )
+                            }
+                        } else {
+                            null
+                        },
                     )
                 }
             },
             floatingActionButton = {
-                // الأقساط عندها زر إضافة خاص بيها، فمفيش داعي لزرار عائم تاني.
-                if (showTopLevelChrome && currentRoute != "installments") {
+                // الزرار نفسه في الشريط السفلي؛ هنا بنعرض الخيارات بس وقت ما يتفتح.
+                if (showTopLevelChrome && currentRoute != "installments" && fabExpanded) {
                     ExpandableSpeedDialFab(
-                        expanded = fabExpanded,
-                        onToggle = { fabExpanded = !fabExpanded },
+                        expanded = true,
+                        onToggle = { fabExpanded = false },
                         onManual = {
                             prefillDraft = null
                             navController.navigate("add_edit/-1")
@@ -497,6 +510,7 @@ private fun QirshakAppShell(
                         onVoice = { navController.navigate("voice") },
                         onCamera = { navController.navigate("receipt") },
                         onPasteSms = { navController.navigate("paste_sms") },
+                        showButton = false,
                     )
                 }
             },
@@ -1257,5 +1271,29 @@ private fun QirshakAppShell(
                 ) { Text(stringResource(R.string.apply_rule_dialog_once)) }
             },
         )
+    }
+}
+
+/** زرار الإضافة: مربع زمردي في آخر الشريط السفلي (شمال في RTL)، مش عائم فوق المحتوى. */
+@androidx.compose.runtime.Composable
+private fun AddActionButton(expanded: Boolean, onClick: () -> Unit) {
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = com.qirshak.app.ui.theme.LocalDashColors.current.accent,
+        modifier = Modifier
+            .size(44.dp)
+            .testTag("main_add_fab"),
+    ) {
+        androidx.compose.foundation.layout.Box(
+            contentAlignment = androidx.compose.ui.Alignment.Center,
+        ) {
+            Icon(
+                imageVector = if (expanded) Icons.Filled.Close else Icons.Filled.Add,
+                contentDescription = "إضافة عملية",
+                tint = com.qirshak.app.ui.theme.LocalDashColors.current.bg,
+                modifier = Modifier.size(22.dp),
+            )
+        }
     }
 }

@@ -233,6 +233,15 @@ fun HeroSlab(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.Bottom,
             ) {
+                // في RTL أول عنصر بيروح يمين، فبنحط الوحدة الأول عشان تظهر بعد الرقم (رقم ثم ج.م).
+                Text(
+                    text = unit,
+                    style = DashType.heroUnit,
+                    color = c.heroInk2,
+                    maxLines = 1,
+                    modifier = Modifier.padding(bottom = (chosen / 6).dp),
+                )
+                Spacer(Modifier.width(6.dp))
                 Text(
                     text = amount,
                     style = DashType.heroNumber.copy(
@@ -243,14 +252,6 @@ fun HeroSlab(
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Clip,
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = unit,
-                    style = DashType.heroUnit,
-                    color = c.heroInk2,
-                    maxLines = 1,
-                    modifier = Modifier.padding(bottom = (chosen / 6).dp),
                 )
             }
             Box(
@@ -649,6 +650,7 @@ fun DashNavBar(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
 ) {
     val c = LocalDashColors.current
     Column(
@@ -688,6 +690,16 @@ fun DashNavBar(
                         maxLines = 1,
                         softWrap = false,
                     )
+                }
+            }
+            if (action != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(68.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    action()
                 }
             }
         }
