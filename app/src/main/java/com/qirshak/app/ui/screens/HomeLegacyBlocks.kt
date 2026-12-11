@@ -53,6 +53,8 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.components.QirshakGlyph
+import com.qirshak.app.ui.components.QirshakGlyphIcon
 import com.qirshak.app.ui.theme.DashType
 import com.qirshak.app.ui.theme.LocalDashColors
 import androidx.compose.ui.Modifier
@@ -92,7 +94,7 @@ import java.time.ZoneId
 @Composable
 internal fun QuickShortcutTile(
     title: String,
-    icon: ImageVector,
+    glyph: QirshakGlyph,
     tint: Color,
     tag: String,
     onClick: () -> Unit,
@@ -118,7 +120,7 @@ internal fun QuickShortcutTile(
                     .background(tint.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(imageVector = icon, contentDescription = title, tint = tint, modifier = Modifier.size(17.dp))
+                QirshakGlyphIcon(glyph = glyph, tint = tint, size = 17.dp)
             }
             Spacer(Modifier.height(6.dp))
             Text(
@@ -578,7 +580,7 @@ internal fun QuickShortcutRow(
         ) {
             QuickShortcutTile(
                 title = stringResource(R.string.title_savings_goals),
-                icon = Icons.Filled.Savings,
+                glyph = QirshakGlyph.Savings,
                 tint = accent,
                 tag = "shortcut_savings",
                 onClick = onOpenSavingsGoals,
@@ -588,7 +590,7 @@ internal fun QuickShortcutRow(
             )
             QuickShortcutTile(
                 title = "الذهب",
-                icon = Icons.Filled.Diamond,
+                glyph = QirshakGlyph.Gold,
                 tint = accent,
                 tag = "shortcut_gold",
                 onClick = onOpenGold,
@@ -598,7 +600,7 @@ internal fun QuickShortcutRow(
             )
             QuickShortcutTile(
                 title = "الإحصائيات",
-                icon = Icons.Filled.BarChart,
+                glyph = QirshakGlyph.Stats,
                 tint = accent,
                 tag = "shortcut_stats",
                 onClick = onOpenStats,
@@ -613,7 +615,7 @@ internal fun QuickShortcutRow(
         ) {
             QuickShortcutTile(
                 title = "القواعد",
-                icon = Icons.AutoMirrored.Filled.Rule,
+                glyph = QirshakGlyph.Rules,
                 tint = accent,
                 tag = "shortcut_rules",
                 onClick = onOpenRules,
@@ -623,7 +625,7 @@ internal fun QuickShortcutRow(
             )
             QuickShortcutTile(
                 title = "إشعارات البنوك",
-                icon = Icons.Filled.NotificationsActive,
+                glyph = QirshakGlyph.Bank,
                 tint = accent,
                 tag = "shortcut_notif_access",
                 onClick = onOpenNotificationAccess,
@@ -633,7 +635,7 @@ internal fun QuickShortcutRow(
             )
             QuickShortcutTile(
                 title = "الخصوصية",
-                icon = Icons.Filled.Security,
+                glyph = QirshakGlyph.Shield,
                 tint = accent,
                 tag = "shortcut_privacy",
                 onClick = onOpenPrivacy,
