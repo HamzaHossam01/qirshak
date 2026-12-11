@@ -72,7 +72,7 @@ class InputScreensRenderTest {
             accounts = accounts,
             prefs = prefs,
             onSuggestCategory = { _, _ -> 1L },
-            onSave = { _, _, _, _, _, _, _, _, _, _, _, _, _ -> },
+            onSave = { _, _, _, _, _, _, _, _, _, _, _, _, _, _ -> },
             onDelete = null,
             onBack = {},
         )

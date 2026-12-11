@@ -87,8 +87,11 @@ import com.qirshak.app.data.local.entity.TransactionType
 import com.qirshak.app.data.preferences.UserPreferences
 import com.qirshak.app.core.util.LocaleController
 import com.qirshak.app.ui.components.CategoryIconMapper
+import com.qirshak.app.domain.receipt.ReceiptItemsCalculator
+import com.qirshak.app.domain.receipt.TransactionItemInput
 import com.qirshak.app.ui.components.CurrencyPickerBottomSheet
 import com.qirshak.app.ui.components.CurrencySelectorRow
+import com.qirshak.app.ui.components.ReceiptItemsEditor
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -104,6 +107,7 @@ fun AddEditTransactionScreen(
     initialSource: TransactionSource = TransactionSource.MANUAL,
     initialRawText: String? = null,
     initialReceiptPath: String? = null,
+    existingItems: List<TransactionItemInput> = emptyList(),
     categories: List<CategoryEntity>,
     accounts: List<AccountEntity>,
     prefs: UserPreferences,
@@ -122,6 +126,7 @@ fun AddEditTransactionScreen(
         source: TransactionSource,
         rawText: String?,
         receiptImagePath: String?,
+        items: List<TransactionItemInput>,
         previousCategoryId: Long?,
     ) -> Unit,
     onDelete: ((TransactionEntity) -> Unit)?,
@@ -148,6 +153,9 @@ fun AddEditTransactionScreen(
     }
     var showDatePicker by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var itemDrafts by remember(existingTx) {
+        mutableStateOf(ReceiptItemsCalculator.toDrafts(existingItems))
+    }
     var amountError by remember { mutableStateOf<String?>(null) }
     var ruleTaught by remember { mutableStateOf(false) }
 
@@ -262,6 +270,19 @@ fun AddEditTransactionScreen(
                         onDismiss = { showCurrencyPicker = false },
                     )
                 }
+                if (type == TransactionType.EXPENSE) {
+                    ReceiptItemsEditor(
+                        items = itemDrafts,
+                        totalMinor = NumberFormatter.parseAmountToMinor(amountText) ?: 0L,
+                        currencyLabel = currency,
+                        onChange = { itemDrafts = it },
+                        onUseSum = { sum ->
+                            amountText = ReceiptItemsCalculator.formatMinor(sum)
+                            amountError = null
+                        },
+                    )
+                }
+
 
                 OutlinedTextField(
                     value = merchant,
@@ -458,6 +479,7 @@ fun AddEditTransactionScreen(
                             existingTx?.source ?: initialSource,
                             existingTx?.rawText ?: initialRawText,
                             receiptPath,
+                            ReceiptItemsCalculator.toInputs(itemDrafts),
                             existingTx?.categoryId,
                         )
                         onBack()

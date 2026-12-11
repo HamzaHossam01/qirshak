@@ -47,6 +47,8 @@ import com.qirshak.app.data.local.entity.SavingsGoalEntity
 import com.qirshak.app.data.local.entity.SmsPatternEntity
 import com.qirshak.app.data.local.entity.SubscriptionEntity
 import com.qirshak.app.data.local.entity.TransactionEntity
+import com.qirshak.app.data.local.entity.TransactionItemEntity
+import com.qirshak.app.domain.receipt.TransactionItemInput
 import com.qirshak.app.data.local.entity.TransactionSource
 import com.qirshak.app.data.local.entity.TransactionType
 import com.qirshak.app.data.preferences.AppIconChoice
@@ -841,6 +843,9 @@ class MainViewModel(
 
     suspend fun getTransactionById(id: Long): TransactionEntity? = repository.getTransactionById(id)
 
+    suspend fun getTransactionItems(transactionId: Long): List<TransactionItemEntity> =
+        repository.getTransactionItems(transactionId)
+
     fun saveTransaction(
         existingId: Long? = null,
         amountMinor: Long,
@@ -854,6 +859,7 @@ class MainViewModel(
         source: TransactionSource = TransactionSource.MANUAL,
         rawText: String? = null,
         receiptImagePath: String? = null,
+        items: List<TransactionItemInput>? = null,
         previousCategoryId: Long? = null,
     ) {
         viewModelScope.launch {
@@ -886,6 +892,7 @@ class MainViewModel(
                     receiptImagePath = receiptImagePath ?: old?.receiptImagePath,
                 )
                 repository.updateTransaction(updated)
+                if (items != null) repository.replaceTransactionItems(existingId, items)
 
                 val prevCat = previousCategoryId ?: old?.categoryId
                 if (prevCat != null && prevCat != finalCatId && cleanMerchant.length >= 2) {
@@ -896,7 +903,7 @@ class MainViewModel(
                     _applyRulePrompt.value = ApplyRulePrompt(cleanMerchant, finalCatId, catName)
                 }
             } else {
-                repository.saveTransaction(
+                val newId = repository.saveTransaction(
                     TransactionEntity(
                         amount = amountMinor,
                         currency = currency,
@@ -913,6 +920,7 @@ class MainViewModel(
                         receiptImagePath = receiptImagePath,
                     )
                 )
+                if (items != null && newId > 0L) repository.replaceTransactionItems(newId, items)
                 if (type == TransactionType.EXPENSE && amountMinor > 0L) {
                     val tracked = GoalDelayCalculator.pickTrackedGoal(repository.getSavingsGoalsSnapshot())
                     if (tracked != null) {

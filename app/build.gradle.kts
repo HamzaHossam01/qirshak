@@ -68,6 +68,14 @@ android {
       signingConfig = signingConfigs.getByName("debugConfig")
     }
   }
+  defaultConfig {
+    ndk {
+      // Phone-only build: the ML Kit OCR native pipeline ships per ABI at ~11 MB
+      // each, so x86/x86_64 (emulator) binaries are dropped. Universal builds for
+      // CI can re-add them there.
+      abiFilters += listOf("arm64-v8a")
+    }
+  }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11

@@ -69,6 +69,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.qirshak.app.core.util.NotificationHelper
 import com.qirshak.app.data.local.entity.TransactionEntity
+import com.qirshak.app.data.local.entity.TransactionItemEntity
+import com.qirshak.app.domain.receipt.TransactionItemInput
 import com.qirshak.app.data.local.entity.TransactionSource
 import com.qirshak.app.data.local.entity.TransactionType
 import com.qirshak.app.data.preferences.UserPreferences
@@ -671,8 +673,12 @@ private fun QirshakAppShell(
                     ) { backStackEntry ->
                         val txId = backStackEntry.arguments?.getLong("txId") ?: -1L
                         var loadedTx by remember(txId) { mutableStateOf<TransactionEntity?>(null) }
+                        var loadedItems by remember(txId) {
+                            mutableStateOf<List<TransactionItemEntity>>(emptyList())
+                        }
                         LaunchedEffect(txId) {
                             loadedTx = if (txId > 0L) mainViewModel.getTransactionById(txId) else null
+                            loadedItems = if (txId > 0L) mainViewModel.getTransactionItems(txId) else emptyList()
                         }
                         val draft = prefillDraft
                         AddEditTransactionScreen(
@@ -685,6 +691,14 @@ private fun QirshakAppShell(
                             initialSource = draft?.source ?: TransactionSource.MANUAL,
                             initialRawText = draft?.rawText,
                             initialReceiptPath = draft?.receiptPath,
+                            existingItems = loadedItems.map { item ->
+                                TransactionItemInput(
+                                    name = item.name,
+                                    quantity = item.quantity,
+                                    lineTotalMinor = item.lineTotalMinor,
+                                    unitHint = item.unitHint,
+                                )
+                            },
                             categories = categories,
                             accounts = accounts,
                             prefs = prefs,

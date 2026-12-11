@@ -36,6 +36,8 @@ import com.qirshak.app.data.local.entity.SmsPatternEntity
 import com.qirshak.app.data.local.entity.SubscriptionChargeEntity
 import com.qirshak.app.data.local.entity.SubscriptionEntity
 import com.qirshak.app.data.local.entity.TransactionEntity
+import com.qirshak.app.data.local.entity.TransactionItemEntity
+import com.qirshak.app.domain.receipt.TransactionItemInput
 import com.qirshak.app.data.local.entity.TransactionSource
 import com.qirshak.app.data.local.entity.TransactionType
 import com.qirshak.app.data.preferences.PreferencesRepository
@@ -105,6 +107,7 @@ class QirshakRepository(
     private val ellemmaDao = db.ellemmaDao()
     private val itemPriceDao = db.itemPriceDao()
     private val envelopeDao = db.envelopeDao()
+    private val transactionItemDao = db.transactionItemDao()
 
     val transactionsFlow: Flow<List<TransactionEntity>> = txDao.observeAll()
     val needsReviewFlow: Flow<List<TransactionEntity>> = txDao.observeNeedsReview()
@@ -208,6 +211,34 @@ class QirshakRepository(
         evaluateAllChallenges(notifyUser = true)
         return txs.size
     }
+
+    /** Replaces every stored line for a transaction, keeping the typed order. */
+    suspend fun replaceTransactionItems(transactionId: Long, items: List<TransactionItemInput>) {
+        if (transactionId <= 0L) return
+        db.withTransaction {
+            transactionItemDao.deleteForTransaction(transactionId)
+            if (items.isNotEmpty()) {
+                transactionItemDao.insertAll(
+                    items.mapIndexed { index, item ->
+                        TransactionItemEntity(
+                            transactionId = transactionId,
+                            name = item.name,
+                            quantity = item.quantity,
+                            lineTotalMinor = item.lineTotalMinor,
+                            unitHint = item.unitHint,
+                            position = index,
+                        )
+                    },
+                )
+            }
+        }
+    }
+
+    suspend fun getTransactionItems(transactionId: Long): List<TransactionItemEntity> =
+        transactionItemDao.getForTransaction(transactionId)
+
+    fun observeTransactionItems(transactionId: Long): Flow<List<TransactionItemEntity>> =
+        transactionItemDao.observeForTransaction(transactionId)
 
     suspend fun updateTransaction(tx: TransactionEntity) {
         txDao.update(tx)
