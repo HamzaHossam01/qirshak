@@ -58,10 +58,12 @@ fun LanguageScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    var selectedChoice by remember { mutableStateOf(LocaleController.currentSelection()) }
+    var selectedChoice by remember { mutableStateOf(LocaleController.currentSelection(context)) }
 
     val selectOption: (AppLanguageChoice) -> Unit = { choice ->
         selectedChoice = choice
+        // بنحفظ الاختيار قبل ما نغيّر اللغة، عشان يفضل محفوظ بعد ما التطبيق يتقفل.
+        LocaleController.rememberChoice(context, choice)
         LocaleController.applySelection(choice)
         NotificationHelper.createChannels(LocaleController.localizedContext(context))
         onLanguageApplied()

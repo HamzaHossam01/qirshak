@@ -19,6 +19,13 @@ class QirshakApp : Application(), Configuration.Provider {
 
     private val database: QirshakDatabase by inject()
 
+    /** قرشك عربي أولًا: بنلفّ الـContext بالعربي (أو باختيار المستخدم) قبل أي شاشة. */
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(
+            com.qirshak.app.core.util.LocaleController.localizedBaseContext(newBase),
+        )
+    }
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().build()
 
@@ -31,13 +38,10 @@ class QirshakApp : Application(), Configuration.Provider {
                 modules(qirshakModule)
             }
         }
-        // قرشك عربي أولًا: لو المستخدم ما اختارش لغة بنفسه، التطبيق يفتح بالعربي
-        // حتى لو لغة الجهاز إنجليزي. شاشة اللغة تقدر تغيّر الاختيار في أي وقت.
-        if (androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().isEmpty) {
-            com.qirshak.app.core.util.LocaleController.applySelection(
-                com.qirshak.app.domain.locale.AppLanguageChoice.ARABIC,
-            )
-        }
+        // نفس الاختيار بنطبّقه على AppCompat كمان، عشان أي شاشة أو Activity تتبني تاخد اللغة الصح.
+        com.qirshak.app.core.util.LocaleController.applySelection(
+            com.qirshak.app.core.util.LocaleController.currentSelection(this),
+        )
         NotificationHelper.createChannels(this)
         CoroutineScope(Dispatchers.IO).launch {
             QirshakDatabase.seedDefaults(database)

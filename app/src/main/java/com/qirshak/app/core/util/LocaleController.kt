@@ -2,6 +2,7 @@ package com.qirshak.app.core.util
 
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
@@ -29,10 +30,48 @@ object LocaleController {
     /** اللغة الافتراضية للتطبيق لما المستخدم ما يختارش: عربي. */
     const val DEFAULT_LANGUAGE_TAG = "ar"
 
-    fun currentSelection(): AppLanguageChoice {
-        val locales = AppCompatDelegate.getApplicationLocales()
-        if (locales.isEmpty) return AppLanguageChoice.SYSTEM
-        return AppLanguageChoice.fromLanguageTags(locales.toLanguageTags())
+    private const val PREFS_NAME = "qirshak_language"
+    private const val KEY_CHOICE = "language_choice"
+
+    /** اللغة اللي المستخدم اختارها بنفسه، أو null لو مااختارش (يعني العربي هو الافتراضي). */
+    fun storedChoice(context: Context): AppLanguageChoice? {
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_CHOICE, null) ?: return null
+        return runCatching { AppLanguageChoice.valueOf(raw) }.getOrNull()
+    }
+
+    /** بنحفظ اختيار المستخدم عشان يتقرا قبل ما أي شاشة تتفتح في المرة الجاية. */
+    fun rememberChoice(context: Context, choice: AppLanguageChoice) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_CHOICE, choice.name)
+            .apply()
+    }
+
+    /** الاختيار الحالي للعرض في شاشة اللغة: العربي لو المستخدم مااختارش حاجة. */
+    fun currentSelection(context: Context): AppLanguageChoice =
+        storedChoice(context) ?: AppLanguageChoice.ARABIC
+
+    /**
+     * قرشك عربي أولًا: بنلفّ الـContext باللغة المطلوبة قبل ما الواجهة تتبني،
+     * عشان التطبيق يفتح عربي حتى لو لغة الجهاز إنجليزي.
+     */
+    fun localizedBaseContext(context: Context): Context {
+        val locale = Locale.forLanguageTag(effectiveLanguageTag(context))
+        val config = Configuration(context.resources.configuration)
+        config.setLocale(locale)
+        config.setLayoutDirection(locale)
+        return context.createConfigurationContext(config)
+    }
+
+    /** اللغة الفعلية للواجهة: اختيار المستخدم، وإلا العربي. */
+    fun effectiveLanguageTag(context: Context): String = when (val choice = storedChoice(context)) {
+        AppLanguageChoice.ARABIC -> "ar"
+        AppLanguageChoice.ENGLISH -> "en"
+        AppLanguageChoice.SYSTEM -> AppLocaleHelper.resolveSupportedLanguageTag(
+            Resources.getSystem().configuration.locales[0]?.language,
+        )
+        null -> DEFAULT_LANGUAGE_TAG
     }
 
     fun applySelection(choice: AppLanguageChoice) {
@@ -44,14 +83,8 @@ object LocaleController {
         AppCompatDelegate.setApplicationLocales(list)
     }
 
-    fun activeLanguageTag(context: Context): String {
-        val appLocales = AppCompatDelegate.getApplicationLocales()
-        // قرشك عربي أولًا: نفس قاعدة QirshakApp. لو المستخدم ما اختارش لغة، العربي هو الافتراضي
-        // حتى في العمليات اللي مالهاش Activity (الويدجت)، ومش بنمشي ورا لغة الجهاز.
-        if (appLocales.isEmpty) return DEFAULT_LANGUAGE_TAG
-        val raw = appLocales[0]?.language ?: DEFAULT_LANGUAGE_TAG
-        return AppLocaleHelper.resolveSupportedLanguageTag(raw)
-    }
+    // نفس قاعدة التطبيق: اختيار المستخدم، وإلا العربي — حتى في العمليات اللي مالهاش Activity (الويدجت).
+    fun activeLanguageTag(context: Context): String = effectiveLanguageTag(context)
 
     fun isArabicActive(context: Context): Boolean =
         AppLocaleHelper.isArabicLanguageTag(activeLanguageTag(context))
@@ -66,9 +99,8 @@ object LocaleController {
     }
 
     fun isArabicConfiguration(configuration: Configuration): Boolean {
-        val appLocales = AppCompatDelegate.getApplicationLocales()
-        if (appLocales.isEmpty) return true
-        val lang = appLocales[0]?.language ?: DEFAULT_LANGUAGE_TAG
+        // بنقرا لغة الـConfiguration نفسها، لأن الـContext بيتلف باللغة الصح قبل ما الواجهة تتبني.
+        val lang = configuration.locales[0]?.language ?: DEFAULT_LANGUAGE_TAG
         return AppLocaleHelper.isArabicLanguageTag(lang)
     }
 

@@ -151,6 +151,13 @@ private data class PrefillDraft(
 
 class MainActivity : AppCompatActivity() {
 
+    /** نفس قاعدة التطبيق: الواجهة بتتبني بلغة المستخدم، والعربي هي الافتراضي. */
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(
+            com.qirshak.app.core.util.LocaleController.localizedBaseContext(newBase),
+        )
+    }
+
     private val mainViewModel: MainViewModel by viewModel()
     private val goldViewModel: GoldViewModel by viewModel()
     private var lastBackgroundTimestamp: Long = 0L

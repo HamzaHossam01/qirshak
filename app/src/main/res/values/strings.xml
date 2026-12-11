@@ -312,13 +312,13 @@
     <!-- Language Screen & Settings -->
     <string name="screen_language">لغة التطبيق</string>
     <string name="settings_language_title">لغة التطبيق</string>
-    <string name="settings_language_subtitle">العربية / English / لغة الجهاز</string>
+    <string name="settings_language_subtitle">العربية / الإنجليزية / لغة الجهاز</string>
     <string name="language_system">تلقائي (لغة الجهاز)</string>
     <string name="language_system_desc">يتبع لغة جهازك لو كانت عربية أو إنجليزية</string>
     <string name="language_arabic">العربية</string>
     <string name="language_arabic_desc">واجهة عربية كاملة باتجاه من اليمين لليسار</string>
     <string name="language_english">English</string>
-    <string name="language_english_desc">Full English interface (LTR)</string>
+    <string name="language_english_desc">واجهة إنجليزية بالكامل (من الشمال لليمين)</string>
     <string name="language_unsupported_note">لو لغة جهازك الأساسية لغة تالتة غير مدعومة، التطبيق بيختار العربية تلقائيًا.</string>
 
     <!-- Default Categories 1..19 -->
