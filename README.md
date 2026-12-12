@@ -1,5 +1,7 @@
 # قرشك (Qirshak)
 
+[![جميع الحقوق محفوظة](https://img.shields.io/badge/license-All%20rights%20reserved-555555)](LICENSE)
+
 ### الجديد في 1.0.1
 - **استيراد من أي تطبيق مصاريف تاني (Excel و CSV).** تختار ملف `.xlsx` أو `.csv`، وقرشك يدوّر على صف العناوين في أي مكان في الملف، ويعرف الأعمدة من معناها (تاريخ، مبلغ، دخل، مصروف، مدين، دائن، فئة، فئة رئيسية، مستفيد، وصف، رصيد، عملة) بأي ترتيب، ويستنتج صيغة التاريخ من الملف، ويشيل الإيموجي من أسماء الفئات ويسيب العربي، ويحوّل العملة والفئة لصيغة قرشك. الرصيد الافتتاحي بيدخل كأول حركة، والرصيد الختامي بيتقارن بالملف، والصفوف الناقصة بتتخطى بسبب مكتوب. كله على الجهاز، من غير نت ومن غير سيرفر، وفيه معاينة كاملة قبل أي حفظ.
 - **أي بنك أو محفظة.** القائمة بقت ١٨ بنك ومحفظة بأسماء حزم متأكدة من صفحاتها الرسمية على جوجل بلاي، وأي حزمة تانية بتتقبل مع تحذير بسيط بدل الرفض. وزرار «تحديث القائمة» بيعرض التطبيقات اللي بعتت إشعارات آخر ٧ أيام (اسم الحزمة والوقت بس) فتضيف بنكك بضغطة.
@@ -108,6 +110,8 @@ https://github.com/HamzaHossam01/qirshak/releases/latest/download/Qirshak.apk
 
 ## البناء والاختبار
 
+الخطوات دي للي عنده إذن كتابي من صاحب الحقوق.
+
 المتطلبات: JDK 21، وأندرويد SDK مع build-tools 36، ومفتاح توقيع لو عايز نسخة release موقعة.
 
 ```bash
@@ -124,7 +128,7 @@ https://github.com/HamzaHossam01/qirshak/releases/latest/download/Qirshak.apk
 
 ## الرخصة
 
-التطبيق منشور تحت رخصة MIT. خط Noto Kufi Arabic موزع تحت SIL Open Font License 1.1، وتفاصيله في `OFL.txt`.
+جميع الحقوق محفوظة لحمزة حسام. السورس متاح للاطّلاع فقط، واستخدام النسخة الرسمية من التطبيق مسموح للاستخدام الشخصي. تفاصيل الأذونات والقيود في [ملف الرخصة](LICENSE). خط Noto Kufi Arabic موزع تحت SIL Open Font License 1.1، وتفاصيله في [OFL.txt](OFL.txt).
 
 ---
 ---
@@ -221,6 +225,8 @@ Receipt capture uses CameraX, the app lock uses BiometricPrompt, and the home-sc
 
 ## Building and testing
 
+These steps are for people who have written permission from the copyright holder.
+
 Requirements: JDK 21, the Android SDK with build-tools 36, and a keystore for a signed release build.
 
 ```bash
@@ -237,4 +243,4 @@ All financial data stays in the app's private storage on the device. Parsing, ca
 
 ## License
 
-Released under the MIT License. The Arabic typeface (Noto Kufi Arabic) is distributed under the SIL Open Font License 1.1; see `OFL.txt`.
+All rights reserved. The source is available for inspection only. Personal use of the official app is permitted. See [LICENSE](LICENSE) for permissions and restrictions. The Arabic typeface (Noto Kufi Arabic) is distributed under the SIL Open Font License 1.1; see [OFL.txt](OFL.txt).
