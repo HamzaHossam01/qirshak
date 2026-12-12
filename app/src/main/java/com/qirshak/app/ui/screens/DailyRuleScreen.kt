@@ -101,7 +101,7 @@ fun DailyRuleScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             CircularProgressIndicator(modifier = Modifier.testTag("daily_rule_loading"))
-                            Text("جاري حساب قاعدة اليوم…")
+                            Text(stringResource(R.string.dr_calculating))
                         }
                     }
                 }
@@ -149,8 +149,8 @@ fun DailyRuleScreen(
                         verticalArrangement = Arrangement.Center,
                     ) {
                         EmptyStateCard(
-                            title = "حدد ميزانية الشهر الأول",
-                            subtitle = "عشان نحسب لك المبلغ المسموح تصرفه كل يوم بعد خصم الأقساط والجمعيات الجاية، حدد ميزانيتك الشهرية الأول.",
+                            title = stringResource(R.string.dr_set_budget_title),
+                            subtitle = stringResource(R.string.dr_set_budget_sub),
                         )
                         Spacer(modifier = Modifier.height(14.dp))
                         Button(
@@ -160,7 +160,7 @@ fun DailyRuleScreen(
                         ) {
                             Icon(Icons.Filled.AccountBalanceWallet, contentDescription = null)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("تحديد الميزانية")
+                            Text(stringResource(R.string.dr_set_budget_btn))
                         }
                     }
                 }
@@ -195,7 +195,7 @@ fun DailyRuleScreen(
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
                                                 Text(
-                                                    text = "متبقي مسموح تصرفه النهاردة",
+                                                    text = stringResource(R.string.dr_remaining_today),
                                                     style = MaterialTheme.typography.labelLarge,
                                                     color = qirshakColors.onHeroSecondary,
                                                 )
@@ -204,7 +204,7 @@ fun DailyRuleScreen(
                                                     color = qirshakColors.heroPillContainer,
                                                 ) {
                                                     Text(
-                                                        text = "باقي ${NumberFormatter.formatInt(result.daysRemaining, prefs.useArabicDigits)} يوم",
+                                                        text = stringResource(R.string.dr_days_left, NumberFormatter.formatInt(result.daysRemaining, prefs.useArabicDigits)),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = qirshakColors.onHero,
                                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -235,7 +235,11 @@ fun DailyRuleScreen(
                                             )
 
                                             Text(
-                                                text = "حصة اليوم ${maskOrAmount(result.dailyAllowanceMinor)} • صرفت النهاردة ${maskOrAmount(result.todaySpentMinor)}",
+                                                text = stringResource(
+                                                    R.string.dr_today_share,
+                                                    maskOrAmount(result.dailyAllowanceMinor),
+                                                    maskOrAmount(result.todaySpentMinor),
+                                                ),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = qirshakColors.onHeroSecondary,
                                                 fontWeight = FontWeight.SemiBold,
@@ -267,9 +271,9 @@ fun DailyRuleScreen(
                                                 )
                                                 Text(
                                                     text = if (result.status == DailyRuleStatus.DEPLETED) {
-                                                        "تنبيه نفاد الميزانية"
+                                                        stringResource(R.string.dr_alert_depleted)
                                                     } else {
-                                                        "اتجاوزت حد النهاردة"
+                                                        stringResource(R.string.dr_alert_overspent)
                                                     },
                                                     style = MaterialTheme.typography.titleMedium,
                                                     fontWeight = FontWeight.Bold,
@@ -285,7 +289,11 @@ fun DailyRuleScreen(
                                             )
                                             if (result.status == DailyRuleStatus.OVERSPENT_TODAY) {
                                                 Text(
-                                                    text = "حد اليوم كان ${maskOrAmount(result.dailyAllowanceMinor)} وصرفت ${maskOrAmount(result.todaySpentMinor)}",
+                                                    text = stringResource(
+                                                        R.string.dr_over_line,
+                                                        maskOrAmount(result.dailyAllowanceMinor),
+                                                        maskOrAmount(result.todaySpentMinor),
+                                                    ),
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 )
@@ -319,25 +327,25 @@ fun DailyRuleScreen(
                                             tint = MaterialTheme.colorScheme.primary,
                                         )
                                         Text(
-                                            text = "الحسبة اتعملت إزاي؟",
+                                            text = stringResource(R.string.dr_how_calc),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
                                         )
                                     }
 
-                                    DailyRuleRow("ميزانية الشهر المالي", maskOrAmount(result.fiscalBudgetLimitMinor ?: 0L))
-                                    DailyRuleRow("مصاريف الشهر لحد دلوقتي", "- ${maskOrAmount(result.monthSpentMinor)}", qirshakColors.expense)
-                                    DailyRuleRow("باقي من الميزانية", maskOrAmount(result.remainingBudgetMinor))
+                                    DailyRuleRow(stringResource(R.string.dr_row_budget), maskOrAmount(result.fiscalBudgetLimitMinor ?: 0L))
+                                    DailyRuleRow(stringResource(R.string.dr_row_spent), "- ${maskOrAmount(result.monthSpentMinor)}", qirshakColors.expense)
+                                    DailyRuleRow(stringResource(R.string.dr_row_remaining), maskOrAmount(result.remainingBudgetMinor))
                                     HorizontalDivider()
-                                    DailyRuleRow("أقساط جاية في الشهر", "- ${maskOrAmount(result.upcomingInstallmentsMinor)}", qirshakColors.warning)
-                                    DailyRuleRow("جمعيات جاية في الشهر", "- ${maskOrAmount(result.upcomingJameyasMinor)}", qirshakColors.warning)
-                                    DailyRuleRow("صافي المتاح لباقي الشهر", maskOrAmount(result.netAvailableMinor), MaterialTheme.colorScheme.primary)
+                                    DailyRuleRow(stringResource(R.string.dr_row_installments), "- ${maskOrAmount(result.upcomingInstallmentsMinor)}", qirshakColors.warning)
+                                    DailyRuleRow(stringResource(R.string.dr_row_jameyas), "- ${maskOrAmount(result.upcomingJameyasMinor)}", qirshakColors.warning)
+                                    DailyRuleRow(stringResource(R.string.dr_row_net), maskOrAmount(result.netAvailableMinor), MaterialTheme.colorScheme.primary)
                                     DailyRuleRow("الأيام الباقية (بما فيها النهاردة)", "${NumberFormatter.formatInt(result.daysRemaining, prefs.useArabicDigits)} يوم")
                                     HorizontalDivider()
-                                    DailyRuleRow("حصة اليوم (مقربة لأقرب جنيه)", maskOrAmount(result.dailyAllowanceMinor), qirshakColors.income)
-                                    DailyRuleRow("صرفت النهاردة", maskOrAmount(result.todaySpentMinor))
+                                    DailyRuleRow(stringResource(R.string.dr_row_today_share), maskOrAmount(result.dailyAllowanceMinor), qirshakColors.income)
+                                    DailyRuleRow(stringResource(R.string.dr_row_spent_today), maskOrAmount(result.todaySpentMinor))
                                     DailyRuleRow(
-                                        label = if (result.todayOverspentByMinor > 0L) "الزيادة النهاردة" else "المتبقي النهاردة",
+                                        label = if (result.todayOverspentByMinor > 0L) stringResource(R.string.dr_row_over_today) else stringResource(R.string.dr_row_left_today),
                                         value = maskOrAmount(if (result.todayOverspentByMinor > 0L) result.todayOverspentByMinor else result.todayRemainingMinor),
                                         valueColor = if (result.todayOverspentByMinor > 0L) qirshakColors.expense else qirshakColors.income,
                                     )

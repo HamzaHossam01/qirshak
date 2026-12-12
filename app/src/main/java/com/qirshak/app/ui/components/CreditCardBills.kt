@@ -55,18 +55,18 @@ fun CreditCardBillsSection(
     editingReminder.value?.let { bill ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { editingReminder.value = null },
-            title = { Text("التذكير قبل السداد بكام يوم؟", style = DashType.rowTitle, fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.cc_reminder_dialog_title), style = DashType.rowTitle, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "${bill.bankName} • بيتبعت إشعار قبل تاريخ السداد.",
+                        text = stringResource(R.string.cc_reminder_hint, bill.bankName),
                         style = DashType.rowSubtitle,
                         color = c.ink3,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(0, 1, 3, 5, 7).forEach { days ->
                             DashChip(
-                                text = if (days == 0) "يوم السداد" else "قبل $days يوم",
+                                text = if (days == 0) stringResource(R.string.cc_due_today) else stringResource(R.string.cc_days_before, days),
                                 selected = bill.reminderDaysBefore == days,
                                 onClick = {
                                     onChangeReminder(bill, days)
@@ -86,7 +86,7 @@ fun CreditCardBillsSection(
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
-        DashSectionHeader(title = "الالتزامات", action = "بطاقات الائتمان")
+        DashSectionHeader(title = stringResource(R.string.cc_section_title), action = stringResource(R.string.cc_section_action))
         bills.forEach { bill ->
             CreditCardBillBlock(
                 bill = bill,
@@ -113,9 +113,10 @@ private fun CreditCardBillBlock(
     onChangeReminder: (CreditCardBillEntity, Int) -> Unit,
 ) {
     val c = LocalDashColors.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     val needsConfirmation = bill.status == CreditCardBillEntity.STATUS_NEEDS_CONFIRMATION
     val primaryMinor = bill.totalDueMinor ?: bill.minimumDueMinor
-    val primaryLabel = if (bill.totalDueMinor == null) "الحد الأدنى" else "المستحق"
+    val primaryLabel = if (bill.totalDueMinor == null) stringResource(R.string.cc_minimum) else stringResource(R.string.cc_due)
 
     Column(modifier = Modifier.fillMaxWidth()) {
         DashRule()
@@ -139,9 +140,9 @@ private fun CreditCardBillBlock(
                 ) {
                     BillBadge(
                         text = when {
-                            needsConfirmation -> "محتاجة تأكيد"
-                            bill.confidence == "LIKELY" -> "فاتورة بطاقة • أكّد"
-                            else -> "فاتورة بطاقة"
+                            needsConfirmation -> stringResource(R.string.cc_needs_confirm)
+                            bill.confidence == "LIKELY" -> stringResource(R.string.cc_likely)
+                            else -> stringResource(R.string.cc_bill)
                         },
                         muted = needsConfirmation,
                     )
@@ -171,8 +172,10 @@ private fun CreditCardBillBlock(
                 if (bill.totalDueMinor != null && bill.minimumDueMinor != null) {
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = "الحد الأدنى " +
+                        text = stringResource(
+                            R.string.cc_minimum_amount,
                             NumberFormatter.formatMinorAmount(bill.minimumDueMinor, bill.currency, useArabicDigits),
+                        ),
                         style = DashType.rowSubtitle,
                         color = c.ink3,
                         maxLines = 1,
@@ -180,7 +183,7 @@ private fun CreditCardBillBlock(
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = dueText(bill, today, useArabicDigits),
+                    text = dueText(bill, today, useArabicDigits, context),
                     style = DashType.rowSubtitle,
                     color = if (isOverdue(bill, today)) c.accent else c.ink2,
                     maxLines = 1,
@@ -195,13 +198,16 @@ private fun CreditCardBillBlock(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (needsConfirmation) {
-                DashChip(text = "أيوه دي فاتورة", selected = true, onClick = { onConfirm(bill) })
-                DashChip(text = "مش فاتورة", selected = false, onClick = { onReject(bill) })
+                DashChip(text = stringResource(R.string.cc_yes_bill), selected = true, onClick = { onConfirm(bill) })
+                DashChip(text = stringResource(R.string.cc_not_bill), selected = false, onClick = { onReject(bill) })
             } else {
-                DashChip(text = "تم السداد", selected = false, onClick = { onMarkPaid(bill) })
+                DashChip(text = stringResource(R.string.cc_paid), selected = false, onClick = { onMarkPaid(bill) })
             }
             DashChip(
-                text = "تذكير قبل " + NumberFormatter.formatInt(bill.reminderDaysBefore, useArabicDigits) + " يوم",
+                text = stringResource(
+                    R.string.cc_remind_days,
+                    NumberFormatter.formatInt(bill.reminderDaysBefore, useArabicDigits),
+                ),
                 selected = false,
                 onClick = { onChangeReminder(bill, bill.reminderDaysBefore) },
             )
@@ -239,15 +245,20 @@ private fun formatDueDate(due: LocalDate, useArabicDigits: Boolean): String {
     return NumberFormatter.toDisplayDigits(raw, useArabicDigits)
 }
 
-private fun dueText(bill: CreditCardBillEntity, today: LocalDate, useArabicDigits: Boolean): String {
-    val due = dueEpochDay(bill) ?: return "تاريخ السداد مش واضح في الرسالة"
+private fun dueText(
+    bill: CreditCardBillEntity,
+    today: LocalDate,
+    useArabicDigits: Boolean,
+    context: android.content.Context,
+): String {
+    val due = dueEpochDay(bill) ?: return context.getString(R.string.cc_no_due_date)
     val dateText = formatDueDate(due, useArabicDigits)
     val days = ChronoUnit.DAYS.between(today, due).toInt()
     val relative = when {
-        days < 0 -> "فات ميعاد السداد"
-        days == 0 -> "السداد النهاردة"
-        days == 1 -> "السداد بكرة"
-        else -> "فاضل ${NumberFormatter.formatInt(days, useArabicDigits)} يوم"
+        days < 0 -> context.getString(R.string.cc_overdue)
+        days == 0 -> context.getString(R.string.cc_due_today_rel)
+        days == 1 -> context.getString(R.string.cc_due_tomorrow)
+        else -> context.getString(R.string.cc_days_left, NumberFormatter.formatInt(days, useArabicDigits))
     }
-    return "السداد $dateText • $relative"
+    return context.getString(R.string.cc_due_line, dateText, relative)
 }
