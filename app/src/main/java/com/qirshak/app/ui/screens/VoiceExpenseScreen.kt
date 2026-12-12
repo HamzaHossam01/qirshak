@@ -159,18 +159,18 @@ fun VoiceExpenseScreen(
     ) { granted ->
         hasMicPermission = granted
         if (!granted) {
-            errorMsg = "تم رفض إذن الميكروفون. تقدر تكتب الجملة يدويًا تحت أو تفتح الإدخال اليدوي."
+            errorMsg = context.getString(R.string.voice_err_mic_denied)
         }
     }
 
     fun startListening() {
         val sr = speechRecognizer
         if (!onDeviceSupported || sr == null) {
-            errorMsg = "التعرف الصوتي الأوفلاين على الجهاز غير متاح على هذا الهاتف. استخدم الإدخال اليدوي."
+            errorMsg = context.getString(R.string.voice_err_offline_unavailable)
             return
         }
         if (arEgInstalledOnDevice == false) {
-            errorMsg = "حزمة اللغة العربية (ar-EG) غير مثبتة محليًا على الجهاز. نزّلها من الإعدادات أو استخدم الإدخال اليدوي."
+            errorMsg = context.getString(R.string.voice_err_lang_pack_missing)
             return
         }
         errorMsg = null
@@ -187,9 +187,9 @@ fun VoiceExpenseScreen(
                     SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE,
                     SpeechRecognizer.ERROR_NETWORK,
                     SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
-                        "الحزمة الأوفلاين للعربية (ar-EG) غير مثبتة محليًا. نزّلها من الإعدادات أو انتقل للإدخال اليدوي."
-                    SpeechRecognizer.ERROR_NO_MATCH -> "مسمعتش كلام واضح؛ جرب تاني أو اكتب الجملة."
-                    else -> "تعذر التعرف الصوتي المحلي (رمز $error). تأكد من حزمة اللغة الأوفلاين."
+                        stringResource(R.string.voice_err_lang_pack_missing2)
+                    SpeechRecognizer.ERROR_NO_MATCH -> stringResource(R.string.voice_err_no_match)
+                    else -> context.getString(R.string.voice_err_recognizer, error)
                 }
             }
             override fun onResults(results: Bundle?) {
@@ -286,7 +286,7 @@ fun VoiceExpenseScreen(
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp))
                         Text(
-                            text = "جاري التحقق من حزمة العربية الأوفلاين على الجهاز…",
+                            text = stringResource(R.string.voice_checking_pack),
                             style = DashType.rowSubtitle,
                             color = LocalDashColors.current.ink3,
                         )
@@ -304,9 +304,9 @@ fun VoiceExpenseScreen(
                         ) {
                             Text(
                                 text = if (!onDeviceSupported || speechRecognizer == null) {
-                                    "التعرف الصوتي المحلي غير متاح على هذا الجهاز"
+                                    stringResource(R.string.voice_unavailable_title)
                                 } else {
-                                    "حزمة العربية الأوفلاين (ar-EG) غير مثبتة"
+                                    stringResource(R.string.voice_pack_missing_title)
                                 },
                                 style = DashType.rowTitle,
                                 fontWeight = FontWeight.Bold,
@@ -314,9 +314,9 @@ fun VoiceExpenseScreen(
                             )
                             Text(
                                 text = if (!onDeviceSupported || speechRecognizer == null) {
-                                    "حرصًا على خصوصيتك، لا يرسل قرشك أي تسجيلات صوتية للسحابة. يتطلب الإدخال الصوتي المباشر أندرويد ١٢+ مع دعم التعرف على الجهاز. يمكنك استخدام الإدخال اليدوي أو كتابة الجملة بالأسفل."
+                                    stringResource(R.string.voice_privacy_note)
                                 } else {
-                                    "يرجى تنزيل حزمة العربية (ar-EG) للعمل بدون إنترنت من إعدادات اللغة الأوفلاين، أو متابعة التسجيل عبر الإدخال اليدوي."
+                                    stringResource(R.string.voice_pack_hint)
                                 },
                                 style = DashType.rowSubtitle,
                                 color = LocalDashColors.current.ink,
@@ -330,7 +330,7 @@ fun VoiceExpenseScreen(
                             ) {
                                 Icon(Icons.Filled.Edit, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("الانتقال للإدخال اليدوي")
+                                Text(stringResource(R.string.voice_go_manual))
                             }
                         }
                     }
@@ -356,7 +356,7 @@ fun VoiceExpenseScreen(
                                 onClick = { micLauncher.launch(Manifest.permission.RECORD_AUDIO) },
                                 modifier = Modifier.fillMaxWidth().testTag("grant_mic_btn"),
                             ) {
-                                Text("السماح بالميكروفون")
+                                Text(stringResource(R.string.voice_allow_mic))
                             }
                         }
                     }
@@ -380,7 +380,7 @@ fun VoiceExpenseScreen(
                     ) {
                         Icon(
                             imageVector = if (isListening) Icons.Filled.Stop else Icons.Filled.Mic,
-                            contentDescription = "تسجيل صوتي",
+                            contentDescription = stringResource(R.string.voice_recording_cd),
                             modifier = Modifier.size(40.dp),
                         )
                     }
@@ -405,7 +405,7 @@ fun VoiceExpenseScreen(
                         transcript = it
                         parsedPreview = if (it.isNotBlank()) onParseTranscript(it) else null
                     },
-                    label = { Text("النص (أو اكتب جملة زي: صرفت مية وخمسين على بنزين)") },
+                    label = { Text(stringResource(R.string.voice_text_label)) },
                     minLines = 2,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -418,7 +418,7 @@ fun VoiceExpenseScreen(
                     enabled = transcript.isNotBlank(),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("تحليل الجملة")
+                    Text(stringResource(R.string.voice_analyze))
                 }
 
                 val preview = parsedPreview
@@ -432,17 +432,17 @@ fun VoiceExpenseScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
-                                text = "النتيجة المستخرجة",
+                                text = stringResource(R.string.voice_result_title),
                                 style = DashType.rowTitle,
                                 fontWeight = FontWeight.Bold,
                             )
                             val amountDisplay = preview.amountMinor?.let {
                                 NumberFormatter.formatMinorAmount(it, "EGP", prefs.useArabicDigits)
                             } ?: stringResource(R.string.label_unspecified)
-                            Text("المبلغ: $amountDisplay")
-                            Text("الوصف: ${preview.merchantOrDescription}")
-                            Text("التصنيف المقترح: ${catMap[preview.suggestedCategoryId]?.name ?: stringResource(R.string.label_other)}")
-                            Text("التاريخ: ${FiscalDateUtils.formatArabicDate(preview.timestampMillis, prefs.useArabicDigits)}")
+                            Text(stringResource(R.string.voice_amount, amountDisplay))
+                            Text(stringResource(R.string.voice_description, preview.merchantOrDescription))
+Text(stringResource(R.string.voice_suggested_category, catMap[preview.suggestedCategoryId]?.name ?: stringResource(R.string.label_other)))
+Text(stringResource(R.string.voice_date, FiscalDateUtils.formatArabicDate(preview.timestampMillis, prefs.useArabicDigits)))
                             Spacer(modifier = Modifier.height(4.dp))
                             Button(
                                 shape = RoundedCornerShape(3.dp),
@@ -455,8 +455,8 @@ fun VoiceExpenseScreen(
                     }
                 } else if (transcript.isBlank() && errorMsg == null) {
                     EmptyStateCard(
-                        title = "لا يوجد نص مسموع بعد",
-                        subtitle = "اضغط زر المايك وتكلم أو اكتب جملة مثل «دفعت ٥٠ جنيه قهوة» لمعاينة التصنيف والمبلغ هنا.",
+                        title = stringResource(R.string.voice_no_text_title),
+                        subtitle = stringResource(R.string.voice_no_text_sub),
                     )
                 }
             }
