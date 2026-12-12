@@ -158,9 +158,9 @@ fun SmsPasteScreen(
                             )
                             Text(
                                 text = if (isListenerEnabled) {
-                                    "القراءة التلقائية من إشعارات البنوك مفعّلة (${NumberFormatter.formatInt(prefs.whitelistedNotificationPackages.size, prefs.useArabicDigits)} تطبيق)"
+                                    stringResource(R.string.sms_auto_on, NumberFormatter.formatInt(prefs.whitelistedNotificationPackages.size, prefs.useArabicDigits))
                                 } else {
-                                    "القراءة التلقائية لإشعارات البنوك غير مفعّلة"
+                                    stringResource(R.string.sms_auto_off)
                                 },
                                 style = DashType.catLabel,
                                 fontWeight = FontWeight.Bold,
@@ -180,7 +180,7 @@ fun SmsPasteScreen(
                         ) {
                             Icon(Icons.Filled.NotificationsActive, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("إدارة الوصول لإشعارات البنوك والقائمة البيضاء")
+                            Text(stringResource(R.string.sms_manage_access))
                         }
                     }
                 }
@@ -189,7 +189,7 @@ fun SmsPasteScreen(
 
                 // Secondary / Fallback Option: Paste or Share bank text (uses same unified parser)
                 Text(
-                    text = "بديل يدوي: لصق نص رسالة أو إشعار (أو مشاركته للتطبيق)",
+                    text = stringResource(R.string.sms_manual_alt),
                     style = DashType.rowTitle,
                     fontWeight = FontWeight.Bold,
                 )
@@ -217,7 +217,7 @@ fun SmsPasteScreen(
                 OutlinedTextField(
                     value = smsText,
                     onValueChange = { smsText = it },
-                    label = { Text("نص الإشعار أو الرسالة البنكية") },
+                    label = { Text(stringResource(R.string.sms_text_label)) },
                     placeholder = { Text(stringResource(R.string.sms_paste_hint)) },
                     minLines = 4,
                     maxLines = 8,
@@ -237,20 +237,20 @@ fun SmsPasteScreen(
                                         res.tx.currency,
                                         prefs.useArabicDigits,
                                     )
-                                    lastResultText = "اتسجل $amt (${res.tx.merchant}) في تصنيف ${res.categoryName}" +
-                                        if (res.tx.needsReview) " — محتاج مراجعة." else "."
+                                    lastResultText = context.getString(R.string.sms_saved, amt, res.tx.merchant, res.categoryName) +
+                                        if (res.tx.needsReview) context.getString(R.string.sms_needs_review) else "."
                                 }
                                 SmsSaveResult.Duplicate -> {
                                     lastSavedTxId = null
-                                    lastResultText = "العملية دي متسجلة قبل كده وتم تخطي التكرار."
+                                    lastResultText = context.getString(R.string.sms_duplicate_skipped)
                                 }
                                 is SmsSaveResult.Ignored -> {
                                     lastSavedTxId = null
                                     lastResultText = when (res.reason) {
-                                        IgnoreReason.OTP -> "تم تجاهل النص لأنه رمز تحقق (OTP)."
-                                        IgnoreReason.PROMO_OR_NO_TRANSACTION -> "النص يبدو عرضًا دعائيًا بدون عملية مالية."
-                                        IgnoreReason.NO_AMOUNT -> "مقدرناش نلاقي مبلغ في النص ده."
-                                        IgnoreReason.BILL_DETECTED -> "دي فاتورة بطاقة ائتمان، اتحفظت في الالتزامات مش كمصروف."
+                                        IgnoreReason.OTP -> context.getString(R.string.sms_ignored_otp)
+                                        IgnoreReason.PROMO_OR_NO_TRANSACTION -> context.getString(R.string.sms_ignored_promo)
+                                        IgnoreReason.NO_AMOUNT -> context.getString(R.string.sms_ignored_no_amount)
+                                        IgnoreReason.BILL_DETECTED -> context.getString(R.string.sms_ignored_bill)
                                     }
                                 }
                             }
@@ -290,7 +290,7 @@ fun SmsPasteScreen(
                                 ) {
                                     Icon(Icons.Filled.Edit, contentDescription = null)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("تعديل العملية")
+                                    Text(stringResource(R.string.sms_edit_tx))
                                 }
                             }
                         }
@@ -336,8 +336,8 @@ fun ReviewInboxScreen(
             if (transactions.isEmpty()) {
                 Box(modifier = Modifier.padding(16.dp)) {
                     EmptyStateCard(
-                        title = "صندوق المراجعة فاضي",
-                        subtitle = "كل العمليات المتسجلة واخدة ثقة عالية ومفيش حاجة محتاجة مراجعة.",
+                        title = stringResource(R.string.sms_review_empty_title),
+                        subtitle = stringResource(R.string.sms_review_empty_sub),
                     )
                 }
             } else {
@@ -368,7 +368,7 @@ fun ReviewInboxScreen(
                                 ) {
                                     Icon(Icons.Filled.Edit, contentDescription = null)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("تعديل")
+                                    Text(stringResource(R.string.sms_edit))
                                 }
                                 Button(
                                     shape = RoundedCornerShape(3.dp),
@@ -379,7 +379,7 @@ fun ReviewInboxScreen(
                                 ) {
                                     Icon(Icons.Filled.CheckCircle, contentDescription = null)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("اعتماد")
+                                    Text(stringResource(R.string.sms_approve))
                                 }
                             }
                         }

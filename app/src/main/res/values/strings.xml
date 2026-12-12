@@ -1535,4 +1535,21 @@
     <string name="jameya_round_paid">تم دفع القسط ✓</string>
     <string name="jameya_receive_payout">استلمت الدور</string>
     <string name="jameya_payout_received">استلمت الدور ✓</string>
+    <string name="sms_auto_on">القراءة التلقائية من إشعارات البنوك مفعّلة (%1$s تطبيق في القائمة)</string>
+    <string name="sms_auto_off">القراءة التلقائية لإشعارات البنوك غير مفعّلة</string>
+    <string name="sms_manage_access">إدارة الوصول لإشعارات البنوك والقائمة البيضاء</string>
+    <string name="sms_manual_alt">بديل يدوي: لصق نص رسالة أو إشعار (أو مشاركته للتطبيق)</string>
+    <string name="sms_text_label">نص الإشعار أو الرسالة البنكية</string>
+    <string name="sms_saved">اتسجل %1$s (%2$s) في تصنيف %3$s</string>
+    <string name="sms_needs_review"> — محتاج مراجعة.</string>
+    <string name="sms_duplicate_skipped">العملية دي متسجلة قبل كده وتم تخطي التكرار.</string>
+    <string name="sms_ignored_otp">تم تجاهل النص لأنه رمز تحقق (OTP).</string>
+    <string name="sms_ignored_promo">النص يبدو عرضًا دعائيًا بدون عملية مالية.</string>
+    <string name="sms_ignored_no_amount">مقدرناش نلاقي مبلغ في النص ده.</string>
+    <string name="sms_ignored_bill">دي فاتورة بطاقة ائتمان، اتحفظت في الالتزامات مش كمصروف.</string>
+    <string name="sms_edit_tx">تعديل العملية</string>
+    <string name="sms_review_empty_title">صندوق المراجعة فاضي</string>
+    <string name="sms_review_empty_sub">كل العمليات المتسجلة واخدة ثقة عالية ومفيش حاجة محتاجة مراجعة.</string>
+    <string name="sms_edit">تعديل</string>
+    <string name="sms_approve">اعتماد</string>
 </resources>
