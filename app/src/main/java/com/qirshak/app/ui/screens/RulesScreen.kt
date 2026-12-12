@@ -110,7 +110,7 @@ fun RulesScreen(
                 },
                 actions = {
                     IconButton(onClick = { showAddDialog = true }, modifier = Modifier.testTag("add_rule_btn")) {
-                        Icon(Icons.Filled.Add, contentDescription = "إضافة قاعدة")
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.rules_add_cd))
                     }
                 },
             )
@@ -134,9 +134,9 @@ fun RulesScreen(
                         DashSearchField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            hint = "بحث في قواعد التصنيف...",
-                            clearDescription = "مسح",
-                            searchDescription = "بحث",
+                            hint = stringResource(R.string.rules_search_hint),
+                            clearDescription = stringResource(R.string.rules_search_clear),
+                            searchDescription = stringResource(R.string.rules_search_cd),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 4.dp)
@@ -149,9 +149,9 @@ fun RulesScreen(
                     item {
                         DashNote(
                             text = if (searchQuery.isNotBlank()) {
-                                "مفيش قاعدة تطابق «$searchQuery»."
+                                stringResource(R.string.rules_no_match, searchQuery)
                             } else {
-                                "مفيش قواعد مخصصة لسه. ضيف قاعدة من + فوق، أو اضغط «علّمني» جوه أي حركة والتطبيق يتعلم التصنيف على الجهاز."
+                                stringResource(R.string.rules_empty)
                             },
                         )
                     }
@@ -186,7 +186,7 @@ fun RulesScreen(
                                             if (rule.source == RuleSource.USER) {
                                                 stringResource(R.string.label_manual)
                                             } else {
-                                                "متعلمة (" + NumberFormatter.formatInt(rule.hits, prefs.useArabicDigits) + ")"
+                                                stringResource(R.string.rules_learned, NumberFormatter.formatInt(rule.hits, prefs.useArabicDigits))
                                             }
                                         )
                                         if (rule.isRegex) append(" · Regex")
@@ -202,7 +202,7 @@ fun RulesScreen(
                                 IconButton(onClick = { editingRule = rule }) {
                                     Icon(
                                         Icons.Filled.Edit,
-                                        contentDescription = "تعديل القاعدة",
+                                        contentDescription = stringResource(R.string.rules_edit_cd),
                                         tint = dash.ink3,
                                         modifier = Modifier.size(18.dp),
                                     )
@@ -210,7 +210,7 @@ fun RulesScreen(
                                 IconButton(onClick = { deletingRule = rule }) {
                                     Icon(
                                         Icons.Filled.Delete,
-                                        contentDescription = "حذف القاعدة",
+                                        contentDescription = stringResource(R.string.rules_delete_cd),
                                         tint = dash.ink3,
                                         modifier = Modifier.size(18.dp),
                                     )
@@ -231,7 +231,7 @@ fun RulesScreen(
 
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
-            title = { Text("قاعدة تصنيف جديدة") },
+            title = { Text(stringResource(R.string.rules_new_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
@@ -283,9 +283,9 @@ fun RulesScreen(
                 TextButton(
                     onClick = {
                         when {
-                            pattern.isBlank() -> validationError = "يرجى إدخال اسم التاجر أو الكلمة"
+                            pattern.isBlank() -> validationError = context.getString(R.string.rules_error_empty)
                             isRegex && runCatching { Regex(pattern.trim()) }.isFailure -> {
-                                validationError = "صيغة التعبير النمطي (Regex) غير صحيحة"
+                                validationError = context.getString(R.string.rules_error_regex)
                             }
                             else -> {
                                 onSaveRule(pattern, selectedCatId, isRegex)
@@ -311,7 +311,7 @@ fun RulesScreen(
 
         AlertDialog(
             onDismissRequest = { editingRule = null },
-            title = { Text("تعديل قاعدة التصنيف") },
+            title = { Text(stringResource(R.string.rules_edit_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
@@ -363,9 +363,9 @@ fun RulesScreen(
                 TextButton(
                     onClick = {
                         when {
-                            pattern.isBlank() -> validationError = "يرجى إدخال اسم التاجر أو الكلمة"
+                            pattern.isBlank() -> validationError = context.getString(R.string.rules_error_empty)
                             isRegex && runCatching { Regex(pattern.trim()) }.isFailure -> {
-                                validationError = "صيغة التعبير النمطي (Regex) غير صحيحة"
+                                validationError = context.getString(R.string.rules_error_regex)
                             }
                             else -> {
                                 onUpdateRule(
@@ -393,9 +393,9 @@ fun RulesScreen(
         val rule = deletingRule!!
         AlertDialog(
             onDismissRequest = { deletingRule = null },
-            title = { Text("تأكيد حذف القاعدة") },
+            title = { Text(stringResource(R.string.rules_delete_title)) },
             text = {
-                Text("هل أنت متأكد من حذف قاعدة «${rule.pattern}»؟ لن يتم تصنيف العمليات القادمة بهذا الاسم تلقائيًا.")
+                Text(stringResource(R.string.rules_delete_body, rule.pattern))
             },
             confirmButton = {
                 TextButton(
@@ -405,7 +405,7 @@ fun RulesScreen(
                     },
                     modifier = Modifier.testTag("confirm_delete_rule_btn"),
                 ) {
-                    Text("حذف", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
