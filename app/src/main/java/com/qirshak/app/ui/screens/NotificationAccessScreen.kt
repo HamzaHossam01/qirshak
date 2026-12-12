@@ -180,9 +180,9 @@ fun NotificationAccessScreen(
                                 )
                                 Text(
                                     text = if (isListenerEnabled) {
-                                        "المفعّل حاليًا: ${NumberFormatter.formatInt(enabledCount, prefs.useArabicDigits)} تطبيق من القائمة البيضاء فقط"
+                                        stringResource(R.string.notif_enabled_count)
                                     } else {
-                                        "التطبيق بيشتغل بالكامل من غيرها عبر الإدخال اليدوي والصوت والفاتورة واللصق"
+                                        stringResource(R.string.notif_works_without)
                                     },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -292,19 +292,19 @@ fun NotificationAccessScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "القائمة البيضاء للبنوك والمحافظ",
+                                text = stringResource(R.string.notif_whitelist_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = "التطبيق بيتجاهل أي تطبيق تاني فورًا قبل قراءة نص الإشعار",
+                                text = stringResource(R.string.notif_ignores_other),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         Row {
                             TextButton(onClick = { onToggleAllDefaults(true) }) { Text(stringResource(R.string.label_all)) }
-                            TextButton(onClick = { onToggleAllDefaults(false) }) { Text("إيقاف") }
+                            TextButton(onClick = { onToggleAllDefaults(false) }) { Text(stringResource(R.string.notif_stop_all)) }
                         }
                     }
                 }
@@ -369,7 +369,7 @@ fun NotificationAccessScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Text(
-                                text = "إضافة حزمة بنك أو محفظة أخرى",
+                                text = stringResource(R.string.notif_add_pkg_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -383,7 +383,7 @@ fun NotificationAccessScreen(
                                         customPackageInput = it
                                         customInputError = null
                                     },
-                                    label = { Text("اسم الحزمة (مثال com.bank.egypt)") },
+                                    label = { Text(stringResource(R.string.notif_pkg_label)) },
                                     singleLine = true,
                                     isError = customInputError != null,
                                     modifier = Modifier
@@ -399,12 +399,12 @@ fun NotificationAccessScreen(
                                             customPackageInput = ""
                                             customInputError = null
                                             customInputNote = if (known) {
-                                                "اتضاف ومفعّل: $clean"
+                                                context.getString(R.string.notif_added_known, clean)
                                             } else {
-                                                "اتضاف ومفعّل: $clean. الحزمة دي مش في القائمة المعروفة عندنا، فمش مضمون إن إشعاراتها فيها المبلغ — جرّب حركة صغيرة وشوف وصلت ولا لأ."
+                                                context.getString(R.string.notif_added_unknown, clean)
                                             }
                                         } else {
-                                            customInputError = "الشكل مش شكل اسم حزمة. لازم نقط وبينها حروف زي com.bank.egypt"
+                                            customInputError = context.getString(R.string.notif_pkg_invalid)
                                         }
                                     },
                                     modifier = Modifier.testTag("add_custom_pkg_btn"),
@@ -431,7 +431,7 @@ fun NotificationAccessScreen(
                             // The easy way to get a real package name: look at what is
                             // posting a notification right now, then tap it.
                             Text(
-                                text = "مش عارف اسم الحزمة؟ القائمة دي بتعرض التطبيقات اللي بعتت إشعارات آخر ٧ أيام (اسم الحزمة بس، من غير أي نص إشعار). اعمل تحويل صغير من البنك واضغط تحديث واسمه هيظهر هنا.",
+                                text = stringResource(R.string.notif_recent_apps_hint),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -441,11 +441,11 @@ fun NotificationAccessScreen(
                                         postingApps = NotificationAccessHelper.packagesPostingNow(context)
                                     },
                                     modifier = Modifier.testTag("refresh_posting_apps_btn"),
-                                ) { Text("تحديث القائمة (آخر ٧ أيام)") }
+                                ) { Text(stringResource(R.string.notif_refresh_list)) }
                                 OutlinedButton(
                                     onClick = { showHowTo = !showHowTo },
                                     modifier = Modifier.testTag("how_to_pkg_btn"),
-                                ) { Text(if (showHowTo) "إخفاء الشرح" else "إزاي ألاقي اسم الحزمة؟") }
+                                ) { Text(if (showHowTo) stringResource(R.string.notif_hide_help) else stringResource(R.string.notif_how_to_find)) }
                             }
                             if (postingApps.isNotEmpty()) {
                                 postingApps.forEach { (pkg, label) ->
@@ -464,28 +464,28 @@ fun NotificationAccessScreen(
                                         TextButton(
                                             onClick = {
                                                 onAddCustomPackage(pkg)
-                                                customInputNote = "اتضاف ومفعّل: $pkg"
+                                                customInputNote = context.getString(R.string.notif_added_known, pkg)
                                             },
-                                        ) { Text("إضافة") }
+                                        ) { Text(stringResource(R.string.notif_add_btn)) }
                                     }
                                 }
                             }
                             if (showHowTo) {
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(
-                                        text = "١) من جوجل بلاي: افتح صفحة التطبيق، اسم الحزمة هو آخر جزء في اللينك بعد id= (مثال play.google.com/store/apps/details?id=com.cibeg.mobile).",
+                                        text = stringResource(R.string.notif_how_1),
                                         style = MaterialTheme.typography.bodySmall,
                                     )
                                     Text(
-                                        text = "٢) من الإعدادات: إعدادات التطبيق ← التطبيقات ← اختار البنك ← آخر الصفحة فيه اسم الحزمة.",
+                                        text = stringResource(R.string.notif_how_2),
                                         style = MaterialTheme.typography.bodySmall,
                                     )
                                     Text(
-                                        text = "٣) من قرشك: البنك يبعت إشعار مرة واحدة، واضغط «تحديث القائمة» فوق وتلاقيه بالاسم.",
+                                        text = stringResource(R.string.notif_how_3),
                                         style = MaterialTheme.typography.bodySmall,
                                     )
                                     Text(
-                                        text = "شرط القراءة: صلاحية «قراءة الإشعارات» مفعّلة لقرشك، والبنك بيبعت إشعار فيه المبلغ (مش رسالة SMS بس)، والتطبيق مش متوقف قسريًا، والأفضل تستثنيه من توفير البطارية.",
+                                        text = stringResource(R.string.notif_read_condition),
                                         style = MaterialTheme.typography.bodySmall,
                                     )
                                 }
@@ -509,7 +509,7 @@ fun NotificationAccessScreen(
                                     IconButton(onClick = { onRemoveCustomPackage(pkg) }) {
                                         Icon(
                                             Icons.Filled.Delete,
-                                            contentDescription = "حذف $pkg",
+                                            contentDescription = stringResource(R.string.notif_delete_cd, pkg),
                                             tint = MaterialTheme.colorScheme.error,
                                         )
                                     }
@@ -528,7 +528,7 @@ fun NotificationAccessScreen(
                     ) {
                         Icon(Icons.Filled.CheckCircle, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("بديل بدون صلاحيات: لصق رسالة أو مشاركة إشعار")
+                        Text(stringResource(R.string.notif_alt_no_permission))
                     }
                 }
             }
