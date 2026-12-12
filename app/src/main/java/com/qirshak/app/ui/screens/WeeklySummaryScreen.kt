@@ -135,11 +135,11 @@ fun WeeklySummaryScreen(
                                     type = "text/plain"
                                     putExtra(Intent.EXTRA_TEXT, summary.shareText)
                                 }
-                                context.startActivity(Intent.createChooser(sendIntent, "مشاركة الملخص الأسبوعي"))
+                                context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.ws_share_chooser)))
                             },
                             modifier = Modifier.testTag("weekly_summary_share_btn"),
                         ) {
-                            Icon(Icons.Filled.Share, contentDescription = "شارك")
+                            Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.ws_share_cd))
                         }
                     }
                 },
@@ -160,7 +160,7 @@ fun WeeklySummaryScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             CircularProgressIndicator(modifier = Modifier.testTag("weekly_summary_loading"))
-                            Text("جاري تجهيز ملخص الأسبوع…", style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(R.string.ws_preparing), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
@@ -222,11 +222,11 @@ fun WeeklySummaryScreen(
                                         onClick = { weekOffset -= 1 },
                                         modifier = Modifier.testTag("weekly_prev_btn"),
                                     ) {
-                                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "الأسبوع السابق")
+                                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.ws_prev_week))
                                     }
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Text(
-                                            text = if (weekOffset == 0) "الأسبوع الحالي" else rangeLabel,
+                                            text = if (weekOffset == 0) stringResource(R.string.ws_current_week) else rangeLabel,
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
                                         )
@@ -241,7 +241,7 @@ fun WeeklySummaryScreen(
                                         enabled = weekOffset < 0,
                                         modifier = Modifier.testTag("weekly_next_btn"),
                                     ) {
-                                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "الأسبوع التالي")
+                                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.ws_next_week))
                                     }
                                 }
                             }
@@ -285,7 +285,7 @@ fun WeeklySummaryScreen(
                                         ) {
                                             Icon(Icons.Filled.Add, contentDescription = null)
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text("سجّل مصروف")
+                                            Text(stringResource(R.string.ws_log_expense))
                                         }
                                     }
                                 }
@@ -321,10 +321,16 @@ fun WeeklySummaryScreen(
                                                 color = qirshakColors.heroPillContainer,
                                             ) {
                                                 val deltaBadge = when (summary.deltaDirection) {
-                                                    SummaryDeltaDirection.HIGHER -> "أعلى ${NumberFormatter.formatPercent((summary.deltaPercent ?: 0).toDouble(), prefs.useArabicDigits)}"
-                                                    SummaryDeltaDirection.LOWER -> "أقل ${NumberFormatter.formatPercent((summary.deltaPercent ?: 0).toDouble(), prefs.useArabicDigits)}"
-                                                    SummaryDeltaDirection.EQUAL -> "متوازن"
-                                                    SummaryDeltaDirection.NO_PREVIOUS_DATA -> "أول أسبوع"
+                                                    SummaryDeltaDirection.HIGHER -> stringResource(
+                                                        R.string.ws_higher,
+                                                        NumberFormatter.formatPercent((summary.deltaPercent ?: 0).toDouble(), prefs.useArabicDigits),
+                                                    )
+                                                    SummaryDeltaDirection.LOWER -> stringResource(
+                                                        R.string.ws_lower,
+                                                        NumberFormatter.formatPercent((summary.deltaPercent ?: 0).toDouble(), prefs.useArabicDigits),
+                                                    )
+                                                    SummaryDeltaDirection.EQUAL -> stringResource(R.string.ws_equal)
+                                                    SummaryDeltaDirection.NO_PREVIOUS_DATA -> stringResource(R.string.ws_first_week)
                                                 }
                                                 Text(
                                                     text = deltaBadge,
@@ -343,7 +349,7 @@ fun WeeklySummaryScreen(
                                         )
 
                                         Text(
-                                            text = if (prefs.isPrivacyMaskEnabled) "الأرقام مخفية حاليًا بوضع الخصوصية" else summary.narrative,
+                                            text = if (prefs.isPrivacyMaskEnabled) stringResource(R.string.ws_privacy_hidden) else summary.narrative,
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = qirshakColors.onHeroSecondary,
                                         )
@@ -357,7 +363,7 @@ fun WeeklySummaryScreen(
                                         summary.biggestIncreaseText?.let { riser ->
                                             Text(
                                                 text = if (prefs.isPrivacyMaskEnabled) {
-                                                    "أكبر بند زاد متخفي في وضع الخصوصية"
+                                                    stringResource(R.string.ws_biggest_riser_hidden)
                                                 } else {
                                                     riser
                                                 },
@@ -387,7 +393,7 @@ fun WeeklySummaryScreen(
                                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                                             ) {
                                                 Text(
-                                                    text = "متوسط اليوم",
+                                                    text = stringResource(R.string.ws_avg_day),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 )
@@ -418,7 +424,7 @@ fun WeeklySummaryScreen(
                                                         tint = MaterialTheme.colorScheme.primary,
                                                     )
                                                     Text(
-                                                        text = "أغلى يوم",
+                                                        text = stringResource(R.string.ws_peak_day),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     )
@@ -463,7 +469,7 @@ fun WeeklySummaryScreen(
                                                     )
                                                     Column {
                                                         Text(
-                                                            text = "أكتر مكان صرفت فيه",
+                                                            text = stringResource(R.string.ws_top_place),
                                                             style = MaterialTheme.typography.labelSmall,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         )
@@ -482,7 +488,7 @@ fun WeeklySummaryScreen(
                                                         color = MaterialTheme.colorScheme.primary,
                                                     )
                                                     Text(
-                                                        text = "${NumberFormatter.formatInt(summary.topMerchantCount, prefs.useArabicDigits)} مرات",
+                                                        text = stringResource(R.string.ws_times, NumberFormatter.formatInt(summary.topMerchantCount, prefs.useArabicDigits)),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     )
@@ -494,7 +500,7 @@ fun WeeklySummaryScreen(
 
                                 item {
                                     Text(
-                                        text = "توزيع التصنيفات في الأسبوع",
+                                        text = stringResource(R.string.ws_category_split),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                     )
@@ -560,7 +566,7 @@ fun WeeklySummaryScreen(
                                                 type = "text/plain"
                                                 putExtra(Intent.EXTRA_TEXT, summary.shareText)
                                             }
-                                            context.startActivity(Intent.createChooser(sendIntent, "مشاركة الملخص الأسبوعي"))
+                                            context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.ws_share_chooser)))
                                         },
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -569,7 +575,7 @@ fun WeeklySummaryScreen(
                                     ) {
                                         Icon(Icons.Filled.Share, contentDescription = null)
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("شارك ملخص الأسبوع")
+                                        Text(stringResource(R.string.ws_share_week))
                                     }
                                 }
                             }

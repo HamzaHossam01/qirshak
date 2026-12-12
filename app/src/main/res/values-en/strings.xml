@@ -1399,4 +1399,23 @@
     <string name="tutorial_prev">Back</string>
     <string name="tutorial_next">Next</string>
     <string name="tutorial_start">Let\'s start</string>
+    <string name="ws_share_chooser">Share the weekly summary</string>
+    <string name="ws_share_cd">Share</string>
+    <string name="ws_preparing">Preparing the weekly summary…</string>
+    <string name="ws_prev_week">Previous week</string>
+    <string name="ws_next_week">Next week</string>
+    <string name="ws_current_week">Current week</string>
+    <string name="ws_log_expense">Add an expense</string>
+    <string name="ws_higher">%1$s higher</string>
+    <string name="ws_lower">%1$s lower</string>
+    <string name="ws_equal">Even</string>
+    <string name="ws_first_week">First week</string>
+    <string name="ws_privacy_hidden">Numbers are hidden in privacy mode</string>
+    <string name="ws_biggest_riser_hidden">The biggest increase is hidden in privacy mode</string>
+    <string name="ws_avg_day">Daily average</string>
+    <string name="ws_peak_day">Most expensive day</string>
+    <string name="ws_top_place">Where you spent the most</string>
+    <string name="ws_times">%1$s times</string>
+    <string name="ws_category_split">Category split this week</string>
+    <string name="ws_share_week">Share the weekly summary</string>
 </resources>
