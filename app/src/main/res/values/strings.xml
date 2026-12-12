@@ -1004,4 +1004,27 @@
     <string name="add_edit_delete_title">حذف العملية</string>
     <string name="add_edit_delete_confirm">متأكد إنك عايز تمسح العملية دي؟</string>
     <string name="silent_bill_remind_days">تنبيه قبل %1$s يوم</string>
+    <string name="home_month_week_label">%1$s • الأسبوع %2$d</string>
+    <string name="home_forecast_cd">توقع آخر الشهر</string>
+    <string name="home_forecast_title">مرتبك هيخلص يوم كام؟</string>
+    <string name="home_forecast_set_budget">حدد ميزانيتك الشهرية عشان نحسبلك فلوسك هتكفي لحد إمتى</string>
+    <string name="home_forecast_days_of_data">%1$s من %2$s أيام بيانات</string>
+    <string name="home_forecast_projection">لو كملت بالسرعة دي هتصرف %1$s بنهاية الشهر</string>
+    <string name="home_forecast_daily_avg">المتوسط اليومي: %1$s</string>
+    <string name="home_forecast_runs_out">الميزانية قد تنتهي يوم %1$s</string>
+    <string name="home_forecast_over_budget">متوقع تجاوز الميزانية بنهاية الشهر</string>
+    <string name="home_forecast_within">ضمن الميزانية • المتبقي %1$s</string>
+    <string name="home_week_privacy_hidden">الأرقام مخفية بوضع الخصوصية — اضغط لفتح ملخص الأسبوع</string>
+    <string name="home_week_tap_details">اضغط لعرض التفاصيل والمشاركة</string>
+    <string name="home_daily_privacy_hidden">الأرقام مخفية — اضغط للتفاصيل</string>
+    <string name="home_daily_no_budget">مفيش ميزانية محددة — اضغط تحددها</string>
+    <string name="home_daily_depleted">حد النهاردة خلص</string>
+    <string name="home_daily_overspent">عدّيت حد النهاردة</string>
+    <string name="home_daily_within">جوه حد النهاردة</string>
+    <string name="home_days_left">باقي %1$s يوم</string>
+    <string name="shortcut_gold">الذهب</string>
+    <string name="shortcut_stats">الإحصائيات</string>
+    <string name="shortcut_rules">القواعد</string>
+    <string name="shortcut_bank_notifications">إشعارات البنوك</string>
+    <string name="shortcut_privacy">الخصوصية</string>
 </resources>

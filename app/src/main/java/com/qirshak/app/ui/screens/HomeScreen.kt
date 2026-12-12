@@ -68,16 +68,15 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** «ديسمبر • الأسبوع التاني»: الشهر الحالي وترتيب الأسبوع جواه. */
+/** «ديسمبر • الأسبوع التاني» / "December • Week 2": current month and the week number inside it. */
+@Composable
 private fun monthAndWeekLabel(): String {
     val today = java.time.LocalDate.now()
-    val months = listOf(
-        "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-        "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+    val month = today.format(
+        java.time.format.DateTimeFormatter.ofPattern("MMMM", Locale.getDefault()),
     )
-    val weeks = listOf("الأول", "التاني", "التالت", "الرابع", "الخامس")
     val weekIndex = (((today.dayOfMonth - 1) / 7) + 1).coerceIn(1, 5)
-    return months[today.monthValue - 1] + " • الأسبوع " + weeks[weekIndex - 1]
+    return stringResource(R.string.home_month_week_label, month, weekIndex)
 }
 
 @Composable
