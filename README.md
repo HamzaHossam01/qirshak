@@ -28,6 +28,14 @@
 
 ---
 
+## التحميل
+
+أحدث نسخة دايمًا من نفس اللينك:
+
+https://github.com/HamzaHossam01/qirshak/releases/latest/download/Qirshak.apk
+
+الملف في كل release اسمه `Qirshak.apk` بالظبط، عشان اللينك ما يتغيرش مع كل نسخة.
+
 ## لقطات من التطبيق
 
 <div align="center">
@@ -126,6 +134,14 @@
 An Egyptian personal finance app that does the whole job on the phone: it records a transaction from a bank message, a wallet notification, your voice or a photo of a receipt, then keeps budgets, a daily allowance, installments and subscriptions, and reports that read at a glance. All your data stays on your device. No server and no account required — Google Drive sync is entirely optional and uses your own account.
 
 The interface is Arabic first, right to left, with Western digits and the Egyptian pound as the base currency. An English interface ships as a second locale for anyone who prefers it.
+
+## Download
+
+Always the newest build, from one stable link:
+
+https://github.com/HamzaHossam01/qirshak/releases/latest/download/Qirshak.apk
+
+Every release carries the file as `Qirshak.apk` so the link never changes.
 
 ## Screenshots
 
