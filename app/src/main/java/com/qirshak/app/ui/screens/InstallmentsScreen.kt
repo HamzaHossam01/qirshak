@@ -170,8 +170,8 @@ fun InstallmentsScreen(
             if (installments.isEmpty()) {
                 item {
                     EmptyStateCard(
-                        title = "مفيش أقساط متسجلة",
-                        subtitle = "ضيف أقساطك (موبايل، عربية، شقة...) وهنفكرك قبل ميعاد كل قسط ونسجله بضغطة واحدة.",
+                        title = stringResource(R.string.inst_empty_title),
+                        subtitle = stringResource(R.string.inst_empty_subtitle),
                     )
                 }
             } else {
@@ -203,14 +203,14 @@ fun InstallmentsScreen(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("عنوان القسط (مثلاً: موبايل)") },
+                        label = { Text(stringResource(R.string.inst_title_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("inst_title_input"),
                     )
                     OutlinedTextField(
                         value = monthlyStr,
                         onValueChange = { monthlyStr = it },
-                        label = { Text("القيمة الشهرية (ج.م)") },
+                        label = { Text(stringResource(R.string.inst_monthly_label)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("inst_amount_input"),
@@ -219,7 +219,7 @@ fun InstallmentsScreen(
                         OutlinedTextField(
                             value = monthsStr,
                             onValueChange = { monthsStr = it },
-                            label = { Text("عدد الشهور") },
+                            label = { Text(stringResource(R.string.inst_months_label)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             modifier = Modifier.weight(1f),
@@ -227,7 +227,7 @@ fun InstallmentsScreen(
                         OutlinedTextField(
                             value = dayStr,
                             onValueChange = { dayStr = it },
-                            label = { Text("يوم الاستحقاق") },
+                            label = { Text(stringResource(R.string.inst_due_day_label)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             modifier = Modifier.weight(1f),
@@ -236,7 +236,7 @@ fun InstallmentsScreen(
                     OutlinedTextField(
                         value = remindStr,
                         onValueChange = { remindStr = it },
-                        label = { Text("تذكير قبل الاستحقاق بكم يوم") },
+                        label = { Text(stringResource(R.string.inst_reminder_label)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -336,13 +336,17 @@ private fun InstallmentCard(
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "${NumberFormatter.formatMinorAmount(installment.monthlyAmount, "EGP", prefs.useArabicDigits)} / شهريًا • يوم ${NumberFormatter.formatInt(installment.dayOfMonth, prefs.useArabicDigits)}",
+                        text = stringResource(
+                            R.string.inst_monthly_summary,
+                            NumberFormatter.formatMinorAmount(installment.monthlyAmount, "EGP", prefs.useArabicDigits),
+                            NumberFormatter.formatInt(installment.dueDay, prefs.useArabicDigits),
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 IconButton(onClick = onDelete) {
-                    Icon(Icons.Filled.Delete, contentDescription = "حذف القسط")
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.inst_delete_cd))
                 }
             }
 
@@ -362,7 +366,11 @@ private fun InstallmentCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "مدفوع ${NumberFormatter.formatInt(installment.paidCount, prefs.useArabicDigits)} من ${NumberFormatter.formatInt(installment.monthsCount, prefs.useArabicDigits)} • متبقي ${NumberFormatter.formatInt(remaining, prefs.useArabicDigits)}",
+                    text = stringResource(
+                        R.string.inst_paid_of,
+                        NumberFormatter.formatInt(installment.paidCount, prefs.useArabicDigits),
+                        NumberFormatter.formatInt(installment.monthsCount, prefs.useArabicDigits),
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                 )
                 if (remaining > 0) {
@@ -377,7 +385,7 @@ private fun InstallmentCard(
                     }
                 } else {
                     Text(
-                        text = "خالص بالكامل",
+                        text = stringResource(R.string.inst_settled),
                         color = qirshakColors.income,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.labelLarge,
@@ -407,7 +415,7 @@ private fun InstallmentCard(
                     contentDescription = null,
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(if (expanded) "إخفاء جدول الأقساط" else "عرض جدول الأقساط")
+                Text(if (expanded) stringResource(R.string.inst_hide_schedule) else stringResource(R.string.inst_show_schedule))
             }
 
             AnimatedVisibility(visible = expanded) {
@@ -418,12 +426,16 @@ private fun InstallmentCard(
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Text(
-                                text = "قسط ${NumberFormatter.formatInt(idx + 1, prefs.useArabicDigits)}: ${FiscalDateUtils.formatFullArabicDate(pay.dueDate, prefs.useArabicDigits)}",
+                                text = stringResource(
+                                    R.string.inst_schedule_row,
+                                    NumberFormatter.formatInt(idx + 1, prefs.useArabicDigits),
+                                    FiscalDateUtils.formatFullArabicDate(pay.dueDate, prefs.useArabicDigits),
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                             )
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    text = if (pay.paidDate != null) "مدفوع" else "مستحق",
+                                    text = if (pay.paidDate != null) stringResource(R.string.inst_paid) else stringResource(R.string.inst_due),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (pay.paidDate != null) qirshakColors.income else qirshakColors.warning,
                                     fontWeight = FontWeight.Bold,

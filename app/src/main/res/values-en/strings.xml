@@ -1483,4 +1483,20 @@
     <string name="dr2_size_unknown">Unknown size</string>
     <string name="dr2_kb">%.0f KB</string>
     <string name="dr2_mb">%.1f MB</string>
+    <string name="inst_empty_title">No instalments recorded</string>
+    <string name="inst_empty_subtitle">Add your instalments (phone, car, flat...) and we will remind you before each one and record it in one tap.</string>
+    <string name="inst_title_label">Instalment title (for example: phone)</string>
+    <string name="inst_monthly_label">Monthly amount (EGP)</string>
+    <string name="inst_months_label">Number of months</string>
+    <string name="inst_due_day_label">Due day</string>
+    <string name="inst_reminder_label">Remind me how many days before the due date</string>
+    <string name="inst_delete_cd">Delete the instalment</string>
+    <string name="inst_settled">Fully settled</string>
+    <string name="inst_show_schedule">Show the instalment schedule</string>
+    <string name="inst_hide_schedule">Hide the instalment schedule</string>
+    <string name="inst_paid">Paid</string>
+    <string name="inst_due">Due</string>
+    <string name="inst_monthly_summary">%1$s / month • day %2$s</string>
+    <string name="inst_paid_of">Paid %1$s of %2$s</string>
+    <string name="inst_schedule_row">Instalment %1$s: %2$s</string>
 </resources>
