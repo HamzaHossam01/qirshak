@@ -924,11 +924,11 @@ private fun CreateJameyaDialog(
                         }
                         IconButton(onClick = {
                             members.add(
-                            stringResource(
-                                R.string.jameya_member_placeholder,
-                                NumberFormatter.formatInt(members.size + 1, prefs.useArabicDigits),
-                            ) to ""
-                        )
+                                context.getString(
+                                    R.string.jameya_member_placeholder,
+                                    NumberFormatter.formatInt(members.size + 1, prefs.useArabicDigits),
+                                ) to ""
+                            )
                         }) {
                             Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.action_add_member))
                         }

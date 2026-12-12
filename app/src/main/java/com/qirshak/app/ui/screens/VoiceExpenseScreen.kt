@@ -187,8 +187,8 @@ fun VoiceExpenseScreen(
                     SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE,
                     SpeechRecognizer.ERROR_NETWORK,
                     SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
-                        stringResource(R.string.voice_err_lang_pack_missing2)
-                    SpeechRecognizer.ERROR_NO_MATCH -> stringResource(R.string.voice_err_no_match)
+                        context.getString(R.string.voice_err_lang_pack_missing2)
+                    SpeechRecognizer.ERROR_NO_MATCH -> context.getString(R.string.voice_err_no_match)
                     else -> context.getString(R.string.voice_err_recognizer, error)
                 }
             }
