@@ -62,6 +62,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -140,7 +141,7 @@ fun JameyaListScreen(
                 },
                 actions = {
                     IconButton(onClick = { showCreateDialog = true }, modifier = Modifier.testTag("add_jameya_top_btn")) {
-                        Icon(Icons.Filled.Add, contentDescription = "إضافة جمعية")
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.jameya_add_cd))
                     }
                 },
             )
@@ -184,8 +185,8 @@ fun JameyaListScreen(
                 if (!isLoading && jameyas.isEmpty()) {
                     item {
                         EmptyStateCard(
-                            title = "مفيش جمعيات متسجلة لسه",
-                            subtitle = "سجّل جمعيتك مع أصحابك، حدد دورك وميعاد القبض، وهنفكرك قبل ميعاد الدفع.",
+                            title = stringResource(R.string.jameya_empty_title),
+                            subtitle = stringResource(R.string.jameya_empty_subtitle),
                         )
                     }
                     item {
@@ -198,7 +199,7 @@ fun JameyaListScreen(
                         ) {
                             Icon(Icons.Filled.Add, contentDescription = null)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("ابدأ جمعية جديدة")
+                            Text(stringResource(R.string.jameya_start_new))
                         }
                     }
                 } else {
@@ -295,7 +296,7 @@ private fun JameyaSummaryCard(
                         color = qirshakColors.income.copy(alpha = 0.16f),
                     ) {
                         Text(
-                            text = "دورك الشهر ده",
+                            text = stringResource(R.string.jameya_your_turn_now),
                             style = MaterialTheme.typography.labelSmall,
                             color = qirshakColors.income,
                             fontWeight = FontWeight.Bold,
@@ -308,7 +309,7 @@ private fun JameyaSummaryCard(
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ) {
                         Text(
-                            text = "مقفولة",
+                            text = stringResource(R.string.jameya_closed),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -318,21 +319,29 @@ private fun JameyaSummaryCard(
             }
 
             Text(
-                text = "القسط الشهري: $amountText • دورك رقم ${NumberFormatter.formatInt(jameya.myTurnIndex, prefs.useArabicDigits)}",
+                text = stringResource(
+                    R.string.jameya_monthly_and_turn,
+                    amountText,
+                    NumberFormatter.formatInt(jameya.myTurnIndex, prefs.useArabicDigits),
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             if (nextRound != null) {
                 Text(
-                    text = "الدور الجاي (#${NumberFormatter.formatInt(nextRound.roundNumber, prefs.useArabicDigits)}): ${formatEpochDayArabic(nextRound.dueDate, prefs.useArabicDigits)}",
+                    text = stringResource(
+                        R.string.jameya_next_round,
+                        NumberFormatter.formatInt(nextRound.roundNumber, prefs.useArabicDigits),
+                        formatEpochDayArabic(nextRound.dueDate, prefs.useArabicDigits),
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold,
                 )
             } else {
                 Text(
-                    text = "كل الأدوار اتدفعت بالكامل",
+                    text = stringResource(R.string.jameya_all_rounds_paid),
                     style = MaterialTheme.typography.bodySmall,
                     color = qirshakColors.income,
                     fontWeight = FontWeight.SemiBold,
@@ -349,7 +358,11 @@ private fun JameyaSummaryCard(
             )
 
             Text(
-                text = "مدفوع ${NumberFormatter.formatInt(summary.paidCount, prefs.useArabicDigits)} من ${NumberFormatter.formatInt(summary.roundsCount, prefs.useArabicDigits)} أدوار",
+                text = stringResource(
+                    R.string.jameya_paid_of_rounds,
+                    NumberFormatter.formatInt(summary.paidCount, prefs.useArabicDigits),
+                    NumberFormatter.formatInt(summary.roundsCount, prefs.useArabicDigits),
+                ),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -391,7 +404,7 @@ fun JameyaDetailScreen(
         modifier = modifier,
         topBar = {
             DashTopAppBar(
-                title = { Text(jameya?.name ?: "تفاصيل الجمعية") },
+                title = { Text(jameya?.name ?: stringResource(R.string.jameya_details_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("jameya_detail_back_btn")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
@@ -403,7 +416,7 @@ fun JameyaDetailScreen(
                             onDeleteJameya(jameya)
                             onBack()
                         }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "حذف الجمعية")
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.jameya_delete_cd))
                         }
                     }
                 },
@@ -453,13 +466,13 @@ fun JameyaDetailScreen(
                 if (jameya == null && !isLoading) {
                     item {
                         EmptyStateCard(
-                            title = "الجمعية غير موجودة",
-                            subtitle = "ممكن تكون اتمسحت. ارجع لقايمة الجمعيات لاختيار جمعية أو إضافة جمعية جديدة.",
+                            title = stringResource(R.string.jameya_missing_title),
+                            subtitle = stringResource(R.string.jameya_missing_subtitle),
                         )
                     }
                     item {
                         Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-                            Text("العودة للجمعيات")
+                            Text(stringResource(R.string.jameya_back_to_list))
                         }
                     }
                 } else if (jameya != null) {
@@ -496,18 +509,27 @@ fun JameyaDetailScreen(
                                 val remStr = if (prefs.isPrivacyMaskEnabled) "••••" else {
                                     NumberFormatter.formatMinorAmount(summary.remainingTotalMinor, jameya.currency, prefs.useArabicDigits)
                                 }
-                                Text("قيمة القبض: $payoutStr", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.jameya_payout_value, payoutStr), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
                                 Text(
-                                    text = "دورك رقم ${NumberFormatter.formatInt(jameya.myTurnIndex, prefs.useArabicDigits)}" +
-                                        (summary.myTurnDueDateEpochDay?.let { " • الاستلام المتوقع: ${formatEpochDayArabic(it, prefs.useArabicDigits)}" } ?: ""),
+                                    text = stringResource(
+                                        R.string.jameya_your_turn_number,
+                                        NumberFormatter.formatInt(jameya.myTurnIndex, prefs.useArabicDigits),
+                                    ) + (
+                                        summary.myTurnDueDateEpochDay?.let {
+                                            stringResource(
+                                                R.string.jameya_expected_payout,
+                                                formatEpochDayArabic(it, prefs.useArabicDigits),
+                                            )
+                                        } ?: ""
+                                    ),
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text("اللي دفعته: $paidStr", style = MaterialTheme.typography.bodySmall, color = qirshakColors.income, fontWeight = FontWeight.Bold)
-                                    Text("اللي فاضل: $remStr", style = MaterialTheme.typography.bodySmall, color = qirshakColors.warning, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.jameya_paid_so_far, paidStr), style = MaterialTheme.typography.bodySmall, color = qirshakColors.income, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.jameya_remaining, remStr), style = MaterialTheme.typography.bodySmall, color = qirshakColors.warning, fontWeight = FontWeight.Bold)
                                 }
                                 if (jameya.note.isNotBlank()) {
-                                    Text("ملاحظة: ${jameya.note}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(R.string.jameya_note, jameya.note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 OutlinedButton(
                                     onClick = {
@@ -515,7 +537,13 @@ fun JameyaDetailScreen(
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Text(if (jameya.status == JameyaStatus.ACTIVE.name) "إغلاق الجمعية" else "إعادة فتح الجمعية")
+                                    Text(
+                                        if (jameya.status == JameyaStatus.ACTIVE.name) {
+                                            stringResource(R.string.jameya_close)
+                                        } else {
+                                            stringResource(R.string.jameya_reopen)
+                                        },
+                                    )
                                 }
                             }
                         }
@@ -529,14 +557,17 @@ fun JameyaDetailScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "الأعضاء حسب الدور (${NumberFormatter.formatInt(members.size, prefs.useArabicDigits)})",
+                                text = stringResource(
+                                    R.string.jameya_members_by_turn,
+                                    NumberFormatter.formatInt(members.size, prefs.useArabicDigits),
+                                ),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                             OutlinedButton(
                                 onClick = {
                                     if (!canEditMembers) {
-                                        editBlockedMessage = "لا يمكن تعديل الأعضاء بعد تسجيل أول دفعة"
+                                        editBlockedMessage = stringResource(R.string.jameya_members_locked)
                                     } else {
                                         editBlockedMessage = null
                                         showEditMembersDialog = true
@@ -546,7 +577,7 @@ fun JameyaDetailScreen(
                             ) {
                                 Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("تعديل الأعضاء")
+                                Text(stringResource(R.string.jameya_edit_members))
                             }
                         }
                     }
@@ -569,7 +600,11 @@ fun JameyaDetailScreen(
                             ) {
                                 Column {
                                     Text(
-                                        text = "${NumberFormatter.formatInt(m.turnIndex, prefs.useArabicDigits)}. ${m.name}" + if (isMe) " (دورك)" else "",
+                                        text = "${NumberFormatter.formatInt(m.turnIndex, prefs.useArabicDigits)}. ${m.name}" + if (isMe) {
+                                            stringResource(R.string.jameya_is_you_suffix)
+                                        } else {
+                                            ""
+                                        },
                                         style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = if (isMe) FontWeight.Bold else FontWeight.Medium,
                                     )
@@ -588,7 +623,7 @@ fun JameyaDetailScreen(
                     // Rounds Timeline
                     item {
                         Text(
-                            text = "الخط الزمني للأدوار",
+                            text = stringResource(R.string.jameya_timeline),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(top = 6.dp),
@@ -596,7 +631,8 @@ fun JameyaDetailScreen(
                     }
 
                     items(rounds, key = { it.id }) { round ->
-                        val recipientName = round.recipientMemberId?.let { memberMap[it]?.name } ?: "الدور ${round.roundNumber}"
+                        val recipientName = round.recipientMemberId?.let { memberMap[it]?.name }
+                            ?: stringResource(R.string.jameya_round_label, round.roundNumber)
                         val isMyTurn = round.roundNumber == jameya.myTurnIndex
                         Card(
                             shape = RoundedCornerShape(16.dp),
@@ -614,7 +650,11 @@ fun JameyaDetailScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "الشهر ${NumberFormatter.formatInt(round.roundNumber, prefs.useArabicDigits)} • $recipientName",
+                                            text = stringResource(
+                                            R.string.jameya_month_and_recipient,
+                                            NumberFormatter.formatInt(round.roundNumber, prefs.useArabicDigits),
+                                            recipientName,
+                                        ),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                         )
@@ -630,7 +670,7 @@ fun JameyaDetailScreen(
                                             color = qirshakColors.income.copy(alpha = 0.16f),
                                         ) {
                                             Text(
-                                                text = "دورك",
+                                                text = stringResource(R.string.jameya_your_turn_badge),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = qirshakColors.income,
                                                 fontWeight = FontWeight.Bold,
@@ -654,7 +694,7 @@ fun JameyaDetailScreen(
                                         ) {
                                             Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text("دفعت القسط")
+                                            Text(stringResource(R.string.jameya_pay_round))
                                         }
                                     } else {
                                         Surface(
@@ -663,7 +703,7 @@ fun JameyaDetailScreen(
                                             modifier = Modifier.weight(1f),
                                         ) {
                                             Text(
-                                                text = "تم دفع القسط ✓",
+                                                text = stringResource(R.string.jameya_round_paid),
                                                 color = qirshakColors.income,
                                                 fontWeight = FontWeight.Bold,
                                                 textAlign = TextAlign.Center,
@@ -683,7 +723,7 @@ fun JameyaDetailScreen(
                                             ) {
                                                 Icon(Icons.Filled.Payments, contentDescription = null, modifier = Modifier.size(16.dp))
                                                 Spacer(modifier = Modifier.width(6.dp))
-                                                Text("استلمت الدور")
+                                                Text(stringResource(R.string.jameya_receive_payout))
                                             }
                                         } else {
                                             Surface(
@@ -692,7 +732,7 @@ fun JameyaDetailScreen(
                                                 modifier = Modifier.weight(1f),
                                             ) {
                                                 Text(
-                                                    text = "استلمت الدور ✓",
+                                                    text = stringResource(R.string.jameya_payout_received),
                                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                                     fontWeight = FontWeight.Bold,
                                                     textAlign = TextAlign.Center,
@@ -776,6 +816,7 @@ private fun CreateJameyaDialog(
         members: List<QirshakRepository.JameyaMemberInput>,
     ) -> Unit,
 ) {
+    val context = LocalContext.current
     val today = remember { LocalDate.now() }
     var name by remember { mutableStateOf("") }
     var monthlyStr by remember { mutableStateOf("") }
@@ -789,15 +830,15 @@ private fun CreateJameyaDialog(
 
     val members = remember {
         mutableStateListOf(
-            "أنا" to "",
-            "عضو ٢" to "",
-            "عضو ٣" to "",
+            context.getString(R.string.jameya_member_me) to "",
+            context.getString(R.string.jameya_member_placeholder, 2) to "",
+            context.getString(R.string.jameya_member_placeholder, 3) to "",
         )
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("إنشاء جمعية جديدة") },
+        title = { Text(stringResource(R.string.jameya_create_title)) },
         text = {
             Column(
                 modifier = Modifier
@@ -808,14 +849,14 @@ private fun CreateJameyaDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it; validationError = null },
-                    label = { Text("اسم الجمعية (مثلاً: جمعية الشغل)") },
+                    label = { Text(stringResource(R.string.jameya_name_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("jameya_name_input"),
                 )
                 OutlinedTextField(
                     value = monthlyStr,
                     onValueChange = { monthlyStr = it; validationError = null },
-                    label = { Text("القسط الشهري") },
+                    label = { Text(stringResource(R.string.jameya_monthly_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("jameya_amount_input"),
@@ -833,7 +874,7 @@ private fun CreateJameyaDialog(
                     OutlinedTextField(
                         value = payoutDayStr,
                         onValueChange = { payoutDayStr = it },
-                        label = { Text("يوم القبض (١-٣١)") },
+                        label = { Text(stringResource(R.string.jameya_payout_day_label)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f),
@@ -841,7 +882,7 @@ private fun CreateJameyaDialog(
                     OutlinedTextField(
                         value = remindDaysStr,
                         onValueChange = { remindDaysStr = it },
-                        label = { Text("التذكير قبلها (أيام)") },
+                        label = { Text(stringResource(R.string.jameya_reminder_days_label)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f),
@@ -853,12 +894,15 @@ private fun CreateJameyaDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "البداية: ${formatEpochDayArabic(startDate.toEpochDay(), prefs.useArabicDigits)}",
+                        text = stringResource(
+                            R.string.jameya_start_date,
+                            formatEpochDayArabic(startDate.toEpochDay(), prefs.useArabicDigits),
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Row {
-                        TextButton(onClick = { startDate = startDate.minusMonths(1) }) { Text("- شهر") }
-                        TextButton(onClick = { startDate = startDate.plusMonths(1) }) { Text("+ شهر") }
+                        TextButton(onClick = { startDate = startDate.minusMonths(1) }) { Text(stringResource(R.string.jameya_month_minus)) }
+                        TextButton(onClick = { startDate = startDate.plusMonths(1) }) { Text(stringResource(R.string.jameya_month_plus)) }
                     }
                 }
 
@@ -867,7 +911,7 @@ private fun CreateJameyaDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("الأعضاء (${NumberFormatter.formatInt(members.size, prefs.useArabicDigits)})", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.jameya_members_count, NumberFormatter.formatInt(members.size, prefs.useArabicDigits)), fontWeight = FontWeight.Bold)
                     Row {
                         IconButton(onClick = {
                             if (members.size > 2) {
@@ -878,7 +922,12 @@ private fun CreateJameyaDialog(
                             Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.action_remove_member))
                         }
                         IconButton(onClick = {
-                            members.add("عضو ${NumberFormatter.formatInt(members.size + 1, prefs.useArabicDigits)}" to "")
+                            members.add(
+                            stringResource(
+                                R.string.jameya_member_placeholder,
+                                NumberFormatter.formatInt(members.size + 1, prefs.useArabicDigits),
+                            ) to ""
+                        )
                         }) {
                             Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.action_add_member))
                         }
@@ -895,7 +944,7 @@ private fun CreateJameyaDialog(
                         FilterChip(
                             selected = myTurn == turnNum,
                             onClick = { myTurn = turnNum },
-                            label = { Text("دوري ${NumberFormatter.formatInt(turnNum, prefs.useArabicDigits)}") },
+                            label = { Text(stringResource(R.string.jameya_my_turn_chip, NumberFormatter.formatInt(turnNum, prefs.useArabicDigits))) },
                         )
                         OutlinedTextField(
                             value = pair.first,
@@ -932,13 +981,13 @@ private fun CreateJameyaDialog(
                         ?: startDate.dayOfMonth
                     val remindDays = NumberFormatter.normalizeToLatinDigits(remindDaysStr).toIntOrNull()?.coerceIn(0, 15) ?: 2
                     when {
-                        name.isBlank() -> validationError = "اكتب اسم الجمعية"
-                        monthlyMinor <= 0L -> validationError = "اكتب قيمة قسط صحيحة"
-                        members.size < 2 -> validationError = "لازم عضوين على الأقل"
+                        name.isBlank() -> validationError = context.getString(R.string.jameya_error_name)
+                        monthlyMinor <= 0L -> validationError = context.getString(R.string.jameya_error_amount)
+                        members.size < 2 -> validationError = context.getString(R.string.jameya_error_members)
                         else -> {
                             val inputs = members.mapIndexed { idx, p ->
                                 QirshakRepository.JameyaMemberInput(
-                                    name = p.first.ifBlank { "عضو ${idx + 1}" },
+                                    name = p.first.ifBlank { context.getString(R.string.jameya_member_placeholder, idx + 1) },
                                     phone = p.second.ifBlank { null },
                                     turnIndex = idx + 1,
                                 )
@@ -978,10 +1027,11 @@ private fun EditMembersDialog(
         mutableStateListOf<QirshakRepository.JameyaMemberInput>().apply { addAll(initialMembers) }
     }
     var myTurn by remember { mutableIntStateOf(initialMyTurn.coerceIn(1, initialMembers.size.coerceAtLeast(1))) }
+    val context = LocalContext.current
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("تعديل أعضاء الجمعية") },
+        title = { Text(stringResource(R.string.jameya_edit_members_title)) },
         text = {
             Column(
                 modifier = Modifier
@@ -994,7 +1044,7 @@ private fun EditMembersDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("عدد الأعضاء: ${NumberFormatter.formatInt(editable.size, useArabicDigits)}")
+                    Text(stringResource(R.string.jameya_members_count, NumberFormatter.formatInt(editable.size, useArabicDigits)))
                     Row {
                         IconButton(onClick = {
                             if (editable.size > 2) {
@@ -1004,7 +1054,13 @@ private fun EditMembersDialog(
                         }) { Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.action_remove_member)) }
                         IconButton(onClick = {
                             val nextIdx = editable.size + 1
-                            editable.add(QirshakRepository.JameyaMemberInput("عضو $nextIdx", null, nextIdx))
+                            editable.add(
+                                QirshakRepository.JameyaMemberInput(
+                                    context.getString(R.string.jameya_member_placeholder, nextIdx),
+                                    null,
+                                    nextIdx,
+                                )
+                            )
                         }) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.action_add_member)) }
                     }
                 }
@@ -1018,7 +1074,7 @@ private fun EditMembersDialog(
                         FilterChip(
                             selected = myTurn == turnNum,
                             onClick = { myTurn = turnNum },
-                            label = { Text("دوري ${NumberFormatter.formatInt(turnNum, useArabicDigits)}") },
+                            label = { Text(stringResource(R.string.jameya_my_turn_chip, NumberFormatter.formatInt(turnNum, useArabicDigits))) },
                         )
                         OutlinedTextField(
                             value = member.name,
@@ -1034,7 +1090,10 @@ private fun EditMembersDialog(
         confirmButton = {
             TextButton(onClick = {
                 val cleaned = editable.mapIndexed { idx, m ->
-                    m.copy(name = m.name.ifBlank { "عضو ${idx + 1}" }, turnIndex = idx + 1)
+                    m.copy(
+                                    name = m.name.ifBlank { context.getString(R.string.jameya_member_placeholder, idx + 1) },
+                                    turnIndex = idx + 1,
+                                )
                 }
                 onConfirm(cleaned, myTurn.coerceIn(1, cleaned.size))
             }) { Text(stringResource(R.string.save)) }
