@@ -171,7 +171,7 @@ fun DebtsScreen(
                         onClick = { showAddDialog = true },
                         modifier = Modifier.testTag("debts_add_btn"),
                     ) {
-                        Icon(Icons.Filled.Add, contentDescription = "إضافة سلفة أو دين")
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.debts_add_cd))
                     }
                 },
             )
@@ -191,7 +191,7 @@ fun DebtsScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             CircularProgressIndicator(modifier = Modifier.testTag("debts_loading"))
-                            Text("جاري تحميل دفتر السلف والديون…")
+                            Text(stringResource(R.string.debts_loading))
                         }
                     }
                 }
@@ -239,8 +239,8 @@ fun DebtsScreen(
                         verticalArrangement = Arrangement.Center,
                     ) {
                         EmptyStateCard(
-                            title = "دفتر السلف والديون فاضي",
-                            subtitle = "سجّل الفلوس اللي ليك عند أصحابك أو اللي عليك، وتابع السداد جزء بجزء مع تذكير جاهز على واتساب.",
+                            title = stringResource(R.string.debts_empty_title),
+                            subtitle = stringResource(R.string.debts_empty_subtitle),
                         )
                         Spacer(modifier = Modifier.height(14.dp))
                         Button(
@@ -265,11 +265,11 @@ fun DebtsScreen(
                             modifier = Modifier.padding(bottom = 2.dp),
                             cells = listOf(
                                 DashCell(
-                                    label = "ليّا عند الناس",
+                                    label = stringResource(R.string.debts_they_owe_label),
                                     value = maskOrAmount(ledgerTotals.theyOweMeOpenEgpMinor),
                                 ),
                                 DashCell(
-                                    label = "علَيّ للناس",
+                                    label = stringResource(R.string.debts_i_owe_label),
                                     value = maskOrAmount(ledgerTotals.iOweThemOpenEgpMinor),
                                 ),
                             ),
@@ -277,12 +277,16 @@ fun DebtsScreen(
                         val net = ledgerTotals.netBalanceEgpMinor
                         DashNote(
                             text = when {
-                                prefs.isPrivacyMaskEnabled -> "الصافي: ••••"
-                                net > 0L -> "الصافي ليك " +
-                                    NumberFormatter.formatMinorAmount(net, "EGP", prefs.useArabicDigits)
-                                net < 0L -> "الصافي عليك " +
-                                    NumberFormatter.formatMinorAmount(abs(net), "EGP", prefs.useArabicDigits)
-                                else -> "الحسابات متوازنة"
+                                prefs.isPrivacyMaskEnabled -> stringResource(R.string.debts_net_private)
+                                net > 0L -> stringResource(
+                                    R.string.debts_net_positive,
+                                    NumberFormatter.formatMinorAmount(net, "EGP", prefs.useArabicDigits),
+                                )
+                                net < 0L -> stringResource(
+                                    R.string.debts_net_negative,
+                                    NumberFormatter.formatMinorAmount(abs(net), "EGP", prefs.useArabicDigits),
+                                )
+                                else -> stringResource(R.string.debts_net_zero)
                             },
                         )
 
@@ -295,13 +299,19 @@ fun DebtsScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 DashChip(
-                                    text = "ليّا (${NumberFormatter.formatInt(ledgerTotals.theyOweMeOpenCount, prefs.useArabicDigits)})",
+                                    text = stringResource(
+                                        R.string.debts_tab_they,
+                                        NumberFormatter.formatInt(ledgerTotals.theyOweMeOpenCount, prefs.useArabicDigits),
+                                    ),
                                     selected = selectedTab == 0,
                                     onClick = { selectedTab = 0 },
                                     modifier = Modifier.testTag("debts_tab_they_owe"),
                                 )
                                 DashChip(
-                                    text = "علَيّ (${NumberFormatter.formatInt(ledgerTotals.iOweThemOpenCount, prefs.useArabicDigits)})",
+                                    text = stringResource(
+                                        R.string.debts_tab_i,
+                                        NumberFormatter.formatInt(ledgerTotals.iOweThemOpenCount, prefs.useArabicDigits),
+                                    ),
                                     selected = selectedTab == 1,
                                     onClick = { selectedTab = 1 },
                                     modifier = Modifier.testTag("debts_tab_i_owe"),
@@ -319,13 +329,13 @@ fun DebtsScreen(
                                 verticalArrangement = Arrangement.Center,
                             ) {
                                 val title = if (activeDirection == DebtDirection.THEY_OWE_ME) {
-                                    "مفيش سلف ليك عند حد"
+                                    stringResource(R.string.debts_none_they)
                                 } else {
-                                    "مفيش ديون عليك"
+                                    stringResource(R.string.debts_none_i)
                                 }
                                 EmptyStateCard(
                                     title = title,
-                                    subtitle = "اضغط على زر الإضافة لتسجيل مبلغ جديد في القسم ده.",
+                                    subtitle = stringResource(R.string.debts_empty_hint),
                                 )
                                 Spacer(modifier = Modifier.height(14.dp))
                                 Button(
@@ -334,7 +344,7 @@ fun DebtsScreen(
                                 ) {
                                     Icon(Icons.Filled.Add, contentDescription = null)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("إضافة جديدة")
+                                    Text(stringResource(R.string.debts_add_new))
                                 }
                             }
                         } else {
@@ -410,7 +420,7 @@ fun DebtsScreen(
                         type = "text/plain"
                         putExtra(Intent.EXTRA_TEXT, message)
                     }
-                    context.startActivity(Intent.createChooser(share, "إرسال تذكير"))
+                    context.startActivity(Intent.createChooser(share, context.getString(R.string.debts_chooser_send)))
                 }
                 reminderTarget = null
             },
@@ -419,7 +429,7 @@ fun DebtsScreen(
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, message)
                 }
-                context.startActivity(Intent.createChooser(share, "مشاركة التذكير"))
+                context.startActivity(Intent.createChooser(share, context.getString(R.string.debts_chooser_share)))
                 reminderTarget = null
             },
         )
@@ -428,8 +438,8 @@ fun DebtsScreen(
     deleteTarget?.let { target ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text("حذف السلفة / الدين؟") },
-            text = { Text("هيتمسح سجل «${target.personName}» بكل دفعاته. العمليات اللي اتسجلت في المصاريف أو الدخل هتفضل موجودة.") },
+            title = { Text(stringResource(R.string.debts_delete_title)) },
+            text = { Text(stringResource(R.string.debts_delete_body, target.personName)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -438,7 +448,7 @@ fun DebtsScreen(
                     },
                     modifier = Modifier.testTag("confirm_delete_debt_btn"),
                 ) {
-                    Text("حذف", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
@@ -515,7 +525,7 @@ private fun DebtItemCard(
             ) {
                 Icon(
                     Icons.Filled.Delete,
-                    contentDescription = "حذف",
+                    contentDescription = stringResource(R.string.debts_delete_cd),
                     tint = dash.ink3,
                     modifier = Modifier.size(18.dp),
                 )
@@ -530,13 +540,13 @@ private fun DebtItemCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "الباقي " + maskOrAmount(summary.remainingMinor),
+                    text = stringResource(R.string.debts_remaining, maskOrAmount(summary.remainingMinor)),
                     style = DashType.upcomingAmount,
                     color = dash.ink,
                     maxLines = 1,
                 )
                 Text(
-                    text = "دفعت " + maskOrAmount(summary.paidMinor) + " من " + maskOrAmount(debt.amount),
+                    text = stringResource(R.string.debts_paid_of, maskOrAmount(summary.paidMinor), maskOrAmount(debt.amount)),
                     style = DashType.rowSubtitle,
                     color = dash.ink3,
                     maxLines = 1,
@@ -563,7 +573,7 @@ private fun DebtItemCard(
 
         if (summary.isOverpaid) {
             Text(
-                text = "سداد زيادة " + maskOrAmount(summary.overpaidMinor),
+                text = stringResource(R.string.debts_overpaid, maskOrAmount(summary.overpaidMinor)),
                 style = DashType.rowSubtitle,
                 color = qirshakColors.warning,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp),
@@ -577,8 +587,10 @@ private fun DebtItemCard(
                 .toEpochMilli()
             val overdue = !isSettled && LocalDate.now().toEpochDay() > dueEpochDay
             Text(
-                text = (if (overdue) "فات ميعاد السداد: " else "ميعاد السداد: ") +
+                text = stringResource(
+                    if (overdue) R.string.debts_due_overdue else R.string.debts_due_on,
                     FiscalDateUtils.formatFullArabicDate(dueMillis, prefs.useArabicDigits),
+                ),
                 style = DashType.rowSubtitle,
                 color = if (overdue) qirshakColors.expense else dash.ink3,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp),
@@ -591,21 +603,21 @@ private fun DebtItemCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             DashChip(
-                text = "سجّل دفعة",
+                text = stringResource(R.string.debts_record_payment),
                 selected = false,
                 onClick = onPayClick,
                 modifier = Modifier.testTag("debt_pay_btn_${debt.id}"),
             )
             if (summary.direction == DebtDirection.THEY_OWE_ME && !isSettled) {
                 DashChip(
-                    text = "فكّره",
+                    text = stringResource(R.string.debts_remind),
                     selected = false,
                     onClick = onRemindClick,
                     modifier = Modifier.testTag("debt_remind_btn_${debt.id}"),
                 )
             }
             DashChip(
-                text = if (isSettled) "إعادة فتح" else "قفل كخالص",
+                text = if (isSettled) stringResource(R.string.debts_reopen) else stringResource(R.string.debts_close_settled),
                 selected = isSettled,
                 onClick = { onToggleSettled(!isSettled) },
                 modifier = Modifier.testTag("debt_toggle_btn_${debt.id}"),
@@ -613,9 +625,12 @@ private fun DebtItemCard(
             if (payments.isNotEmpty()) {
                 DashChip(
                     text = if (showPayments) {
-                        "إخفاء الدفعات"
+                        stringResource(R.string.debts_hide_payments)
                     } else {
-                        "الدفعات (" + NumberFormatter.formatInt(payments.size, prefs.useArabicDigits) + ")"
+                        stringResource(
+                            R.string.debts_payments_count,
+                            NumberFormatter.formatInt(payments.size, prefs.useArabicDigits),
+                        )
                     },
                     selected = showPayments,
                     onClick = { showPayments = !showPayments },
@@ -652,7 +667,7 @@ private fun DebtItemCard(
                         IconButton(onClick = { onDeletePayment(p) }) {
                             Icon(
                                 Icons.Filled.Delete,
-                                contentDescription = "حذف الدفعة",
+                                contentDescription = stringResource(R.string.debts_delete_payment_cd),
                                 tint = dash.ink3,
                                 modifier = Modifier.size(16.dp),
                             )
@@ -704,7 +719,13 @@ private fun AddDebtDialog(
                             selected = direction == dir,
                             onClick = { direction = dir },
                             label = {
-                                Text(if (dir == DebtDirection.THEY_OWE_ME) "ليّا عنده" else "علَيّ ليه")
+                                Text(
+                                    if (dir == DebtDirection.THEY_OWE_ME) {
+                                        stringResource(R.string.debts_dir_they_owe)
+                                    } else {
+                                        stringResource(R.string.debts_dir_i_owe)
+                                    },
+                                )
                             },
                             modifier = Modifier.testTag("add_debt_dir_${dir.name.lowercase()}"),
                         )
@@ -717,7 +738,7 @@ private fun AddDebtDialog(
                         name = it
                         errorMsg = null
                     },
-                    label = { Text("اسم الشخص") },
+                    label = { Text(stringResource(R.string.debts_person_name)) },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -730,7 +751,7 @@ private fun AddDebtDialog(
                         amountText = it
                         errorMsg = null
                     },
-                    label = { Text("المبلغ") },
+                    label = { Text(stringResource(R.string.debts_amount)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier
@@ -751,7 +772,7 @@ private fun AddDebtDialog(
                 OutlinedTextField(
                     value = phone,
                     onValueChange = { phone = it },
-                    label = { Text("رقم الموبايل لواتساب (اختياري)") },
+                    label = { Text(stringResource(R.string.debts_phone_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     singleLine = true,
                     modifier = Modifier
@@ -762,7 +783,7 @@ private fun AddDebtDialog(
                 OutlinedTextField(
                     value = dueDaysText,
                     onValueChange = { dueDaysText = it },
-                    label = { Text("ميعاد السداد بعد كام يوم؟ (اختياري)") },
+                    label = { Text(stringResource(R.string.debts_due_days_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -771,7 +792,7 @@ private fun AddDebtDialog(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("السبب أو الملاحظة (اختياري)") },
+                    label = { Text(stringResource(R.string.debts_note_label)) },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -793,8 +814,8 @@ private fun AddDebtDialog(
                     val cleanName = name.trim()
                     val minor = NumberFormatter.parseAmountToMinor(amountText)
                     when {
-                        cleanName.isEmpty() -> errorMsg = "اكتب اسم الشخص الأول."
-                        minor == null || minor <= 0L -> errorMsg = "اكتب مبلغ صحيح أكبر من صفر."
+                        cleanName.isEmpty() -> errorMsg = context.getString(R.string.debts_error_name)
+                        minor == null || minor <= 0L -> errorMsg = context.getString(R.string.debts_error_amount)
                         else -> {
                             val days = NumberFormatter.normalizeToLatinDigits(dueDaysText).toLongOrNull()
                             val dueEpochDay = days?.takeIf { it > 0L }?.let {
@@ -806,7 +827,7 @@ private fun AddDebtDialog(
                 },
                 modifier = Modifier.testTag("save_debt_confirm_btn"),
             ) {
-                Text(if (useArabicDigits) "حفظ" else "حفظ")
+                Text(stringResource(R.string.save))
             }
         },
         dismissButton = {
@@ -833,18 +854,21 @@ private fun RecordDebtPaymentDialog(
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     val txHint = if (summary.direction == DebtDirection.THEY_OWE_ME) {
-        "سجّلها في العمليات كمان (دخل)"
+        stringResource(R.string.debts_log_as_income)
     } else {
-        "سجّلها في العمليات كمان (مصروف)"
+        stringResource(R.string.debts_log_as_expense)
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("تسجيل دفعة — ${summary.debt.personName}") },
+        title = { Text(stringResource(R.string.debts_payment_title, summary.debt.personName)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "المتبقي الحالي: ${NumberFormatter.formatMinorAmount(summary.remainingMinor, summary.debt.currency, useArabicDigits)}",
+                    text = stringResource(
+                        R.string.debts_current_remaining,
+                        NumberFormatter.formatMinorAmount(summary.remainingMinor, summary.debt.currency, useArabicDigits),
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -854,7 +878,7 @@ private fun RecordDebtPaymentDialog(
                         amountText = it
                         errorMsg = null
                     },
-                    label = { Text("مبلغ الدفعة") },
+                    label = { Text(stringResource(R.string.debts_payment_amount)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier
@@ -896,14 +920,14 @@ private fun RecordDebtPaymentDialog(
                 onClick = {
                     val minor = NumberFormatter.parseAmountToMinor(amountText)
                     if (minor == null || minor <= 0L) {
-                        errorMsg = "اكتب مبلغ دفعة صحيح أكبر من صفر."
+                        errorMsg = context.getString(R.string.debts_payment_error)
                     } else {
                         onSave(minor, note.trim(), alsoLogTx)
                     }
                 },
                 modifier = Modifier.testTag("save_debt_payment_btn"),
             ) {
-                Text("تسجيل الدفعة")
+                Text(stringResource(R.string.debts_payment_confirm))
             }
         },
         dismissButton = {
@@ -929,11 +953,11 @@ private fun DebtReminderDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("تذكير ودّي لـ ${summary.debt.personName}") },
+        title = { Text(stringResource(R.string.debts_reminder_title, summary.debt.personName)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "تقدر تعدّل الرسالة قبل الإرسال:",
+                    text = stringResource(R.string.debts_reminder_edit_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -948,7 +972,7 @@ private fun DebtReminderDialog(
                 )
                 if (waUrl == null) {
                     Text(
-                        text = "مفيش رقم موبايل متسجل — تقدر تشارك الرسالة لأي تطبيق أو واتساب مباشرة.",
+                        text = stringResource(R.string.debts_reminder_no_phone),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -963,7 +987,7 @@ private fun DebtReminderDialog(
                 ) {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("إرسال واتساب")
+                    Text(stringResource(R.string.debts_send_whatsapp))
                 }
             } else {
                 Button(
