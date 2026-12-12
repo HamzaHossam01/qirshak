@@ -73,6 +73,7 @@ fun SmallChangeScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isArabicUi = com.qirshak.app.core.util.LocaleController.isArabicUi()
     val qirshakColors = LocalQirshakColors.current
 
     fun maskOrAmount(minor: Long): String =
@@ -182,7 +183,7 @@ fun SmallChangeScreen(
                                             fontWeight = FontWeight.Bold,
                                         )
                                         Text(
-                                            text = "${NumberFormatter.formatInt(currentThresholdEgp, prefs.useArabicDigits)} ج.م",
+                                            text = stringResource(R.string.small_threshold_amount, NumberFormatter.formatInt(currentThresholdEgp, prefs.useArabicDigits)),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.primary,
@@ -218,7 +219,7 @@ fun SmallChangeScreen(
                                                 selected = isSelected,
                                                 onClick = { onThresholdChange(chipVal * 100L) },
                                                 label = {
-                                                    Text("${NumberFormatter.formatInt(chipVal.toInt(), prefs.useArabicDigits)} ج.م")
+                                                    Text(stringResource(R.string.small_threshold_option, NumberFormatter.formatInt(chipVal.toInt(), prefs.useArabicDigits)))
                                                 },
                                                 modifier = Modifier.testTag("small_change_chip_$chipVal"),
                                             )
@@ -372,7 +373,7 @@ fun SmallChangeScreen(
                                             Spacer(modifier = Modifier.height(4.dp))
                                             val freqRounded = (result.dailyFrequency * 10.0).roundToLong() / 10.0
                                             Text(
-                                                text = "${NumberFormatter.toDisplayDigits(freqRounded.toString(), prefs.useArabicDigits)} مرة/يوم",
+                                                text = stringResource(R.string.small_daily_occurrences, NumberFormatter.toDisplayDigits(freqRounded.toString(), prefs.useArabicDigits)),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.Bold,
                                             )
@@ -411,9 +412,9 @@ fun SmallChangeScreen(
                                             Spacer(modifier = Modifier.width(10.dp))
                                             Text(
                                                 text = if (isIncrease) {
-                                                    "صرف الفكة زاد بنسبة ${NumberFormatter.toDisplayDigits(cmpVal.toString(), prefs.useArabicDigits)}% عن الشهر اللي فات"
+                                                    stringResource(R.string.small_spend_increase, NumberFormatter.toDisplayDigits(cmpVal.toString(), prefs.useArabicDigits))
                                                 } else {
-                                                    "صرف الفكة قل بنسبة ${NumberFormatter.toDisplayDigits(cmpVal.toString(), prefs.useArabicDigits)}% عن الشهر اللي فات"
+                                                    stringResource(R.string.small_spend_decrease, NumberFormatter.toDisplayDigits(cmpVal.toString(), prefs.useArabicDigits))
                                                 },
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 fontWeight = FontWeight.SemiBold,
@@ -503,7 +504,7 @@ fun SmallChangeScreen(
 
                             // Items
                             items(result.smallTransactions, key = { it.transaction.id }) { item ->
-                                val dateStr = "${NumberFormatter.formatInt(item.date.dayOfMonth, prefs.useArabicDigits)} ${FiscalDateUtils.arabicMonthName(item.date.monthValue)}"
+                                val dateStr = "${NumberFormatter.formatInt(item.date.dayOfMonth, prefs.useArabicDigits)} ${FiscalDateUtils.arabicMonthName(item.date.monthValue, isArabicUi)}"
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(14.dp),
@@ -520,7 +521,7 @@ fun SmallChangeScreen(
                                     ) {
                                         Column {
                                             Text(
-                                                text = item.transaction.merchant.ifBlank { "مصروفات متفرقة" },
+                                                text = item.transaction.merchant.ifBlank { stringResource(R.string.small_misc_expenses) },
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 fontWeight = FontWeight.Bold,
                                             )

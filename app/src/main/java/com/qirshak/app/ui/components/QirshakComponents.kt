@@ -187,7 +187,7 @@ fun TransactionItemCard(
             Spacer(modifier = Modifier.width(11.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = tx.merchant.ifBlank { category?.name ?: stringResource(R.string.tx_unknown_title) },
+                    text = tx.merchant.ifBlank { category?.let { com.qirshak.app.core.util.LocaleController.localizedCategoryName(it, context) } ?: stringResource(R.string.tx_unknown_title) },
                     style = com.qirshak.app.ui.theme.DashType.rowTitle,
                     color = com.qirshak.app.ui.theme.LocalDashColors.current.ink,
                     maxLines = 1,
@@ -199,7 +199,7 @@ fun TransactionItemCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = category?.name ?: stringResource(R.string.label_other),
+                        text = category?.let { com.qirshak.app.core.util.LocaleController.localizedCategoryName(it, context) } ?: stringResource(R.string.label_other),
                         style = com.qirshak.app.ui.theme.DashType.rowSubtitle,
                         color = com.qirshak.app.ui.theme.LocalDashColors.current.ink3,
                     )

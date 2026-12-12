@@ -1,5 +1,7 @@
 package com.qirshak.app.domain.exporter
 
+import android.content.Context
+import com.qirshak.app.R
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -33,26 +35,28 @@ object PdfReportManager {
         val footer: String,
     )
 
-    fun write(output: OutputStream, data: ReportData) {
+    fun write(output: OutputStream, data: ReportData, context: Context) {
         val doc = PdfDocument()
+        val rtl = context.resources.configuration.locales[0].language == "ar"
+        val alignment = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
         val titlePaint = Paint().apply {
             color = Color.BLACK
             textSize = 22f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.RIGHT
+            textAlign = alignment
             isAntiAlias = true
         }
         val headingPaint = Paint().apply {
             color = Color.BLACK
             textSize = 14f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.RIGHT
+            textAlign = alignment
             isAntiAlias = true
         }
         val bodyPaint = Paint().apply {
             color = Color.DKGRAY
             textSize = 13f
-            textAlign = Paint.Align.RIGHT
+            textAlign = alignment
             isAntiAlias = true
         }
         val dividerPaint = Paint().apply {
@@ -66,6 +70,7 @@ object PdfReportManager {
         var y = 70f
         val right = PAGE_WIDTH - MARGIN
         val left = MARGIN
+        val textX = if (rtl) right else left
 
         fun newPage() {
             doc.finishPage(page)
@@ -81,7 +86,7 @@ object PdfReportManager {
 
         fun line(text: String, paint: Paint) {
             ensureSpace(28f)
-            canvas.drawText(text, right, y, paint)
+            canvas.drawText(text, textX, y, paint)
             y += paint.textSize + 8f
         }
 
@@ -91,25 +96,25 @@ object PdfReportManager {
             y += 12f
         }
 
-        canvas.drawText(data.title, right, y, titlePaint)
+        canvas.drawText(data.title, textX, y, titlePaint)
         y += 30f
         line(data.periodLabel, bodyPaint)
         divider()
 
-        line("إجمالي الدخل: ${money(data.totalIncomeMinor, data.currency)}", headingPaint)
-        line("إجمالي المصروف: ${money(data.totalExpenseMinor, data.currency)}", headingPaint)
+        line(context.getString(R.string.pdf_report_income, money(data.totalIncomeMinor, data.currency)), headingPaint)
+        line(context.getString(R.string.pdf_report_expense, money(data.totalExpenseMinor, data.currency)), headingPaint)
         val net = data.totalIncomeMinor - data.totalExpenseMinor
-        line("الصافي: ${money(net, data.currency)}", headingPaint)
-        line("عدد الحركات: ${data.transactionCount}", bodyPaint)
+        line(context.getString(R.string.pdf_report_net, money(net, data.currency)), headingPaint)
+        line(context.getString(R.string.pdf_report_transactions, data.transactionCount.toString()), bodyPaint)
         divider()
 
         if (data.topCategories.isNotEmpty()) {
-            line("أكبر البنود", headingPaint)
+            line(context.getString(R.string.pdf_report_categories), headingPaint)
             data.topCategories.forEach { line("${it.label} — ${it.value}", bodyPaint) }
             divider()
         }
         if (data.topPayees.isNotEmpty()) {
-            line("أكبر المستفيدين", headingPaint)
+            line(context.getString(R.string.pdf_report_payees), headingPaint)
             data.topPayees.forEach { line("${it.label} — ${it.value}", bodyPaint) }
             divider()
         }

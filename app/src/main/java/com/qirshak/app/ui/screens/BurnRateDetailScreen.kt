@@ -74,6 +74,7 @@ fun BurnRateDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isArabicUi = com.qirshak.app.core.util.LocaleController.isArabicUi()
     val qirshakColors = LocalQirshakColors.current
 
     fun maskOrAmount(minor: Long): String =
@@ -83,7 +84,7 @@ fun BurnRateDetailScreen(
     fun formatDate(date: LocalDate?): String {
         if (date == null) return "—"
         val dayStr = NumberFormatter.formatInt(date.dayOfMonth, prefs.useArabicDigits)
-        val monthStr = FiscalDateUtils.arabicMonthName(date.monthValue)
+        val monthStr = FiscalDateUtils.arabicMonthName(date.monthValue, isArabicUi)
         val yearStr = NumberFormatter.formatInt(date.year, prefs.useArabicDigits)
         return "$dayStr $monthStr $yearStr"
     }
@@ -185,7 +186,7 @@ fun BurnRateDetailScreen(
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Text(
-                                    text = "بيانات غير كافية للحساب",
+                                    text = stringResource(R.string.burn_data_missing),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -208,7 +209,7 @@ fun BurnRateDetailScreen(
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = "${NumberFormatter.formatInt(burnRate.elapsedDays, prefs.useArabicDigits)} من ${NumberFormatter.formatInt(7, prefs.useArabicDigits)} أيام مسجلة",
+                                    text = stringResource(R.string.burn_days_logged, NumberFormatter.formatInt(burnRate.elapsedDays, prefs.useArabicDigits), NumberFormatter.formatInt(7, prefs.useArabicDigits)),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -303,7 +304,7 @@ fun BurnRateDetailScreen(
                                             },
                                         ) {
                                             Text(
-                                                text = burnRate.verdict.labelAr,
+                                                text = stringResource(when (burnRate.verdict) { BurnRateVerdict.SAFE -> R.string.burn_verdict_safe; BurnRateVerdict.TIGHT -> R.string.burn_verdict_tight; BurnRateVerdict.DEFICIT -> R.string.burn_verdict_deficit; BurnRateVerdict.INSUFFICIENT -> R.string.burn_verdict_insufficient; }),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.Bold,
                                                 color = when (burnRate.verdict) {
@@ -341,13 +342,13 @@ fun BurnRateDetailScreen(
                                 ) {
                                     Column(modifier = Modifier.padding(14.dp)) {
                                         Text(
-                                            text = "الباقي لآخر الشهر",
+                                            text = stringResource(R.string.burn_until_month_end),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Text(
-                                            text = "${NumberFormatter.formatInt(burnRate.remainingDays, prefs.useArabicDigits)} يوم",
+                                            text = stringResource(R.string.burn_remaining_days, NumberFormatter.formatInt(burnRate.remainingDays, prefs.useArabicDigits)),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
                                         )
@@ -415,7 +416,7 @@ fun BurnRateDetailScreen(
                                 ) {
                                     Column(modifier = Modifier.padding(14.dp)) {
                                         Text(
-                                            text = "المعدل المسموح للباقي",
+                                            text = stringResource(R.string.burn_allowed_remaining),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -428,9 +429,9 @@ fun BurnRateDetailScreen(
                                         if (burnRate.dailyRateDiffMinor != 0L) {
                                             Spacer(modifier = Modifier.height(2.dp))
                                             val diffLabel = if (burnRate.dailyRateDiffMinor > 0) {
-                                                "أعلى بـ ${maskOrAmount(burnRate.dailyRateDiffMinor)}"
+                                                stringResource(R.string.burn_above_rate, maskOrAmount(burnRate.dailyRateDiffMinor))
                                             } else {
-                                                "أقل بـ ${maskOrAmount(-burnRate.dailyRateDiffMinor)}"
+                                                stringResource(R.string.burn_below_rate, maskOrAmount(-burnRate.dailyRateDiffMinor))
                                             }
                                             val diffColor = if (burnRate.dailyRateDiffMinor > 0) MaterialTheme.colorScheme.error else qirshakColors.income
                                             Text(
@@ -490,7 +491,7 @@ fun BurnRateDetailScreen(
                                             maskOrAmount(burnRate.surplusMinor)
                                         } else {
                                             val diff = burnRate.daysBeforeMonthEnd ?: 0
-                                            "${NumberFormatter.formatInt(diff, prefs.useArabicDigits)} يوم"
+                                            stringResource(R.string.burn_days_early, NumberFormatter.formatInt(diff, prefs.useArabicDigits))
                                         }
                                         Text(
                                             text = label,
@@ -546,7 +547,7 @@ fun BurnRateDetailScreen(
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
                                             Text(
-                                                text = "الصرف الفعلي",
+                                                text = stringResource(R.string.burn_actual_spend),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -560,7 +561,7 @@ fun BurnRateDetailScreen(
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
                                             Text(
-                                                text = "وتيرة الميزانية",
+                                                text = stringResource(R.string.burn_budget_pace),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
