@@ -190,3 +190,11 @@ dependencies {
   "ksp"(libs.androidx.room.compiler)
   "ksp"(libs.moshi.kotlin.codegen)
 }
+
+// The English site screenshots are slow renders that CI runs on their own, so the
+// normal unit-test task skips them unless the build is asked for them explicitly.
+tasks.withType<Test>().configureEach {
+  if (!project.hasProperty("withShots")) {
+    filter { excludeTestsMatching("com.qirshak.app.shots.*") }
+  }
+}

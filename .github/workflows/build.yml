@@ -47,6 +47,21 @@ jobs:
           path: app/build/reports/tests/testDebugUnitTest
           if-no-files-found: ignore
 
+
+      - name: English screenshots (site)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 8
+        run: ./gradlew --no-daemon -PwithShots :app:testDebugUnitTest --tests "com.qirshak.app.shots.Shot01HomeTest" --tests "com.qirshak.app.shots.Shot02AddExpenseTest" --tests "com.qirshak.app.shots.Shot03StatsTest" --tests "com.qirshak.app.shots.Shot04SubscriptionsTest" --tests "com.qirshak.app.shots.Shot05SettingsTest"
+
+      - name: Upload English screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: en-shots
+          path: app/build/en-shots
+          if-no-files-found: ignore
+
       - name: Assemble release APK
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
 
