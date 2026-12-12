@@ -1572,4 +1572,5 @@
     <string name="bud_limit_label">الحد الشهري (ج.م)</string>
     <string name="bud_category">التصنيف:</string>
     <string name="bud_total_month">إجمالي الشهر</string>
+    <string name="gold_holdings_change">(%1$s)</string>
 </resources>
