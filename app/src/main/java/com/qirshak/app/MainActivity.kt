@@ -109,6 +109,7 @@ import com.qirshak.app.ui.screens.LanguageScreen
 import com.qirshak.app.ui.screens.MonthlyReportScreen
 import com.qirshak.app.ui.screens.MoreScreen
 import com.qirshak.app.ui.screens.NotificationAccessScreen
+import com.qirshak.app.ui.screens.DriveRestoreScreen
 import com.qirshak.app.ui.screens.OnboardingRestoreScreen
 import com.qirshak.app.ui.screens.OnboardingTutorialScreen
 import com.qirshak.app.ui.screens.PriceWatchDetailScreen
@@ -210,6 +211,7 @@ class MainActivity : AppCompatActivity() {
                     if (isPreferencesLoaded && !prefs.onboardingCompleted) {
                         var showOnboardingLanguage by remember { mutableStateOf(false) }
                         val backupPreview by mainViewModel.backupPreview.collectAsStateWithLifecycle()
+    val driveBackups by mainViewModel.driveBackups.collectAsStateWithLifecycle()
                         val isBackupBusy by mainViewModel.isBackupBusy.collectAsStateWithLifecycle()
                         val backupError by mainViewModel.backupError.collectAsStateWithLifecycle()
 
@@ -241,6 +243,7 @@ class MainActivity : AppCompatActivity() {
                         }
                     } else {
                         QirshakAppShell(
+                            onOpenDriveRestore = { navController.navigate("drive_restore") },
                             mainViewModel = mainViewModel,
                             goldViewModel = goldViewModel,
                             initialSharedSms = initialSharedSms,
@@ -363,6 +366,7 @@ private fun QirshakAppShell(
     initialEditTxId: Long,
     initialEditBudgetId: Long,
     initialOpenRoute: String?,
+    onOpenDriveRestore: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val appContext = LocalContext.current.applicationContext
@@ -675,6 +679,7 @@ private fun QirshakAppShell(
                             onOpenNotificationAccess = { navController.navigate("notification_access") },
                             onOpenSettings = { navController.navigate("settings") },
                             onOpenAbout = { navController.navigate("about") },
+                            onOpenDriveRestore = onOpenDriveRestore,
                             onOpenJameya = { navController.navigate("jameya") },
                             onOpenEllemma = { navController.navigate("ellemma") },
                             onOpenUnitPrice = { navController.navigate("unit_price") },
@@ -981,6 +986,20 @@ private fun QirshakAppShell(
                                 mainViewModel.refreshLocale()
                                 goldViewModel.refreshLocale()
                             },
+                        )
+                    }
+
+                    composable("drive_restore") {
+                        DriveRestoreScreen(
+                            state = driveBackups,
+                            onRefresh = mainViewModel::loadDriveBackups,
+                            onPick = { fileId ->
+                                mainViewModel.prepareDriveBackupRestore(fileId) {
+                                    navController.popBackStack()
+                                }
+                            },
+                            onDismissError = mainViewModel::clearDriveBackupsError,
+                            onBack = { navController.popBackStack() },
                         )
                     }
 

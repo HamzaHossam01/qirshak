@@ -117,6 +117,7 @@ fun MoreScreen(
     onOpenNotificationAccess: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenDriveRestore: () -> Unit = {},
     onOpenJameya: () -> Unit = {},
     onOpenEllemma: () -> Unit = {},
     onOpenUnitPrice: () -> Unit = {},
@@ -320,6 +321,15 @@ fun MoreScreen(
             item { MoreMenuCard("الخصوصية والأمان", "البصمة ومنع التصوير وحذف البيانات", Icons.Filled.Security, "more_privacy", onOpenPrivacy) }
             item { MoreMenuCard("الإعدادات", "المظهر، الأرقام، العملة، بداية الشهر، الإشعارات", Icons.Filled.Settings, "more_settings", onOpenSettings) }
             item { MoreMenuCard("عن قرشك", "الإصدار، التراخيص والشفافية", Icons.Filled.Info, "more_about", onOpenAbout) }
+            item {
+                MoreMenuCard(
+                    "استرجاع من نسخ درايف",
+                    "شوف نسخك المحفوظة على درايف وارجّع واحدة بعد ما تشوف ملخصها",
+                    Icons.Filled.CloudDownload,
+                    "more_drive_restore",
+                    onOpenDriveRestore,
+                )
+            }
             item {
                 val ctx = androidx.compose.ui.platform.LocalContext.current
                 MoreMenuCard(
