@@ -180,7 +180,11 @@ class MainActivity : AppCompatActivity() {
             val isUnlocked by mainViewModel.isAppUnlocked.collectAsStateWithLifecycle()
 
             LaunchedEffect(prefs.flagSecureEnabled, prefs.biometricLockEnabled) {
-                if (prefs.flagSecureEnabled || prefs.biometricLockEnabled) {
+                if (com.qirshak.app.core.security.AppLockPolicy.isWindowSecureRequired(
+                        biometricLockEnabled = prefs.biometricLockEnabled,
+                        flagSecureEnabled = prefs.flagSecureEnabled,
+                    )
+                ) {
                     window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 } else {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -252,11 +256,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (lastBackgroundTimestamp > 0L) {
-            val elapsed = System.currentTimeMillis() - lastBackgroundTimestamp
-            if (elapsed > 30_000L) {
-                mainViewModel.lockApp()
-            }
+        val lockEnabled = mainViewModel.preferences.value.biometricLockEnabled
+        if (com.qirshak.app.core.security.AppLockPolicy.shouldLockAfterBackground(
+                lastBackgroundElapsedMs = lastBackgroundTimestamp,
+                nowElapsedMs = System.currentTimeMillis(),
+                biometricLockEnabled = lockEnabled,
+            )
+        ) {
+            mainViewModel.lockApp()
         }
         mainViewModel.evaluateChallenges(notify = false)
     }

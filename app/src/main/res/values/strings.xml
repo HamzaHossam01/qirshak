@@ -976,4 +976,6 @@
     <string name="drive_backup_never">لسه مرفعتش نسخة</string>
     <string name="drive_backup_signin_failed">تسجيل الدخول ما كمّلش. جرّب تاني أو كمّل من غير باك أب.</string>
     <string name="drive_backup_skip">كمّل من غير باك أب</string>
+<string name="csv_type_expense">مصروف</string>
+<string name="csv_type_income">دخل</string>
 </resources>

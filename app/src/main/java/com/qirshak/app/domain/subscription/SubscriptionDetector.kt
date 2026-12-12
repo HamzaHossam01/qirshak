@@ -1,3 +1,4 @@
+// /app/src/main/java/com/example/domain/subscription/SubscriptionDetector.kt
 package com.qirshak.app.domain.subscription
 
 import com.qirshak.app.core.util.CurrencyConverter
@@ -71,6 +72,9 @@ object SubscriptionDetector {
         text = text.replace("[*•xX]{2,}\\d{2,4}".toRegex(), " ")
         text = text.replace("\\b\\d{4,}\\b".toRegex(), " ")
 
+        // Strip common domain suffixes (e.g. spotify.com, netflix.eg)
+        text = text.replace("\\.(com|net|org|eg|co|app|io)\\b".toRegex(RegexOption.IGNORE_CASE), " ")
+
         // Remove Arabic tashkeel & tatweel
         text = text.replace("[\u064B-\u065F\u0670\u0640]".toRegex(), "")
 
@@ -94,6 +98,29 @@ object SubscriptionDetector {
         return EXCLUDED_KEYWORDS.any { lower.contains(it) }
     }
 
+    fun calculateNextExpectedDate(lastChargeDateEpochDay: Long, cadence: SubscriptionCadence): Long {
+        val lastLocal = LocalDate.ofEpochDay(lastChargeDateEpochDay)
+        return when (cadence) {
+            SubscriptionCadence.WEEKLY -> lastLocal.plusWeeks(1).toEpochDay()
+            SubscriptionCadence.MONTHLY -> lastLocal.plusMonths(1).toEpochDay()
+            SubscriptionCadence.QUARTERLY -> lastLocal.plusMonths(3).toEpochDay()
+            SubscriptionCadence.YEARLY -> lastLocal.plusYears(1).toEpochDay()
+        }
+    }
+
+    fun areSimilarMerchantKeys(keyA: String, keyB: String): Boolean {
+        if (keyA == keyB) return true
+        val a = keyA.trim()
+        val b = keyB.trim()
+        if (a.length < 4 || b.length < 4) return false
+        val shorter = if (a.length <= b.length) a else b
+        val longer = if (a.length <= b.length) b else a
+        if (longer.startsWith("$shorter ") || longer.contains(" $shorter ") || longer.endsWith(" $shorter")) {
+            return true
+        }
+        return shorter.length >= 5 && longer.startsWith(shorter)
+    }
+
     fun detect(
         transactions: List<TransactionEntity>,
         zoneId: ZoneId = ZoneId.systemDefault(),
@@ -106,19 +133,49 @@ object SubscriptionDetector {
             tx.type == TransactionType.EXPENSE && tx.amount > 0L
         }
 
-        val grouped = HashMap<String, MutableList<Pair<TransactionEntity, Long>>>()
+        val grouped = LinkedHashMap<String, MutableList<Pair<TransactionEntity, Long>>>()
         for (tx in expenses) {
             val epochDay = Instant.ofEpochMilli(tx.timestamp).atZone(zoneId).toLocalDate().toEpochDay()
             if (epochDay < cutoffDay) continue
             val key = normalizeMerchant(tx.merchant)
             if (key.length < 2 || isExcluded(key)) continue
-            grouped.getOrPut(key) { mutableListOf() }.add(tx to epochDay)
+            val txAmount = CurrencyConverter.toEgpMinor(tx.amount, tx.currency, rates)
+            val compatibleBucketKey = grouped.entries.firstOrNull { (existingKey, bucketItems) ->
+                if (!areSimilarMerchantKeys(existingKey, key)) return@firstOrNull false
+                val bucketMedian = medianOf(bucketItems.map { CurrencyConverter.toEgpMinor(it.first.amount, it.first.currency, rates) })
+                areAmountsClose(txAmount, bucketMedian)
+            }?.key
+            val targetKey = compatibleBucketKey ?: key
+            grouped.getOrPut(targetKey) { mutableListOf() }.add(tx to epochDay)
+        }
+
+        // Canonicalize merged keys to the shortest common key
+        val mergedGroups = LinkedHashMap<String, MutableList<Pair<TransactionEntity, Long>>>()
+        for ((k, items) in grouped) {
+            val existingSimilar = mergedGroups.entries.firstOrNull { (mk, mItems) ->
+                if (!areSimilarMerchantKeys(mk, k)) return@firstOrNull false
+                val mMedian = medianOf(mItems.map { CurrencyConverter.toEgpMinor(it.first.amount, it.first.currency, rates) })
+                val kMedian = medianOf(items.map { CurrencyConverter.toEgpMinor(it.first.amount, it.first.currency, rates) })
+                areAmountsClose(kMedian, mMedian)
+            }
+            if (existingSimilar != null) {
+                val canonical = if (k.length < existingSimilar.key.length) k else existingSimilar.key
+                if (canonical != existingSimilar.key) {
+                    val prev = mergedGroups.remove(existingSimilar.key).orEmpty()
+                    mergedGroups[canonical] = (prev + items).toMutableList()
+                } else {
+                    existingSimilar.value.addAll(items)
+                }
+            } else {
+                mergedGroups[k] = items
+            }
         }
 
         val results = mutableListOf<DetectedSubscription>()
 
-        for ((key, items) in grouped) {
-            if (items.size < 2) continue
+        for ((key, items) in mergedGroups) {
+            // Require at least 3 recurring charges before suggesting a subscription
+            if (items.size < 3) continue
             val sorted = items.sortedBy { it.second }
             val dates = sorted.map { it.second }
             val amounts = sorted.map { (tx, _) ->
@@ -136,10 +193,7 @@ object SubscriptionDetector {
             if (exceedsLimit) continue
 
             // Check if amounts are close (<= 10% or <= 500 minor units / 5 EGP)
-            val allClose = amounts.all { amt ->
-                val diff = abs(amt - medianAmount)
-                diff <= 500L || (diff.toDouble() / medianAmount.toDouble() <= 0.10)
-            }
+            val allClose = amounts.all { amt -> areAmountsClose(amt, medianAmount) }
             if (!allClose) continue
 
             val intervals = mutableListOf<Int>()
@@ -149,7 +203,7 @@ object SubscriptionDetector {
             if (intervals.isEmpty()) continue
 
             val medianInterval = medianOfInts(intervals)
-            val cadence = matchCadence(medianInterval) ?: continue
+            val cadence = matchCadence(medianInterval, intervals) ?: continue
 
             val minInterval = intervals.minOrNull() ?: medianInterval
             val maxInterval = intervals.maxOrNull() ?: medianInterval
@@ -167,7 +221,7 @@ object SubscriptionDetector {
             conf = conf.coerceIn(0.1, 1.0)
 
             val lastDate = dates.last()
-            val nextExpected = lastDate + medianInterval.toLong()
+            val nextExpected = calculateNextExpectedDate(lastDate, cadence)
 
             // Display name: pick the raw merchant string that appears most frequently
             val displayName = sorted.map { it.first.merchant.trim() }
@@ -194,18 +248,40 @@ object SubscriptionDetector {
         return results.sortedByDescending { it.confidence }
     }
 
-    private fun matchCadence(medianInterval: Int): SubscriptionCadence? = when (medianInterval) {
-        in 6..8 -> SubscriptionCadence.WEEKLY
-        in 26..35 -> SubscriptionCadence.MONTHLY
-        in 80..100 -> SubscriptionCadence.QUARTERLY
-        in 350..380 -> SubscriptionCadence.YEARLY
-        else -> null
+    private fun areAmountsClose(amount: Long, referenceMedian: Long): Boolean {
+        if (referenceMedian <= 0L || amount <= 0L) return false
+        val diff = abs(amount - referenceMedian)
+        return diff <= 500L || (diff.toDouble() / referenceMedian.toDouble() <= 0.10)
     }
 
-    fun calculateTotals(subscriptions: List<com.qirshak.app.data.local.entity.SubscriptionEntity>): SubscriptionTotals {
+    private fun matchCadence(medianInterval: Int, intervals: List<Int>): SubscriptionCadence? {
+        val candidate = when (medianInterval) {
+            in 6..8 -> SubscriptionCadence.WEEKLY
+            in 26..35 -> SubscriptionCadence.MONTHLY
+            in 80..100 -> SubscriptionCadence.QUARTERLY
+            in 350..380 -> SubscriptionCadence.YEARLY
+            else -> return null
+        }
+        val minInt = intervals.minOrNull() ?: return null
+        val maxInt = intervals.maxOrNull() ?: return null
+        val spread = maxInt - minInt
+        val consistent = when (candidate) {
+            SubscriptionCadence.WEEKLY -> minInt >= 4 && maxInt <= 10 && spread <= 4
+            SubscriptionCadence.MONTHLY -> minInt >= 24 && maxInt <= 37 && spread <= 10
+            SubscriptionCadence.QUARTERLY -> minInt >= 75 && maxInt <= 105 && spread <= 18
+            SubscriptionCadence.YEARLY -> minInt >= 340 && maxInt <= 390 && spread <= 25
+        }
+        return if (consistent) candidate else null
+    }
+
+    fun calculateTotals(
+        subscriptions: List<com.qirshak.app.data.local.entity.SubscriptionEntity>,
+        rates: Map<String, Double> = emptyMap(),
+    ): SubscriptionTotals {
         var monthlyMinor = 0L
         for (sub in subscriptions) {
-            val m = toMonthlyMinor(sub.amount, sub.cadence)
+            val egpAmount = CurrencyConverter.toEgpMinor(sub.amount, sub.currency, rates)
+            val m = toMonthlyMinor(egpAmount, sub.cadence)
             monthlyMinor += m
         }
         val annualMinor = monthlyMinor * 12L

@@ -1,3 +1,4 @@
+// /app/src/main/java/com/example/data/backup/CsvManager.kt
 package com.qirshak.app.data.backup
 
 import android.content.Context
@@ -13,8 +14,10 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 data class CsvImportPreview(
     val validRows: List<TransactionEntity>,
@@ -24,8 +27,13 @@ data class CsvImportPreview(
 
 object CsvManager {
 
-    private const val HEADER = "id,date,type,amount,currency,category,account,merchant,note,source,needsReview"
-    private val dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE
+    const val HEADER_AR = "التاريخ,الوقت,النوع,المبلغ,العملة,الفئة,الحساب,التاجر,ملاحظة,المصدر,عدد الأصناف"
+    private const val LEGACY_HEADER = "id,date,type,amount,currency,category,account,merchant,note,source,needsReview"
+    private val dateFormatter: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_DATE
+    private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
+
+    fun defaultExportFileName(date: LocalDate = LocalDate.now()): String =
+        "qirshak-${date.format(dateFormatter)}.csv"
 
     fun exportToCsv(
         output: OutputStream,
@@ -33,34 +41,46 @@ object CsvManager {
         categories: Map<Long, CategoryEntity>,
         accounts: Map<Long, AccountEntity>,
         context: Context? = null,
+        itemCounts: Map<Long, Int> = emptyMap(),
     ) {
         val locCtx = context?.let { LocaleController.localizedContext(it) }
+        val zoneId = ZoneId.systemDefault()
         // UTF-8 BOM so Microsoft Excel opens Arabic text cleanly
         output.write(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()))
         val writer = output.bufferedWriter(Charsets.UTF_8)
-        writer.appendLine(HEADER)
+        writer.appendLine(HEADER_AR)
         for (tx in transactions) {
-            val dateStr = Instant.ofEpochMilli(tx.timestamp)
-                .atZone(ZoneId.systemDefault())
-                .toLocalDate()
-                .format(dateFormatter)
-            val amountMajor = String.format(java.util.Locale.US, "%.2f", tx.amount / 100.0)
+            val zoned = Instant.ofEpochMilli(tx.timestamp).atZone(zoneId)
+            val dateStr = zoned.toLocalDate().format(dateFormatter)
+            val timeStr = zoned.toLocalTime().format(timeFormatter)
+            val typeLabel = when (tx.type) {
+                TransactionType.EXPENSE -> locCtx?.getString(R.string.csv_type_expense) ?: "مصروف"
+                TransactionType.INCOME -> locCtx?.getString(R.string.csv_type_income) ?: "دخل"
+            }
+            val amountMajor = String.format(Locale.US, "%.2f", tx.amount / 100.0)
             val cat = categories[tx.categoryId]
             val acc = accounts[tx.accountId]
             val catName = if (locCtx != null) LocaleController.localizedCategoryName(cat, locCtx) else (cat?.name ?: "أخرى")
             val accName = if (locCtx != null) LocaleController.localizedAccountName(acc, locCtx) else (acc?.name ?: "نقدي")
+            val sourceLabel = if (locCtx != null) {
+                LocaleController.localizedSourceLabel(tx.source, locCtx)
+            } else {
+                fallbackArabicSourceLabel(tx.source)
+            }
+            val itemCountStr = (itemCounts[tx.id] ?: 0).coerceAtLeast(0).toString()
+
             val row = listOf(
-                tx.id.toString(),
                 dateStr,
-                tx.type.name,
+                timeStr,
+                escapeCsv(typeLabel),
                 amountMajor,
                 tx.currency,
                 escapeCsv(catName),
                 escapeCsv(accName),
                 escapeCsv(tx.merchant),
                 escapeCsv(tx.note),
-                tx.source.name,
-                tx.needsReview.toString(),
+                escapeCsv(sourceLabel),
+                itemCountStr,
             ).joinToString(",")
             writer.appendLine(row)
         }
@@ -82,6 +102,10 @@ object CsvManager {
             return CsvImportPreview(emptyList(), 0, listOf(msg))
         }
 
+        val headerCols = parseCsvLine(lines.first()).map { it.trim() }
+        val isLegacyFormat = headerCols.firstOrNull()?.equals("id", ignoreCase = true) == true ||
+            lines.first().trim().equals(LEGACY_HEADER, ignoreCase = true)
+
         val catMap = buildMap<String, CategoryEntity> {
             categories.forEach { cat ->
                 put(cat.name.trim().lowercase(), cat)
@@ -98,6 +122,7 @@ object CsvManager {
                 }
             }
         }
+        val sourceMap = buildSourceLookupMap(locCtx)
         val existingFingerprints = existingTransactions.map { fingerprint(it) }.toHashSet()
 
         val valid = mutableListOf<TransactionEntity>()
@@ -111,20 +136,53 @@ object CsvManager {
                 errors.add(locCtx?.getString(R.string.csv_err_cols, rowNum) ?: "سطر $rowNum: عدد الأعمدة غير كافٍ.")
                 return@forEachIndexed
             }
-            val dateStr = cols[1].trim()
-            val typeStr = cols[2].trim().uppercase()
-            val amtStr = cols[3].trim()
-            val currency = cols[4].trim().ifEmpty { "EGP" }.uppercase()
-            val catName = cols[5].trim().lowercase()
-            val accName = cols[6].trim().lowercase()
-            val merchant = cols[7].trim()
-            val note = cols.getOrNull(8)?.trim().orEmpty()
-            val sourceStr = cols.getOrNull(9)?.trim()?.uppercase().orEmpty()
-            val needsReview = cols.getOrNull(10)?.trim()?.toBooleanStrictOrNull() ?: false
+
+            val dateStr: String
+            val timeStr: String?
+            val typeStrRaw: String
+            val amtStr: String
+            val currency: String
+            val catName: String
+            val accName: String
+            val merchant: String
+            val note: String
+            val sourceStrRaw: String
+            val needsReview: Boolean
+
+            if (isLegacyFormat) {
+                dateStr = cols[1].trim()
+                timeStr = null
+                typeStrRaw = cols[2].trim()
+                amtStr = cols[3].trim()
+                currency = cols[4].trim().ifEmpty { "EGP" }.uppercase(Locale.US)
+                catName = cols[5].trim().lowercase()
+                accName = cols[6].trim().lowercase()
+                merchant = cols[7].trim()
+                note = cols.getOrNull(8)?.trim().orEmpty()
+                sourceStrRaw = cols.getOrNull(9)?.trim().orEmpty()
+                needsReview = cols.getOrNull(10)?.trim()?.toBooleanStrictOrNull() ?: false
+            } else {
+                dateStr = cols[0].trim()
+                timeStr = cols[1].trim().ifEmpty { null }
+                typeStrRaw = cols[2].trim()
+                amtStr = cols[3].trim()
+                currency = cols[4].trim().ifEmpty { "EGP" }.uppercase(Locale.US)
+                catName = cols[5].trim().lowercase()
+                accName = cols[6].trim().lowercase()
+                merchant = cols[7].trim()
+                note = cols.getOrNull(8)?.trim().orEmpty()
+                sourceStrRaw = cols.getOrNull(9)?.trim().orEmpty()
+                needsReview = false
+            }
+
+            val localTime = timeStr?.let {
+                runCatching { LocalTime.parse(it, timeFormatter) }.getOrNull()
+                    ?: runCatching { LocalTime.parse(it) }.getOrNull()
+            } ?: LocalTime.of(12, 0)
 
             val timestamp = runCatching {
                 LocalDate.parse(dateStr, dateFormatter)
-                    .atTime(12, 0)
+                    .atTime(localTime)
                     .atZone(ZoneId.systemDefault())
                     .toInstant()
                     .toEpochMilli()
@@ -140,8 +198,10 @@ object CsvManager {
                 return@forEachIndexed
             }
 
-            val type = runCatching { TransactionType.valueOf(typeStr) }.getOrDefault(TransactionType.EXPENSE)
-            val source = runCatching { TransactionSource.valueOf(sourceStr) }.getOrDefault(TransactionSource.MANUAL)
+            val type = parseTransactionType(typeStrRaw)
+            val source = sourceMap[sourceStrRaw.lowercase()]
+                ?: runCatching { TransactionSource.valueOf(sourceStrRaw.uppercase(Locale.US)) }.getOrNull()
+                ?: TransactionSource.MANUAL
             val categoryId = catMap[catName]?.id ?: if (type == TransactionType.INCOME) 19L else 16L
             val accountId = accMap[accName]?.id ?: 1L
 
@@ -170,13 +230,46 @@ object CsvManager {
         return CsvImportPreview(valid, duplicates, errors)
     }
 
+    private fun parseTransactionType(raw: String): TransactionType {
+        val norm = raw.trim().lowercase()
+        return when {
+            norm == "income" || norm == "دخل" -> TransactionType.INCOME
+            norm == "expense" || norm == "مصروف" -> TransactionType.EXPENSE
+            else -> runCatching { TransactionType.valueOf(raw.trim().uppercase(Locale.US)) }
+                .getOrDefault(TransactionType.EXPENSE)
+        }
+    }
+
+    private fun fallbackArabicSourceLabel(source: TransactionSource): String = when (source) {
+        TransactionSource.MANUAL -> "يدوي"
+        TransactionSource.SMS -> "رسالة"
+        TransactionSource.NOTIFICATION -> "إشعار"
+        TransactionSource.VOICE -> "صوت"
+        TransactionSource.RECEIPT -> "فاتورة"
+    }
+
+    private fun buildSourceLookupMap(locCtx: Context?): Map<String, TransactionSource> = buildMap {
+        TransactionSource.entries.forEach { src ->
+            put(src.name.lowercase(Locale.US), src)
+            put(fallbackArabicSourceLabel(src).lowercase(), src)
+            if (locCtx != null) {
+                put(LocaleController.localizedSourceLabel(src, locCtx).trim().lowercase(), src)
+            }
+        }
+        put("manual", TransactionSource.MANUAL)
+        put("sms", TransactionSource.SMS)
+        put("notification", TransactionSource.NOTIFICATION)
+        put("voice", TransactionSource.VOICE)
+        put("receipt", TransactionSource.RECEIPT)
+    }
+
     private fun fingerprint(tx: TransactionEntity): String {
         val day = Instant.ofEpochMilli(tx.timestamp).atZone(ZoneId.systemDefault()).toLocalDate()
         return "$day|${tx.type}|${tx.amount}|${tx.currency}|${tx.merchant.trim().lowercase()}"
     }
 
     private fun escapeCsv(value: String): String {
-        val needsQuotes = value.contains(',') || value.contains('"') || value.contains('\n')
+        val needsQuotes = value.contains(',') || value.contains('"') || value.contains('\n') || value.contains('\r')
         return if (needsQuotes) "\"${value.replace("\"", "\"\"")}\"" else value
     }
 
