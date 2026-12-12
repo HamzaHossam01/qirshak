@@ -1552,4 +1552,24 @@
     <string name="sms_review_empty_sub">كل العمليات المتسجلة واخدة ثقة عالية ومفيش حاجة محتاجة مراجعة.</string>
     <string name="sms_edit">تعديل</string>
     <string name="sms_approve">اعتماد</string>
+    <string name="about_app_name">قرشك (Qirshak)</string>
+    <string name="about_version_line">الإصدار %1$s • رفيقك الشخصي لإدارة المصاريف والميزانيات والأقساط وأهداف التوفير.</string>
+    <string name="about_fonts">الخط والتراخيص المفتوحة</string>
+    <string name="about_fonts_body">يستخدم التطبيق خط Noto Kufi Arabic من Google Fonts المرخص بموجب رخصة SIL Open Font License.</string>
+    <string name="about_transparency">الشفافية والأذونات</string>
+    <string name="about_transparency_body">جميع عمليات التحليل المالي والرسائل والإشعارات والفواتير تتم محليًا على جهازك فقط. الإنترنت مقصور على أسعار الذهب والعملات والنسخ الاختياري.</string>
+    <string name="about_contact">تواصل معنا</string>
+    <string name="about_repo">ريبو المشروع على جيت هاب</string>
+    <string name="about_social">صفحات التواصل بتاعت Hamza Apps</string>
+    <string name="about_instagram">إنستجرام</string>
+    <string name="about_facebook">فيسبوك</string>
+    <string name="bud_empty_title">مفيش ميزانيات متسجلة</string>
+    <string name="bud_empty_subtitle">حدد ميزانية إجمالية للشهر أو ميزانية لكل تصنيف، والتطبيق هينبهك عند ٨٠٪ و١٠٠٪.</string>
+    <string name="bud_delete_cd">حذف الميزانية</string>
+    <string name="bud_rollover">شامل فائض مرحّل: +%1$s</string>
+    <string name="bud_spent">المصروف: %1$s</string>
+    <string name="bud_limit">الحد: %1$s</string>
+    <string name="bud_limit_label">الحد الشهري (ج.م)</string>
+    <string name="bud_category">التصنيف:</string>
+    <string name="bud_total_month">إجمالي الشهر</string>
 </resources>
