@@ -18,8 +18,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.qirshak.app.R
 import com.qirshak.app.ui.theme.DashType
 import com.qirshak.app.ui.theme.LocalDashColors
 
@@ -194,6 +196,7 @@ fun FeatureIntroDialog(
     }
     if (intro == null || !visible) return
     val colors = LocalDashColors.current
+    val isArabic = com.qirshak.app.core.util.LocaleController.isArabicActive(context)
 
     AlertDialog(
         onDismissRequest = {
@@ -202,7 +205,11 @@ fun FeatureIntroDialog(
         },
         modifier = modifier.testTag("feature_intro_$featureKey"),
         title = {
-            Text(text = intro.arabicTitle, style = DashType.sectionTitle, fontWeight = FontWeight.Bold)
+            Text(
+                text = if (isArabic) intro.arabicTitle else intro.englishTitle,
+                style = DashType.sectionTitle,
+                fontWeight = FontWeight.Bold,
+            )
         },
         text = {
             Column(
@@ -211,21 +218,28 @@ fun FeatureIntroDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                intro.arabicBody.forEach { line ->
-                    Text(text = "• $line", style = DashType.rowTitle, color = colors.ink)
+                if (isArabic) {
+                    // Arabic first with the English underneath, as asked for the guides.
+                    intro.arabicBody.forEach { line ->
+                        Text(text = "• $line", style = DashType.rowTitle, color = colors.ink)
+                    }
+                    Text(
+                        text = intro.englishTitle,
+                        style = DashType.rowTitle,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.ink3,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                    intro.englishBody.forEach { line ->
+                        Text(text = "- $line", style = DashType.rowSubtitle, color = colors.ink3)
+                    }
+                } else {
+                    intro.englishBody.forEach { line ->
+                        Text(text = "• $line", style = DashType.rowTitle, color = colors.ink)
+                    }
                 }
                 Text(
-                    text = intro.englishTitle,
-                    style = DashType.rowTitle,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.ink3,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-                intro.englishBody.forEach { line ->
-                    Text(text = "- $line", style = DashType.rowSubtitle, color = colors.ink3)
-                }
-                Text(
-                    text = "الشرح ده بيظهر مرة واحدة. عايزه تاني؟ الإعدادات ← عن قرشك ← شرح المميزات.",
+                    text = stringResource(R.string.feature_intro_footer),
                     style = DashType.cellLabel,
                     color = colors.ink3,
                     modifier = Modifier.padding(top = 8.dp),
@@ -240,7 +254,7 @@ fun FeatureIntroDialog(
                 },
                 modifier = Modifier.testTag("feature_intro_ok_$featureKey"),
             ) {
-                Text("تمام")
+                Text(stringResource(R.string.feature_intro_ok))
             }
         },
     )
