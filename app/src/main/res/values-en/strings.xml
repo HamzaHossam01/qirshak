@@ -1529,4 +1529,24 @@
     <string name="sms_review_empty_sub">Every recorded transaction has high confidence and nothing needs review.</string>
     <string name="sms_edit">Edit</string>
     <string name="sms_approve">Approve</string>
+    <string name="about_app_name">Qirshak</string>
+    <string name="about_version_line">Version %1$s • your personal companion for expenses, budgets, instalments and savings goals.</string>
+    <string name="about_fonts">Font and open licences</string>
+    <string name="about_fonts_body">The app uses the Noto Kufi Arabic font from Google Fonts, licensed under the SIL Open Font License.</string>
+    <string name="about_transparency">Transparency and permissions</string>
+    <string name="about_transparency_body">All financial analysis, messages, notifications and receipts happen on your device only. Network use is limited to gold and currency prices and the optional backup.</string>
+    <string name="about_contact">Contact us</string>
+    <string name="about_repo">The project repo on GitHub</string>
+    <string name="about_social">Hamza Apps social pages</string>
+    <string name="about_instagram">Instagram</string>
+    <string name="about_facebook">Facebook</string>
+    <string name="bud_empty_title">No budgets recorded</string>
+    <string name="bud_empty_subtitle">Set one overall monthly budget or a budget per category, and the app warns you at 80% and 100%.</string>
+    <string name="bud_delete_cd">Delete the budget</string>
+    <string name="bud_rollover">Includes rolled-over surplus: +%1$s</string>
+    <string name="bud_spent">Spent: %1$s</string>
+    <string name="bud_limit">Limit: %1$s</string>
+    <string name="bud_limit_label">Monthly limit (EGP)</string>
+    <string name="bud_category">Category:</string>
+    <string name="bud_total_month">Month total</string>
 </resources>

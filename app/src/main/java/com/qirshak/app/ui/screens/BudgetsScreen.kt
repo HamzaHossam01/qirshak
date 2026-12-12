@@ -130,8 +130,8 @@ fun BudgetsScreen(
             if (budgets.isEmpty()) {
                 item {
                     EmptyStateCard(
-                        title = "مفيش ميزانيات متسجلة",
-                        subtitle = "حدد ميزانية إجمالية للشهر أو ميزانية لكل تصنيف، والتطبيق هينبهك عند ٨٠٪ و١٠٠٪.",
+                        title = stringResource(R.string.bud_empty_title),
+                        subtitle = stringResource(R.string.bud_empty_subtitle),
                     )
                 }
             } else {
@@ -170,7 +170,7 @@ fun BudgetsScreen(
                                     )
                                     if (item.rolloverBonusEgpMinor > 0L) {
                                         Text(
-                                            text = "شامل فائض مرحّل: +${NumberFormatter.formatMinorAmount(item.rolloverBonusEgpMinor, "EGP", prefs.useArabicDigits)}",
+                                            text = stringResource(R.string.bud_rollover, NumberFormatter.formatMinorAmount(item.rolloverBonusEgpMinor, "EGP", prefs.useArabicDigits)),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = qirshakColors.income,
                                         )
@@ -196,7 +196,7 @@ fun BudgetsScreen(
                                     IconButton(onClick = { onDeleteBudget(item.budget) }) {
                                         Icon(
                                             Icons.Filled.Delete,
-                                            contentDescription = "حذف الميزانية",
+                                            contentDescription = stringResource(R.string.bud_delete_cd),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
@@ -218,11 +218,11 @@ fun BudgetsScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(
-                                    text = "المصروف: ${NumberFormatter.formatMinorAmount(item.spentEgpMinor, "EGP", prefs.useArabicDigits)}",
+                                    text = stringResource(R.string.bud_spent, NumberFormatter.formatMinorAmount(item.spentEgpMinor, "EGP", prefs.useArabicDigits)),
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                                 Text(
-                                    text = "الحد: ${NumberFormatter.formatMinorAmount(item.effectiveLimitEgpMinor, "EGP", prefs.useArabicDigits)}",
+                                    text = stringResource(R.string.bud_limit, NumberFormatter.formatMinorAmount(item.effectiveLimitEgpMinor, "EGP", prefs.useArabicDigits)),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -264,19 +264,19 @@ fun BudgetsScreen(
                     OutlinedTextField(
                         value = limitText,
                         onValueChange = { limitText = it },
-                        label = { Text("الحد الشهري (ج.م)") },
+                        label = { Text(stringResource(R.string.bud_limit_label)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("budget_limit_input"),
                     )
-                    Text("التصنيف:", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.bud_category), style = MaterialTheme.typography.labelLarge)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(
                             selected = selectedCatId == null,
                             onClick = { selectedCatId = null },
-                            label = { Text("إجمالي الشهر") },
+                            label = { Text(stringResource(R.string.bud_total_month)) },
                         )
                         expenseCats.take(10).forEach { cat ->
                             FilterChip(
