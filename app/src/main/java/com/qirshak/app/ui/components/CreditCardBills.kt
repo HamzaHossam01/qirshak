@@ -153,7 +153,6 @@ private fun CreditCardBillBlock(
                         style = DashType.rowTitle,
                         fontWeight = FontWeight.Bold,
                         color = c.ink,
-                        maxLines = 1,
                         modifier = Modifier.weight(1f),
                     )
                 }

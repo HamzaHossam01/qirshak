@@ -603,7 +603,7 @@ fun JameyaDetailScreen(
                                 Column {
                                     Text(
                                         text = "${NumberFormatter.formatInt(m.turnIndex, prefs.useArabicDigits)}. ${m.name}" + if (isMe) {
-                                            stringResource(R.string.jameya_is_you_suffix)
+                                            " " + stringResource(R.string.jameya_is_you_suffix)
                                         } else {
                                             ""
                                         },

@@ -12,6 +12,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -71,7 +73,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.core.graphics.toColorInt
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.qirshak.app.R
@@ -125,6 +126,7 @@ object CategoryIconMapper {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TransactionItemCard(
     tx: TransactionEntity,
@@ -191,13 +193,11 @@ fun TransactionItemCard(
                     text = tx.merchant.ifBlank { category?.let { com.qirshak.app.core.util.LocaleController.localizedCategoryName(it, context) } ?: stringResource(R.string.tx_unknown_title) },
                     style = com.qirshak.app.ui.theme.DashType.rowTitle,
                     color = com.qirshak.app.ui.theme.LocalDashColors.current.ink,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
                         text = category?.let { com.qirshak.app.core.util.LocaleController.localizedCategoryName(it, context) } ?: stringResource(R.string.label_other),
@@ -246,8 +246,6 @@ fun TransactionItemCard(
                         text = listOfNotNull(account?.name, tx.note.takeIf { it.isNotBlank() }).joinToString(" • "),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

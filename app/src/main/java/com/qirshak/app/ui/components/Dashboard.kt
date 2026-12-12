@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -426,7 +427,7 @@ fun DashSectionHeader(
     }
 }
 
-/** Flat list row: title · subtitle on one line, amount at the inline-end, top hairline rule. */
+/** Flat list row: title and subtitle wrap when needed, amount at the inline-end, top hairline rule. */
 @Composable
 fun DashListRow(
     title: String,
@@ -444,17 +445,15 @@ fun DashListRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(42.dp)
+                .heightIn(min = 42.dp)
                 .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-                .padding(start = 20.dp, end = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = title,
                 style = DashType.rowTitle,
                 color = c.ink,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             if (!subtitle.isNullOrBlank()) {
@@ -463,8 +462,7 @@ fun DashListRow(
                     text = subtitle,
                     style = DashType.rowSubtitle,
                     color = c.ink3,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(0.85f, fill = false),
                 )
             }
             if (!amount.isNullOrBlank()) {
@@ -565,7 +563,7 @@ fun BillStrip(items: List<DashBill>, modifier: Modifier = Modifier) {
     }
 }
 
-/** Report category row: fixed label column, proportional bar, amount + percentage. */
+/** Report category row: wrapping label column, proportional bar, amount + percentage. */
 @Composable
 fun DashCategoryRow(
     label: String,
@@ -578,17 +576,15 @@ fun DashCategoryRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(32.dp)
-            .padding(start = 20.dp, end = 20.dp),
+            .heightIn(min = 32.dp)
+            .padding(horizontal = 20.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = label,
             style = DashType.catLabel,
             color = c.ink2,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.width(62.dp),
+            modifier = Modifier.weight(0.65f),
         )
         Spacer(Modifier.width(10.dp))
         Box(
@@ -608,7 +604,7 @@ fun DashCategoryRow(
         }
         Spacer(Modifier.width(10.dp))
         Row(
-            modifier = Modifier.width(86.dp),
+
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -811,7 +807,6 @@ fun DashChip(
             text = text,
             style = DashType.rowSubtitle,
             color = if (selected) c.heroInk else c.ink2,
-            maxLines = 1,
         )
     }
 }

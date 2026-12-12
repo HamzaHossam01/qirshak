@@ -14,7 +14,13 @@ import org.robolectric.annotation.GraphicsMode
 class Shot03StatsTest {
 
     @Test
-    fun render() = ShotSupport.shoot("03-statistics.png") {
+    fun render() = renderScreen("03-statistics.png")
+
+    @Test
+    @Config(qualifiers = "ar-rEG-ldrtl-w390dp-h1500dp-mdpi")
+    fun renderArabic() = renderScreen("ar/03-statistics.png")
+
+    private fun renderScreen(fileName: String) = ShotSupport.shoot(fileName) {
         StatsScreen(
             transactions = ShotSupport.txs,
             categories = ShotSupport.categories,

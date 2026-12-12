@@ -808,10 +808,10 @@ fun SettingsScreen(
                             Text(stringResource(R.string.settings_accounts_title), style = DashType.rowTitle, fontWeight = FontWeight.Bold)
                             accounts.forEach { acc ->
                                 Text(
-                                    text = "• ${acc.name}" + if (acc.last4 != null) {
-                                        stringResource(R.string.settings_account_last4, acc.last4)
+                                    text = if (!acc.last4.isNullOrBlank()) {
+                                        stringResource(R.string.settings_account_last4, acc.name.trimEnd(), acc.last4)
                                     } else {
-                                        ""
+                                        "• ${acc.name}"
                                     },
                                     style = DashType.rowTitle,
                                 )
