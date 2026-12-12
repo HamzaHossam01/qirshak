@@ -110,7 +110,7 @@ https://github.com/HamzaHossam01/qirshak/releases/latest/download/Qirshak.apk
 
 ## البناء والاختبار
 
-الخطوات دي للي عنده إذن كتابي من صاحب الحقوق.
+تقدر تبني نسخة لاستخدامك الشخصي غير التجاري. النشر والتوزيع والاستخدام التجاري محتاجين إذن كتابي.
 
 المتطلبات: JDK 21، وأندرويد SDK مع build-tools 36، ومفتاح توقيع لو عايز نسخة release موقعة.
 
@@ -128,7 +128,7 @@ https://github.com/HamzaHossam01/qirshak/releases/latest/download/Qirshak.apk
 
 ## الرخصة
 
-جميع الحقوق محفوظة لحمزة حسام. السورس متاح للاطّلاع فقط، واستخدام النسخة الرسمية من التطبيق مسموح للاستخدام الشخصي. تفاصيل الأذونات والقيود في [ملف الرخصة](LICENSE). خط Noto Kufi Arabic موزع تحت SIL Open Font License 1.1، وتفاصيله في [OFL.txt](OFL.txt).
+جميع الحقوق محفوظة لحمزة حسام. تقدر تشوف السورس وتنسخه وتعدّله لاستخدامك الشخصي غير التجاري فقط. النشر والتوزيع والاستخدام التجاري محتاجين إذن كتابي. التفاصيل في [ملف الرخصة](LICENSE). خط Noto Kufi Arabic موزع تحت SIL Open Font License 1.1، وتفاصيله في [OFL.txt](OFL.txt).
 
 ---
 ---
@@ -225,7 +225,7 @@ Receipt capture uses CameraX, the app lock uses BiometricPrompt, and the home-sc
 
 ## Building and testing
 
-These steps are for people who have written permission from the copyright holder.
+You may build the app for your own non-commercial use. Publishing, distributing, or commercial use requires written permission.
 
 Requirements: JDK 21, the Android SDK with build-tools 36, and a keystore for a signed release build.
 
@@ -243,4 +243,4 @@ All financial data stays in the app's private storage on the device. Parsing, ca
 
 ## License
 
-All rights reserved. The source is available for inspection only. Personal use of the official app is permitted. See [LICENSE](LICENSE) for permissions and restrictions. The Arabic typeface (Noto Kufi Arabic) is distributed under the SIL Open Font License 1.1; see [OFL.txt](OFL.txt).
+All rights reserved. You may view, copy, and modify the source for your own personal, non-commercial use. Publishing, distributing, or commercial use requires written permission. See [LICENSE](LICENSE) for permissions and restrictions. The Arabic typeface (Noto Kufi Arabic) is distributed under the SIL Open Font License 1.1; see [OFL.txt](OFL.txt).
