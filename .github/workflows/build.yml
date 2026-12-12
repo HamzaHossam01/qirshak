@@ -1,0 +1,57 @@
+name: Build APK
+
+# Lint + the full unit suite (Robolectric included), then an unsigned release APK
+# uploaded as a workflow artifact. Signing happens outside CI with the release
+# keystore, which never leaves the vault.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "release/**", "ci/**" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Lint
+        run: ./gradlew --no-daemon --stacktrace :app:lintDebug
+
+      - name: Unit tests
+        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: ignore
+
+      - name: Assemble release APK
+        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: qirshak-release-unsigned
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
