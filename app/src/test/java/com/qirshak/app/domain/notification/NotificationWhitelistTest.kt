@@ -14,17 +14,25 @@ class NotificationWhitelistTest {
     private val parser = SmsTransactionParser()
 
     @Test
-    fun `default whitelist contains all 12 Egyptian banks and wallets`() {
+    fun `default whitelist holds the verified Egyptian banks and wallets`() {
         val ids = BankAppWhitelist.defaultApps.map { it.id }.toSet()
-        assertEquals(12, BankAppWhitelist.defaultApps.size)
+        assertEquals(18, BankAppWhitelist.defaultApps.size)
         assertTrue(
             ids.containsAll(
                 listOf(
-                    "cib", "nbe", "bm", "qnb", "alex", "hsbc",
-                    "instapay", "fawry", "vf_cash", "etisalat_cash", "orange_cash", "valu",
+                    "nbe", "bm", "cib", "qnb", "alex", "bdc", "aaib", "ca", "adib", "fibe", "enbd",
+                    "instapay", "fawry", "ana_vodafone", "phonecash", "etisalat_money", "orange_maxit", "we_pay",
                 )
             )
         )
+        // Every entry carries a real package name, and they are all distinct.
+        assertEquals(BankAppWhitelist.defaultApps.size, BankAppWhitelist.defaultApps.map { it.packageName }.toSet().size)
+        BankAppWhitelist.defaultApps.forEach { app ->
+            assertTrue(
+                "package name looks real: ${app.packageName}",
+                NotificationWhitelistFilter.isValidPackageName(app.packageName),
+            )
+        }
     }
 
     @Test
@@ -39,9 +47,9 @@ class NotificationWhitelistTest {
 
     @Test
     fun `disabled bank package is ignored even though it is in defaults`() {
-        val enabledWithoutCib = BankAppWhitelist.defaultPackageSet() - "com.cibeg.mobile"
-        assertFalse(NotificationWhitelistFilter.shouldProcess("com.cibeg.mobile", enabledWithoutCib))
-        assertTrue(NotificationWhitelistFilter.shouldProcess("com.nbe.nbe", enabledWithoutCib))
+        val enabledWithoutCib = BankAppWhitelist.defaultPackageSet() - "com.cibeg.ddc1.digitalbanking.live"
+        assertFalse(NotificationWhitelistFilter.shouldProcess("com.cibeg.ddc1.digitalbanking.live", enabledWithoutCib))
+        assertTrue(NotificationWhitelistFilter.shouldProcess("com.ofss.obdx.and.nbe.com.eg", enabledWithoutCib))
     }
 
     @Test
@@ -56,7 +64,7 @@ class NotificationWhitelistTest {
 
     @Test
     fun `unified parser handles enabled bank notification and ignores OTP`() {
-        val pkg = "com.cibeg.mobile"
+        val pkg = "com.cibeg.ddc1.digitalbanking.live"
         val enabled = BankAppWhitelist.defaultPackageSet()
         assertTrue(NotificationWhitelistFilter.shouldProcess(pkg, enabled))
 

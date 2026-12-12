@@ -753,6 +753,7 @@ class MainViewModel(
     val goalExpenseImpact: StateFlow<GoalExpenseDelayResult?> = _goalExpenseImpact.asStateFlow()
 
     init {
+        viewModelScope.launch { prefsRepo.mergeVerifiedBankDefaults() }
         evaluateChallenges(notify = false)
         scanSubscriptions(silent = true)
         viewModelScope.launch {

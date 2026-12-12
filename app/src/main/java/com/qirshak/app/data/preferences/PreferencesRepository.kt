@@ -99,6 +99,7 @@ data class UserPreferences(
     val lastAutoBackupErrorAt: Long = 0L,
     val onboardingCompleted: Boolean = false,
     val tutorialCompleted: Boolean = false,
+    val verifiedBanksMerged: Boolean = false,
 ) {
     fun ratesMap(): Map<String, Double> = mapOf(
         "EGP" to 1.0,
@@ -166,6 +167,7 @@ class PreferencesRepository(private val context: Context) {
         val LAST_AUTO_BACKUP_ERROR_AT = longPreferencesKey("last_auto_backup_error_at")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val TUTORIAL_COMPLETED = booleanPreferencesKey("tutorial_completed")
+        val VERIFIED_BANKS_MERGED = booleanPreferencesKey("verified_banks_merged_v2")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -236,6 +238,7 @@ class PreferencesRepository(private val context: Context) {
             lastAutoBackupErrorAt = prefs[Keys.LAST_AUTO_BACKUP_ERROR_AT] ?: 0L,
             onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
             tutorialCompleted = prefs[Keys.TUTORIAL_COMPLETED] ?: false,
+            verifiedBanksMerged = prefs[Keys.VERIFIED_BANKS_MERGED] ?: false,
         )
     }
 
@@ -359,6 +362,21 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
         context.dataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
+    }
+
+    /**
+     * One-time merge of the verified bank package names into an existing whitelist.
+     * The older defaults carried package names that did not match the real apps, so a
+     * person who had them switched on was reading nothing. This only adds packages.
+     */
+    suspend fun mergeVerifiedBankDefaults() {
+        val snapshot = getSnapshot()
+        if (snapshot.verifiedBanksMerged) return
+        val merged = snapshot.whitelistedNotificationPackages + BankAppWhitelist.defaultPackageSet()
+        context.dataStore.edit {
+            it[Keys.WHITELISTED_PACKAGES] = merged.joinToString(",")
+            it[Keys.VERIFIED_BANKS_MERGED] = true
+        }
     }
 
     suspend fun setTutorialCompleted(completed: Boolean) {

@@ -10,19 +10,29 @@ data class BankNotificationApp(
 
 object BankAppWhitelist {
 
+    // Every package name below was read from that app's own Google Play listing.
+    // Nothing here is a guess: a wrong package name fails silently, which is worse
+    // than an empty list. Anything not listed can be added by the person from the
+    // apps that posted a notification in the last seven days.
     val defaultApps: List<BankNotificationApp> = listOf(
-        BankNotificationApp("cib", "البنك التجاري الدولي CIB", "CIB Egypt", "com.cibeg.mobile", "بنك"),
-        BankNotificationApp("nbe", "البنك الأهلي المصري NBE", "NBE Mobile", "com.nbe.nbe", "بنك"),
-        BankNotificationApp("bm", "بنك مصر", "Banque Misr", "com.banquemisr.bm", "بنك"),
-        BankNotificationApp("qnb", "QNB الأهلي", "QNB Alahli", "com.qnb.qnbalahli", "بنك"),
-        BankNotificationApp("alex", "بنك الإسكندرية", "AlexBank", "com.alexbank.mobile", "بنك"),
-        BankNotificationApp("hsbc", "HSBC مصر", "HSBC Egypt", "uk.co.hsbc.hsbcegypt", "بنك"),
+        BankNotificationApp("nbe", "البنك الأهلي المصري NBE", "NBE Mobile", "com.ofss.obdx.and.nbe.com.eg", "بنك"),
+        BankNotificationApp("bm", "بنك مصر BM Online", "Banque Misr BM Online", "com.BanqueMisr.MobileBanking", "بنك"),
+        BankNotificationApp("cib", "البنك التجاري الدولي CIB", "CIB Mobile Banking", "com.cibeg.ddc1.digitalbanking.live", "بنك"),
+        BankNotificationApp("qnb", "QNB الأهلي", "QNB Egypt Mobile Banking", "eg.com.qnb.eazymobile", "بنك"),
+        BankNotificationApp("alex", "بنك الإسكندرية ALEXBANK", "ALEXBANK Mobile Banking", "hr.asseco.android.intesa.isbd.mbanking.alex", "بنك"),
+        BankNotificationApp("bdc", "بنك القاهرة BDC", "BDC Digital Banking", "com.bdc.eg.mobile", "بنك"),
+        BankNotificationApp("aaib", "البنك العربي الأفريقي AAIB", "AAIB Mobile", "com.aaib", "بنك"),
+        BankNotificationApp("ca", "كريدي أجريكول banki", "Credit Agricole banki Mobile", "com.CA.Push", "بنك"),
+        BankNotificationApp("adib", "بنك أبوظبي الإسلامي ADIB", "ADIB Egypt Mobile Banking", "com.ADIBEgyptPhone", "بنك"),
+        BankNotificationApp("fibe", "بنك فيصل الإسلامي FIBE", "Faisal Islamic Bank FIBE", "com.fibe.mobile", "بنك"),
+        BankNotificationApp("enbd", "بنك الإمارات دبي الوطني", "Emirates NBD Egypt", "enbd.mobilebanking.egyptmobile", "بنك"),
         BankNotificationApp("instapay", "إنستاباي InstaPay", "InstaPay Egypt", "com.egyptianbanks.instapay", "تحويلات"),
-        BankNotificationApp("fawry", "فوري myFawry", "Fawry", "com.fawry.myfawry", "مدفوعات"),
-        BankNotificationApp("vf_cash", "فودافون كاش", "Vodafone Cash", "com.vodafone.vodafoneapp", "محفظة"),
-        BankNotificationApp("etisalat_cash", "اتصالات كاش", "Etisalat Cash", "com.etisalat.cash", "محفظة"),
-        BankNotificationApp("orange_cash", "أورنج كاش", "Orange Cash", "com.orange.orangecash", "محفظة"),
-        BankNotificationApp("valu", "فاليو ValU", "ValU", "com.valu.android", "تقسيط"),
+        BankNotificationApp("fawry", "فوري myFawry", "myfawry", "com.fawry.myfawry", "مدفوعات"),
+        BankNotificationApp("ana_vodafone", "فودافون كاش (Ana Vodafone)", "Ana Vodafone", "com.emeint.android.myservices", "محفظة"),
+        BankNotificationApp("phonecash", "NBE PhoneCash", "NBE-PhoneCash", "com.emeint.android.mwallet", "محفظة"),
+        BankNotificationApp("etisalat_money", "اتصالات موني", "etisalat money", "com.etisalat.flous", "محفظة"),
+        BankNotificationApp("orange_maxit", "أورنج كاش (Max it)", "Orange Max it", "com.orange.mobinilandme", "محفظة"),
+        BankNotificationApp("we_pay", "وي باي WE Pay", "WE Pay EG", "com.TE.WEWallet", "محفظة"),
     )
 
     private val byPackage: Map<String, BankNotificationApp> = defaultApps.associateBy { it.packageName }
