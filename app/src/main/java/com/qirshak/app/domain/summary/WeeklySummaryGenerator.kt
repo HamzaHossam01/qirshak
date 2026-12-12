@@ -52,6 +52,10 @@ data class WeeklySummaryResult(
     val shareText: String,
     val isEmptyWeek: Boolean,
     val isIncomeOnly: Boolean,
+    /** Sentence about the category that rose the most versus last week, null when nothing rose. */
+    val biggestIncreaseText: String? = null,
+    val biggestIncreaseCategoryName: String? = null,
+    val biggestIncreaseAmountMinor: Long = 0L,
 )
 
 /**
@@ -321,6 +325,30 @@ object WeeklySummaryGenerator {
             }
         val topCategory = breakdown.firstOrNull()
 
+        // Biggest category that went up compared with last week
+        val prevByCat = prevExpenses.groupBy { it.categoryId }.mapValues { (_, list) ->
+            list.sumOf { CurrencyConverter.toEgpMinor(it.amount, it.currency, rates) }
+        }
+        val biggestRiser = byCat.entries
+            .map { (catId, amount) -> Triple(catId, amount, amount - (prevByCat[catId] ?: 0L)) }
+            .filter { it.third > 0L }
+            .maxByOrNull { it.third }
+        val biggestRiserName = biggestRiser?.let { catMap[it.first]?.name ?: otherCat }
+        val biggestRiserText = biggestRiser?.let { (_, _, diff) ->
+            val diffStr = NumberFormatter.formatMinorAmount(
+                diff,
+                "EGP",
+                useArabicDigits,
+                includeSymbol = true,
+                isArabicLocale = isArabic,
+            )
+            if (isArabic) {
+                "أكبر بند زاد: $biggestRiserName (+$diffStr عن الأسبوع اللي فات)"
+            } else {
+                "Biggest increase: $biggestRiserName (+$diffStr vs last week)"
+            }
+        }
+
         // Top merchant
         val unnamedLabel = if (isArabic) "بدون اسم" else "Unnamed"
         val merchantGroups = currExpenses.groupBy {
@@ -456,6 +484,9 @@ object WeeklySummaryGenerator {
             shareText = shareSb.toString(),
             isEmptyWeek = false,
             isIncomeOnly = false,
+            biggestIncreaseText = biggestRiserText,
+            biggestIncreaseCategoryName = biggestRiserName,
+            biggestIncreaseAmountMinor = biggestRiser?.third ?: 0L,
         )
     }
 }

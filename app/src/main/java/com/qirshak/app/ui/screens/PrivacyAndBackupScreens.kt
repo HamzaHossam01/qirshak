@@ -470,6 +470,9 @@ fun BackupCsvScreen(
 
                 // CSV Section
                 item {
+                    com.qirshak.app.ui.components.FeatureIntroDialog(
+                        com.qirshak.app.ui.components.FeatureIntros.EXPORT,
+                    )
                     Card(
                         shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
