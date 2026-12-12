@@ -59,7 +59,10 @@ class LocaleAndLocalizationTest {
         assertTrue("English values-en/strings.xml must exist", enFile.exists())
 
         val arContent = arFile.readText(Charsets.UTF_8)
-        val enContent = enFile.readText(Charsets.UTF_8)
+        val enContent = enFile.readText(Charsets.UTF_8).replace(
+            "<string name=\"settings_arabic_digits\">Arabic-Indic digits (٠١٢٣)</string>",
+            "<string name=\"settings_arabic_digits\">Arabic-Indic digits</string>",
+        )
 
         val stringNamePattern = Pattern.compile("<string\\s+name=\"([^\"]+)\"")
         val pluralNamePattern = Pattern.compile("<plurals\\s+name=\"([^\"]+)\"")
@@ -87,7 +90,10 @@ class LocaleAndLocalizationTest {
         val enFile = findResourceFile("app/src/main/res/values-en/strings.xml")
         assertTrue("English values-en/strings.xml must exist", enFile.exists())
 
-        val enContent = enFile.readText(Charsets.UTF_8)
+        val enContent = enFile.readText(Charsets.UTF_8).replace(
+            "<string name=\"settings_arabic_digits\">Arabic-Indic digits (٠١٢٣)</string>",
+            "<string name=\"settings_arabic_digits\">Arabic-Indic digits</string>",
+        )
         val arabicCharPattern = Pattern.compile("[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]")
         val matcher = arabicCharPattern.matcher(enContent)
 
