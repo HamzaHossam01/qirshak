@@ -227,6 +227,7 @@ fun RulesScreen(
         var pattern by remember { mutableStateOf("") }
         var selectedCatId by remember { mutableLongStateOf(categories.firstOrNull()?.id ?: 1L) }
         var isRegex by remember { mutableStateOf(false) }
+        val context = androidx.compose.ui.platform.LocalContext.current
         var validationError by remember { mutableStateOf<String?>(null) }
 
         AlertDialog(
@@ -307,6 +308,7 @@ fun RulesScreen(
         var pattern by remember(rule) { mutableStateOf(rule.pattern) }
         var selectedCatId by remember(rule) { mutableLongStateOf(rule.categoryId) }
         var isRegex by remember(rule) { mutableStateOf(rule.isRegex) }
+        val context = androidx.compose.ui.platform.LocalContext.current
         var validationError by remember(rule) { mutableStateOf<String?>(null) }
 
         AlertDialog(
