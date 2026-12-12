@@ -143,7 +143,7 @@ fun StatementImportScreen(
                 actions = {
                     if (state.currentRows.isNotEmpty()) {
                         IconButton(onClick = onClear) {
-                            Icon(Icons.Filled.Close, contentDescription = "مسح الحركات والبدء من جديد")
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.imp_clear_cd))
                         }
                     }
                 },
@@ -171,13 +171,13 @@ fun StatementImportScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             DashChip(
-                                text = "ملف (Excel / CSV / TXT / PDF)",
+                                text = stringResource(R.string.imp_tab_file),
                                 selected = selectedTab == 0,
                                 onClick = { selectedTab = 0 },
                                 modifier = Modifier.testTag("tab_import_file"),
                             )
                             DashChip(
-                                text = "لصق نص الحركات",
+                                text = stringResource(R.string.imp_tab_paste),
                                 selected = selectedTab == 1,
                                 onClick = { selectedTab = 1 },
                                 modifier = Modifier.testTag("tab_import_paste"),
@@ -198,7 +198,7 @@ fun StatementImportScreen(
                                 verticalArrangement = Arrangement.spacedBy(16.dp),
                             ) {
                                 CircularProgressIndicator()
-                                Text("جاري فحص وتحليل كشف الحساب وتصنيف الحركات محليًا...")
+                                Text(stringResource(R.string.imp_analyzing))
                             }
                         }
                     } else {
@@ -252,12 +252,12 @@ fun StatementImportScreen(
                                                 modifier = Modifier.size(48.dp),
                                             )
                                             Text(
-                                                text = "اختار ملف كشف حساب أو تصدير من تطبيق تاني",
+                                                text = stringResource(R.string.imp_pick_title),
                                                 style = DashType.rowTitle,
                                                 fontWeight = FontWeight.Bold,
                                             )
                                             Text(
-                                                text = "يدعم ملفات Excel (xlsx) و CSV من أي تطبيق مصاريف تاني، وجداول النصوص، وملفات PDF. التطبيق بيتعرّف على الأعمدة لوحده ويعرضلك معاينة قبل الحفظ.",
+                                                text = stringResource(R.string.imp_supported_hint),
                                                 style = DashType.rowSubtitle,
                                                 color = LocalDashColors.current.ink3,
                                             )
@@ -269,7 +269,7 @@ fun StatementImportScreen(
                                             ) {
                                                 Icon(Icons.Filled.FileUpload, contentDescription = null)
                                                 Spacer(modifier = Modifier.width(8.dp))
-                                                Text("اختيار ملف من الجهاز")
+                                                Text(stringResource(R.string.imp_pick_button))
                                             }
                                         }
                                     }
@@ -293,12 +293,12 @@ fun StatementImportScreen(
                                                 Spacer(modifier = Modifier.width(10.dp))
                                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                                     Text(
-                                                        text = "ملاحظة حول ملفات الـ PDF",
+                                                        text = stringResource(R.string.imp_pdf_note_title),
                                                         style = DashType.catLabel,
                                                         fontWeight = FontWeight.Bold,
                                                     )
                                                     Text(
-                                                        text = "إذا كان كشف حسابك بتنسيق PDF، يمكنك نسخ النص ولصقه مباشرة في تبويب «لصق نص الحركات» أو استخدام صيغة CSV للحصول على أعلى دقة.",
+                                                        text = stringResource(R.string.imp_pdf_hint),
                                                         style = DashType.rowSubtitle,
                                                         color = LocalDashColors.current.ink3,
                                                     )
@@ -324,7 +324,7 @@ fun StatementImportScreen(
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
                                                 Text(
-                                                    text = "الصق نص الكشف أو عدة رسائل بنكية",
+                                                    text = stringResource(R.string.imp_paste_title),
                                                     style = DashType.catLabel,
                                                     fontWeight = FontWeight.Bold,
                                                 )
@@ -341,7 +341,7 @@ fun StatementImportScreen(
                                                 ) {
                                                     Icon(Icons.Filled.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
                                                     Spacer(modifier = Modifier.width(6.dp))
-                                                    Text("لصق من الحافظة")
+                                                    Text(stringResource(R.string.imp_paste_button))
                                                 }
                                             }
 
@@ -350,7 +350,7 @@ fun StatementImportScreen(
                                                 onValueChange = { pastedText = it },
                                                 placeholder = {
                                                     Text(
-                                                        "الصق هنا نص كشف الحساب من موقع البنك، أو جدول الحركات، أو عدة رسائل بنكية وراء بعض...\nمثال:\n2025-05-10 كارفور -350.00 EGP\n2025-05-11 إيداع راتب +12000.00 EGP"
+                                                        stringResource(R.string.imp_paste_placeholder)
                                                     )
                                                 },
                                                 minLines = 8,
@@ -363,7 +363,7 @@ fun StatementImportScreen(
                                             Button(
                                                 onClick = {
                                                     if (pastedText.isNotBlank()) {
-                                                        onParseText(pastedText, "نص ملصوق")
+                                                        onParseText(pastedText, stringResource(R.string.imp_pasted_label))
                                                     }
                                                 },
                                                 enabled = pastedText.isNotBlank(),
@@ -374,7 +374,7 @@ fun StatementImportScreen(
                                             ) {
                                                 Icon(Icons.Filled.CloudDownload, contentDescription = null)
                                                 Spacer(modifier = Modifier.width(8.dp))
-                                                Text("تحليل الحركات وتجهيز المعاينة")
+                                                Text(stringResource(R.string.imp_analyze_button))
                                             }
                                         }
                                     }
@@ -459,7 +459,7 @@ private fun StatementImportPreviewContent(
                 ) {
                     Column {
                         Text(
-                            text = "معاينة كشف الحساب",
+                            text = stringResource(R.string.imp_preview_title),
                             style = DashType.rowTitle,
                             fontWeight = FontWeight.Bold,
                         )
@@ -467,14 +467,14 @@ private fun StatementImportPreviewContent(
                         val newStr = NumberFormatter.formatInt(newCount, prefs.useArabicDigits)
                         val dupStr = NumberFormatter.formatInt(duplicateCount, prefs.useArabicDigits)
                         Text(
-                            text = "إجمالي: $totalStr حركة • جديدة: $newStr • مكررة: $dupStr",
+                            text = stringResource(R.string.imp_preview_totals, totalStr, newStr, dupStr),
                             style = DashType.rowSubtitle,
                             color = LocalDashColors.current.ink3,
                         )
                     }
 
                     Text(
-                        text = "محدد: ${NumberFormatter.formatInt(selectedCount, prefs.useArabicDigits)}",
+                        text = stringResource(R.string.imp_selected_count, NumberFormatter.formatInt(selectedCount, prefs.useArabicDigits)),
                         style = DashType.catLabel,
                         fontWeight = FontWeight.Bold,
                         color = LocalDashColors.current.accent,
@@ -491,27 +491,27 @@ private fun StatementImportPreviewContent(
                         onClick = { onSelectAll(true) },
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     ) {
-                        Text("تحديد الكل", style = DashType.cellLabel)
+                        Text(stringResource(R.string.imp_select_all), style = DashType.cellLabel)
                     }
                     OutlinedButton(
                         shape = RoundedCornerShape(3.dp),
                         onClick = onSelectNewOnly,
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     ) {
-                        Text("الجديدة فقط", style = DashType.cellLabel)
+                        Text(stringResource(R.string.imp_only_new), style = DashType.cellLabel)
                     }
                     OutlinedButton(
                         shape = RoundedCornerShape(3.dp),
                         onClick = { onSelectAll(false) },
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     ) {
-                        Text("إلغاء التحديد", style = DashType.cellLabel)
+                        Text(stringResource(R.string.imp_clear_selection), style = DashType.cellLabel)
                     }
                 }
 
                 // Account target selector
                 Text(
-                    text = "الحساب المستهدف:",
+                    text = stringResource(R.string.imp_target_account),
                     style = DashType.cellLabel,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -576,11 +576,11 @@ private fun StatementImportPreviewContent(
                     if (isSaving) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), color = LocalDashColors.current.heroInk)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("جاري الحفظ...")
+                        Text(stringResource(R.string.imp_saving))
                     } else {
                         Icon(Icons.Filled.Check, contentDescription = null)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("حفظ العمليات المحددة (${NumberFormatter.formatInt(selectedCount, prefs.useArabicDigits)})")
+                        Text(stringResource(R.string.imp_save_selected, NumberFormatter.formatInt(selectedCount, prefs.useArabicDigits)))
                     }
                 }
             }
@@ -591,11 +591,11 @@ private fun StatementImportPreviewContent(
         val targetRow = categoryDialogRow!!
         AlertDialog(
             onDismissRequest = { categoryDialogRow = null },
-            title = { Text("تغيير تصنيف الحركة") },
+            title = { Text(stringResource(R.string.imp_change_category_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "التاجر: ${targetRow.merchant}",
+                        text = stringResource(R.string.imp_merchant, targetRow.merchant),
                         style = DashType.rowTitle,
                         fontWeight = FontWeight.Bold,
                     )
@@ -616,7 +616,7 @@ private fun StatementImportPreviewContent(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { categoryDialogRow = null }) {
-                    Text("إغلاق")
+                    Text(stringResource(R.string.imp_close))
                 }
             },
         )
@@ -737,7 +737,7 @@ private fun StatementRowCard(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = "مكررة",
+                                    text = stringResource(R.string.imp_duplicate),
                                     style = DashType.cellLabel,
                                     color = qirshakColors.warning,
                                     fontWeight = FontWeight.Bold,
@@ -787,18 +787,24 @@ private fun ImportFileSummaryCard(importSummary: ImportSummaryUi, useArabicDigit
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
-                text = "الملف اللي اتقري",
+                text = stringResource(R.string.imp_file_read),
                 style = DashType.rowTitle,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "الورقة: ${importSummary.sheetName} • صف العناوين: ${count(importSummary.headerRow)} • العملة: ${importSummary.currency} • صيغة التاريخ: ${importSummary.dateOrder}",
+                text = stringResource(
+                    R.string.imp_file_summary,
+                    importSummary.sheetName,
+                    count(importSummary.headerRow),
+                    importSummary.currency,
+                    importSummary.dateOrder,
+                ),
                 style = DashType.rowSubtitle,
                 color = LocalDashColors.current.ink3,
             )
             if (importSummary.mappedColumns.isNotEmpty()) {
                 Text(
-                    text = "الأعمدة اللي اتعرّفت: " + importSummary.mappedColumns.joinToString(" • ") { (role, header) ->
+                    text = stringResource(R.string.imp_mapped_columns) + importSummary.mappedColumns.joinToString(" • ") { (role, header) ->
                         "$role ← $header"
                     },
                     style = DashType.rowSubtitle,
@@ -806,13 +812,18 @@ private fun ImportFileSummaryCard(importSummary: ImportSummaryUi, useArabicDigit
                 )
             }
             Text(
-                text = "في الملف: ${count(importSummary.totalRows)} حركة • هتتدخل: ${count(importSummary.newCount)} • مكررة عندك: ${count(importSummary.duplicateCount)} • اتخطت: ${count(importSummary.skippedCount)}",
+                text = stringResource(
+                    R.string.imp_rows_summary,
+                    count(importSummary.totalRows),
+                    count(importSummary.newCount),
+                    count(importSummary.duplicateCount),
+                ),
                 style = DashType.catLabel,
                 fontWeight = FontWeight.SemiBold,
             )
             if (importSummary.skippedGroups.isNotEmpty()) {
                 Text(
-                    text = "سبب التخطي: " + importSummary.skippedGroups.joinToString(" • ") { (reason, n) ->
+                    text = stringResource(R.string.imp_skip_reasons) + importSummary.skippedGroups.joinToString(" • ") { (reason, n) ->
                         "$reason (${count(n)})"
                     },
                     style = DashType.rowSubtitle,
@@ -821,7 +832,7 @@ private fun ImportFileSummaryCard(importSummary: ImportSummaryUi, useArabicDigit
             }
             importSummary.openingBalanceMinor?.let { opening ->
                 Text(
-                    text = "الرصيد الافتتاحي في الملف: ${money(opening)} — اتضاف كأول حركة (رصيد افتتاحي) عشان الرصيد يطابق.",
+                    text = stringResource(R.string.imp_opening_balance, money(opening)),
                     style = DashType.rowSubtitle,
                     color = LocalDashColors.current.ink3,
                 )
@@ -832,9 +843,9 @@ private fun ImportFileSummaryCard(importSummary: ImportSummaryUi, useArabicDigit
                 val ok = importSummary.balanceMatches == true
                 Text(
                     text = if (ok) {
-                        "مراجعة الرصيد: الختامي في الملف ${money(fileClosing)} = المحسوب ${money(computed)} ✓"
+                        stringResource(R.string.imp_balance_ok, money(fileClosing), money(computed))
                     } else {
-                        "مراجعة الرصيد: الختامي في الملف ${money(fileClosing)} والمحسوب ${money(computed)} — فيه فرق، راجع الصفوف اللي اتخطت أو حركات ناقصة."
+                        stringResource(R.string.imp_balance_mismatch, money(fileClosing), money(computed))
                     },
                     style = DashType.catLabel,
                     color = if (ok) LocalDashColors.current.accent else LocalQirshakColors.current.expense,
