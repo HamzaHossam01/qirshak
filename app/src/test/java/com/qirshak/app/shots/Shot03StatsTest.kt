@@ -1,5 +1,6 @@
 package com.qirshak.app.shots
 
+import com.qirshak.app.data.local.DefaultSeedData
 import com.qirshak.app.ui.screens.StatsScreen
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,9 +22,13 @@ class Shot03StatsTest {
     fun renderArabic() = renderScreen("ar/03-statistics.png")
 
     private fun renderScreen(fileName: String) = ShotSupport.shoot(fileName) {
+        val customCoffee = ShotSupport.categories.last().copy(
+            id = 100L, name = if (fileName.startsWith("ar/")) "قهوة" else "Coffee",
+        )
+        val categoryIds = mapOf(1L to 1L, 2L to 3L, 3L to 5L, 4L to customCoffee.id)
         StatsScreen(
-            transactions = ShotSupport.txs,
-            categories = ShotSupport.categories,
+            transactions = ShotSupport.txs.map { it.copy(categoryId = categoryIds.getValue(it.categoryId)) },
+            categories = DefaultSeedData.defaultCategories.filter { it.id in listOf(1L, 3L, 5L) } + customCoffee,
             accounts = ShotSupport.accounts,
             prefs = ShotSupport.prefs,
             onBack = {},
