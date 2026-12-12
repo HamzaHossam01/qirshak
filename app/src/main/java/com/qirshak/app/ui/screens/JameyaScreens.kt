@@ -1057,7 +1057,7 @@ private fun EditMembersDialog(
                             val nextIdx = editable.size + 1
                             editable.add(
                                 QirshakRepository.JameyaMemberInput(
-                                    context.getString(R.string.jameya_member_placeholder, NumberFormatter.formatInt(nextIdx, prefs.useArabicDigits)),
+                                    context.getString(R.string.jameya_member_placeholder, NumberFormatter.formatInt(nextIdx, useArabicDigits)),
                                     null,
                                     nextIdx,
                                 )
@@ -1092,7 +1092,7 @@ private fun EditMembersDialog(
             TextButton(onClick = {
                 val cleaned = editable.mapIndexed { idx, m ->
                     m.copy(
-                                    name = m.name.ifBlank { context.getString(R.string.jameya_member_placeholder, NumberFormatter.formatInt(idx + 1, prefs.useArabicDigits)) },
+                                    name = m.name.ifBlank { context.getString(R.string.jameya_member_placeholder, NumberFormatter.formatInt(idx + 1, useArabicDigits)) },
                                     turnIndex = idx + 1,
                                 )
                 }

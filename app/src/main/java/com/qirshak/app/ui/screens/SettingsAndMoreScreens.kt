@@ -413,6 +413,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
+    val isArabicUi = com.qirshak.app.core.util.LocaleController.isArabicUi()
     val scope = rememberCoroutineScope()
     val requestNotificationPermission = com.qirshak.app.ui.components.rememberNotificationPermissionRequester { granted ->
         onToggleDailySummary(granted)
@@ -678,7 +679,7 @@ fun SettingsScreen(
                                     FilterChip(
                                         selected = prefs.secondaryCurrency == code,
                                         onClick = { onSetSecondaryCurrency(true, code) },
-                                        label = { Text(NumberFormatter.currencyLabel(code)) },
+                                        label = { Text(NumberFormatter.currencyLabel(code, isArabicLocale = isArabicUi)) },
                                     )
                                 }
                             }

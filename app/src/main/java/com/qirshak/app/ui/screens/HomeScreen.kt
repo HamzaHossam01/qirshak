@@ -114,6 +114,7 @@ fun HomeScreen(
     onDeleteDuplicateCharge: (DuplicatePair) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val dash = LocalDashColors.current
     val catMap = remember(categories) { categories.associateBy { it.id } }
     val timeFormat = remember { SimpleDateFormat("h:mm", Locale.US) }
@@ -308,7 +309,7 @@ fun HomeScreen(
                 DashListRow(
                     title = tx.merchant.ifBlank { tx.note.ifBlank { "—" } },
                     subtitle = listOfNotNull(
-                        catMap[tx.categoryId]?.name,
+                        catMap[tx.categoryId]?.let { com.qirshak.app.core.util.LocaleController.localizedCategoryName(it, context) },
                         clock(tx.timestamp),
                     ).joinToString(" · "),
                     amount = money(tx.amount),

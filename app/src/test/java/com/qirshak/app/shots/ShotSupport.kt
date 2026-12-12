@@ -36,10 +36,10 @@ import java.io.FileOutputStream
 object ShotSupport {
 
     val categories = listOf(
-        CategoryEntity(id = 1, name = "Food & Drink", icon = "restaurant", colorHex = "#E06D44"),
-        CategoryEntity(id = 2, name = "Transport", icon = "directions_car", colorHex = "#2E86C1"),
-        CategoryEntity(id = 3, name = "Bills", icon = "receipt", colorHex = "#7D5BA6"),
-        CategoryEntity(id = 4, name = "Coffee", icon = "coffee", colorHex = "#C98B3C"),
+        CategoryEntity(id = 1, name = "Food & Drink", icon = "restaurant", colorHex = "#E06D44", isDefault = false),
+        CategoryEntity(id = 2, name = "Transport", icon = "directions_car", colorHex = "#2E86C1", isDefault = false),
+        CategoryEntity(id = 3, name = "Bills", icon = "receipt", colorHex = "#7D5BA6", isDefault = false),
+        CategoryEntity(id = 4, name = "Coffee", icon = "coffee", colorHex = "#C98B3C", isDefault = false),
     )
 
     val accounts = listOf(
