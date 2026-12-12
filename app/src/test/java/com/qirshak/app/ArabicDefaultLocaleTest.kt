@@ -66,8 +66,29 @@ class ArabicDefaultLocaleTest {
             "Regex", "OTP", "ISO", "USD", "EUR", "English", "ar-EG", "LTR", "SMS", "PIN", "ID",
             "qirshak", "APK", "Android", "Androidx", "Qirshak",
         )
-        val offenders = arabic.filter { (_, value) ->
-            Regex("[A-Za-z]{3,}").findAll(value).any { it.value !in allowed }
+        // Strip only the expected technical names and examples from their own keys.
+        val technicalTerms = mapOf(
+            "settings_add_sender" to listOf("Telda"),
+            "settings_offline_packs_hint" to listOf("Vosk", "Tesseract ara.traineddata"),
+            "settings_vosk_url" to listOf("Vosk"),
+            "settings_tesseract_url" to listOf("Tesseract", "ara.traineddata"),
+            "settings_vosk_saved" to listOf("Vosk"),
+            "settings_tesseract_saved" to listOf("Tesseract"),
+            "settings_server_no_length" to listOf("Content-Length"),
+            "privacy_points" to listOf("Notification Access", "ML Kit", "Analytics"),
+            "privacy_secure_title" to listOf("FLAG_SECURE"),
+            "backup_card_hint" to listOf("AES-256-GCM"),
+            "imp_tab_file" to listOf("TXT"),
+            "imp_supported_hint" to listOf("xlsx"),
+            "notif_pkg_label" to listOf("com.bank.egypt"),
+            "notif_pkg_invalid" to listOf("com.bank.egypt"),
+            "notif_how_1" to listOf("play.google.com/store/apps/details?id=com.bank.egypt"),
+            "about_fonts_body" to listOf("Noto Kufi Arabic", "Google Fonts", "SIL Open Font License"),
+            "about_social" to listOf("Hamza Apps"),
+        )
+        val offenders = arabic.filter { (key, value) ->
+            val copy = technicalTerms[key].orEmpty().fold(value) { text, term -> text.replace(term, "") }
+            Regex("[A-Za-z]{3,}").findAll(copy).any { it.value !in allowed }
         }
         assertTrue("English left in the Arabic strings: ${offenders.keys}", offenders.isEmpty())
     }

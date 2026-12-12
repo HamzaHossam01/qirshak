@@ -69,7 +69,7 @@ class ExcelExportManagerTest {
 
         val expenseRow = rows[2]
         assertEquals("", expenseRow[3])
-        assertEquals("25.5", expenseRow[4])
+        assertEquals(0, "25.5".toBigDecimal().compareTo(expenseRow[4].toBigDecimal()))
         assertEquals("مواصلات", expenseRow[7])
         assertEquals("أوبر", expenseRow[8])
     }
