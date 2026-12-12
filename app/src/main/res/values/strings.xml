@@ -1506,4 +1506,20 @@
     <string name="dr2_size_unknown">حجم غير معروف</string>
     <string name="dr2_kb">%.0f كيلوبايت</string>
     <string name="dr2_mb">%.1f ميجا</string>
+    <string name="inst_empty_title">مفيش أقساط متسجلة</string>
+    <string name="inst_empty_subtitle">ضيف أقساطك (موبايل، عربية، شقة...) وهنفكرك قبل ميعاد كل قسط ونسجله بضغطة واحدة.</string>
+    <string name="inst_title_label">عنوان القسط (مثلاً: موبايل)</string>
+    <string name="inst_monthly_label">القيمة الشهرية (ج.م)</string>
+    <string name="inst_months_label">عدد الشهور</string>
+    <string name="inst_due_day_label">يوم الاستحقاق</string>
+    <string name="inst_reminder_label">تذكير قبل الاستحقاق بكم يوم</string>
+    <string name="inst_delete_cd">حذف القسط</string>
+    <string name="inst_settled">خالص بالكامل</string>
+    <string name="inst_show_schedule">عرض جدول الأقساط</string>
+    <string name="inst_hide_schedule">إخفاء جدول الأقساط</string>
+    <string name="inst_paid">مدفوع</string>
+    <string name="inst_due">مستحق</string>
+    <string name="inst_monthly_summary">%1$s / شهريًا • يوم %2$s</string>
+    <string name="inst_paid_of">مدفوع %1$s من %2$s</string>
+    <string name="inst_schedule_row">قسط %1$s: %2$s</string>
 </resources>
