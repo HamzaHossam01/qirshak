@@ -35,9 +35,46 @@ object NotificationAccessHelper {
         }
         context.startActivity(intent)
     }
+
+    /**
+     * Apps that have a notification on screen right now, as package name to app label.
+     * This is how a person finds the real package name of their bank without typing it:
+     * the bank posts a notification, and it shows up here.
+     */
+    fun packagesPostingNow(context: Context): List<Pair<String, String>> {
+        val service = QirshakNotificationListenerService.current() ?: return emptyList()
+        val packages = runCatching {
+            service.activeNotificationPackages()
+        }.getOrElse { emptyList() }
+        val pm = context.packageManager
+        return packages
+            .filter { it != context.packageName }
+            .distinct()
+            .sorted()
+            .map { pkg ->
+                val label = runCatching {
+                    val info = pm.getApplicationInfo(pkg, 0)
+                    pm.getApplicationLabel(info).toString()
+                }.getOrNull()
+                pkg to (label ?: pkg)
+            }
+    }
 }
 
 class QirshakNotificationListenerService : NotificationListenerService(), KoinComponent {
+
+    companion object {
+        @Volatile
+        private var liveInstance: QirshakNotificationListenerService? = null
+
+        fun current(): QirshakNotificationListenerService? = liveInstance
+    }
+
+    /** Package names with a notification posted right now; read only, nothing else. */
+    fun activeNotificationPackages(): List<String> {
+        val active = runCatching { activeNotifications }.getOrNull() ?: return emptyList()
+        return active.mapNotNull { it?.packageName }.distinct()
+    }
 
     private val prefsRepo: PreferencesRepository by inject()
     private val repository: QirshakRepository by inject()
@@ -60,6 +97,7 @@ class QirshakNotificationListenerService : NotificationListenerService(), KoinCo
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        liveInstance = this
         serviceScope.launch {
             enabledWhitelist = prefsRepo.getSnapshot().whitelistedNotificationPackages
         }
@@ -108,6 +146,7 @@ class QirshakNotificationListenerService : NotificationListenerService(), KoinCo
     }
 
     override fun onDestroy() {
+        if (liveInstance === this) liveInstance = null
         serviceScope.cancel()
         super.onDestroy()
     }

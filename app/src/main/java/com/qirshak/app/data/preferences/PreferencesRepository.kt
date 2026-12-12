@@ -98,6 +98,7 @@ data class UserPreferences(
     val lastAutoBackupError: String? = null,
     val lastAutoBackupErrorAt: Long = 0L,
     val onboardingCompleted: Boolean = false,
+    val tutorialCompleted: Boolean = false,
 ) {
     fun ratesMap(): Map<String, Double> = mapOf(
         "EGP" to 1.0,
@@ -164,6 +165,7 @@ class PreferencesRepository(private val context: Context) {
         val LAST_AUTO_BACKUP_ERROR = stringPreferencesKey("last_auto_backup_error")
         val LAST_AUTO_BACKUP_ERROR_AT = longPreferencesKey("last_auto_backup_error_at")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        val TUTORIAL_COMPLETED = booleanPreferencesKey("tutorial_completed")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -233,6 +235,7 @@ class PreferencesRepository(private val context: Context) {
             lastAutoBackupError = prefs[Keys.LAST_AUTO_BACKUP_ERROR],
             lastAutoBackupErrorAt = prefs[Keys.LAST_AUTO_BACKUP_ERROR_AT] ?: 0L,
             onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
+            tutorialCompleted = prefs[Keys.TUTORIAL_COMPLETED] ?: false,
         )
     }
 
@@ -356,6 +359,10 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
         context.dataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
+    }
+
+    suspend fun setTutorialCompleted(completed: Boolean) {
+        context.dataStore.edit { it[Keys.TUTORIAL_COMPLETED] = completed }
     }
 
     suspend fun setSmsSenders(senders: List<String>) {
