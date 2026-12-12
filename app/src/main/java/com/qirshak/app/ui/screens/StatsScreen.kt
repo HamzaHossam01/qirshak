@@ -38,6 +38,8 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.qirshak.app.R
+import com.qirshak.app.core.util.LocaleController
+import androidx.compose.ui.platform.LocalConfiguration
 import com.qirshak.app.core.util.CurrencyConverter
 import com.qirshak.app.core.util.FiscalDateUtils
 import com.qirshak.app.core.util.NumberFormatter
@@ -94,7 +96,10 @@ fun StatsScreen(
     var categoryFilter by remember { mutableStateOf<Long?>(null) }
     var sourceFilter by remember { mutableStateOf<TransactionSource?>(null) }
 
-    val catMap = remember(categories) { categories.associateBy { it.id } }
+    val configuration = LocalConfiguration.current
+    val categoryLabels = remember(categories, configuration, context) {
+        categories.associate { it.id to LocaleController.localizedCategoryName(it, context) }
+    }
     val rates = remember(prefs) { prefs.ratesMap() }
     val currPeriod = remember(prefs.fiscalMonthStartDay) {
         FiscalDateUtils.currentFiscalPeriod(prefs.fiscalMonthStartDay)
@@ -140,12 +145,12 @@ fun StatsScreen(
     val statsOtherLabel = stringResource(R.string.stats_other)
     val statsUnspecifiedLabel = stringResource(R.string.stats_unspecified)
     // name + amount per category, biggest first; the bar length is the share of the biggest category
-    val categorySlices = remember(filteredExpenses, catMap, rates, statsOtherLabel) {
+    val categorySlices = remember(filteredExpenses, categoryLabels, rates, statsOtherLabel) {
         filteredExpenses
             .groupBy { it.categoryId }
             .map { (catId, txs) ->
                 val sum = txs.sumOf { CurrencyConverter.toEgpMinor(it.amount, it.currency, rates) }
-                (catMap[catId]?.name ?: statsOtherLabel) to sum
+                (categoryLabels[catId] ?: statsOtherLabel) to sum
             }
             .sortedByDescending { it.second }
     }
@@ -298,7 +303,7 @@ fun StatsScreen(
                             }
                             items(categories.filter { it.type == TransactionType.EXPENSE }, key = { it.id }) { cat ->
                                 DashChip(
-                                    text = cat.name,
+                                    text = categoryLabels[cat.id] ?: statsOtherLabel,
                                     selected = categoryFilter == cat.id,
                                     onClick = { categoryFilter = if (categoryFilter == cat.id) null else cat.id },
                                 )
