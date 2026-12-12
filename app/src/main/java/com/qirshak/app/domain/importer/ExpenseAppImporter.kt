@@ -282,8 +282,24 @@ class ExpenseAppImporter(
         }
     }
 
-    private fun matches(key: String, labels: List<String>): Boolean =
-        labels.any { key == it || key.contains(it) }
+    /**
+     * Header matching that does not trip over two-letter labels: "cr" must be its own
+     * word, otherwise it matches "des-cr-iption" and the description column is read as
+     * a credit column.
+     */
+    private fun matches(key: String, labels: List<String>): Boolean {
+        val tokens = headerTokens(key)
+        return labels.any { label ->
+            if (label.length <= 3) {
+                tokens.contains(label)
+            } else {
+                key == label || key.contains(label) || tokens.contains(label)
+            }
+        }
+    }
+
+    private fun headerTokens(key: String): List<String> =
+        key.split(Regex("""[^\p{L}\p{N}]+""")).filter { it.isNotBlank() }
 
     private fun normaliseHeader(raw: String): String = cleanLabel(raw).lowercase(Locale.ROOT)
 
@@ -493,7 +509,8 @@ class ExpenseAppImporter(
         val text = row.joinToString(" ").lowercase(Locale.ROOT)
         val hasDate = cell(row, map.date).isNotBlank()
         val hasAmount = cell(row, map.amount).isNotBlank() ||
-            cell(row, map.expense).isNotBlank() || cell(row, map.income).isNotBlank()
+            cell(row, map.expense).isNotBlank() || cell(row, map.income).isNotBlank() ||
+            cell(row, map.debit).isNotBlank() || cell(row, map.credit).isNotBlank()
         if (hasDate && hasAmount) return false
         val footerWords = listOf("total", "sum", "closing", "opening", "balance carried", "الإجمالي", "اجمالي", "المجموع")
         return footerWords.any { text.contains(it) } || (text.contains("@") && !hasAmount)
@@ -706,13 +723,13 @@ class ExpenseAppImporter(
     private val TIME_LABELS = listOf("وقت", "الوقت", "time", "heure", "ora", "ساعة")
     private val INCOME_LABELS = listOf("income", "credit amount", "deposit", "دخل", "وارد", "إيداع", "ايداع", "دائن", "ايراد", "إيراد")
     private val EXPENSE_LABELS = listOf("expense", "debit amount", "withdrawal", "مصروف", "منصرف", "سحب", "خصم", "مدين")
-    private val DEBIT_LABELS = listOf("debit", "dr", "مدين", "له")
-    private val CREDIT_LABELS = listOf("credit", "cr", "دائن", "منه")
+    private val DEBIT_LABELS = listOf("debit", "dr", "مدين")
+    private val CREDIT_LABELS = listOf("credit", "cr", "دائن")
     private val AMOUNT_LABELS = listOf("amount", "montant", "value", "sum", "total", "مبلغ", "المبلغ", "قيمة", "القيمة", "المجموع")
     private val BALANCE_LABELS = listOf("balance", "solde", "running", "رصيد", "الرصيد", "المتبقي")
     private val PARENT_CATEGORY_LABELS = listOf("parent category", "parent", "category group", "main category", "الفئة الرئيسية", "الفئة الأم", "المجموعة", "مجموعة الفئة")
     private val SUB_CATEGORY_LABELS = listOf("category", "subcategory", "sub category", "type", "فئة", "الفئة", "تصنيف", "التصنيف", "نوع", "النوع", "بند", "البند")
-    private val PAYEE_LABELS = listOf("payee", "merchant", "vendor", "beneficiary", "party", "to", "المستفيد", "التاجر", "الجهة", "جهة", "لصالح")
+    private val PAYEE_LABELS = listOf("payee", "merchant", "vendor", "beneficiary", "party", "المستفيد", "التاجر", "الجهة", "جهة", "لصالح")
     private val DESCRIPTION_LABELS = listOf("description", "details", "memo", "remarks", "narrative", "particular", "البيان", "بيان", "الوصف", "وصف", "التفاصيل", "تفاصيل")
     private val WEAK_DESCRIPTION_LABELS = listOf("event", "note", "notes", "detail", "ملاحظات", "ملاحظة", "الحدث", "حدث")
     private val CURRENCY_LABELS = listOf("currency", "ccy", "devise", "عملة", "العملة")
