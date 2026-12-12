@@ -437,7 +437,7 @@ fun AddEditTransactionScreen(
                 ) {
                     Icon(Icons.Filled.CalendarToday, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(FiscalDateUtils.formatFullArabicDate(timestamp, prefs.useArabicDigits))
+                    Text(FiscalDateUtils.formatFullArabicDate(timestamp, prefs.useArabicDigits, isArabic = LocaleController.isArabicUi()))
                 }
 
                 OutlinedTextField(

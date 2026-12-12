@@ -107,6 +107,7 @@ fun PriceWatchListScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isArabicUi = com.qirshak.app.core.util.LocaleController.isArabicUi()
     var showCreateDialog by remember { mutableStateOf(false) }
     val qirshakColors = LocalQirshakColors.current
 
@@ -218,6 +219,7 @@ fun PriceWatchListScreen(
                                 watchId = watch.id,
                                 points = allPoints,
                                 useArabicDigits = prefs.useArabicDigits,
+                                isArabic = isArabicUi,
                             )
                             Column(
                                 modifier = Modifier
@@ -415,6 +417,7 @@ fun PriceWatchDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isArabicUi = com.qirshak.app.core.util.LocaleController.isArabicUi()
     val points by pointsFlow.collectAsStateWithLifecycle(initialValue = emptyList())
     val qirshakColors = LocalQirshakColors.current
 
@@ -433,8 +436,8 @@ fun PriceWatchDetailScreen(
         if (prefs.isPrivacyMaskEnabled) "••••"
         else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits)
 
-    val summary = remember(watchId, points, prefs.useArabicDigits) {
-        PriceInflationCalculator.summarize(watchId, points, prefs.useArabicDigits)
+    val summary = remember(watchId, points, prefs.useArabicDigits, isArabicUi) {
+        PriceInflationCalculator.summarize(watchId, points, prefs.useArabicDigits, isArabic = isArabicUi)
     }
 
     Scaffold(

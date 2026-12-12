@@ -85,6 +85,7 @@ fun BeforeBuyScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isArabicUi = com.qirshak.app.core.util.LocaleController.isArabicUi()
     val qirshakColors = LocalQirshakColors.current
     var priceText by remember { mutableStateOf("") }
     var itemNameText by remember { mutableStateOf("") }
@@ -107,6 +108,7 @@ fun BeforeBuyScreen(
         remainingDaysInMonth,
         trackedGoal,
         prefs.useArabicDigits,
+        isArabicUi,
     ) {
         BeforeBuyCalculator.evaluate(
             priceMinor = parsedPriceMinor,
@@ -118,6 +120,7 @@ fun BeforeBuyScreen(
             trackedGoalTitle = trackedGoal?.title,
             trackedGoalMonthlySavingMinor = trackedGoal?.monthlyContributionMinor ?: 0L,
             useArabicDigits = prefs.useArabicDigits,
+            isArabic = isArabicUi,
         )
     }
 

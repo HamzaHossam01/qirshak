@@ -88,7 +88,7 @@ fun SilentBillScreen(
 
     fun maskOrAmount(minor: Long): String =
         if (prefs.isPrivacyMaskEnabled) "••••"
-        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits)
+        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits, isArabicLocale = isArabicUi)
 
     fun formatDate(epochDay: Long): String {
         if (epochDay <= 0L) return "—"
