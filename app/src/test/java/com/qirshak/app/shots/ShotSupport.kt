@@ -24,6 +24,7 @@ import com.qirshak.app.ui.components.DashNavItem
 import com.qirshak.app.ui.theme.QirshakTheme
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowDialog
 import java.io.File
 import java.io.FileOutputStream
 
@@ -89,7 +90,7 @@ object ShotSupport {
         activity.window.decorView.layoutDirection = activity.resources.configuration.layoutDirection
     }
 
-    fun shoot(fileName: String, content: @Composable () -> Unit) {
+    fun shoot(fileName: String, captureDialog: Boolean = false, content: @Composable () -> Unit) {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()
         viewLayoutDirection(activity)
@@ -104,7 +105,26 @@ object ShotSupport {
         view.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
         shadowOf(Looper.getMainLooper()).idle()
         val bitmap = Bitmap.createBitmap(metrics.widthPixels, metrics.heightPixels, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(bitmap))
+        val canvas = Canvas(bitmap)
+        view.draw(canvas)
+        if (captureDialog) {
+            val dialog = requireNotNull(ShadowDialog.getLatestDialog()) { "The Compose dialog did not open" }
+            val panel = requireNotNull(dialog.window).decorView
+            panel.measure(
+                View.MeasureSpec.makeMeasureSpec((metrics.widthPixels * 0.88f).toInt(), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.AT_MOST),
+            )
+            val w = panel.measuredWidth
+            val h = panel.measuredHeight
+            check(w > 0 && h > 0)
+            panel.layout(0, 0, w, h)
+            shadowOf(Looper.getMainLooper()).idle()
+            canvas.drawColor(0x66000000)
+            canvas.save()
+            canvas.translate((metrics.widthPixels - w) / 2f, (metrics.heightPixels - h) / 2f)
+            panel.draw(canvas)
+            canvas.restore()
+        }
         val dir = File("build/en-shots")
         val target = File(dir, fileName)
         target.parentFile?.mkdirs()
