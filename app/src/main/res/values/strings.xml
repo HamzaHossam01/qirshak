@@ -1441,4 +1441,22 @@
     <string name="ws_times">%1$s مرات</string>
     <string name="ws_category_split">توزيع التصنيفات في الأسبوع</string>
     <string name="ws_share_week">شارك ملخص الأسبوع</string>
+    <string name="gold_refresh_cd">تحديث السعر</string>
+    <string name="gold_gram_prices">أسعار الجرام (بالجنيه)</string>
+    <string name="gold_karat_24">عيار 24</string>
+    <string name="gold_karat_21">عيار 21</string>
+    <string name="gold_karat_18">عيار 18</string>
+    <string name="gold_auto">تلقائي</string>
+    <string name="gold_pinned">تثبيت</string>
+    <string name="gold_price_date_24">تاريخ سعر عيار 24</string>
+    <string name="gold_current_value">القيمة الحالية: %1$s</string>
+    <string name="gold_grams_of">%1$s جم عيار %2$s</string>
+    <string name="gold_buy_price">سعر الشراء: %1$s</string>
+    <string name="gold_profit">الربح/الخسارة: %1$s</string>
+    <string name="gold_karat_label">عيار %1$s</string>
+    <string name="gold_weight_grams">الوزن بالجرام</string>
+    <string name="gold_buy_price_gram">سعر الشراء للجرام (ج.م)</string>
+    <string name="gold_note_label">ملاحظة (سبيكة، خاتم...)</string>
+    <string name="gold_last_updated_unavailable">آخر تحديث غير متاح</string>
+    <string name="gold_buy_price_per_gram">سعر الشراء: %1$s/جم</string>
 </resources>

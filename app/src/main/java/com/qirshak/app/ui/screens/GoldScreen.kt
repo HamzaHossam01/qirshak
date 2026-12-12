@@ -120,7 +120,7 @@ fun GoldScreen(
                         modifier = Modifier.testTag("gold_refresh_btn"),
                     ) {
                         if (isSyncing) CircularProgressIndicator(modifier = Modifier.height(20.dp).width(20.dp))
-                        else Icon(Icons.Filled.Refresh, contentDescription = "تحديث السعر")
+                        else Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.gold_refresh_cd))
                     }
                 },
             )
@@ -177,14 +177,14 @@ fun GoldScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(
-                                    text = "أسعار الجرام (بالجنيه)",
+                                    text = stringResource(R.string.gold_gram_prices),
                                     style = DashType.rowTitle,
                                     fontWeight = FontWeight.Bold,
                                 )
                                 val updatedLabel = if (state.lastFetchedAt > 0L) {
                                     "${stringResource(R.string.gold_last_updated)} ${FiscalDateUtils.formatArabicDate(state.lastFetchedAt, state.useArabicDigits)}"
                                 } else {
-                                    "${stringResource(R.string.gold_last_updated)} غير متاح"
+                                    stringResource(R.string.gold_last_updated_unavailable)
                                 }
                                 Text(
                                     text = updatedLabel,
@@ -197,9 +197,9 @@ fun GoldScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                GoldKaratBox("عيار 24", state.effective24Egp, state.useArabicDigits, Modifier.weight(1f))
-                                GoldKaratBox("عيار 21", state.effective21Egp, state.useArabicDigits, Modifier.weight(1f))
-                                GoldKaratBox("عيار 18", state.effective18Egp, state.useArabicDigits, Modifier.weight(1f))
+                                GoldKaratBox(stringResource(R.string.gold_karat_24), state.effective24Egp, state.useArabicDigits, Modifier.weight(1f))
+                                GoldKaratBox(stringResource(R.string.gold_karat_21), state.effective21Egp, state.useArabicDigits, Modifier.weight(1f))
+                                GoldKaratBox(stringResource(R.string.gold_karat_18), state.effective18Egp, state.useArabicDigits, Modifier.weight(1f))
                             }
 
                             Row(
@@ -268,7 +268,7 @@ fun GoldScreen(
                                     modifier = Modifier.weight(1f),
                                 )
                                 DashChip(
-                                    text = if (manualInput.isBlank()) "تلقائي" else "تثبيت",
+                                    text = if (manualInput.isBlank()) stringResource(R.string.gold_auto) else stringResource(R.string.gold_pinned),
                                     selected = false,
                                     onClick = {
                                         val v = NumberFormatter.normalizeToLatinDigits(manualInput).toDoubleOrNull()
@@ -287,7 +287,7 @@ fun GoldScreen(
                             DashRule()
                             Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp)) {
                                 Text(
-                                    text = "تاريخ سعر عيار 24",
+                                    text = stringResource(R.string.gold_price_date_24),
                                     style = DashType.rowTitle,
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -319,7 +319,10 @@ fun GoldScreen(
                             val diff = state.totalHoldingsValueEgp - state.totalHoldingsCostEgp
                             if (state.holdings.isNotEmpty()) {
                                 Text(
-                                    text = "القيمة الحالية: ${NumberFormatter.formatMajorAmount(state.totalHoldingsValueEgp, "EGP", state.useArabicDigits)} " +
+                                    text = stringResource(
+                    R.string.gold_current_value,
+                    NumberFormatter.formatMajorAmount(state.totalHoldingsValueEgp, "EGP", state.useArabicDigits),
+                )EGP", state.useArabicDigits)} " +
                                         "(${if (diff >= 0) "+" else ""}${NumberFormatter.formatMajorAmount(diff, "EGP", state.useArabicDigits)})",
                                     style = DashType.rowSubtitle,
                                     color = if (diff >= 0) qirshakColors.income else qirshakColors.expense,
@@ -356,26 +359,35 @@ fun GoldScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "${NumberFormatter.toDisplayDigits(holding.grams.toString(), state.useArabicDigits)} جم عيار ${NumberFormatter.formatInt(holding.karat, state.useArabicDigits)}",
+                                    text = stringResource(
+                    R.string.gold_grams_of,
+                    NumberFormatter.toDisplayDigits(holding.grams.toString(), state.useArabicDigits),
+                    holding.karat,
+                ),
                                     style = DashType.rowTitle,
                                     fontWeight = FontWeight.Bold,
                                 )
                                 Text(
-                                    text = "سعر الشراء: ${NumberFormatter.formatMajorAmount(holding.buyPricePerGram, "EGP", state.useArabicDigits)}/جم" +
-                                        if (holding.note.isNotBlank()) " • ${holding.note}" else "",
+                                    text = stringResource(
+                                        R.string.gold_buy_price_per_gram,
+                                        NumberFormatter.formatMajorAmount(holding.buyPricePerGram, "EGP", state.useArabicDigits),
+                                    ) + if (holding.note.isNotBlank()) " • ${holding.note}" else "",
                                     style = DashType.rowSubtitle,
                                     color = LocalDashColors.current.ink3,
                                 )
                                 if (currentGram > 0.0) {
                                     Text(
-                                        text = "الربح/الخسارة: ${if (profit >= 0) "+" else ""}${NumberFormatter.formatMajorAmount(profit, "EGP", state.useArabicDigits)}",
+                                        text = stringResource(
+                    R.string.gold_profit,
+                    (if (profit >= 0) "+" else "") + NumberFormatter.formatMajorAmount(profit, "EGP", state.useArabicDigits),
+                )EGP", state.useArabicDigits)}",
                                         style = DashType.cellLabel,
                                         color = if (profit >= 0) qirshakColors.income else qirshakColors.expense,
                                     )
                                 }
                             }
                             IconButton(onClick = { onDeleteHolding(holding) }) {
-                                Icon(Icons.Filled.Delete, contentDescription = "حذف")
+                                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))
                             }
                         }
                     }
@@ -400,14 +412,14 @@ fun GoldScreen(
                             FilterChip(
                                 selected = karat == k,
                                 onClick = { karat = k },
-                                label = { Text("عيار ${NumberFormatter.formatInt(k, state.useArabicDigits)}") },
+                                label = { Text(stringResource(R.string.gold_karat_label, NumberFormatter.formatInt(k, state.useArabicDigits))) },
                             )
                         }
                     }
                     OutlinedTextField(
                         value = gramsStr,
                         onValueChange = { gramsStr = it },
-                        label = { Text("الوزن بالجرام") },
+                        label = { Text(stringResource(R.string.gold_weight_grams)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -415,7 +427,7 @@ fun GoldScreen(
                     OutlinedTextField(
                         value = buyPriceStr,
                         onValueChange = { buyPriceStr = it },
-                        label = { Text("سعر الشراء للجرام (ج.م)") },
+                        label = { Text(stringResource(R.string.gold_buy_price_gram)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -423,7 +435,7 @@ fun GoldScreen(
                     OutlinedTextField(
                         value = note,
                         onValueChange = { note = it },
-                        label = { Text("ملاحظة (سبيكة، خاتم...)") },
+                        label = { Text(stringResource(R.string.gold_note_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
