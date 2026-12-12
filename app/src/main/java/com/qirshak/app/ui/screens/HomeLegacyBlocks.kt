@@ -170,11 +170,11 @@ internal fun ForecastCard(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.TrendingUp,
-                        contentDescription = "توقع آخر الشهر",
+                        contentDescription = stringResource(R.string.home_forecast_cd),
                         tint = dash.accent,
                     )
                     Text(
-                        text = "مرتبك هيخلص يوم كام؟",
+                        text = stringResource(R.string.home_forecast_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = dash.ink,
@@ -207,7 +207,7 @@ internal fun ForecastCard(
             when (forecast) {
                 is ForecastResult.InsufficientData -> {
                     Text(
-                        text = "حدد ميزانيتك الشهرية عشان نحسبلك فلوسك هتكفي لحد إمتى",
+                        text = stringResource(R.string.home_forecast_set_budget),
                         style = MaterialTheme.typography.bodyMedium,
                         color = dash.ink2,
                     )
@@ -225,7 +225,7 @@ internal fun ForecastCard(
                         trackColor = dash.hair,
                     )
                     Text(
-                        text = "$haveStr من $reqStr أيام بيانات",
+                        text = stringResource(R.string.home_forecast_days_of_data, haveStr, reqStr),
                         style = MaterialTheme.typography.labelSmall,
                         color = dash.ink3,
                     )
@@ -251,12 +251,12 @@ internal fun ForecastCard(
                         )
                     }
                     Text(
-                        text = "لو كملت بالسرعة دي هتصرف $projectedText بنهاية الشهر",
+                        text = stringResource(R.string.home_forecast_projection, projectedText),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "المتوسط اليومي: $dailyText",
+                        text = stringResource(R.string.home_forecast_daily_avg, dailyText),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -272,9 +272,20 @@ internal fun ForecastCard(
                                     .atZone(ZoneId.systemDefault())
                                     .toInstant()
                                     .toEpochMilli()
-                                "الميزانية قد تنتهي يوم ${FiscalDateUtils.formatFullArabicDate(runOutMillis, useArabicDigits)}"
+                                stringResource(
+                                    R.string.home_forecast_runs_out,
+                                    java.time.Instant.ofEpochMilli(runOutMillis)
+                                        .atZone(ZoneId.systemDefault())
+                                        .toLocalDate()
+                                        .format(
+                                            java.time.format.DateTimeFormatter.ofPattern(
+                                                "d MMMM yyyy",
+                                                Locale.getDefault(),
+                                            )
+                                        ),
+                                )
                             }
-                            forecast.isOverBudget -> "متوقع تجاوز الميزانية بنهاية الشهر"
+                            forecast.isOverBudget -> stringResource(R.string.home_forecast_over_budget)
                             else -> {
                                 val remText = if (isPrivacyMaskEnabled) {
                                     "••••"
@@ -285,7 +296,7 @@ internal fun ForecastCard(
                                         useArabicDigits,
                                     )
                                 }
-                                "ضمن الميزانية • المتبقي $remText"
+                                stringResource(R.string.home_forecast_within, remText)
                             }
                         }
                         Text(
@@ -357,7 +368,7 @@ internal fun HomeWeeklySummaryCard(
             }
             Text(
                 text = if (isPrivacyMaskEnabled) {
-                    "الأرقام مخفية بوضع الخصوصية — اضغط لفتح ملخص الأسبوع"
+                    stringResource(R.string.home_week_privacy_hidden)
                 } else {
                     summary.narrative
                 },
@@ -365,7 +376,7 @@ internal fun HomeWeeklySummaryCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = "اضغط لعرض التفاصيل والمشاركة",
+                text = stringResource(R.string.home_week_tap_details),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -389,11 +400,11 @@ internal fun HomeWeekCard(
     val dash = LocalDashColors.current
     val qirshak = LocalQirshakColors.current
     val stateLine = when {
-        isPrivacyMaskEnabled -> "الأرقام مخفية — اضغط للتفاصيل"
-        result.status == DailyRuleStatus.NO_BUDGET -> "مفيش ميزانية محددة — اضغط تحددها"
-        result.status == DailyRuleStatus.DEPLETED -> "حد النهاردة خلص"
-        result.status == DailyRuleStatus.OVERSPENT_TODAY -> "عدّيت حد النهاردة"
-        else -> "جوه حد النهاردة"
+        isPrivacyMaskEnabled -> stringResource(R.string.home_daily_privacy_hidden)
+        result.status == DailyRuleStatus.NO_BUDGET -> stringResource(R.string.home_daily_no_budget)
+        result.status == DailyRuleStatus.DEPLETED -> stringResource(R.string.home_daily_depleted)
+        result.status == DailyRuleStatus.OVERSPENT_TODAY -> stringResource(R.string.home_daily_overspent)
+        else -> stringResource(R.string.home_daily_within)
     }
     val stateColor = if (
         result.status == DailyRuleStatus.DEPLETED || result.status == DailyRuleStatus.OVERSPENT_TODAY
@@ -443,7 +454,7 @@ internal fun HomeWeekCard(
             }
             Text(
                 text = if (isPrivacyMaskEnabled) {
-                    "الأرقام مخفية بوضع الخصوصية — اضغط لفتح ملخص الأسبوع"
+                    stringResource(R.string.home_week_privacy_hidden)
                 } else {
                     summary.narrative
                 },
@@ -481,7 +492,10 @@ internal fun HomeWeekCard(
                 )
                 if (result.status != DailyRuleStatus.NO_BUDGET && !isPrivacyMaskEnabled) {
                     Text(
-                        text = "باقي " + NumberFormatter.formatInt(result.daysRemaining, useArabicDigits) + " يوم",
+                        text = stringResource(
+                            R.string.home_days_left,
+                            NumberFormatter.formatInt(result.daysRemaining, useArabicDigits),
+                        ),
                         style = DashType.rowSubtitle,
                         color = dash.ink3,
                         maxLines = 1,
@@ -503,11 +517,11 @@ internal fun HomeDailyRuleCard(
     // This row adds only what the hero does not say: the state of the day rule and the days left.
     val dash = LocalDashColors.current
     val stateLine = when {
-        isPrivacyMaskEnabled -> "الأرقام مخفية — اضغط للتفاصيل"
-        result.status == DailyRuleStatus.NO_BUDGET -> "مفيش ميزانية محددة — اضغط تحددها"
-        result.status == DailyRuleStatus.DEPLETED -> "حد النهاردة خلص"
-        result.status == DailyRuleStatus.OVERSPENT_TODAY -> "عدّيت حد النهاردة"
-        else -> "جوه حد النهاردة"
+        isPrivacyMaskEnabled -> stringResource(R.string.home_daily_privacy_hidden)
+        result.status == DailyRuleStatus.NO_BUDGET -> stringResource(R.string.home_daily_no_budget)
+        result.status == DailyRuleStatus.DEPLETED -> stringResource(R.string.home_daily_depleted)
+        result.status == DailyRuleStatus.OVERSPENT_TODAY -> stringResource(R.string.home_daily_overspent)
+        else -> stringResource(R.string.home_daily_within)
     }
     val stateColor = if (
         result.status == DailyRuleStatus.DEPLETED || result.status == DailyRuleStatus.OVERSPENT_TODAY
@@ -547,7 +561,10 @@ internal fun HomeDailyRuleCard(
             )
             if (result.status != DailyRuleStatus.NO_BUDGET && !isPrivacyMaskEnabled) {
                 Text(
-                    text = "باقي " + NumberFormatter.formatInt(result.daysRemaining, useArabicDigits) + " يوم",
+                    text = stringResource(
+                            R.string.home_days_left,
+                            NumberFormatter.formatInt(result.daysRemaining, useArabicDigits),
+                        ),
                     style = DashType.rowSubtitle,
                     color = dash.ink3,
                     maxLines = 1,
@@ -589,7 +606,7 @@ internal fun QuickShortcutRow(
                     .fillMaxHeight(),
             )
             QuickShortcutTile(
-                title = "الذهب",
+                title = stringResource(R.string.shortcut_gold),
                 glyph = QirshakGlyph.Gold,
                 tint = accent,
                 tag = "shortcut_gold",
@@ -599,7 +616,7 @@ internal fun QuickShortcutRow(
                     .fillMaxHeight(),
             )
             QuickShortcutTile(
-                title = "الإحصائيات",
+                title = stringResource(R.string.shortcut_stats),
                 glyph = QirshakGlyph.Stats,
                 tint = accent,
                 tag = "shortcut_stats",
@@ -614,7 +631,7 @@ internal fun QuickShortcutRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             QuickShortcutTile(
-                title = "القواعد",
+                title = stringResource(R.string.shortcut_rules),
                 glyph = QirshakGlyph.Rules,
                 tint = accent,
                 tag = "shortcut_rules",
@@ -624,7 +641,7 @@ internal fun QuickShortcutRow(
                     .fillMaxHeight(),
             )
             QuickShortcutTile(
-                title = "إشعارات البنوك",
+                title = stringResource(R.string.shortcut_bank_notifications),
                 glyph = QirshakGlyph.Bank,
                 tint = accent,
                 tag = "shortcut_notif_access",
@@ -634,7 +651,7 @@ internal fun QuickShortcutRow(
                     .fillMaxHeight(),
             )
             QuickShortcutTile(
-                title = "الخصوصية",
+                title = stringResource(R.string.shortcut_privacy),
                 glyph = QirshakGlyph.Shield,
                 tint = accent,
                 tag = "shortcut_privacy",
