@@ -1469,4 +1469,18 @@
     <string name="rules_delete_body">Are you sure you want to delete the rule "%1$s"? Future transactions with this name will no longer be categorised automatically.</string>
     <string name="rules_error_empty">Please enter the merchant name or the word</string>
     <string name="rules_error_regex">The regular expression (Regex) is not valid</string>
+    <string name="dr2_title">Restore from Drive backups</string>
+    <string name="dr2_back">Back</string>
+    <string name="dr2_preparing">Downloading the backup and taking a safety copy of your current data…</string>
+    <string name="dr2_searching">Looking for your Drive backups…</string>
+    <string name="dr2_safety_copy">A safety copy of your current data is taken before any restore and kept on the phone.</string>
+    <string name="dr2_backups_title">Your Drive backups</string>
+    <string name="dr2_account">Account: %1$s</string>
+    <string name="dr2_no_account">No account connected</string>
+    <string name="dr2_refresh">Refresh</string>
+    <string name="dr2_restore">Restore</string>
+    <string name="dr2_explain">Once you pick a backup you will see its summary (how many transactions and the date range) and confirm before anything is written. Qirshak never wipes your current data before the restore succeeds.</string>
+    <string name="dr2_size_unknown">Unknown size</string>
+    <string name="dr2_kb">%.0f KB</string>
+    <string name="dr2_mb">%.1f MB</string>
 </resources>
