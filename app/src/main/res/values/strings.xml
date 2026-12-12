@@ -1422,4 +1422,23 @@
     <string name="tutorial_prev">السابق</string>
     <string name="tutorial_next">التالي</string>
     <string name="tutorial_start">يلا نبدأ</string>
+    <string name="ws_share_chooser">مشاركة الملخص الأسبوعي</string>
+    <string name="ws_share_cd">شارك</string>
+    <string name="ws_preparing">جاري تجهيز ملخص الأسبوع…</string>
+    <string name="ws_prev_week">الأسبوع السابق</string>
+    <string name="ws_next_week">الأسبوع التالي</string>
+    <string name="ws_current_week">الأسبوع الحالي</string>
+    <string name="ws_log_expense">سجّل مصروف</string>
+    <string name="ws_higher">أعلى %1$s</string>
+    <string name="ws_lower">أقل %1$s</string>
+    <string name="ws_equal">متوازن</string>
+    <string name="ws_first_week">أول أسبوع</string>
+    <string name="ws_privacy_hidden">الأرقام مخفية حاليًا بوضع الخصوصية</string>
+    <string name="ws_biggest_riser_hidden">أكبر بند زاد متخفي في وضع الخصوصية</string>
+    <string name="ws_avg_day">متوسط اليوم</string>
+    <string name="ws_peak_day">أغلى يوم</string>
+    <string name="ws_top_place">أكتر مكان صرفت فيه</string>
+    <string name="ws_times">%1$s مرات</string>
+    <string name="ws_category_split">توزيع التصنيفات في الأسبوع</string>
+    <string name="ws_share_week">شارك ملخص الأسبوع</string>
 </resources>
