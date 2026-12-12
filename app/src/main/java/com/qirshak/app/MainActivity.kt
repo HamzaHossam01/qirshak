@@ -1,5 +1,6 @@
 package com.qirshak.app
 
+import com.qirshak.app.R
 import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
