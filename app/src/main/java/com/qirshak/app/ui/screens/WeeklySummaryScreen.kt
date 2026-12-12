@@ -353,6 +353,19 @@ fun WeeklySummaryScreen(
                                             style = MaterialTheme.typography.labelMedium,
                                             color = qirshakColors.onHero,
                                         )
+
+                                        summary.biggestIncreaseText?.let { riser ->
+                                            Text(
+                                                text = if (prefs.isPrivacyMaskEnabled) {
+                                                    "أكبر بند زاد متخفي في وضع الخصوصية"
+                                                } else {
+                                                    riser
+                                                },
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = qirshakColors.onHeroSecondary,
+                                                modifier = Modifier.testTag("weekly_biggest_riser"),
+                                            )
+                                        }
                                     }
                                 }
                             }
