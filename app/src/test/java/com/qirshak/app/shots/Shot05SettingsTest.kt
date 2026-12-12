@@ -15,7 +15,13 @@ import org.robolectric.annotation.GraphicsMode
 class Shot05SettingsTest {
 
     @Test
-    fun render() = ShotSupport.shoot("05-settings.png") {
+    fun render() = renderScreen("05-settings.png")
+
+    @Test
+    @Config(qualifiers = "ar-rEG-ldrtl-w390dp-h1500dp-mdpi")
+    fun renderArabic() = renderScreen("ar/05-settings.png")
+
+    private fun renderScreen(fileName: String) = ShotSupport.shoot(fileName) {
         SettingsScreen(
             prefs = ShotSupport.prefs,
             accounts = ShotSupport.accounts,

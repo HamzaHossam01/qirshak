@@ -85,9 +85,14 @@ object ShotSupport {
         DashNavItem(label = "More", icon = Icons.Outlined.Apps, testTag = "nav_more"),
     )
 
+    private fun viewLayoutDirection(activity: ComponentActivity) {
+        activity.window.decorView.layoutDirection = activity.resources.configuration.layoutDirection
+    }
+
     fun shoot(fileName: String, content: @Composable () -> Unit) {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()
+        viewLayoutDirection(activity)
         activity.setContent { QirshakTheme(themeMode = ThemeMode.LIGHT) { content() } }
         shadowOf(Looper.getMainLooper()).idle()
         val view: View = activity.window.decorView
@@ -101,8 +106,9 @@ object ShotSupport {
         val bitmap = Bitmap.createBitmap(metrics.widthPixels, metrics.heightPixels, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
         val dir = File("build/en-shots")
-        dir.mkdirs()
-        FileOutputStream(File(dir, fileName)).use { out ->
+        val target = File(dir, fileName)
+        target.parentFile?.mkdirs()
+        FileOutputStream(target).use { out ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
         }
         controller.pause().stop().destroy()

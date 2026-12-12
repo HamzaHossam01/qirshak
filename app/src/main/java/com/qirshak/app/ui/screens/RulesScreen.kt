@@ -49,7 +49,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.text.style.TextOverflow
 import com.qirshak.app.ui.components.DashNote
 import com.qirshak.app.ui.components.DashRule
 import com.qirshak.app.ui.components.DashSearchField
@@ -175,8 +174,6 @@ fun RulesScreen(
                                         text = rule.pattern,
                                         style = DashType.rowTitle,
                                         color = dash.ink,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
                                     )
                                     val sub = buildString {
                                         append("← ")
@@ -195,8 +192,6 @@ fun RulesScreen(
                                         text = sub,
                                         style = DashType.rowSubtitle,
                                         color = dash.ink3,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 }
                                 IconButton(onClick = { editingRule = rule }) {

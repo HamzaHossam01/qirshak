@@ -23,9 +23,17 @@ import org.robolectric.annotation.GraphicsMode
 class Shot01HomeTest {
 
     @Test
-    fun render() = ShotSupport.shoot("01-home.png") {
+    fun render() = renderScreen("01-home.png")
+
+    @Test
+    @Config(qualifiers = "ar-rEG-ldrtl-w390dp-h2600dp-mdpi")
+    fun renderArabic() = renderScreen("ar/01-home.png")
+
+    private fun renderScreen(fileName: String) = ShotSupport.shoot(fileName) {
+        val rtl = fileName.startsWith("ar/")
+        val navItems = if (rtl) ShotSupport.navItems.zip(listOf("الرئيسية", "المصاريف", "الميزانيات", "الأقساط", "المزيد")) { item, label -> item.copy(label = label) } else ShotSupport.navItems
         Scaffold(
-            bottomBar = { DashNavBar(items = ShotSupport.navItems, selectedIndex = 0, onSelect = {}) },
+            bottomBar = { DashNavBar(items = navItems, selectedIndex = 0, onSelect = {}) },
         ) { padding ->
             Box(Modifier.fillMaxSize().padding(padding)) {
                 HomeScreen(

@@ -1043,7 +1043,7 @@
     <string name="settings_week_start">بداية الأسبوع:</string>
     <string name="settings_bank_notifications">إعداد إشعارات البنوك والقائمة البيضاء</string>
     <string name="settings_accounts_title">الحسابات والبطاقات</string>
-    <string name="settings_account_last4"> (آخر ٤ أرقام: %1$s)</string>
+    <string name="settings_account_last4">• %1$s (%2$s)</string>
     <string name="settings_account_name">اسم الحساب</string>
     <string name="settings_last4">آخر ٤</string>
     <string name="settings_add_account">إضافة حساب / كارت</string>
@@ -1526,7 +1526,7 @@
     <string name="jameya_reopen">إعادة فتح الجمعية</string>
     <string name="jameya_members_locked">لا يمكن تعديل الأعضاء بعد تسجيل أول دفعة</string>
     <string name="jameya_edit_members">تعديل الأعضاء</string>
-    <string name="jameya_is_you_suffix"> (دورك)</string>
+    <string name="jameya_is_you_suffix">(دورك)</string>
     <string name="jameya_timeline">الخط الزمني للأدوار</string>
     <string name="jameya_round_label">الدور %1$d</string>
     <string name="jameya_month_and_recipient">الشهر %1$s • %2$s</string>

@@ -1020,7 +1020,7 @@
     <string name="settings_week_start">Week starts on:</string>
     <string name="settings_bank_notifications">Bank notifications and the whitelist</string>
     <string name="settings_accounts_title">Accounts and cards</string>
-    <string name="settings_account_last4"> (last 4 digits: %1$s)</string>
+    <string name="settings_account_last4">• %1$s (%2$s)</string>
     <string name="settings_account_name">Account name</string>
     <string name="settings_last4">Last 4</string>
     <string name="settings_add_account">Add account / card</string>
@@ -1503,7 +1503,7 @@
     <string name="jameya_reopen">Reopen the jameya</string>
     <string name="jameya_members_locked">Members cannot be edited after the first payment is recorded</string>
     <string name="jameya_edit_members">Edit members</string>
-    <string name="jameya_is_you_suffix"> (you)</string>
+    <string name="jameya_is_you_suffix">(you)</string>
     <string name="jameya_timeline">Turn timeline</string>
     <string name="jameya_round_label">Turn %1$d</string>
     <string name="jameya_month_and_recipient">Month %1$s • %2$s</string>
