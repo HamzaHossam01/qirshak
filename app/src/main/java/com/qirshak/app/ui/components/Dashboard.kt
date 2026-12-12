@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -462,7 +463,8 @@ fun DashListRow(
                     text = subtitle,
                     style = DashType.rowSubtitle,
                     color = c.ink3,
-                    modifier = Modifier.weight(0.85f, fill = false),
+                    modifier = Modifier.weight(0.85f),
+                    textAlign = TextAlign.End,
                 )
             }
             if (!amount.isNullOrBlank()) {
@@ -604,7 +606,7 @@ fun DashCategoryRow(
         }
         Spacer(Modifier.width(10.dp))
         Row(
-
+            modifier = Modifier.widthIn(min = 86.dp),
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
