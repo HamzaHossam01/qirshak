@@ -162,7 +162,7 @@ fun DriveRestoreScreen(
             }
             item {
                 Text(
-                    text = stringResource(R.string.dr2_explain),ك بياخد نسخة أمان من بياناتك الحالية الأول، ومش بيمسح حاجة إلا بعد ما الاسترجاع ينجح. ولو مفيش نسخة على درايف، تقدر ترجّع من ملف محلي من شاشة النسخ الاحتياطي.",
+                    text = stringResource(R.string.dr2_explain),
                     style = DashType.rowSubtitle,
                     color = colors.ink3,
                     modifier = Modifier.padding(vertical = 12.dp),
