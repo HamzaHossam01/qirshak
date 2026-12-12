@@ -1,10 +1,20 @@
 # قرشك (Qirshak)
 
+### الجديد في 1.0.1
+- **استيراد من أي تطبيق مصاريف تاني (Excel و CSV).** تختار ملف `.xlsx` أو `.csv`، وقرشك يدوّر على صف العناوين في أي مكان في الملف، ويعرف الأعمدة من معناها (تاريخ، مبلغ، دخل، مصروف، مدين، دائن، فئة، فئة رئيسية، مستفيد، وصف، رصيد، عملة) بأي ترتيب، ويستنتج صيغة التاريخ من الملف، ويشيل الإيموجي من أسماء الفئات ويسيب العربي، ويحوّل العملة والفئة لصيغة قرشك. الرصيد الافتتاحي بيدخل كأول حركة، والرصيد الختامي بيتقارن بالملف، والصفوف الناقصة بتتخطى بسبب مكتوب. كله على الجهاز، من غير نت ومن غير سيرفر، وفيه معاينة كاملة قبل أي حفظ.
+- **أي بنك أو محفظة.** القائمة بقت ١٨ بنك ومحفظة بأسماء حزم متأكدة من صفحاتها الرسمية على جوجل بلاي، وأي حزمة تانية بتتقبل مع تحذير بسيط بدل الرفض. وزرار «تحديث القائمة» بيعرض التطبيقات اللي بعتت إشعارات آخر ٧ أيام (اسم الحزمة والوقت بس) فتضيف بنكك بضغطة.
+- **شرح أول مرة لكل فيتشر.** شاشة شرح أول تشغيل، وشرح قصير أول ما تفتح أي فيتشر (الاستيراد، البنوك، الميزانية، الأقساط، اللمة)، ويظهروا مرة واحدة بس، وتقدر ترجّعهم من الإعدادات ← عن قرشك ← شرح المميزات.
+
 ### الجديد في 1.0.0
 - اشتراكات: التطبيق بيكشف الاشتراكات المتكررة من حركاتك وبيذكّرك قبل الخصم.
 - تصدير CSV: صدّر كل حركاتك في ملف CSV، ومع كل حركة بنود فاتورتها.
 - قفل بالبصمة: قفل التطبيق ببصمة الموبايل، مع حجب المحتوى في قائمة التطبيقات المفتوحة.
 - مزامنة اختيارية: تقدر تزامن بياناتك مع Google Drive في الاتجاهين، والأحدث هو اللي يفوز. اختيارية بالكامل ومقفولة افتراضيًا، والتطبيق شغال عادي من غيرها.
+
+### What's new in 1.0.1
+- **Import from any other expense app (Excel and CSV).** Pick a `.xlsx` or `.csv` export; Qirshak finds the header row wherever it is, recognises columns by meaning (date, amount, income, expense, debit, credit, category, parent category, payee, description, balance, currency) in any order, works out the date order from the file, strips emoji from category names while keeping the Arabic, and maps the currency and category into Qirshak. The opening balance comes in as the first row, the closing balance is checked against the file, and unreadable rows are skipped with a stated reason. On device, no internet, no server, with a full preview before anything is saved.
+- **Any bank or wallet.** The built-in list is now 18 banks and wallets whose package names were checked against their official Google Play listings, and any other package is accepted with a short warning instead of being rejected. "Refresh the list" shows the apps that posted a notification in the last seven days (package name and time only), so your bank is one tap away.
+- **A first-time explanation per feature.** A first-run tutorial, plus a short explanation the first time you open a feature (import, banks, budgets, instalments, group split), shown once and brought back from Settings → About Qirshak → Feature explanations.
 
 ### What's new in 1.0.0
 - Subscriptions: detects recurring charges and reminds you before the next one.
@@ -59,6 +69,8 @@
 **الميزانية.** حد شهري لكل فئة مع ترحيل المتبقي للشهر الجاي، وحد يومي بيقول للمستخدم يصرف كام النهاردة، وميزانية أظرف لتقسيم الدخل، وتوقع لنهاية الشهر من واقع معدل الصرف الحالي.
 
 **التقارير.** إحصائيات برسم يومي ونِسَب للبنود وأعلى التجار، وملخص أسبوعي بصياغة عربية، وتقرير شهر كصورة يقدر يبعتها، وتصدير CSV لكل الحركات أو لفترة محددة يفتح على Excel بالعربي.
+
+**الاستيراد من تطبيقات تانية.** من شاشة استيراد كشف الحساب: اختار ملف Excel (xlsx) أو CSV صدّرته من أي تطبيق مصاريف تاني. التطبيق بيدوّر على صف العناوين لوحده، ويعرضلك معاينة فيها كام حركة هتتدخل وكام مكررة وكام اتخطت وليه، وقبل الحفظ بيتأكد إن الرصيد الختامي المحسوب مطابق للرصيد اللي في الملف. مفيش نت ومفيش سيرفر، والملف ما بيفشلش كله عشان صف ناقص.
 
 **الالتزامات.** اكتشاف الاشتراكات المتكررة والتنبيه قبل الخصم، ومتابعة الأقساط شهر بشهر مع تعليم المدفوع، وفواتير البطاقات ومواعيدها.
 
@@ -164,6 +176,14 @@ Every screenshot above is a render of the real screens in this codebase at 390 d
 **Tools.** Price watch on a tracked item, unit-price comparison, small-change leak detection, a no-spend challenge, a before-you-buy verdict, gold prices with a personal holdings tracker, and exchange rates with a secondary-currency total.
 
 **Safety and customisation.** A fingerprint lock with content hidden in the recents screen, an encrypted single-file backup, and an optional automatic backup to the user's own Drive. Language, theme, digits, fiscal month start, launcher icon and home-screen widgets are all the user's choice.
+
+## Adding a bank that is not in the list
+
+1. Open Settings → Notifications and banks.
+2. Tap "Refresh the list": it shows the apps that posted a notification in the last seven days, with the package name under each app name. Tap "Add" next to your bank.
+3. If your bank is not there yet, make a small transfer or open the bank app so it posts a notification, then refresh again.
+4. Or add the package name by hand. You can find it from the Play Store page of the app (`play.google.com/store/apps/details?id=com.example.bank`) or from the app's own info screen. An unknown package is accepted with a warning rather than rejected.
+5. Capture also needs notification access for Qirshak, and the notification itself must carry the amount. Apps that only send SMS cannot be read, and we never ask for SMS access.
 
 ## Technology
 
