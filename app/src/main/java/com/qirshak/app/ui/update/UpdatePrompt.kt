@@ -44,8 +44,10 @@ internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
     val app = context.applicationContext
     val connectivity = remember(app) { app.getSystemService(ConnectivityManager::class.java) }
     val installed = BuildConfig.VERSION_CODE.toLong()
-    fun online(): Boolean = connectivity.getNetworkCapabilities(connectivity.activeNetwork)
-        ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+    fun online(): Boolean = connectivity?.let { manager ->
+        manager.getNetworkCapabilities(manager.activeNetwork)
+            ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    } == true
 
     suspend fun check(manual: Boolean) {
         if (state.working || (!manual && state.notice != null)) return
