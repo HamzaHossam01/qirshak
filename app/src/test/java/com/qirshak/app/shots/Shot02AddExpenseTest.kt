@@ -1,5 +1,6 @@
 package com.qirshak.app.shots
 
+import com.qirshak.app.data.local.DefaultSeedData
 import com.qirshak.app.ui.screens.AddEditTransactionScreen
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,12 +15,22 @@ import org.robolectric.annotation.GraphicsMode
 class Shot02AddExpenseTest {
 
     @Test
-    fun render() = ShotSupport.shoot("02-add-expense.png") {
+    fun render() = renderScreen("02-add-expense.png")
+
+    @Test
+    @Config(qualifiers = "ar-rEG-ldrtl-w390dp-h1500dp-mdpi")
+    fun renderArabic() = renderScreen("ar/02-add-expense.png")
+
+    private fun renderScreen(fileName: String) = ShotSupport.shoot(fileName) {
+        val arabic = fileName.startsWith("ar/")
         AddEditTransactionScreen(
             existingTx = null,
             initialAmountMajor = "120",
-            initialMerchant = "Abu Tarek",
-            categories = ShotSupport.categories,
+            initialMerchant = if (arabic) "أبو طارق" else "Abu Tarek",
+            categories = if (arabic) {
+                DefaultSeedData.defaultCategories.filter { it.id in listOf(1L, 3L, 5L) } +
+                    ShotSupport.categories.last().copy(id = 100L, name = "قهوة")
+            } else ShotSupport.categories,
             accounts = ShotSupport.accounts,
             prefs = ShotSupport.prefs,
             onSuggestCategory = { _, _ -> 1L },
