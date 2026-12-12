@@ -17,7 +17,14 @@ import java.time.LocalDate
 class Shot04SubscriptionsTest {
 
     @Test
-    fun render() {
+    fun render() = renderScreen("04-subscriptions.png")
+
+    @Test
+    @Config(qualifiers = "ar-rEG-ldrtl-w390dp-h844dp-mdpi")
+    fun renderArabic() = renderScreen("ar/04-subscriptions.png")
+
+    private fun renderScreen(fileName: String) {
+        val arabic = fileName.startsWith("ar/")
         val epochDay = { days: Long -> LocalDate.now().toEpochDay() + days }
         val subs = listOf(
             SubscriptionEntity(
@@ -49,7 +56,7 @@ class Shot04SubscriptionsTest {
             SubscriptionEntity(
                 id = 3,
                 merchantKey = "vodafone",
-                displayName = "Vodafone Cash bundle",
+                displayName = if (arabic) "باقة فودافون كاش" else "Vodafone Cash bundle",
                 amount = 12000,
                 cadence = "MONTHLY",
                 lastChargeDate = epochDay(-27),
@@ -60,7 +67,7 @@ class Shot04SubscriptionsTest {
                 note = "",
             ),
         )
-        ShotSupport.shoot("04-subscriptions.png") {
+        ShotSupport.shoot(fileName) {
             SilentBillScreen(
                 subscriptions = subs,
                 totals = SubscriptionTotals(
