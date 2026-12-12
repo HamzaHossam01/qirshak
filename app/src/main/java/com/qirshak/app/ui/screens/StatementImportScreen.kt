@@ -1,5 +1,7 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.FeatureIntroDialog
+import com.qirshak.app.ui.components.FeatureIntros
 import com.qirshak.app.ui.theme.LocalDashColors
 
 import com.qirshak.app.ui.theme.DashType
@@ -114,6 +116,7 @@ fun StatementImportScreen(
     onClear: () -> Unit,
     onBack: () -> Unit,
 ) {
+    FeatureIntroDialog(FeatureIntros.IMPORT)
     var selectedTab by remember { mutableIntStateOf(0) }
     var pastedText by remember { mutableStateOf("") }
     var selectedAccountId by remember { mutableLongStateOf(accounts.firstOrNull()?.id ?: 1L) }

@@ -1,5 +1,7 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.FeatureIntroDialog
+import com.qirshak.app.ui.components.FeatureIntros
 import com.qirshak.app.ui.components.DashTopAppBar
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
@@ -95,6 +97,7 @@ fun EllemmaScreen(
     modifier: Modifier = Modifier,
     initialEditingId: Long? = null,
 ) {
+    FeatureIntroDialog(FeatureIntros.ELLEMLA)
     var editingId by remember { mutableStateOf(initialEditingId) }
 
     val current = editingId

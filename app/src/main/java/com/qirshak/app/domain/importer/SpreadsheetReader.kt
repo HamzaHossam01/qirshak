@@ -82,16 +82,18 @@ object SpreadsheetReader {
         }
 
         var best: SheetData? = null
+        var bestCount = 0
         for ((label, data) in candidates) {
             val rows = readSheetRows(data, sharedStrings, dateStyles)
             val nonEmpty = rows.count { row -> row.any { it.isNotBlank() } }
             if (nonEmpty == 0) continue
-            val sheet = SheetData(label, rows, isExcel = true)
-            if (best == null || nonEmpty > best.rows.count { row -> row.any { it.isNotBlank() } }) {
-                best = sheet
+            if (nonEmpty > bestCount) {
+                best = SheetData(label, rows, isExcel = true)
+                bestCount = nonEmpty
             }
         }
-        return best ?: throw SpreadsheetReadException("الورقة فاضية. مفيش أي بيانات في الملف.")
+        val found = best
+        return found ?: throw SpreadsheetReadException("الورقة فاضية. مفيش أي بيانات في الملف.")
     }
 
     private fun unzip(bytes: ByteArray): Map<String, ByteArray> {
