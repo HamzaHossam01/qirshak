@@ -340,7 +340,7 @@ fun DailyRuleScreen(
                                     DailyRuleRow(stringResource(R.string.dr_row_installments), "- ${maskOrAmount(result.upcomingInstallmentsMinor)}", qirshakColors.warning)
                                     DailyRuleRow(stringResource(R.string.dr_row_jameyas), "- ${maskOrAmount(result.upcomingJameyasMinor)}", qirshakColors.warning)
                                     DailyRuleRow(stringResource(R.string.dr_row_net), maskOrAmount(result.netAvailableMinor), MaterialTheme.colorScheme.primary)
-                                    DailyRuleRow("الأيام الباقية (بما فيها النهاردة)", "${NumberFormatter.formatInt(result.daysRemaining, prefs.useArabicDigits)} يوم")
+                                    DailyRuleRow(stringResource(R.string.dr_row_days), NumberFormatter.formatInt(result.daysRemaining, prefs.useArabicDigits))
                                     HorizontalDivider()
                                     DailyRuleRow(stringResource(R.string.dr_row_today_share), maskOrAmount(result.dailyAllowanceMinor), qirshakColors.income)
                                     DailyRuleRow(stringResource(R.string.dr_row_spent_today), maskOrAmount(result.todaySpentMinor))
