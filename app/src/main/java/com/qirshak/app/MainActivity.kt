@@ -246,6 +246,7 @@ class MainActivity : AppCompatActivity() {
                         val checkUpdates = com.qirshak.app.ui.update.BindUpdatePrompt(updatePrompt)
                         QirshakAppShell(
                             onCheckUpdates = checkUpdates,
+                            onShowStagedUpdate = if (updatePrompt.hasStaged) ({ updatePrompt.notice = com.qirshak.app.ui.update.UpdateNotice.SAVED }) else null,
                             mainViewModel = mainViewModel,
                             goldViewModel = goldViewModel,
                             initialSharedSms = initialSharedSms,
@@ -363,6 +364,7 @@ private fun BiometricLockGate(
 @Composable
 private fun QirshakAppShell(
     onCheckUpdates: () -> Unit,
+    onShowStagedUpdate: (() -> Unit)?,
     mainViewModel: MainViewModel,
     goldViewModel: GoldViewModel,
     initialSharedSms: String?,
@@ -956,6 +958,7 @@ private fun QirshakAppShell(
                     composable("settings") {
                         SettingsScreen(
                             onCheckUpdates = onCheckUpdates,
+                            onShowStagedUpdate = onShowStagedUpdate,
                             prefs = prefs,
                             accounts = accounts,
                             smsPatterns = smsPatterns,

@@ -32,6 +32,7 @@ internal class UpdatePrompt {
     var working by mutableStateOf(false)
     var lastCheck = -900_000L
     var offeredCode = 0L
+    var hasStaged by mutableStateOf(false)
     var pending: UpdateAsset? = null
 }
 
@@ -83,6 +84,7 @@ internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
         scope.launch {
             try {
                 AppUpdate.download(app, asset, installed)
+                state.hasStaged = true
                 state.notice = UpdateNotice.SAVED
             } catch (e: CancellationException) {
                 throw e
@@ -112,6 +114,7 @@ internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
                     throw e
                 } catch (e: Exception) {
                     AppUpdate.stagedFile(app).delete()
+                    state.hasStaged = false
                     throw e
                 }
                 val uri = FileProvider.getUriForFile(app, "${app.packageName}.fileprovider", apk)
@@ -126,6 +129,7 @@ internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
         if (AppUpdate.stagedFile(app).isFile) {
             try {
                 AppUpdate.recheckStaged(app, installed)
+                state.hasStaged = true
                 state.notice = UpdateNotice.SAVED
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { AppUpdate.stagedFile(app).delete() }
