@@ -520,7 +520,7 @@ fun SettingsScreen(
                                     FilterChip(
                                         selected = prefs.themeMode == mode,
                                         onClick = { onSetThemeMode(mode) },
-                                        label = { Text(mode.labelAr) },
+                                        label = { Text(stringResource(when (mode) { ThemeMode.SYSTEM -> R.string.theme_picker_system; ThemeMode.LIGHT -> R.string.theme_picker_light; ThemeMode.DARK -> R.string.theme_picker_dark; ThemeMode.PURE_WHITE -> R.string.theme_picker_pure_white; })) },
                                         modifier = Modifier.testTag("theme_mode_${mode.name.lowercase()}"),
                                     )
                                 }
@@ -624,10 +624,10 @@ fun SettingsScreen(
                                                 appIcon = choice,
                                                 size = 56.dp,
                                                 cornerRadius = 14.dp,
-                                                contentDescription = choice.labelAr,
+                                                contentDescription = stringResource(when (choice) { AppIconChoice.WALLET_C2 -> R.string.icon_picker_wallet_c2; AppIconChoice.COINS_C1 -> R.string.icon_picker_coins_c1; }),
                                             )
                                             Text(
-                                                text = choice.labelAr,
+                                                text = stringResource(when (choice) { AppIconChoice.WALLET_C2 -> R.string.icon_picker_wallet_c2; AppIconChoice.COINS_C1 -> R.string.icon_picker_coins_c1; }),
                                                 style = DashType.catLabel,
                                                 fontWeight = FontWeight.Bold,
                                                 color = if (selected) {
@@ -637,7 +637,7 @@ fun SettingsScreen(
                                                 },
                                             )
                                             Text(
-                                                text = choice.subtitleAr,
+                                                text = stringResource(when (choice) { AppIconChoice.WALLET_C2 -> R.string.icon_picker_sub_wallet_c2; AppIconChoice.COINS_C1 -> R.string.icon_picker_sub_coins_c1; }),
                                                 style = DashType.cellLabel,
                                                 color = if (selected) {
                                                     LocalDashColors.current.accent

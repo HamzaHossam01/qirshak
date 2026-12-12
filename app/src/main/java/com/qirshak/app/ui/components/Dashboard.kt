@@ -1,5 +1,7 @@
 package com.qirshak.app.ui.components
 
+import com.qirshak.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.Close
@@ -173,7 +175,7 @@ fun HeroSlab(
     metaEndLabel: String,
     metaEndValue: String,
     modifier: Modifier = Modifier,
-    unit: String = DashCurrencyUnit,
+    unit: String = stringResource(R.string.dash_currency_unit),
     compact: Boolean = false,
 ) {
     val c = LocalDashColors.current
@@ -668,7 +670,6 @@ fun DashGap(height: Int = 12) {
 }
 
 /** Unit label used next to a hero number, kept here so screens stay consistent. */
-val DashCurrencyUnit: String = "ج.م"
 
 /** Plain tabular amount: western digits, 2 decimals, comma thousands. No currency unit. */
 fun dashMoney(minor: Long): String {

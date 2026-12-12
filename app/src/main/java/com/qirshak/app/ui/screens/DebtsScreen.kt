@@ -514,7 +514,7 @@ private fun DebtItemCard(
                 }
             }
             Text(
-                text = summary.status.labelAr,
+                text = stringResource(when (summary.status) { DebtStatus.OPEN -> R.string.debt_pill_open; DebtStatus.SETTLED -> R.string.debt_pill_settled; }),
                 style = DashType.rowSubtitle,
                 color = if (isSettled) qirshakColors.income else dash.accent,
                 maxLines = 1,

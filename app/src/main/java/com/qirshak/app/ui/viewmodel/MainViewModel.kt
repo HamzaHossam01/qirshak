@@ -1995,7 +1995,7 @@ class MainViewModel(
             sheetName = sheetName,
             headerRow = headerRowNumber,
             currency = currency,
-            dateOrder = dateOrder.labelAr,
+            dateOrder = locCtx().getString(when (dateOrder) { com.qirshak.app.domain.importer.DateOrder.DAY_FIRST -> R.string.import_date_order_day_first; com.qirshak.app.domain.importer.DateOrder.MONTH_FIRST -> R.string.import_date_order_month_first; com.qirshak.app.domain.importer.DateOrder.UNKNOWN -> R.string.import_date_order_unknown; }),
             mappedColumns = mappedColumns,
             newCount = newCount,
             duplicateCount = duplicateCount,
@@ -2226,7 +2226,7 @@ class MainViewModel(
                 val expenseMinor = expenseOnly.sumOf { it.amount }
                 val byCategory = expenseOnly.groupBy { it.categoryId }
                     .map { (id, list) ->
-                        val name = LocaleController.localizedCategoryName(cats[id], loc) ?: "أخرى"
+                        val name = LocaleController.localizedCategoryName(cats[id], loc) ?: loc.getString(R.string.pdf_category_other)
                         name to list.sumOf { it.amount }
                     }
                     .sortedByDescending { it.second }
@@ -2238,13 +2238,13 @@ class MainViewModel(
                     .sortedByDescending { it.second }
                     .take(5)
                 val zone = java.time.ZoneId.systemDefault()
-                val fmt = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale("ar"))
+                val fmt = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", loc.resources.configuration.locales[0])
                 val start = java.time.Instant.ofEpochMilli(startMillis).atZone(zone).toLocalDate()
                 val end = java.time.Instant.ofEpochMilli(endMillis).atZone(zone).toLocalDate()
                 val currency = filtered.firstOrNull()?.currency ?: "EGP"
                 val report = com.qirshak.app.domain.exporter.PdfReportManager.ReportData(
-                    title = "تقرير قرشك",
-                    periodLabel = "الفترة: من ${start.format(fmt)} إلى ${end.format(fmt)}",
+                    title = loc.getString(R.string.pdf_title),
+                    periodLabel = loc.getString(R.string.pdf_period, start.format(fmt), end.format(fmt)),
                     currency = currency,
                     totalIncomeMinor = incomeMinor,
                     totalExpenseMinor = expenseMinor,
@@ -2261,10 +2261,10 @@ class MainViewModel(
                             com.qirshak.app.domain.exporter.PdfReportManager.money(it.second, currency),
                         )
                     },
-                    footer = "قرشك — التقرير اتعمل من بياناتك على تليفونك، من غير إنترنت.",
+                    footer = loc.getString(R.string.pdf_footer),
                 )
                 appContext.contentResolver.openOutputStream(uri)?.use { os ->
-                    com.qirshak.app.domain.exporter.PdfReportManager.write(os, report)
+                    com.qirshak.app.domain.exporter.PdfReportManager.write(os, report, loc)
                 }
             }.onSuccess {
                 _statusMessage.value = loc.getString(R.string.vm_pdf_report_ok)
@@ -2352,7 +2352,7 @@ class MainViewModel(
                     _driveBackups.value = DriveBackupsUiState(
                         isLoading = false,
                         signedInEmail = email,
-                        error = "مفيش حساب جوجل متوصل في قرشك، فمفيش نسخ على درايف. تقدر ترجّع من ملف محلي من شاشة النسخ الاحتياطي.",
+                        error = loc.getString(R.string.drive_restore_no_account),
                     )
                 }
                 return@launch
@@ -2374,7 +2374,7 @@ class MainViewModel(
                     items = items,
                     signedInEmail = email,
                     error = if (items.isEmpty()) {
-                        "مفيش نسخ على درايف لسه. قرشك بيرفع نسخة لوحده كل ٢٤ ساعة لو النسخ التلقائي مفعّل."
+                        loc.getString(R.string.drive_restore_no_backups)
                     } else {
                         null
                     },
@@ -2399,7 +2399,7 @@ class MainViewModel(
                     _isBackupBusy.value = false
                     _driveBackups.value = _driveBackups.value.copy(
                         isPreparing = false,
-                        error = "انتهت صلاحية حساب جوجل. سجّل دخول تاني وجرّب.",
+                        error = loc.getString(R.string.drive_restore_expired),
                     )
                 }
                 return@launch
@@ -2410,7 +2410,7 @@ class MainViewModel(
                     _isBackupBusy.value = false
                     _driveBackups.value = _driveBackups.value.copy(
                         isPreparing = false,
-                        error = "مش قادر أنزّل النسخة من درايف. جرّب تاني.",
+                        error = loc.getString(R.string.drive_restore_download_failed),
                     )
                 }
                 return@launch
@@ -2441,7 +2441,7 @@ class MainViewModel(
             }
             if (!written) {
                 withContext(Dispatchers.Main) {
-                    _driveBackups.value = _driveBackups.value.copy(error = "مش قادر أجهّز النسخة للاسترجاع.")
+                    _driveBackups.value = _driveBackups.value.copy(error = loc.getString(R.string.drive_restore_prepare_failed))
                 }
                 return@launch
             }

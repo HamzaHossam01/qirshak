@@ -80,7 +80,7 @@ fun InstallmentMonthScreen(
         if (prefs.isPrivacyMaskEnabled) "••••"
         else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits)
 
-    val monthName = FiscalDateUtils.arabicMonthName(result.targetMonth.monthValue)
+    val monthName = FiscalDateUtils.arabicMonthName(result.targetMonth.monthValue, com.qirshak.app.core.util.LocaleController.isArabicUi())
     val yearStr = NumberFormatter.formatInt(result.targetMonth.year, prefs.useArabicDigits)
 
     val filteredItems = if (selectedFilter == null) {
@@ -209,13 +209,13 @@ fun InstallmentMonthScreen(
                                             )
                                             Spacer(modifier = Modifier.width(8.dp))
                                             Text(
-                                                text = "أقساط $monthName $yearStr",
+                                                text = stringResource(R.string.inst_month_title, monthName, yearStr),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.Bold,
                                             )
                                         }
                                         Text(
-                                            text = "${NumberFormatter.formatInt(result.items.size, prefs.useArabicDigits)} أقساط",
+                                            text = stringResource(R.string.inst_month_count, NumberFormatter.formatInt(result.items.size, prefs.useArabicDigits)),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.SemiBold,
                                         )
@@ -314,17 +314,17 @@ fun InstallmentMonthScreen(
                                 FilterChip(
                                     selected = selectedFilter == InstallmentItemStatus.OVERDUE,
                                     onClick = { selectedFilter = if (selectedFilter == InstallmentItemStatus.OVERDUE) null else InstallmentItemStatus.OVERDUE },
-                                    label = { Text("المتأخر") },
+                                    label = { Text(stringResource(R.string.inst_filter_overdue)) },
                                 )
                                 FilterChip(
                                     selected = selectedFilter == InstallmentItemStatus.UPCOMING,
                                     onClick = { selectedFilter = if (selectedFilter == InstallmentItemStatus.UPCOMING) null else InstallmentItemStatus.UPCOMING },
-                                    label = { Text("القادم") },
+                                    label = { Text(stringResource(R.string.inst_filter_upcoming)) },
                                 )
                                 FilterChip(
                                     selected = selectedFilter == InstallmentItemStatus.PAID,
                                     onClick = { selectedFilter = if (selectedFilter == InstallmentItemStatus.PAID) null else InstallmentItemStatus.PAID },
-                                    label = { Text("المدفوع") },
+                                    label = { Text(stringResource(R.string.inst_filter_paid)) },
                                 )
                             }
                         }
@@ -366,7 +366,7 @@ fun InstallmentMonthScreen(
                                             )
                                             Spacer(modifier = Modifier.height(4.dp))
                                             Text(
-                                                text = "ميعاد الاستحقاق: $dueDateStr",
+                                                text = stringResource(R.string.inst_due_date, dueDateStr),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -389,7 +389,11 @@ fun InstallmentMonthScreen(
                                                 },
                                             ) {
                                                 Text(
-                                                    text = item.status.labelAr,
+                                                    text = stringResource(when (item.status) {
+                                                        InstallmentItemStatus.OVERDUE -> R.string.inst_filter_overdue
+                                                        InstallmentItemStatus.UPCOMING -> R.string.inst_filter_upcoming
+                                                        InstallmentItemStatus.PAID -> R.string.inst_filter_paid
+                                                    }),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
                                                     color = when (item.status) {
@@ -410,7 +414,7 @@ fun InstallmentMonthScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Text(
-                                            text = "متبقي ${NumberFormatter.formatInt(item.monthsRemaining, prefs.useArabicDigits)} من ${NumberFormatter.formatInt(item.totalMonths, prefs.useArabicDigits)} شهر",
+                                            text = stringResource(R.string.inst_months_left, NumberFormatter.formatInt(item.monthsRemaining, prefs.useArabicDigits), NumberFormatter.formatInt(item.totalMonths, prefs.useArabicDigits)),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )

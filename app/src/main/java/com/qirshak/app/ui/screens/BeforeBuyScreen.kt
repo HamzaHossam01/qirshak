@@ -251,7 +251,7 @@ fun BeforeBuyScreen(
                                                 onClick = { priceText = amt.toString() },
                                                 label = {
                                                     Text(
-                                                        "${NumberFormatter.formatInt(amt, prefs.useArabicDigits)} ج.م",
+                                                        stringResource(R.string.before_quick_amount, NumberFormatter.formatInt(amt, prefs.useArabicDigits)),
                                                     )
                                                 },
                                                 modifier = Modifier.testTag("before_buy_quick_$amt"),
@@ -341,7 +341,7 @@ fun BeforeBuyScreen(
                                             ) {
                                                 Icon(
                                                     imageVector = verdictIcon,
-                                                    contentDescription = result.verdict.labelAr,
+                                                    contentDescription = stringResource(when (result.verdict) { BeforeBuyVerdict.EMPTY -> R.string.before_verdict_empty; BeforeBuyVerdict.SAFE -> R.string.before_verdict_safe; BeforeBuyVerdict.THINK_TWICE -> R.string.before_verdict_think_twice; BeforeBuyVerdict.DANGEROUS -> R.string.before_verdict_dangerous; BeforeBuyVerdict.NO_FINANCIAL_DATA -> R.string.before_verdict_no_financial_data; }),
                                                     tint = verdictFg,
                                                     modifier = Modifier
                                                         .padding(8.dp)
@@ -350,7 +350,7 @@ fun BeforeBuyScreen(
                                             }
                                             Column {
                                                 Text(
-                                                    text = result.verdict.labelAr,
+                                                    text = stringResource(when (result.verdict) { BeforeBuyVerdict.EMPTY -> R.string.before_verdict_empty; BeforeBuyVerdict.SAFE -> R.string.before_verdict_safe; BeforeBuyVerdict.THINK_TWICE -> R.string.before_verdict_think_twice; BeforeBuyVerdict.DANGEROUS -> R.string.before_verdict_dangerous; BeforeBuyVerdict.NO_FINANCIAL_DATA -> R.string.before_verdict_no_financial_data; }),
                                                     style = MaterialTheme.typography.titleMedium,
                                                     fontWeight = FontWeight.Bold,
                                                     color = verdictFg,
@@ -425,7 +425,7 @@ fun BeforeBuyScreen(
                                             ImpactMetricRow(
                                                 icon = Icons.Default.HourglassBottom,
                                                 label = stringResource(R.string.before_buy_daily_eq),
-                                                value = "${NumberFormatter.formatDouble(daysEq, 1, prefs.useArabicDigits)} يوم (يومي بعد الشراء: ${maskOrAmount(result.dailyAllowanceAfterMinor)})",
+                                                value = stringResource(R.string.before_daily_allowance_impact, NumberFormatter.formatDouble(daysEq, 1, prefs.useArabicDigits), maskOrAmount(result.dailyAllowanceAfterMinor)),
                                                 valueColor = MaterialTheme.colorScheme.onSurface,
                                             )
                                         }
@@ -433,9 +433,9 @@ fun BeforeBuyScreen(
                                         result.workHoursEquivalent?.let { hours ->
                                             val days = result.workDaysEquivalent ?: 0.0
                                             val workStr = if (days >= 1.0) {
-                                                "${NumberFormatter.formatDouble(hours, 1, prefs.useArabicDigits)} ساعة (${NumberFormatter.formatDouble(days, 1, prefs.useArabicDigits)} يوم شغل)"
+                                                stringResource(R.string.before_work_hours_days, NumberFormatter.formatDouble(hours, 1, prefs.useArabicDigits), NumberFormatter.formatDouble(days, 1, prefs.useArabicDigits))
                                             } else {
-                                                "${NumberFormatter.formatDouble(hours, 1, prefs.useArabicDigits)} ساعة شغل"
+                                                stringResource(R.string.before_work_hours, NumberFormatter.formatDouble(hours, 1, prefs.useArabicDigits))
                                             }
                                             ImpactMetricRow(
                                                 icon = Icons.Default.Schedule,
@@ -448,8 +448,8 @@ fun BeforeBuyScreen(
                                         result.goalDelayDays?.let { gDays ->
                                             ImpactMetricRow(
                                                 icon = Icons.Default.Flag,
-                                                label = "تأخير هدف «${result.goalTitle.orEmpty()}»",
-                                                value = "${NumberFormatter.formatInt(gDays, prefs.useArabicDigits)} يوم",
+                                                label = stringResource(R.string.before_goal_delay, result.goalTitle.orEmpty()),
+                                                value = stringResource(R.string.before_goal_delay_days, NumberFormatter.formatInt(gDays, prefs.useArabicDigits)),
                                                 valueColor = MaterialTheme.colorScheme.error,
                                             )
                                         }

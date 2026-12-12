@@ -362,7 +362,7 @@ fun ReceiptOcrScreen(
                             } ?: stringResource(R.string.ocr_unclear_amount)
                             Text(stringResource(R.string.ocr_merchant, res.merchant))
                             Text(stringResource(R.string.ocr_total_extracted, amtText))
-                            Text(stringResource(R.string.ocr_suggested_category, catMap[res.suggestedCategoryId]?.name ?: stringResource(R.string.label_other)))
+                            Text(stringResource(R.string.ocr_suggested_category, catMap[res.suggestedCategoryId]?.let { com.qirshak.app.core.util.LocaleController.localizedCategoryName(it, context) } ?: stringResource(R.string.label_other)))
                             Button(
                                 shape = RoundedCornerShape(3.dp),
                                 onClick = { onProceedToConfirm(res, savedPath) },
