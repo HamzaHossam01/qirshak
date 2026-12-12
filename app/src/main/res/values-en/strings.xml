@@ -959,4 +959,26 @@
     <string name="vm_excel_export_err">Excel export failed: %1$s</string>
     <string name="vm_pdf_report_ok">PDF report created</string>
     <string name="vm_pdf_report_err">PDF report failed: %1$s</string>
+    <string name="stats_period_this_month">This month</string>
+    <string name="stats_period_prev_month">Last month</string>
+    <string name="stats_period_last_7_days">Last 7 days</string>
+    <string name="stats_period_all">All time</string>
+    <string name="stats_other">Other</string>
+    <string name="stats_unspecified">Unspecified</string>
+    <string name="stats_all_accounts">All accounts</string>
+    <string name="stats_all_sources">All sources</string>
+    <string name="stats_empty">No data for this period. Add an expense or change the filter.</string>
+    <string name="stats_daily_spend">Daily spend</string>
+    <string name="stats_days_count">%1$s days</string>
+    <string name="stats_top_merchants">Top merchants</string>
+    <string name="add_edit_title_edit">Edit transaction</string>
+    <string name="add_edit_rule_taught">Rule saved on this device!</string>
+    <string name="add_edit_rule_teach_prompt">Teach me: remember this category for "%1$s"</string>
+    <string name="add_edit_rule_teach_hint">Future transactions from this merchant will be categorised automatically.</string>
+    <string name="add_edit_teach_me">Teach me</string>
+    <string name="add_edit_receipt_image">Receipt image</string>
+    <string name="add_edit_amount_error">Enter a valid amount greater than zero</string>
+    <string name="add_edit_delete_title">Delete transaction</string>
+    <string name="add_edit_delete_confirm">Are you sure you want to delete this transaction?</string>
+    <string name="silent_bill_remind_days">Reminder %1$s days before</string>
 </resources>

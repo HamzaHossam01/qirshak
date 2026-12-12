@@ -157,6 +157,7 @@ fun AddEditTransactionScreen(
         mutableStateOf(ReceiptItemsCalculator.toDrafts(existingItems))
     }
     var amountError by remember { mutableStateOf<String?>(null) }
+    val amountErrorMessage = stringResource(R.string.add_edit_amount_error)
     var ruleTaught by remember { mutableStateOf(false) }
 
     val filteredCategories = remember(categories, type) {
@@ -175,7 +176,7 @@ fun AddEditTransactionScreen(
                 title = {
                     Text(
                         if (existingTx == null) stringResource(R.string.screen_add_edit)
-                        else "تعديل عملية"
+                        else stringResource(R.string.add_edit_title_edit)
                     )
                 },
                 navigationIcon = {
@@ -370,12 +371,16 @@ fun AddEditTransactionScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (ruleTaught) "تم حفظ القاعدة محليًا!" else "علّمني: تذكّر هذا التصنيف لـ «${merchant.trim()}»",
+                                    text = if (ruleTaught) {
+                                        stringResource(R.string.add_edit_rule_taught)
+                                    } else {
+                                        stringResource(R.string.add_edit_rule_teach_prompt, merchant.trim())
+                                    },
                                     style = DashType.rowSubtitle,
                                     fontWeight = FontWeight.SemiBold,
                                 )
                                 Text(
-                                    text = "سيتم تصنيف أي حركة قادمة للتاجر ده تلقائيًا.",
+                                    text = stringResource(R.string.add_edit_rule_teach_hint),
                                     style = DashType.cellLabel,
                                     color = LocalDashColors.current.ink3,
                                 )
@@ -391,7 +396,7 @@ fun AddEditTransactionScreen(
                                     modifier = Modifier.testTag("teach_rule_btn"),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                 ) {
-                                    Text("علّمني", style = DashType.cellLabel)
+                                    Text(stringResource(R.string.add_edit_teach_me), style = DashType.cellLabel)
                                 }
                             } else {
                                 Icon(
@@ -449,7 +454,7 @@ fun AddEditTransactionScreen(
                 if (!receiptPath.isNullOrBlank() && File(receiptPath).exists()) {
                     AsyncImage(
                         model = File(receiptPath),
-                        contentDescription = "صورة الفاتورة",
+                        contentDescription = stringResource(R.string.add_edit_receipt_image),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(180.dp)
@@ -462,7 +467,7 @@ fun AddEditTransactionScreen(
                     onClick = {
                         val minor = NumberFormatter.parseAmountToMinor(amountText)
                         if (minor == null || minor <= 0L) {
-                            amountError = "اكتب مبلغ صحيح أكبر من صفر"
+                            amountError = amountErrorMessage
                             return@Button
                         }
                         onSave(
@@ -516,8 +521,8 @@ fun AddEditTransactionScreen(
     if (showDeleteConfirm && existingTx != null && onDelete != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("حذف العملية") },
-            text = { Text("متأكد إنك عايز تمسح العملية دي؟") },
+            title = { Text(stringResource(R.string.add_edit_delete_title)) },
+            text = { Text(stringResource(R.string.add_edit_delete_confirm)) },
             confirmButton = {
                 TextButton(onClick = {
                     showDeleteConfirm = false
