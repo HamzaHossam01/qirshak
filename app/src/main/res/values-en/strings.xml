@@ -1304,4 +1304,6 @@
     <string name="imp_opening_balance">Opening balance in the file: %1$s - added as the first transaction so the balance matches.</string>
     <string name="imp_balance_ok">Balance check: the closing balance in the file %1$s = calculated %2$s ✓</string>
     <string name="imp_balance_mismatch">Balance check: the closing balance in the file %1$s and the calculated %2$s - there is a difference, please review the transactions.</string>
+    <string name="feature_intro_footer">This guide shows once. Want it again? Settings → About Qirshak → Feature guides.</string>
+    <string name="feature_intro_ok">Got it</string>
 </resources>

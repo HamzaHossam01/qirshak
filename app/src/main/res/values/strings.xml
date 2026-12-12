@@ -1327,4 +1327,6 @@
     <string name="imp_opening_balance">الرصيد الافتتاحي في الملف: %1$s — اتضاف كأول حركة (رصيد افتتاحي) عشان الرصيد يطابق.</string>
     <string name="imp_balance_ok">مراجعة الرصيد: الختامي في الملف %1$s = المحسوب %2$s ✓</string>
     <string name="imp_balance_mismatch">مراجعة الرصيد: الختامي في الملف %1$s والمحسوب %2$s — فيه فرق، راجع الحركات.</string>
+    <string name="feature_intro_footer">الشرح ده بيظهر مرة واحدة. عايزه تاني؟ الإعدادات ← عن قرشك ← شرح المميزات.</string>
+    <string name="feature_intro_ok">تمام</string>
 </resources>
