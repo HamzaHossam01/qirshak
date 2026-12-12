@@ -1167,7 +1167,6 @@
     <string name="backup_decrypt_title">Decrypt the backup</string>
     <string name="backup_decrypt_hint">Enter this backup\'s password to read it and preview its contents:</string>
     <string name="backup_preview_btn">Preview the backup</string>
-    <string name="backup_preview_title">Backup contents preview</string>
     <string name="backup_restore_mode_title">Restore method:</string>
     <string name="backup_mode_merge">Merge with the current data (default)</string>
     <string name="backup_mode_merge_hint">Adds the new transactions and rules and skips duplicates automatically</string>

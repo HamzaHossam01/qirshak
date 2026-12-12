@@ -1190,7 +1190,6 @@
     <string name="backup_decrypt_title">فك تشفير النسخة الاحتياطية</string>
     <string name="backup_decrypt_hint">أدخل كلمة السر الخاصة بهذه النسخة لقراءتها ومعاينة محتواها:</string>
     <string name="backup_preview_btn">معاينة النسخة</string>
-    <string name="backup_preview_title">معاينة محتوى النسخة الاحتياطية</string>
     <string name="backup_restore_mode_title">طريقة الاستعادة:</string>
     <string name="backup_mode_merge">دمج مع البيانات الحالية (افتراضي)</string>
     <string name="backup_mode_merge_hint">إضافة الحركات والقواعد الجديدة وتخطي المكرر تلقائيًا</string>
