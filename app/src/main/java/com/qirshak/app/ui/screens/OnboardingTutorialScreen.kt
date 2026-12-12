@@ -120,12 +120,12 @@ fun OnboardingTutorialScreen(
     ) {
         Spacer(modifier = Modifier.height(28.dp))
         Text(
-            text = "قرشك",
+            text = stringResource(R.string.app_name),
             style = DashType.heroNumberCompact,
             color = colors.ink,
         )
         Text(
-            text = "خطوة ${pageIndex + 1} من ${pages.size}",
+            text = stringResource(R.string.tutorial_step, pageIndex + 1, pages.size),
             style = DashType.cellLabel,
             color = colors.ink3,
         )
@@ -180,7 +180,7 @@ fun OnboardingTutorialScreen(
                 onClick = onFinish,
                 modifier = Modifier.testTag("tutorial_skip_btn"),
             ) {
-                Text("تخطي", style = DashType.cellLabel, color = colors.ink3)
+                Text(stringResource(R.string.tutorial_skip), style = DashType.cellLabel, color = colors.ink3)
             }
             Spacer(modifier = Modifier.weight(1f))
             if (pageIndex > 0) {
@@ -188,7 +188,7 @@ fun OnboardingTutorialScreen(
                     onClick = { pageIndex -= 1 },
                     modifier = Modifier.testTag("tutorial_back_btn"),
                 ) {
-                    Text("السابق", style = DashType.cellLabel, color = colors.ink3)
+                    Text(stringResource(R.string.tutorial_prev), style = DashType.cellLabel, color = colors.ink3)
                 }
                 Spacer(modifier = Modifier.width(6.dp))
             }
@@ -199,7 +199,7 @@ fun OnboardingTutorialScreen(
                 shape = RoundedCornerShape(3.dp),
                 modifier = Modifier.testTag("tutorial_next_btn"),
             ) {
-                Text(if (isLast) "يلا نبدأ" else "التالي")
+                Text(if (isLast) stringResource(R.string.tutorial_start) else stringResource(R.string.tutorial_next))
             }
         }
     }
