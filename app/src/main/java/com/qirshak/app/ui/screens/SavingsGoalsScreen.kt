@@ -187,11 +187,11 @@ fun SavingsGoalsScreen(
                             ReadoutGrid(
                                 cells = listOf(
                                     DashCell(
-                                        label = "المدخر في الأهداف",
+                                        label = stringResource(R.string.sg_saved_label),
                                         value = maskOrAmount(totalSaved),
                                     ),
                                     DashCell(
-                                        label = "إجمالي الأهداف",
+                                        label = stringResource(R.string.sg_total_label),
                                         value = maskOrAmount(totalTarget),
                                     ),
                                 ),
@@ -201,8 +201,8 @@ fun SavingsGoalsScreen(
                         if (goals.isEmpty()) {
                             item {
                                 EmptyStateCard(
-                                    title = "مفيش أهداف توفير لسه",
-                                    subtitle = "حدد هدفك الجاي (طوارئ، سفر، لابتوب، فرح...) وتابع تقدمه وأثر مصاريفك عليه.",
+                                    title = stringResource(R.string.sg_empty_title),
+                                    subtitle = stringResource(R.string.sg_empty_subtitle),
                                 )
                             }
                         } else {
@@ -257,11 +257,11 @@ fun SavingsGoalsScreen(
                                                         .toLocalDate()
                                                     val days = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), date).toInt()
                                                     val label = if (days > 0) {
-                                                        "متبقي ${NumberFormatter.formatInt(days, prefs.useArabicDigits)} يوم"
+                                                        stringResource(R.string.sg_days_left, NumberFormatter.formatInt(days, prefs.useArabicDigits))
                                                     } else if (days == 0) {
-                                                        "الموعد المستهدف النهاردة"
+                                                        stringResource(R.string.sg_due_today)
                                                     } else {
-                                                        "تجاوز الموعد المستهدف"
+                                                        stringResource(R.string.sg_overdue)
                                                     }
                                                     Text(
                                                         text = label,
@@ -288,7 +288,7 @@ fun SavingsGoalsScreen(
                                                     )
                                                 }
                                                 IconButton(onClick = { onDeleteGoal(goal) }) {
-                                                    Icon(Icons.Filled.Delete, contentDescription = "حذف الهدف")
+                                                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.sg_delete_cd))
                                                 }
                                             }
                                         }
@@ -314,11 +314,11 @@ fun SavingsGoalsScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                         ) {
                                             Text(
-                                                text = "المدخر: ${maskOrAmount(goal.savedAmountMinor)}",
+                                                text = stringResource(R.string.sg_saved, maskOrAmount(goal.savedAmountMinor)),
                                                 style = MaterialTheme.typography.bodySmall,
                                             )
                                             Text(
-                                                text = "الهدف: ${maskOrAmount(goal.targetAmountMinor)}",
+                                                text = stringResource(R.string.sg_target, maskOrAmount(goal.targetAmountMinor)),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -341,15 +341,15 @@ fun SavingsGoalsScreen(
                                         ) {
                                             Text(
                                                 text = if (reached) {
-                                                    "مبروك! حققت الهدف بالكامل"
+                                                    stringResource(R.string.sg_reached)
                                                 } else {
-                                                    "متبقي ${maskOrAmount(paceInfo.remainingMinor)}"
+                                                    stringResource(R.string.sg_remaining, maskOrAmount(paceInfo.remainingMinor))
                                                 },
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = if (reached) qirshakColors.income else MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                             DashChip(
-                                                text = "إيداع",
+                                                text = stringResource(R.string.sg_deposit),
                                                 selected = false,
                                                 onClick = { contributeTarget = goal },
                                                 modifier = Modifier.testTag("deposit_goal_${goal.id}"),
@@ -381,14 +381,14 @@ fun SavingsGoalsScreen(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("اسم الهدف (مثلاً: صندوق الطوارئ)") },
+                        label = { Text(stringResource(R.string.sg_name_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("savings_title_input"),
                     )
                     OutlinedTextField(
                         value = targetStr,
                         onValueChange = { targetStr = it },
-                        label = { Text("المبلغ المستهدف (ج.م)") },
+                        label = { Text(stringResource(R.string.sg_target_label)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("savings_target_input"),
@@ -396,7 +396,7 @@ fun SavingsGoalsScreen(
                     OutlinedTextField(
                         value = initialStr,
                         onValueChange = { initialStr = it },
-                        label = { Text("المبلغ المدخر حاليًا (ج.م)") },
+                        label = { Text(stringResource(R.string.sg_saved_now_label)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -412,7 +412,7 @@ fun SavingsGoalsScreen(
                     OutlinedTextField(
                         value = deadlineDaysStr,
                         onValueChange = { deadlineDaysStr = it },
-                        label = { Text("المدة بالأيام (اختياري، مثلاً ٩٠)") },
+                        label = { Text(stringResource(R.string.sg_days_label)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -460,12 +460,12 @@ fun SavingsGoalsScreen(
         var amountStr by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { contributeTarget = null },
-            title = { Text("إيداع في «${goal.title}»") },
+            title = { Text(stringResource(R.string.sg_deposit_title, goal.title)) },
             text = {
                 OutlinedTextField(
                     value = amountStr,
                     onValueChange = { amountStr = it },
-                    label = { Text("مبلغ الإيداع (ج.م)") },
+                    label = { Text(stringResource(R.string.sg_deposit_amount)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("contribute_amount_input"),
