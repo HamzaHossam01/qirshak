@@ -1499,4 +1499,17 @@
     <string name="inst_monthly_summary">%1$s / month • day %2$s</string>
     <string name="inst_paid_of">Paid %1$s of %2$s</string>
     <string name="inst_schedule_row">Instalment %1$s: %2$s</string>
+    <string name="jameya_close">Close the jameya</string>
+    <string name="jameya_reopen">Reopen the jameya</string>
+    <string name="jameya_members_locked">Members cannot be edited after the first payment is recorded</string>
+    <string name="jameya_edit_members">Edit members</string>
+    <string name="jameya_is_you_suffix"> (you)</string>
+    <string name="jameya_timeline">Turn timeline</string>
+    <string name="jameya_round_label">Turn %1$d</string>
+    <string name="jameya_month_and_recipient">Month %1$s • %2$s</string>
+    <string name="jameya_your_turn_badge">Your turn</string>
+    <string name="jameya_pay_round">I paid this instalment</string>
+    <string name="jameya_round_paid">Instalment paid ✓</string>
+    <string name="jameya_receive_payout">I received the payout</string>
+    <string name="jameya_payout_received">Payout received ✓</string>
 </resources>

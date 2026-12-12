@@ -703,6 +703,7 @@ private fun AddDebtDialog(
     var currency by remember { mutableStateOf("EGP") }
     var dueDaysText by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
+    val context = androidx.compose.ui.platform.LocalContext.current
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
@@ -851,6 +852,7 @@ private fun RecordDebtPaymentDialog(
     var amountText by remember { mutableStateOf(defaultAmount) }
     var note by remember { mutableStateOf("") }
     var alsoLogTx by remember { mutableStateOf(true) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     val txHint = if (summary.direction == DebtDirection.THEY_OWE_ME) {

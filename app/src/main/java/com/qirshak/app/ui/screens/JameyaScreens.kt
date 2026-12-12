@@ -394,6 +394,7 @@ fun JameyaDetailScreen(
     val rounds by roundsFlow.collectAsStateWithLifecycle(initialValue = emptyList())
     var showEditMembersDialog by remember { mutableStateOf(false) }
     var editBlockedMessage by remember { mutableStateOf<String?>(null) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val qirshakColors = LocalQirshakColors.current
 
     LaunchedEffect(jameyaId) {
@@ -567,7 +568,7 @@ fun JameyaDetailScreen(
                             OutlinedButton(
                                 onClick = {
                                     if (!canEditMembers) {
-                                        editBlockedMessage = stringResource(R.string.jameya_members_locked)
+                                        editBlockedMessage = context.getString(R.string.jameya_members_locked)
                                     } else {
                                         editBlockedMessage = null
                                         showEditMembersDialog = true
