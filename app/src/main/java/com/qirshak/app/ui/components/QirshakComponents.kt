@@ -116,12 +116,12 @@ object CategoryIconMapper {
         runCatching { Color(hex.toColorInt()) }
             .getOrDefault(fallback)
 
-    fun sourceLabel(source: TransactionSource): String = when (source) {
-        TransactionSource.MANUAL -> "يدوي"
-        TransactionSource.SMS -> "رسالة"
-        TransactionSource.NOTIFICATION -> "إشعار"
-        TransactionSource.VOICE -> "صوت"
-        TransactionSource.RECEIPT -> "فاتورة"
+    fun sourceLabel(source: TransactionSource, context: android.content.Context): String = when (source) {
+        TransactionSource.MANUAL -> context.getString(R.string.src_manual)
+        TransactionSource.SMS -> context.getString(R.string.src_sms)
+        TransactionSource.NOTIFICATION -> context.getString(R.string.src_notification)
+        TransactionSource.VOICE -> context.getString(R.string.src_voice)
+        TransactionSource.RECEIPT -> context.getString(R.string.src_receipt)
     }
 }
 
@@ -134,6 +134,7 @@ fun TransactionItemCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val qirshakColors = LocalQirshakColors.current
     val catColor = category?.let { CategoryIconMapper.colorFor(it.colorHex, MaterialTheme.colorScheme.primary) }
         ?: MaterialTheme.colorScheme.primary
@@ -186,7 +187,7 @@ fun TransactionItemCard(
             Spacer(modifier = Modifier.width(11.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = tx.merchant.ifBlank { category?.name ?: "عملية" },
+                    text = tx.merchant.ifBlank { category?.name ?: stringResource(R.string.tx_unknown_title) },
                     style = com.qirshak.app.ui.theme.DashType.rowTitle,
                     color = com.qirshak.app.ui.theme.LocalDashColors.current.ink,
                     maxLines = 1,
@@ -218,7 +219,7 @@ fun TransactionItemCard(
                             color = MaterialTheme.colorScheme.secondaryContainer,
                         ) {
                             Text(
-                                text = CategoryIconMapper.sourceLabel(tx.source),
+                                text = CategoryIconMapper.sourceLabel(tx.source, context),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -231,7 +232,7 @@ fun TransactionItemCard(
                             color = qirshakColors.warning.copy(alpha = 0.18f),
                         ) {
                             Text(
-                                text = "مراجعة",
+                                text = stringResource(R.string.tx_needs_review),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = qirshakColors.warning,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -301,7 +302,7 @@ fun ExpandableSpeedDialFab(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 SpeedDialItem(
-                    label = "لصق رسالة",
+                    label = stringResource(R.string.fab_paste_sms),
                     icon = Icons.Filled.Sms,
                     tag = "fab_paste_sms",
                     onClick = {
@@ -310,7 +311,7 @@ fun ExpandableSpeedDialFab(
                     },
                 )
                 SpeedDialItem(
-                    label = "كاميرا فاتورة",
+                    label = stringResource(R.string.fab_camera),
                     icon = Icons.Filled.CameraAlt,
                     tag = "fab_camera",
                     onClick = {
@@ -319,7 +320,7 @@ fun ExpandableSpeedDialFab(
                     },
                 )
                 SpeedDialItem(
-                    label = "صوت",
+                    label = stringResource(R.string.fab_voice),
                     icon = Icons.Filled.Mic,
                     tag = "fab_voice",
                     onClick = {
@@ -352,7 +353,7 @@ fun ExpandableSpeedDialFab(
             ) {
                 Icon(
                     imageVector = if (expanded) Icons.Filled.Close else Icons.Filled.Add,
-                    contentDescription = "إضافة عملية",
+                    contentDescription = stringResource(R.string.fab_add_tx),
                     modifier = Modifier.rotate(rotation),
                 )
             }

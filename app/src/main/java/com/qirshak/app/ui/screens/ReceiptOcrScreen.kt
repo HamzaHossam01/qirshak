@@ -124,7 +124,7 @@ fun ReceiptOcrScreen(
             isProcessing = false
             if (!OcrTextQuality.hasEnoughText(text)) {
                 parseResult = null
-                ocrError = "لم نقدر نقرا الصورة. جرّب صورة أوضح أو إضاءة أحسن، أو اكتب الأصناف بإيدك."
+                ocrError = context.getString(R.string.ocr_err_unreadable)
             } else {
                 ocrError = null
                 parseResult = onParseOcrText(text!!)
@@ -146,7 +146,7 @@ fun ReceiptOcrScreen(
             if (bmp != null) processBitmap(bmp)
             else {
                 parseResult = null
-                ocrError = "تعذر فتح الصورة المختارة."
+                ocrError = context.getString(R.string.ocr_err_open_failed)
             }
         }
     }
@@ -232,7 +232,7 @@ fun ReceiptOcrScreen(
                                 onClick = { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) },
                                 modifier = Modifier.fillMaxWidth().testTag("grant_camera_btn"),
                             ) {
-                                Text("السماح بالكاميرا")
+                                Text(stringResource(R.string.ocr_allow_camera))
                             }
                         }
                     }
@@ -284,12 +284,12 @@ fun ReceiptOcrScreen(
                                         if (bmp != null) processBitmap(bmp)
                                         else {
                                             isProcessing = false
-                                            ocrError = "تعذر قراءة الصورة الملتقطة."
+                                            ocrError = context.getString(R.string.ocr_err_capture_read)
                                         }
                                     }
                                     override fun onError(exception: ImageCaptureException) {
                                         isProcessing = false
-                                        ocrError = "فشل التصوير: ${exception.localizedMessage}"
+                                        ocrError = context.getString(R.string.ocr_err_capture_failed, exception.localizedMessage ?: "")
                                     }
                                 },
                             )
@@ -311,7 +311,7 @@ fun ReceiptOcrScreen(
                     ) {
                         CircularProgressIndicator()
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text("جاري قراءة الفاتورة محليًا…")
+                        Text(stringResource(R.string.ocr_reading_locally))
                     }
                 }
 
@@ -353,16 +353,16 @@ fun ReceiptOcrScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
-                                text = "نتيجة قراءة الفاتورة",
+                                text = stringResource(R.string.ocr_result_title),
                                 style = DashType.rowTitle,
                                 fontWeight = FontWeight.Bold,
                             )
                             val amtText = res.amountMinor?.let {
                                 NumberFormatter.formatMinorAmount(it, "EGP", prefs.useArabicDigits)
-                            } ?: "غير واضح — عدّله في الخطوة التالية"
-                            Text("المحل: ${res.merchant}")
-                            Text("الإجمالي المستخرج: $amtText")
-                            Text("التصنيف المقترح: ${catMap[res.suggestedCategoryId]?.name ?: stringResource(R.string.label_other)}")
+                            } ?: stringResource(R.string.ocr_unclear_amount)
+                            Text(stringResource(R.string.ocr_merchant, res.merchant))
+                            Text(stringResource(R.string.ocr_total_extracted, amtText))
+                            Text(stringResource(R.string.ocr_suggested_category, catMap[res.suggestedCategoryId]?.name ?: stringResource(R.string.label_other)))
                             Button(
                                 shape = RoundedCornerShape(3.dp),
                                 onClick = { onProceedToConfirm(res, savedPath) },
@@ -374,8 +374,8 @@ fun ReceiptOcrScreen(
                     }
                 } else if (!isProcessing && ocrError == null) {
                     com.qirshak.app.ui.components.EmptyStateCard(
-                        title = "لم يتم مسح أي فاتورة بعد",
-                        subtitle = "صوّر الفاتورة بالكاميرا أو اختر صورة من المعرض لاستخراج الإجمالي والتاجر محليًا.",
+                        title = stringResource(R.string.ocr_empty_title),
+                        subtitle = stringResource(R.string.ocr_empty_subtitle),
                     )
                 }
             }
