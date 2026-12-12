@@ -114,6 +114,7 @@ private fun CreditCardBillBlock(
 ) {
     val c = LocalDashColors.current
     val context = androidx.compose.ui.platform.LocalContext.current
+    val isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi()
     val needsConfirmation = bill.status == CreditCardBillEntity.STATUS_NEEDS_CONFIRMATION
     val primaryMinor = bill.totalDueMinor ?: bill.minimumDueMinor
     val primaryLabel = if (bill.totalDueMinor == null) stringResource(R.string.cc_minimum) else stringResource(R.string.cc_due)
@@ -164,7 +165,7 @@ private fun CreditCardBillBlock(
                     maxLines = 1,
                 )
                 Text(
-                    text = NumberFormatter.formatMinorAmount(primaryMinor ?: 0L, bill.currency, useArabicDigits),
+                    text = NumberFormatter.formatMinorAmount(primaryMinor ?: 0L, bill.currency, useArabicDigits, isArabicLocale = isArabic),
                     style = DashType.cellValue,
                     color = c.ink,
                     maxLines = 1,
@@ -174,7 +175,7 @@ private fun CreditCardBillBlock(
                     Text(
                         text = stringResource(
                             R.string.cc_minimum_amount,
-                            NumberFormatter.formatMinorAmount(bill.minimumDueMinor, bill.currency, useArabicDigits),
+                            NumberFormatter.formatMinorAmount(bill.minimumDueMinor, bill.currency, useArabicDigits, isArabicLocale = isArabic),
                         ),
                         style = DashType.rowSubtitle,
                         color = c.ink3,
@@ -239,8 +240,8 @@ private fun dueEpochDay(bill: CreditCardBillEntity): LocalDate? =
 private fun isOverdue(bill: CreditCardBillEntity, today: LocalDate): Boolean =
     dueEpochDay(bill)?.isBefore(today) == true
 
-private fun formatDueDate(due: LocalDate, useArabicDigits: Boolean): String {
-    val formatter = java.text.SimpleDateFormat("d MMMM", java.util.Locale("ar", "EG"))
+private fun formatDueDate(due: LocalDate, useArabicDigits: Boolean, locale: java.util.Locale): String {
+    val formatter = java.text.SimpleDateFormat("d MMMM", locale)
     val raw = formatter.format(java.util.Date(due.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()))
     return NumberFormatter.toDisplayDigits(raw, useArabicDigits)
 }
@@ -252,7 +253,7 @@ private fun dueText(
     context: android.content.Context,
 ): String {
     val due = dueEpochDay(bill) ?: return context.getString(R.string.cc_no_due_date)
-    val dateText = formatDueDate(due, useArabicDigits)
+    val dateText = formatDueDate(due, useArabicDigits, context.resources.configuration.locales[0])
     val days = ChronoUnit.DAYS.between(today, due).toInt()
     val relative = when {
         days < 0 -> context.getString(R.string.cc_overdue)

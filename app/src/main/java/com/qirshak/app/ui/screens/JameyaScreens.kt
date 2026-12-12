@@ -89,13 +89,14 @@ import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.ZoneId
 
+@Composable
 private fun formatEpochDayArabic(epochDay: Long, useArabicDigits: Boolean): String {
     val millis = LocalDate.ofEpochDay(epochDay)
         .atTime(12, 0)
         .atZone(ZoneId.systemDefault())
         .toInstant()
         .toEpochMilli()
-    return FiscalDateUtils.formatFullArabicDate(millis, useArabicDigits)
+    return FiscalDateUtils.formatFullArabicDate(millis, useArabicDigits, isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi())
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

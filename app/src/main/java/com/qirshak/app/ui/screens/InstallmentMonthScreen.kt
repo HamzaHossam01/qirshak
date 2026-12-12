@@ -76,11 +76,12 @@ fun InstallmentMonthScreen(
     val qirshakColors = LocalQirshakColors.current
     var selectedFilter by remember { mutableStateOf<InstallmentItemStatus?>(null) }
 
+    val isArabicUi = com.qirshak.app.core.util.LocaleController.isArabicUi()
     fun maskOrAmount(minor: Long): String =
         if (prefs.isPrivacyMaskEnabled) "••••"
-        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits)
+        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits, isArabicLocale = isArabicUi)
 
-    val monthName = FiscalDateUtils.arabicMonthName(result.targetMonth.monthValue, com.qirshak.app.core.util.LocaleController.isArabicUi())
+    val monthName = FiscalDateUtils.arabicMonthName(result.targetMonth.monthValue, isArabicUi)
     val yearStr = NumberFormatter.formatInt(result.targetMonth.year, prefs.useArabicDigits)
 
     val filteredItems = if (selectedFilter == null) {

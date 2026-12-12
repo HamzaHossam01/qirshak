@@ -135,6 +135,7 @@ fun TransactionItemCard(
     modifier: Modifier = Modifier,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val isArabicUi = com.qirshak.app.core.util.LocaleController.isArabicUi()
     val qirshakColors = LocalQirshakColors.current
     val catColor = category?.let { CategoryIconMapper.colorFor(it.colorHex, MaterialTheme.colorScheme.primary) }
         ?: MaterialTheme.colorScheme.primary
@@ -145,7 +146,7 @@ fun TransactionItemCard(
     val formattedPrimary = if (prefs.isPrivacyMaskEnabled) {
         "••••"
     } else {
-        "\u2066$sign${NumberFormatter.formatMinorAmount(tx.amount, tx.currency, prefs.useArabicDigits)}\u2069"
+        "\u2066$sign${NumberFormatter.formatMinorAmount(tx.amount, tx.currency, prefs.useArabicDigits, isArabicLocale = isArabicUi)}\u2069"
     }
 
     val convertedSecondary = if (prefs.isPrivacyMaskEnabled) {
@@ -153,10 +154,10 @@ fun TransactionItemCard(
     } else if (prefs.secondaryCurrencyEnabled && tx.currency != prefs.secondaryCurrency) {
         val egp = CurrencyConverter.toEgpMinor(tx.amount, tx.currency, prefs.ratesMap())
         val sec = CurrencyConverter.fromEgpMinor(egp, prefs.secondaryCurrency, prefs.ratesMap())
-        NumberFormatter.formatMinorAmount(sec, prefs.secondaryCurrency, prefs.useArabicDigits)
+        NumberFormatter.formatMinorAmount(sec, prefs.secondaryCurrency, prefs.useArabicDigits, isArabicLocale = isArabicUi)
     } else if (tx.currency != "EGP") {
         val egp = CurrencyConverter.toEgpMinor(tx.amount, tx.currency, prefs.ratesMap())
-        NumberFormatter.formatMinorAmount(egp, "EGP", prefs.useArabicDigits)
+        NumberFormatter.formatMinorAmount(egp, "EGP", prefs.useArabicDigits, isArabicLocale = isArabicUi)
     } else {
         null
     }
@@ -209,7 +210,7 @@ fun TransactionItemCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = FiscalDateUtils.formatArabicDate(tx.timestamp, prefs.useArabicDigits),
+                        text = FiscalDateUtils.formatArabicDate(tx.timestamp, prefs.useArabicDigits, isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi()),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

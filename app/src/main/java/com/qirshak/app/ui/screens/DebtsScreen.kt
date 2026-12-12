@@ -589,7 +589,7 @@ private fun DebtItemCard(
             Text(
                 text = stringResource(
                     if (overdue) R.string.debts_due_overdue else R.string.debts_due_on,
-                    FiscalDateUtils.formatFullArabicDate(dueMillis, prefs.useArabicDigits),
+                    FiscalDateUtils.formatFullArabicDate(dueMillis, prefs.useArabicDigits, isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi()),
                 ),
                 style = DashType.rowSubtitle,
                 color = if (overdue) qirshakColors.expense else dash.ink3,
@@ -656,7 +656,7 @@ private fun DebtItemCard(
                                 color = dash.ink,
                                 maxLines = 1,
                             )
-                            val dateStr = FiscalDateUtils.formatArabicDate(p.date, prefs.useArabicDigits)
+                            val dateStr = FiscalDateUtils.formatArabicDate(p.date, prefs.useArabicDigits, isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi())
                             Text(
                                 text = if (p.note.isNotBlank()) "$dateStr · ${p.note}" else dateStr,
                                 style = DashType.rowSubtitle,

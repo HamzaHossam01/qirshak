@@ -83,13 +83,15 @@ class ExpenseAppImporter(
         existingTransactions: List<TransactionEntity> = emptyList(),
         defaultCurrency: String = "EGP",
         includeOpeningBalance: Boolean = true,
+        isArabic: Boolean = true,
     ): ImportOutcome {
+        fun text(ar: String, en: String): String = if (isArabic) ar else en
         val rows = sheet.rows
         val header = findHeaderRow(rows)
             ?: return ImportOutcome(
                 rows = emptyList(),
                 skipped = listOf(
-                    SkippedRow(0, "مش لاقي صف عناوين مفهوم (تاريخ، مبلغ، فئة، وصف). اتأكد إن الملف فيه جدول حركات."),
+                    SkippedRow(0, text("مش لاقي صف عناوين مفهوم (تاريخ، مبلغ، فئة، وصف). اتأكد إن الملف فيه جدول حركات.", "No transaction header found. Check that the file has columns for dates and amounts.")),
                 ),
                 headerRowNumber = 0,
                 headerLabels = emptyList(),
@@ -122,10 +124,10 @@ class ExpenseAppImporter(
             val row = rows[index]
             val rowNumber = index + 1
             if (row.all { it.isBlank() }) continue
-            val text = row.joinToString(" ").trim()
+            val rowPreview = row.joinToString(" ").trim()
 
             if (looksLikeSummaryOrFooter(row, header.map)) {
-                skipped.add(SkippedRow(rowNumber, "صف إجمالي أو تذييل، مش حركة", text.take(60)))
+                skipped.add(SkippedRow(rowNumber, text("صف إجمالي أو تذييل، مش حركة", "Summary or footer, not a transaction"), rowPreview.take(60)))
                 continue
             }
 
@@ -136,15 +138,15 @@ class ExpenseAppImporter(
                 skipped.add(
                     SkippedRow(
                         rowNumber,
-                        if (dateCell.isBlank()) "مفيش تاريخ ولا مبلغ" else "مفيش مبلغ مقروء",
-                        text.take(60),
+                        if (dateCell.isBlank()) text("مفيش تاريخ ولا مبلغ", "Date and amount missing") else text("مفيش مبلغ مقروء", "Could not read the amount"),
+                        rowPreview.take(60),
                     ),
                 )
                 continue
             }
             val timestamp = parseDateCell(dateCell, order, timeCell)
             if (timestamp == null) {
-                skipped.add(SkippedRow(rowNumber, "التاريخ مش مقروء: \"${dateCell.take(24)}\"", text.take(60)))
+                skipped.add(SkippedRow(rowNumber, text("التاريخ مش مقروء: \"${dateCell.take(24)}\"", "Could not read the date: \"${dateCell.take(24)}\""), rowPreview.take(60)))
                 continue
             }
 
@@ -202,7 +204,7 @@ class ExpenseAppImporter(
             skipped = skipped,
             headerRowNumber = header.rowIndex + 1,
             headerLabels = header.map.labels(rows[header.rowIndex]),
-            mappedColumns = header.map.describe(rows[header.rowIndex]),
+            mappedColumns = header.map.describe(rows[header.rowIndex], isArabic),
             currency = currency,
             sheetName = sheet.sheetName,
             fileRowCount = rows.size,
@@ -699,22 +701,23 @@ class ExpenseAppImporter(
 
         fun labels(header: List<String>): List<String> = header.map { it.trim() }
 
-        fun describe(header: List<String>): List<Pair<String, String>> {
+        fun describe(header: List<String>, isArabic: Boolean): List<Pair<String, String>> {
+            fun text(ar: String, en: String): String = if (isArabic) ar else en
             fun label(index: Int): String = if (index in header.indices) header[index].trim() else ""
             val out = mutableListOf<Pair<String, String>>()
-            if (date >= 0) out.add("التاريخ" to label(date))
-            if (time >= 0) out.add("الوقت" to label(time))
-            if (income >= 0) out.add("دخل" to label(income))
-            if (expense >= 0) out.add("مصروف" to label(expense))
-            if (debit >= 0) out.add("مدين" to label(debit))
-            if (credit >= 0) out.add("دائن" to label(credit))
-            if (amount >= 0) out.add("المبلغ" to label(amount))
-            if (parentCategory >= 0) out.add("الفئة الرئيسية" to label(parentCategory))
-            if (category >= 0) out.add("الفئة" to label(category))
-            if (payee >= 0) out.add("المستفيد/التاجر" to label(payee))
-            if (description >= 0) out.add("الوصف" to label(description))
-            if (balance >= 0) out.add("الرصيد (للمراجعة فقط)" to label(balance))
-            if (currency >= 0) out.add("العملة" to label(currency))
+            if (date >= 0) out.add(text("التاريخ", "Date") to label(date))
+            if (time >= 0) out.add(text("الوقت", "Time") to label(time))
+            if (income >= 0) out.add(text("دخل", "Income") to label(income))
+            if (expense >= 0) out.add(text("مصروف", "Expense") to label(expense))
+            if (debit >= 0) out.add(text("مدين", "Debit") to label(debit))
+            if (credit >= 0) out.add(text("دائن", "Credit") to label(credit))
+            if (amount >= 0) out.add(text("المبلغ", "Amount") to label(amount))
+            if (parentCategory >= 0) out.add(text("الفئة الرئيسية", "Parent category") to label(parentCategory))
+            if (category >= 0) out.add(text("الفئة", "Category") to label(category))
+            if (payee >= 0) out.add(text("المستفيد/التاجر", "Payee/merchant") to label(payee))
+            if (description >= 0) out.add(text("الوصف", "Description") to label(description))
+            if (balance >= 0) out.add(text("الرصيد (للمراجعة فقط)", "Balance (review only)") to label(balance))
+            if (currency >= 0) out.add(text("العملة", "Currency") to label(currency))
             return out
         }
     }

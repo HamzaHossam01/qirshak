@@ -182,7 +182,7 @@ fun GoldScreen(
                                     fontWeight = FontWeight.Bold,
                                 )
                                 val updatedLabel = if (state.lastFetchedAt > 0L) {
-                                    "${stringResource(R.string.gold_last_updated)} ${FiscalDateUtils.formatArabicDate(state.lastFetchedAt, state.useArabicDigits)}"
+                                    "${stringResource(R.string.gold_last_updated)} ${FiscalDateUtils.formatArabicDate(state.lastFetchedAt, state.useArabicDigits, isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi())}"
                                 } else {
                                     stringResource(R.string.gold_last_updated_unavailable)
                                 }

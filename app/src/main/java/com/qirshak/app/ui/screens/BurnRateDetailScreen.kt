@@ -79,7 +79,7 @@ fun BurnRateDetailScreen(
 
     fun maskOrAmount(minor: Long): String =
         if (prefs.isPrivacyMaskEnabled) "••••"
-        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits)
+        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits, isArabicLocale = isArabicUi)
 
     fun formatDate(date: LocalDate?): String {
         if (date == null) return "—"

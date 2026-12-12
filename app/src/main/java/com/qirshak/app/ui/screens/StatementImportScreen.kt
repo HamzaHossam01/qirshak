@@ -690,7 +690,7 @@ private fun StatementRowCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = FiscalDateUtils.formatArabicDate(row.timestamp, prefs.useArabicDigits),
+                        text = FiscalDateUtils.formatArabicDate(row.timestamp, prefs.useArabicDigits, isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi()),
                         style = DashType.rowSubtitle,
                         color = LocalDashColors.current.ink3,
                     )

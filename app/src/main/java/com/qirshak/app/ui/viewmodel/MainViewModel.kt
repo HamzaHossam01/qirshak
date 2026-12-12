@@ -1966,6 +1966,7 @@ class MainViewModel(
             categories = categories.value,
             existingTransactions = repository.getAllTransactionsSnapshot(),
             defaultCurrency = accounts.value.firstOrNull()?.currency ?: "EGP",
+            isArabic = LocaleController.isArabicConfiguration(loc.resources.configuration),
         )
         if (outcome.rows.isEmpty()) return false
 

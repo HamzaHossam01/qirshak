@@ -715,7 +715,7 @@ fun BackupCsvScreen(
                             Text(stringResource(R.string.backup_count_budgets, NumberFormatter.formatInt(backupPreview.summary.budgetsCount, prefs.useArabicDigits)))
                             Text(stringResource(R.string.backup_count_installments, NumberFormatter.formatInt(backupPreview.summary.installmentsCount, prefs.useArabicDigits)))
                             Text(stringResource(R.string.backup_count_goals, NumberFormatter.formatInt(backupPreview.summary.savingsGoalsCount, prefs.useArabicDigits)))
-                            Text(stringResource(R.string.backup_exported_at, FiscalDateUtils.formatArabicDate(backupPreview.summary.exportedAt, prefs.useArabicDigits)))
+                            Text(stringResource(R.string.backup_exported_at, FiscalDateUtils.formatArabicDate(backupPreview.summary.exportedAt, prefs.useArabicDigits, isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi())))
                         }
                     }
 
