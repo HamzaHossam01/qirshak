@@ -88,6 +88,7 @@ import com.qirshak.app.ui.theme.DashType
 import com.qirshak.app.ui.theme.LocalDashColors
 import kotlinx.coroutines.flow.Flow
 import kotlin.math.abs
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.qirshak.app.R
 
@@ -128,7 +129,7 @@ fun PriceWatchListScreen(
                         onClick = { showCreateDialog = true },
                         modifier = Modifier.testTag("price_watch_add_btn"),
                     ) {
-                        Icon(Icons.Filled.Add, contentDescription = "إضافة سلعة")
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.price_add_cd))
                     }
                 },
             )
@@ -148,7 +149,7 @@ fun PriceWatchListScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             CircularProgressIndicator(modifier = Modifier.testTag("price_watch_loading"))
-                            Text("جاري تحميل الأسعار…")
+                            Text(stringResource(R.string.price_loading))
                         }
                     }
                 }
@@ -188,8 +189,8 @@ fun PriceWatchListScreen(
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
                             EmptyStateCard(
-                                title = "لسه مفيش سلع متراقبة",
-                                subtitle = "ضيف سلعة زي اللبن أو البنزين أو القهوة، وقرشك هيلتقط أسعارها تلقائيًا من مصاريفك.",
+                                title = stringResource(R.string.price_empty_title),
+                                subtitle = stringResource(R.string.price_empty_subtitle),
                             )
                             Button(
                                 onClick = { showCreateDialog = true },
@@ -198,7 +199,7 @@ fun PriceWatchListScreen(
                             ) {
                                 Icon(Icons.Filled.Add, contentDescription = null)
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("إضافة سلعة للمراقبة")
+                                Text(stringResource(R.string.price_add_item))
                             }
                         }
                     }
@@ -241,7 +242,7 @@ fun PriceWatchListScreen(
                                                 fontWeight = FontWeight.Bold,
                                             )
                                             Text(
-                                                text = "الوحدة: ${watch.unitLabel}",
+                                                text = stringResource(R.string.price_unit, watch.unitLabel),
                                                 style = DashType.rowSubtitle,
                                                 color = LocalDashColors.current.ink3,
                                             )
@@ -285,9 +286,9 @@ fun PriceWatchListScreen(
                                     ) {
                                         val latestText = summary.latestUnitPriceMinor?.let {
                                             "${maskOrAmount(it)} / ${watch.unitLabel}"
-                                        } ?: "مفيش أسعار مسجلة"
+                                        } ?: stringResource(R.string.price_none)
                                         Text(
-                                            text = "آخر سعر: $latestText",
+                                            text = stringResource(R.string.price_latest, latestText),
                                             style = DashType.catLabel,
                                             fontWeight = FontWeight.SemiBold,
                                         )
@@ -329,14 +330,15 @@ private fun CreatePriceWatchDialog(
     onDismiss: () -> Unit,
     onSave: (name: String, keywords: String, unitLabel: String, categoryId: Long?) -> Unit,
 ) {
+    val context = LocalContext.current
     var name by remember { mutableStateOf("") }
     var keywords by remember { mutableStateOf("") }
-    var unitLabel by remember { mutableStateOf("وحدة") }
+    var unitLabel by remember { mutableStateOf(context.getString(R.string.price_unit_default)) }
     var selectedCatId by remember { mutableStateOf<Long?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("مراقبة سعر سلعة") },
+        title = { Text(stringResource(R.string.price_watch_title)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -345,25 +347,25 @@ private fun CreatePriceWatchDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("اسم السلعة (مثلاً: كيلو لبن)") },
+                    label = { Text(stringResource(R.string.price_name_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("pw_name_input"),
                 )
                 OutlinedTextField(
                     value = keywords,
                     onValueChange = { keywords = it },
-                    label = { Text("كلمات مطابقة مفصولة بفاصلة (لبن، حليب)") },
+                    label = { Text(stringResource(R.string.price_keywords_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("pw_keywords_input"),
                 )
                 OutlinedTextField(
                     value = unitLabel,
                     onValueChange = { unitLabel = it },
-                    label = { Text("الوحدة (لتر / كيلو / كوب / وحدة)") },
+                    label = { Text(stringResource(R.string.price_unit_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("pw_unit_input"),
                 )
-                Text("تصنيف اختياري لتضييق المطابقة:", style = DashType.sectionTitle)
+                Text(stringResource(R.string.price_category_hint), style = DashType.sectionTitle)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(
                         selected = selectedCatId == null,
@@ -386,7 +388,7 @@ private fun CreatePriceWatchDialog(
                 enabled = name.isNotBlank(),
                 modifier = Modifier.testTag("pw_save_btn"),
             ) {
-                Text("حفظ")
+                Text(stringResource(R.string.save))
             }
         },
         dismissButton = {
@@ -439,7 +441,7 @@ fun PriceWatchDetailScreen(
         modifier = modifier,
         topBar = {
             DashTopAppBar(
-                title = { Text(watch?.name ?: "تفاصيل السلعة") },
+                title = { Text(watch?.name ?: stringResource(R.string.price_details_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("pw_detail_back_btn")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
@@ -451,7 +453,7 @@ fun PriceWatchDetailScreen(
                             onClick = { showDeleteConfirm = true },
                             modifier = Modifier.testTag("pw_delete_watch_btn"),
                         ) {
-                            Icon(Icons.Filled.Delete, contentDescription = "حذف السلعة")
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.price_delete_cd))
                         }
                     }
                 },
@@ -480,14 +482,14 @@ fun PriceWatchDetailScreen(
                         ) {
                             Icon(Icons.Filled.ErrorOutline, contentDescription = null, tint = LocalQirshakColors.current.expense, modifier = Modifier.size(48.dp))
                             Text(errorMessage, textAlign = TextAlign.Center)
-                            Button(onClick = onClearError) { Text("حسناً") }
+                            Button(onClick = onClearError) { Text(stringResource(R.string.price_ok)) }
                         }
                     }
                 }
 
                 watch == null -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        EmptyStateCard(title = "السلعة غير موجودة", subtitle = "ربما تم حذفها.")
+                        EmptyStateCard(title = stringResource(R.string.price_missing_title), subtitle = stringResource(R.string.price_missing_subtitle))
                     }
                 }
 
@@ -514,7 +516,7 @@ fun PriceWatchDetailScreen(
                                 ) {
                                     Icon(Icons.Filled.Add, contentDescription = null)
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("ضيف سعر")
+                                    Text(stringResource(R.string.price_add_price))
                                 }
                                 OutlinedButton(
                                     onClick = { showBackfillDialog = true },
@@ -525,7 +527,7 @@ fun PriceWatchDetailScreen(
                                 ) {
                                     Icon(Icons.Filled.History, contentDescription = null)
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("اربط حركات قديمة")
+                                    Text(stringResource(R.string.price_link_old))
                                 }
                             }
                         }
@@ -533,8 +535,8 @@ fun PriceWatchDetailScreen(
                         if (points.isEmpty()) {
                             item {
                                 EmptyStateCard(
-                                    title = "مفيش نقاط أسعار مسجلة",
-                                    subtitle = "سجّل سعر يدوي أو اضغط «اربط حركات قديمة» لاستخراج أسعار سابقة من مصاريفك.",
+                                    title = stringResource(R.string.price_no_points_title),
+                                    subtitle = stringResource(R.string.price_no_points_subtitle),
                                 )
                             }
                         } else {
@@ -553,7 +555,7 @@ fun PriceWatchDetailScreen(
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         ) {
                                             Icon(Icons.AutoMirrored.Filled.TrendingUp, contentDescription = null, tint = LocalDashColors.current.accent)
-                                            Text("ملخص التغير السعري", style = DashType.rowTitle, fontWeight = FontWeight.Bold)
+                                            Text(stringResource(R.string.price_change_summary), style = DashType.rowTitle, fontWeight = FontWeight.Bold)
                                         }
                                         if (!summary.hasEnoughData) {
                                             Text(
@@ -567,17 +569,27 @@ fun PriceWatchDetailScreen(
                                             val overallSign = if (overall >= 0) "+" else "-"
                                             val momSign = if (mom >= 0) "+" else "-"
                                             Text(
-                                                text = "التغير الإجمالي من أول شهر: \u2066$overallSign${NumberFormatter.formatPercent(abs(overall), prefs.useArabicDigits)}\u2069",
+                                                text = stringResource(
+                                    R.string.price_overall_change,
+                                    overallSign + NumberFormatter.formatPercent(abs(overall), prefs.useArabicDigits),
+                                ),
                                                 style = DashType.rowTitle,
                                                 fontWeight = FontWeight.Bold,
                                                 color = if (overall > 0) qirshakColors.expense else qirshakColors.income,
                                             )
                                             Text(
-                                                text = "تغير آخر شهر عن اللي قبله: \u2066$momSign${NumberFormatter.formatPercent(abs(mom), prefs.useArabicDigits)}\u2069",
+                                                text = stringResource(
+                                    R.string.price_mom_change,
+                                    momSign + NumberFormatter.formatPercent(abs(mom), prefs.useArabicDigits),
+                                ),
                                                 style = DashType.catLabel,
                                             )
                                             Text(
-                                                text = "متوسط أول شهر: ${maskOrAmount(summary.firstMonthMedianMinor ?: 0L)} • آخر شهر: ${maskOrAmount(summary.lastMonthMedianMinor ?: 0L)}",
+                                                text = stringResource(
+                                    R.string.price_first_last_month,
+                                    maskOrAmount(summary.firstMonthMedianMinor ?: 0L),
+                                    maskOrAmount(summary.lastMonthMedianMinor ?: 0L),
+                                ),
                                                 style = DashType.rowSubtitle,
                                                 color = LocalDashColors.current.ink3,
                                             )
@@ -597,7 +609,7 @@ fun PriceWatchDetailScreen(
                                             modifier = Modifier.padding(16.dp),
                                             verticalArrangement = Arrangement.spacedBy(8.dp),
                                         ) {
-                                            Text("منحنى متوسط السعر الشهري (الوسيط)", style = DashType.upcomingAmount, fontWeight = FontWeight.Bold)
+                                            Text(stringResource(R.string.price_monthly_curve), style = DashType.upcomingAmount, fontWeight = FontWeight.Bold)
                                             PriceSparkline(
                                                 series = summary.monthlySeries,
                                                 lineColor = LocalDashColors.current.accent,
@@ -628,7 +640,7 @@ fun PriceWatchDetailScreen(
 
                             // Monthly table
                             item {
-                                Text("الوسيط الشهري لكل ${watch.unitLabel}", style = DashType.rowTitle, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.price_monthly_median, watch.unitLabel), style = DashType.rowTitle, fontWeight = FontWeight.Bold)
                             }
                             items(summary.monthlySeries, key = { it.yearMonth }) { row ->
                                 Column(
@@ -644,7 +656,10 @@ fun PriceWatchDetailScreen(
                                         Column {
                                             Text(row.labelAr, fontWeight = FontWeight.SemiBold)
                                             Text(
-                                                text = "${NumberFormatter.formatInt(row.sampleCount, prefs.useArabicDigits)} قراءات",
+                                                text = stringResource(
+                                    R.string.price_readings,
+                                    NumberFormatter.formatInt(row.sampleCount, prefs.useArabicDigits),
+                                ),
                                                 style = DashType.rowSubtitle,
                                                 color = LocalDashColors.current.ink3,
                                             )
@@ -661,7 +676,7 @@ fun PriceWatchDetailScreen(
 
                             // Individual points
                             item {
-                                Text("سجل الأسعار", style = DashType.rowTitle, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.price_log), style = DashType.rowTitle, fontWeight = FontWeight.Bold)
                             }
                             items(points.sortedByDescending { it.date }, key = { it.id }) { pt ->
                                 Column(
@@ -680,7 +695,11 @@ fun PriceWatchDetailScreen(
                                                 fontWeight = FontWeight.Bold,
                                             )
                                             val dateLabel = FiscalDateUtils.formatArabicDate(pt.date, prefs.useArabicDigits)
-                                            val sourceLabel = if (pt.transactionId != null) "مربوط بعملية" else "إدخال يدوي"
+                                            val sourceLabel = if (pt.transactionId != null) {
+                                stringResource(R.string.price_linked_to_tx)
+                            } else {
+                                stringResource(R.string.price_manual_entry)
+                            }
                                             Text(
                                                 text = "$dateLabel • $sourceLabel${if (pt.note.isNotBlank()) " • ${pt.note}" else ""}",
                                                 style = DashType.rowSubtitle,
@@ -688,7 +707,7 @@ fun PriceWatchDetailScreen(
                                             )
                                         }
                                         IconButton(onClick = { onDeletePoint(pt) }) {
-                                            Icon(Icons.Filled.Delete, contentDescription = "حذف القراءة", tint = LocalQirshakColors.current.expense)
+                                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.price_delete_reading), tint = LocalQirshakColors.current.expense)
                                         }
                                     }
                                 }
@@ -707,13 +726,13 @@ fun PriceWatchDetailScreen(
 
         AlertDialog(
             onDismissRequest = { showAddPointDialog = false },
-            title = { Text("إضافة سعر لـ ${watch.name}") },
+            title = { Text(stringResource(R.string.price_add_price_title, watch.name)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = amountText,
                         onValueChange = { amountText = it },
-                        label = { Text("المبلغ الإجمالي (ج.م)") },
+                        label = { Text(stringResource(R.string.price_total_amount)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("pw_point_amount_input"),
@@ -721,7 +740,7 @@ fun PriceWatchDetailScreen(
                     OutlinedTextField(
                         value = qtyText,
                         onValueChange = { qtyText = it },
-                        label = { Text("الكمية (${watch.unitLabel})") },
+                        label = { Text(stringResource(R.string.price_quantity, watch.unitLabel)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("pw_point_qty_input"),
@@ -729,7 +748,7 @@ fun PriceWatchDetailScreen(
                     OutlinedTextField(
                         value = noteText,
                         onValueChange = { noteText = it },
-                        label = { Text("ملاحظة أو مكان الشراء (اختياري)") },
+                        label = { Text(stringResource(R.string.price_note_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -747,7 +766,7 @@ fun PriceWatchDetailScreen(
                     },
                     enabled = parsedMinor != null && parsedMinor > 0L,
                     modifier = Modifier.testTag("pw_point_save_btn"),
-                ) { Text("حفظ") }
+                ) { Text(stringResource(R.string.save)) }
             },
             dismissButton = {
                 TextButton(onClick = { showAddPointDialog = false }) { Text(stringResource(R.string.action_cancel)) }
@@ -763,10 +782,10 @@ fun PriceWatchDetailScreen(
         }
         AlertDialog(
             onDismissRequest = { showBackfillDialog = false },
-            title = { Text("ربط حركات قديمة") },
+            title = { Text(stringResource(R.string.price_link_title)) },
             text = {
                 if (backfillCandidates.isEmpty()) {
-                    Text("مفيش حركات قديمة مطابقة لـ «${watch.name}» غير مربوطة بالفعل.")
+                    Text(stringResource(R.string.price_link_none, watch.name))
                 } else {
                     Column(
                         modifier = Modifier
@@ -774,7 +793,12 @@ fun PriceWatchDetailScreen(
                             .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Text("اتلقى ${NumberFormatter.formatInt(backfillCandidates.size, prefs.useArabicDigits)} حركة مطابقة:")
+                        Text(
+                        stringResource(
+                            R.string.price_matches_found,
+                            NumberFormatter.formatInt(backfillCandidates.size, prefs.useArabicDigits),
+                        )
+                    )
                         backfillCandidates.forEach { tx ->
                             Row(
                                 modifier = Modifier
@@ -807,10 +831,10 @@ fun PriceWatchDetailScreen(
                     },
                     enabled = chosen.isNotEmpty(),
                     modifier = Modifier.testTag("pw_backfill_confirm_btn"),
-                ) { Text("ربط المحدد") }
+                ) { Text(stringResource(R.string.price_link_selected)) }
             },
             dismissButton = {
-                TextButton(onClick = { showBackfillDialog = false }) { Text("إغاء") }
+                TextButton(onClick = { showBackfillDialog = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -818,14 +842,14 @@ fun PriceWatchDetailScreen(
     if (showDeleteConfirm && watch != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("حذف السلعة؟") },
-            text = { Text("سيتم حذف «${watch.name}» وكل سجل أسعارها.") },
+            title = { Text(stringResource(R.string.price_delete_title)) },
+            text = { Text(stringResource(R.string.price_delete_body, watch.name)) },
             confirmButton = {
                 Button(onClick = {
                     showDeleteConfirm = false
                     onDeleteWatch(watch)
                     onBack()
-                }) { Text("حذف") }
+                }) { Text(stringResource(R.string.action_delete)) }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) { Text(stringResource(R.string.action_cancel)) }
