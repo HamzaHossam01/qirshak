@@ -1549,4 +1549,5 @@
     <string name="bud_limit_label">Monthly limit (EGP)</string>
     <string name="bud_category">Category:</string>
     <string name="bud_total_month">Month total</string>
+    <string name="gold_holdings_change">(%1$s)</string>
 </resources>
