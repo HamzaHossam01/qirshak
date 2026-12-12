@@ -84,6 +84,10 @@ import com.qirshak.app.domain.subscription.SubscriptionTotals
 import kotlinx.coroutines.flow.map
 import com.qirshak.app.domain.forecast.ForecastCalculator
 import com.qirshak.app.domain.forecast.ForecastResult
+import com.qirshak.app.domain.importer.ExpenseAppImporter
+import com.qirshak.app.domain.importer.ImportOutcome
+import com.qirshak.app.domain.importer.SpreadsheetReader
+import com.qirshak.app.domain.importer.SpreadsheetReadException
 import com.qirshak.app.domain.notification.BankAppWhitelist
 import com.qirshak.app.domain.pricewatch.PriceInflationCalculator
 import com.qirshak.app.domain.pricewatch.TopInflatedWatchPreview
@@ -148,6 +152,25 @@ data class StatementImportUiState(
     val currentRows: List<ParsedStatementRow> = emptyList(),
     val errorMessage: String? = null,
     val successSavedCount: Int? = null,
+    val importSummary: ImportSummaryUi? = null,
+)
+
+/** What the import found in a file from another app, shown above the preview. */
+data class ImportSummaryUi(
+    val sheetName: String,
+    val headerRow: Int,
+    val currency: String,
+    val dateOrder: String,
+    val mappedColumns: List<Pair<String, String>>,
+    val newCount: Int,
+    val duplicateCount: Int,
+    val totalRows: Int,
+    val skippedCount: Int,
+    val skippedGroups: List<Pair<String, Int>>,
+    val openingBalanceMinor: Long?,
+    val fileClosingBalanceMinor: Long?,
+    val computedClosingMinor: Long?,
+    val balanceMatches: Boolean?,
 )
 
 data class BackupPreviewUiState(
@@ -178,6 +201,7 @@ class MainViewModel(
     val voiceParser: VoiceExpenseParser,
     val receiptParser: ReceiptOcrParser,
     val statementParser: StatementParser,
+    private val expenseAppImporter: ExpenseAppImporter = ExpenseAppImporter(),
     private val exchangeRateRepository: ExchangeRateRepository? = null,
 ) : ViewModel() {
 
@@ -762,6 +786,12 @@ class MainViewModel(
     fun setOnboardingCompleted(completed: Boolean = true) {
         viewModelScope.launch {
             prefsRepo.setOnboardingCompleted(completed)
+        }
+    }
+
+    fun setTutorialCompleted(completed: Boolean = true) {
+        viewModelScope.launch {
+            prefsRepo.setTutorialCompleted(completed)
         }
     }
 
@@ -1728,6 +1758,15 @@ class MainViewModel(
         viewModelScope.launch {
             val loc = locCtx()
             _statementImportState.value = StatementImportUiState(isParsing = true, sourceName = sourceName)
+
+            // Excel workbooks and CSV exports from other expense apps go through the
+            // column-recognising importer first. A statement the importer cannot find a
+            // header in falls through to the bank-statement parser below.
+            val lowerName = sourceName.lowercase()
+            val isSpreadsheet = lowerName.endsWith(".xlsx") || lowerName.endsWith(".xlsm") ||
+                lowerName.endsWith(".xls") || lowerName.endsWith(".csv")
+            if (isSpreadsheet && parseSpreadsheetImport(uri, sourceName)) return@launch
+
             val isPdf = sourceName.endsWith(".pdf", ignoreCase = true)
             val textContent: String? = if (isPdf) {
                 when (val pdfRes = PdfExtractor.extractText(appContext, uri)) {
@@ -1863,6 +1902,86 @@ class MainViewModel(
             _statusMessage.value = loc.resources.getQuantityString(R.plurals.vm_stmt_imported_count, count, count)
             onDone(count)
         }
+    }
+
+    /**
+     * Reads an .xlsx/.csv export, recognises its columns and fills the preview.
+     * Returns false when no header row could be recognised, so the caller can try
+     * the plain bank-statement parser instead.
+     */
+    private suspend fun parseSpreadsheetImport(uri: Uri, sourceName: String): Boolean {
+        val loc = locCtx()
+        val bytes = runCatching {
+            appContext.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        }.getOrNull()
+        if (bytes == null || bytes.isEmpty()) {
+            _statementImportState.value = StatementImportUiState(
+                isParsing = false,
+                sourceName = sourceName,
+                errorMessage = loc.getString(R.string.vm_stmt_file_read_error),
+            )
+            return true
+        }
+        val sheet = runCatching { SpreadsheetReader.read(bytes, sourceName) }
+            .getOrElse { error ->
+                val message = if (error is SpreadsheetReadException) {
+                    error.localizedMessage
+                } else {
+                    loc.getString(R.string.vm_stmt_file_read_error)
+                }
+                _statementImportState.value = StatementImportUiState(
+                    isParsing = false,
+                    sourceName = sourceName,
+                    errorMessage = message,
+                )
+                return true
+            }
+        val outcome = expenseAppImporter.import(
+            sheet = sheet,
+            categories = categories.value,
+            existingTransactions = repository.getAllTransactionsSnapshot(),
+            defaultCurrency = accounts.value.firstOrNull()?.currency ?: "EGP",
+        )
+        if (outcome.rows.isEmpty()) return false
+
+        _statementImportState.value = StatementImportUiState(
+            isParsing = false,
+            sourceName = sourceName,
+            parseResult = StatementParseResult(
+                rows = outcome.rows,
+                totalCount = outcome.totalCount,
+                duplicateCount = outcome.duplicateCount,
+                errors = emptyList(),
+            ),
+            currentRows = outcome.rows,
+            importSummary = outcome.toSummaryUi(),
+        )
+        return true
+    }
+
+    private fun ImportOutcome.toSummaryUi(): ImportSummaryUi {
+        val groups = skipped
+            .groupingBy { it.reason }
+            .eachCount()
+            .entries
+            .sortedByDescending { it.value }
+            .map { it.key to it.value }
+        return ImportSummaryUi(
+            sheetName = sheetName,
+            headerRow = headerRowNumber,
+            currency = currency,
+            dateOrder = dateOrder.labelAr,
+            mappedColumns = mappedColumns,
+            newCount = newCount,
+            duplicateCount = duplicateCount,
+            totalRows = totalCount,
+            skippedCount = skipped.size,
+            skippedGroups = groups,
+            openingBalanceMinor = openingBalance?.amountMinor,
+            fileClosingBalanceMinor = fileClosingBalanceMinor,
+            computedClosingMinor = computedClosingMinor,
+            balanceMatches = balanceMatches,
+        )
     }
 
     fun clearStatementImport() {

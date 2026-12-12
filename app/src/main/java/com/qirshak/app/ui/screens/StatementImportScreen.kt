@@ -94,6 +94,7 @@ import com.qirshak.app.domain.parser.ParsedStatementRow
 import com.qirshak.app.ui.components.CategoryIconMapper
 import com.qirshak.app.ui.components.EmptyStateCard
 import com.qirshak.app.ui.theme.LocalQirshakColors
+import com.qirshak.app.ui.viewmodel.ImportSummaryUi
 import com.qirshak.app.ui.viewmodel.StatementImportUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -167,7 +168,7 @@ fun StatementImportScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             DashChip(
-                                text = "ملف (CSV / TXT / PDF)",
+                                text = "ملف (Excel / CSV / TXT / PDF)",
                                 selected = selectedTab == 0,
                                 onClick = { selectedTab = 0 },
                                 modifier = Modifier.testTag("tab_import_file"),
@@ -248,12 +249,12 @@ fun StatementImportScreen(
                                                 modifier = Modifier.size(48.dp),
                                             )
                                             Text(
-                                                text = "اختر ملف كشف الحساب",
+                                                text = "اختار ملف كشف حساب أو تصدير من تطبيق تاني",
                                                 style = DashType.rowTitle,
                                                 fontWeight = FontWeight.Bold,
                                             )
                                             Text(
-                                                text = "يدعم ملفات CSV وجداول النصوص المنفصلة بفاصلة أو Tab، وملفات PDF.",
+                                                text = "يدعم ملفات Excel (xlsx) و CSV من أي تطبيق مصاريف تاني، وجداول النصوص، وملفات PDF. التطبيق بيتعرّف على الأعمدة لوحده ويعرضلك معاينة قبل الحفظ.",
                                                 style = DashType.rowSubtitle,
                                                 color = LocalDashColors.current.ink3,
                                             )
@@ -381,6 +382,7 @@ fun StatementImportScreen(
                 } else {
                     // Preview screen with rows
                     StatementImportPreviewContent(
+                        importSummary = state.importSummary,
                         rows = state.currentRows,
                         totalCount = state.parseResult?.totalCount ?: state.currentRows.size,
                         duplicateCount = state.parseResult?.duplicateCount ?: state.currentRows.count { it.isDuplicate },
@@ -410,6 +412,7 @@ fun StatementImportScreen(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StatementImportPreviewContent(
+    importSummary: ImportSummaryUi?,
     rows: List<ParsedStatementRow>,
     totalCount: Int,
     duplicateCount: Int,
@@ -432,6 +435,9 @@ private fun StatementImportPreviewContent(
     val catMap = remember(categories) { categories.associateBy { it.id } }
 
     Column(modifier = Modifier.fillMaxSize()) {
+        if (importSummary != null) {
+            ImportFileSummaryCard(importSummary = importSummary, useArabicDigits = prefs.useArabicDigits)
+        }
         // Summary Card
         Column(
             modifier = Modifier
@@ -756,4 +762,82 @@ private fun getFileName(context: Context, uri: Uri): String? {
         }
     }
     return name ?: uri.path?.substringAfterLast('/')
+}
+
+
+/** What the imported file contained: columns recognised, counts, and the balance check. */
+@Composable
+private fun ImportFileSummaryCard(importSummary: ImportSummaryUi, useArabicDigits: Boolean) {
+    fun count(value: Int): String = NumberFormatter.formatInt(value, useArabicDigits)
+    fun money(value: Long): String = NumberFormatter.formatMinorAmount(value, importSummary.currency, useArabicDigits)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .testTag("import_summary_card"),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        DashRule()
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = "الملف اللي اتقري",
+                style = DashType.rowTitle,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = "الورقة: ${importSummary.sheetName} • صف العناوين: ${count(importSummary.headerRow)} • العملة: ${importSummary.currency} • صيغة التاريخ: ${importSummary.dateOrder}",
+                style = DashType.rowSubtitle,
+                color = LocalDashColors.current.ink3,
+            )
+            if (importSummary.mappedColumns.isNotEmpty()) {
+                Text(
+                    text = "الأعمدة اللي اتعرّفت: " + importSummary.mappedColumns.joinToString(" • ") { (role, header) ->
+                        "$role ← $header"
+                    },
+                    style = DashType.rowSubtitle,
+                    color = LocalDashColors.current.ink3,
+                )
+            }
+            Text(
+                text = "في الملف: ${count(importSummary.totalRows)} حركة • هتتدخل: ${count(importSummary.newCount)} • مكررة عندك: ${count(importSummary.duplicateCount)} • اتخطت: ${count(importSummary.skippedCount)}",
+                style = DashType.catLabel,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (importSummary.skippedGroups.isNotEmpty()) {
+                Text(
+                    text = "سبب التخطي: " + importSummary.skippedGroups.joinToString(" • ") { (reason, n) ->
+                        "$reason (${count(n)})"
+                    },
+                    style = DashType.rowSubtitle,
+                    color = LocalDashColors.current.ink3,
+                )
+            }
+            importSummary.openingBalanceMinor?.let { opening ->
+                Text(
+                    text = "الرصيد الافتتاحي في الملف: ${money(opening)} — اتضاف كأول حركة (رصيد افتتاحي) عشان الرصيد يطابق.",
+                    style = DashType.rowSubtitle,
+                    color = LocalDashColors.current.ink3,
+                )
+            }
+            val fileClosing = importSummary.fileClosingBalanceMinor
+            val computed = importSummary.computedClosingMinor
+            if (fileClosing != null && computed != null) {
+                val ok = importSummary.balanceMatches == true
+                Text(
+                    text = if (ok) {
+                        "مراجعة الرصيد: الختامي في الملف ${money(fileClosing)} = المحسوب ${money(computed)} ✓"
+                    } else {
+                        "مراجعة الرصيد: الختامي في الملف ${money(fileClosing)} والمحسوب ${money(computed)} — فيه فرق، راجع الصفوف اللي اتخطت أو حركات ناقصة."
+                    },
+                    style = DashType.catLabel,
+                    color = if (ok) LocalDashColors.current.accent else LocalQirshakColors.current.expense,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+    }
 }

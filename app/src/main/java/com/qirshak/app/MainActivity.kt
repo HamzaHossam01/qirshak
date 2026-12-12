@@ -110,6 +110,7 @@ import com.qirshak.app.ui.screens.MonthlyReportScreen
 import com.qirshak.app.ui.screens.MoreScreen
 import com.qirshak.app.ui.screens.NotificationAccessScreen
 import com.qirshak.app.ui.screens.OnboardingRestoreScreen
+import com.qirshak.app.ui.screens.OnboardingTutorialScreen
 import com.qirshak.app.ui.screens.PriceWatchDetailScreen
 import com.qirshak.app.ui.screens.PriceWatchListScreen
 import com.qirshak.app.ui.screens.PrivacyScreen
@@ -212,7 +213,11 @@ class MainActivity : AppCompatActivity() {
                         val isBackupBusy by mainViewModel.isBackupBusy.collectAsStateWithLifecycle()
                         val backupError by mainViewModel.backupError.collectAsStateWithLifecycle()
 
-                        if (showOnboardingLanguage) {
+                        if (!prefs.tutorialCompleted) {
+                            OnboardingTutorialScreen(
+                                onFinish = { mainViewModel.setTutorialCompleted(true) },
+                            )
+                        } else if (showOnboardingLanguage) {
                             LanguageScreen(
                                 onLanguageApplied = {
                                     mainViewModel.refreshLocale()

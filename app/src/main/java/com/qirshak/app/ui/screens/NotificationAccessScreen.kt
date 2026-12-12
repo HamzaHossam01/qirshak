@@ -88,11 +88,15 @@ fun NotificationAccessScreen(
     }
     var customPackageInput by remember { mutableStateOf("") }
     var customInputError by remember { mutableStateOf<String?>(null) }
+    var customInputNote by remember { mutableStateOf<String?>(null) }
+    var postingApps by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var showHowTo by remember { mutableStateOf(false) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 isListenerEnabled = NotificationAccessHelper.isNotificationAccessEnabled(context)
+                postingApps = NotificationAccessHelper.packagesPostingNow(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -387,11 +391,17 @@ fun NotificationAccessScreen(
                                     onClick = {
                                         val clean = customPackageInput.trim()
                                         if (NotificationWhitelistFilter.isValidPackageName(clean)) {
+                                            val known = BankAppWhitelist.findByPackage(clean) != null
                                             onAddCustomPackage(clean)
                                             customPackageInput = ""
                                             customInputError = null
+                                            customInputNote = if (known) {
+                                                "اتضاف ومفعّل: $clean"
+                                            } else {
+                                                "اتضاف ومفعّل: $clean. الحزمة دي مش في القائمة المعروفة عندنا، فمش مضمون إن إشعاراتها فيها المبلغ — جرّب حركة صغيرة وشوف وصلت ولا لأ."
+                                            }
                                         } else {
-                                            customInputError = "اكتب اسم حزمة صحيح مثل com.qirshak.app.bank"
+                                            customInputError = "الشكل مش شكل اسم حزمة. لازم نقط وبينها حروف زي com.bank.egypt"
                                         }
                                     },
                                     modifier = Modifier.testTag("add_custom_pkg_btn"),
@@ -405,6 +415,77 @@ fun NotificationAccessScreen(
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.error,
                                 )
+                            }
+                            if (customInputNote != null) {
+                                Text(
+                                    text = customInputNote.orEmpty(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.testTag("custom_pkg_note"),
+                                )
+                            }
+
+                            // The easy way to get a real package name: look at what is
+                            // posting a notification right now, then tap it.
+                            Text(
+                                text = "مش عارف اسم الحزمة؟ خلّي البنك يبعت إشعار دلوقتي (تحويل صغير أو رسالة) واضغط تحديث، واسمه هيظهر هنا.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(
+                                    onClick = {
+                                        postingApps = NotificationAccessHelper.packagesPostingNow(context)
+                                    },
+                                    modifier = Modifier.testTag("refresh_posting_apps_btn"),
+                                ) { Text("تحديث القائمة") }
+                                OutlinedButton(
+                                    onClick = { showHowTo = !showHowTo },
+                                    modifier = Modifier.testTag("how_to_pkg_btn"),
+                                ) { Text(if (showHowTo) "إخفاء الشرح" else "إزاي ألاقي اسم الحزمة؟") }
+                            }
+                            if (postingApps.isNotEmpty()) {
+                                postingApps.forEach { (pkg, label) ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(label, style = MaterialTheme.typography.bodyMedium)
+                                            Text(
+                                                pkg,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        TextButton(
+                                            onClick = {
+                                                onAddCustomPackage(pkg)
+                                                customInputNote = "اتضاف ومفعّل: $pkg"
+                                            },
+                                        ) { Text("إضافة") }
+                                    }
+                                }
+                            }
+                            if (showHowTo) {
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(
+                                        text = "١) من جوجل بلاي: افتح صفحة التطبيق، اسم الحزمة هو آخر جزء في اللينك بعد id= (مثال play.google.com/store/apps/details?id=com.cibeg.mobile).",
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                    Text(
+                                        text = "٢) من الإعدادات: إعدادات التطبيق ← التطبيقات ← اختار البنك ← آخر الصفحة فيه اسم الحزمة.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                    Text(
+                                        text = "٣) من قرشك: البنك يبعت إشعار مرة واحدة، واضغط «تحديث القائمة» فوق وتلاقيه بالاسم.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                    Text(
+                                        text = "شرط القراءة: صلاحية «قراءة الإشعارات» مفعّلة لقرشك، والبنك بيبعت إشعار فيه المبلغ (مش رسالة SMS بس)، والتطبيق مش متوقف قسريًا، والأفضل تستثنيه من توفير البطارية.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
                             }
 
                             customPackagesList.forEach { pkg ->
