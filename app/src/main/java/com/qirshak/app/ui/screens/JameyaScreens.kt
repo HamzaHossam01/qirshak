@@ -832,8 +832,8 @@ private fun CreateJameyaDialog(
     val members = remember {
         mutableStateListOf(
             context.getString(R.string.jameya_member_me) to "",
-            context.getString(R.string.jameya_member_placeholder, 2) to "",
-            context.getString(R.string.jameya_member_placeholder, 3) to "",
+            context.getString(R.string.jameya_member_placeholder, NumberFormatter.formatInt(2, prefs.useArabicDigits)) to "",
+            context.getString(R.string.jameya_member_placeholder, NumberFormatter.formatInt(3, prefs.useArabicDigits)) to "",
         )
     }
 
@@ -988,7 +988,7 @@ private fun CreateJameyaDialog(
                         else -> {
                             val inputs = members.mapIndexed { idx, p ->
                                 QirshakRepository.JameyaMemberInput(
-                                    name = p.first.ifBlank { context.getString(R.string.jameya_member_placeholder, idx + 1) },
+                                    name = p.first.ifBlank { context.getString(R.string.jameya_member_placeholder, NumberFormatter.formatInt(idx + 1, prefs.useArabicDigits)) },
                                     phone = p.second.ifBlank { null },
                                     turnIndex = idx + 1,
                                 )
@@ -1057,7 +1057,7 @@ private fun EditMembersDialog(
                             val nextIdx = editable.size + 1
                             editable.add(
                                 QirshakRepository.JameyaMemberInput(
-                                    context.getString(R.string.jameya_member_placeholder, nextIdx),
+                                    context.getString(R.string.jameya_member_placeholder, NumberFormatter.formatInt(nextIdx, prefs.useArabicDigits)),
                                     null,
                                     nextIdx,
                                 )
@@ -1092,7 +1092,7 @@ private fun EditMembersDialog(
             TextButton(onClick = {
                 val cleaned = editable.mapIndexed { idx, m ->
                     m.copy(
-                                    name = m.name.ifBlank { context.getString(R.string.jameya_member_placeholder, idx + 1) },
+                                    name = m.name.ifBlank { context.getString(R.string.jameya_member_placeholder, NumberFormatter.formatInt(idx + 1, prefs.useArabicDigits)) },
                                     turnIndex = idx + 1,
                                 )
                 }
