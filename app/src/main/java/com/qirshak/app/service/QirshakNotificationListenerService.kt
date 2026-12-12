@@ -12,6 +12,7 @@ import com.qirshak.app.data.repository.QirshakRepository
 import com.qirshak.app.data.repository.SmsSaveResult
 import com.qirshak.app.domain.notification.BankAppWhitelist
 import com.qirshak.app.domain.notification.NotificationWhitelistFilter
+import com.qirshak.app.domain.notification.RecentNotificationApps
 import com.qirshak.app.widget.QirshakWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,10 +43,10 @@ object NotificationAccessHelper {
      * the bank posts a notification, and it shows up here.
      */
     fun packagesPostingNow(context: Context): List<Pair<String, String>> {
-        val service = QirshakNotificationListenerService.current() ?: return emptyList()
-        val packages = runCatching {
-            service.activeNotificationPackages()
-        }.getOrElse { emptyList() }
+        val activeNow = QirshakNotificationListenerService.current()
+            ?.let { service -> runCatching { service.activeNotificationPackages() }.getOrElse { emptyList() } }
+            .orEmpty()
+        val packages = (RecentNotificationApps.recent(context) + activeNow).distinct()
         val pm = context.packageManager
         return packages
             .filter { it != context.packageName }
@@ -109,6 +110,10 @@ class QirshakNotificationListenerService : NotificationListenerService(), KoinCo
         // Never inspect our own notifications
         val pkg = sbn.packageName
         if (pkg == applicationContext.packageName) return
+
+        // Package name only, kept seven days, so the person can pick their bank from a
+        // list instead of typing a package name. No notification content is touched here.
+        RecentNotificationApps.record(applicationContext, pkg)
 
         // CRITICAL PLAY POLICY & PRIVACY GATE:
         // Check whitelist BEFORE touching or reading any notification extras/text.

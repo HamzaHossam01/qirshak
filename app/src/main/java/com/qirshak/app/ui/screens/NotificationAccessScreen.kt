@@ -428,7 +428,7 @@ fun NotificationAccessScreen(
                             // The easy way to get a real package name: look at what is
                             // posting a notification right now, then tap it.
                             Text(
-                                text = "مش عارف اسم الحزمة؟ خلّي البنك يبعت إشعار دلوقتي (تحويل صغير أو رسالة) واضغط تحديث، واسمه هيظهر هنا.",
+                                text = "مش عارف اسم الحزمة؟ القائمة دي بتعرض التطبيقات اللي بعتت إشعارات آخر ٧ أيام (اسم الحزمة بس، من غير أي نص إشعار). اعمل تحويل صغير من البنك واضغط تحديث واسمه هيظهر هنا.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -438,7 +438,7 @@ fun NotificationAccessScreen(
                                         postingApps = NotificationAccessHelper.packagesPostingNow(context)
                                     },
                                     modifier = Modifier.testTag("refresh_posting_apps_btn"),
-                                ) { Text("تحديث القائمة") }
+                                ) { Text("تحديث القائمة (آخر ٧ أيام)") }
                                 OutlinedButton(
                                     onClick = { showHowTo = !showHowTo },
                                     modifier = Modifier.testTag("how_to_pkg_btn"),
