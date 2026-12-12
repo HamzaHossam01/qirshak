@@ -1038,6 +1038,7 @@ private fun AchievementsGridCard(
                             val dateStr = FiscalDateUtils.formatArabicDate(
                                 epochMillis = unlocked.unlockedAt,
                                 useArabicDigits = useArabicDigits,
+                                isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi(),
                             )
                             Text(
                                 text = "${stringResource(R.string.challenges_unlocked_label)} • $dateStr",

@@ -126,7 +126,7 @@ fun BeforeBuyScreen(
 
     fun maskOrAmount(minor: Long): String =
         if (prefs.isPrivacyMaskEnabled) "••••"
-        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits)
+        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits, isArabicLocale = isArabicUi)
 
     Scaffold(
         modifier = modifier.testTag("before_buy_screen"),

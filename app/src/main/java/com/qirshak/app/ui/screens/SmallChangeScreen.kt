@@ -78,7 +78,7 @@ fun SmallChangeScreen(
 
     fun maskOrAmount(minor: Long): String =
         if (prefs.isPrivacyMaskEnabled) "••••"
-        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits)
+        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits, isArabicLocale = isArabicUi)
 
     val currentThresholdEgp = (result.thresholdMinor / 100L).toInt()
 

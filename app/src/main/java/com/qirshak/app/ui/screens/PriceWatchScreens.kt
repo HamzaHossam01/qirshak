@@ -113,7 +113,7 @@ fun PriceWatchListScreen(
 
     fun maskOrAmount(minor: Long): String =
         if (prefs.isPrivacyMaskEnabled) "••••"
-        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits)
+        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits, isArabicLocale = isArabicUi)
 
     Scaffold(
         modifier = modifier,
@@ -434,7 +434,7 @@ fun PriceWatchDetailScreen(
 
     fun maskOrAmount(minor: Long): String =
         if (prefs.isPrivacyMaskEnabled) "••••"
-        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits)
+        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits, isArabicLocale = isArabicUi)
 
     val summary = remember(watchId, points, prefs.useArabicDigits, isArabicUi) {
         PriceInflationCalculator.summarize(watchId, points, prefs.useArabicDigits, isArabic = isArabicUi)
@@ -697,7 +697,7 @@ fun PriceWatchDetailScreen(
                                                 text = "${maskOrAmount(pt.pricePerUnit)} / ${watch.unitLabel}",
                                                 fontWeight = FontWeight.Bold,
                                             )
-                                            val dateLabel = FiscalDateUtils.formatArabicDate(pt.date, prefs.useArabicDigits)
+                                            val dateLabel = FiscalDateUtils.formatArabicDate(pt.date, prefs.useArabicDigits, isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi())
                                             val sourceLabel = if (pt.transactionId != null) {
                                 stringResource(R.string.price_linked_to_tx)
                             } else {
@@ -816,7 +816,7 @@ fun PriceWatchDetailScreen(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(tx.merchant, fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        text = "${maskOrAmount(tx.amount)} • ${FiscalDateUtils.formatArabicDate(tx.timestamp, prefs.useArabicDigits)}",
+                                        text = "${maskOrAmount(tx.amount)} • ${FiscalDateUtils.formatArabicDate(tx.timestamp, prefs.useArabicDigits, isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi())}",
                                         style = DashType.rowSubtitle,
                                     )
                                 }

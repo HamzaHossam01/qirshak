@@ -442,7 +442,7 @@ fun VoiceExpenseScreen(
                             Text(stringResource(R.string.voice_amount, amountDisplay))
                             Text(stringResource(R.string.voice_description, preview.merchantOrDescription))
 Text(stringResource(R.string.voice_suggested_category, catMap[preview.suggestedCategoryId]?.name ?: stringResource(R.string.label_other)))
-Text(stringResource(R.string.voice_date, FiscalDateUtils.formatArabicDate(preview.timestampMillis, prefs.useArabicDigits)))
+Text(stringResource(R.string.voice_date, FiscalDateUtils.formatArabicDate(preview.timestampMillis, prefs.useArabicDigits, isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi())))
                             Spacer(modifier = Modifier.height(4.dp))
                             Button(
                                 shape = RoundedCornerShape(3.dp),

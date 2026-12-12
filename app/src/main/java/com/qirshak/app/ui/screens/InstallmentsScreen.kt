@@ -293,7 +293,7 @@ private fun InstallmentCard(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    val isArabic = Locale.getDefault().language.startsWith("ar")
+    val isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi()
     val payments by observePayments(installment.id).collectAsStateWithLifecycle(initialValue = emptyList())
     val nextUnpaidIndex = InstallmentCalendarPlanner.firstUnpaidIndex(payments.map { it.paidDate })
     val nextUnpaidPayment = nextUnpaidIndex?.let { payments[it] }
@@ -429,7 +429,7 @@ private fun InstallmentCard(
                                 text = stringResource(
                                     R.string.inst_schedule_row,
                                     NumberFormatter.formatInt(idx + 1, prefs.useArabicDigits),
-                                    FiscalDateUtils.formatFullArabicDate(pay.dueDate, prefs.useArabicDigits),
+                                    FiscalDateUtils.formatFullArabicDate(pay.dueDate, prefs.useArabicDigits, isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi()),
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                             )
