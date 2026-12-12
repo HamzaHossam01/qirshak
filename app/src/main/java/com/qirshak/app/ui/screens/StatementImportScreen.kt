@@ -363,7 +363,7 @@ fun StatementImportScreen(
                                             Button(
                                                 onClick = {
                                                     if (pastedText.isNotBlank()) {
-                                                        onParseText(pastedText, stringResource(R.string.imp_pasted_label))
+                                                        onParseText(pastedText, context.getString(R.string.imp_pasted_label))
                                                     }
                                                 },
                                                 enabled = pastedText.isNotBlank(),

@@ -339,7 +339,7 @@ private fun InstallmentCard(
                         text = stringResource(
                             R.string.inst_monthly_summary,
                             NumberFormatter.formatMinorAmount(installment.monthlyAmount, "EGP", prefs.useArabicDigits),
-                            NumberFormatter.formatInt(installment.dueDay, prefs.useArabicDigits),
+                            NumberFormatter.formatInt(installment.dayOfMonth, prefs.useArabicDigits),
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

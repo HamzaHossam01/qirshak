@@ -320,10 +320,12 @@ fun GoldScreen(
                             if (state.holdings.isNotEmpty()) {
                                 Text(
                                     text = stringResource(
-                    R.string.gold_current_value,
-                    NumberFormatter.formatMajorAmount(state.totalHoldingsValueEgp, "EGP", state.useArabicDigits),
-                )EGP", state.useArabicDigits)} " +
-                                        "(${if (diff >= 0) "+" else ""}${NumberFormatter.formatMajorAmount(diff, "EGP", state.useArabicDigits)})",
+                                        R.string.gold_current_value,
+                                        NumberFormatter.formatMajorAmount(state.totalHoldingsValueEgp, "EGP", state.useArabicDigits),
+                                    ) + " " + stringResource(
+                                        R.string.gold_holdings_change,
+                                        (if (diff >= 0) "+" else "") + NumberFormatter.formatMajorAmount(diff, "EGP", state.useArabicDigits),
+                                    ),
                                     style = DashType.rowSubtitle,
                                     color = if (diff >= 0) qirshakColors.income else qirshakColors.expense,
                                     fontWeight = FontWeight.SemiBold,
@@ -378,9 +380,9 @@ fun GoldScreen(
                                 if (currentGram > 0.0) {
                                     Text(
                                         text = stringResource(
-                    R.string.gold_profit,
-                    (if (profit >= 0) "+" else "") + NumberFormatter.formatMajorAmount(profit, "EGP", state.useArabicDigits),
-                )EGP", state.useArabicDigits)}",
+                                            R.string.gold_profit,
+                                            (if (profit >= 0) "+" else "") + NumberFormatter.formatMajorAmount(profit, "EGP", state.useArabicDigits),
+                                        ),
                                         style = DashType.cellLabel,
                                         color = if (profit >= 0) qirshakColors.income else qirshakColors.expense,
                                     )
