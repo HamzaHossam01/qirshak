@@ -982,4 +982,26 @@
     <string name="vm_excel_export_err">فشل تصدير Excel: %1$s</string>
     <string name="vm_pdf_report_ok">تم إنشاء تقرير PDF</string>
     <string name="vm_pdf_report_err">فشل إنشاء تقرير PDF: %1$s</string>
+    <string name="stats_period_this_month">الشهر الحالي</string>
+    <string name="stats_period_prev_month">الشهر السابق</string>
+    <string name="stats_period_last_7_days">آخر ٧ أيام</string>
+    <string name="stats_period_all">الكل</string>
+    <string name="stats_other">أخرى</string>
+    <string name="stats_unspecified">غير محدد</string>
+    <string name="stats_all_accounts">كل الحسابات</string>
+    <string name="stats_all_sources">كل المصادر</string>
+    <string name="stats_empty">مفيش بيانات للفترة دي. سجّل مصاريف أو غيّر الفلتر.</string>
+    <string name="stats_daily_spend">الصرف اليومي</string>
+    <string name="stats_days_count">%1$s أيام</string>
+    <string name="stats_top_merchants">أعلى التجار</string>
+    <string name="add_edit_title_edit">تعديل عملية</string>
+    <string name="add_edit_rule_taught">تم حفظ القاعدة محليًا!</string>
+    <string name="add_edit_rule_teach_prompt">علّمني: تذكّر هذا التصنيف لـ «%1$s»</string>
+    <string name="add_edit_rule_teach_hint">سيتم تصنيف أي حركة قادمة للتاجر ده تلقائيًا.</string>
+    <string name="add_edit_teach_me">علّمني</string>
+    <string name="add_edit_receipt_image">صورة الفاتورة</string>
+    <string name="add_edit_amount_error">اكتب مبلغ صحيح أكبر من صفر</string>
+    <string name="add_edit_delete_title">حذف العملية</string>
+    <string name="add_edit_delete_confirm">متأكد إنك عايز تمسح العملية دي؟</string>
+    <string name="silent_bill_remind_days">تنبيه قبل %1$s يوم</string>
 </resources>

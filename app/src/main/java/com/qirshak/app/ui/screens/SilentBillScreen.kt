@@ -543,7 +543,10 @@ fun SilentBillScreen(
                                                 )
                                                 Spacer(modifier = Modifier.width(4.dp))
                                                 Text(
-                                                    text = "تنبيه قبل ${NumberFormatter.formatInt(sub.remindDaysBefore, prefs.useArabicDigits)} يوم",
+                                                    text = stringResource(
+                                                        R.string.silent_bill_remind_days,
+                                                        NumberFormatter.formatInt(sub.remindDaysBefore, prefs.useArabicDigits),
+                                                    ),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 )
