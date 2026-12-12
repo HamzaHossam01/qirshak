@@ -126,7 +126,7 @@ class DebtCalculatorTest {
 
         val waUrl = DebtCalculator.buildWhatsAppUrl(debt.phone, msg)
         assertNotNull(waUrl)
-        assertTrue(waUrl!!.startsWith("https://wa.me/200000000000?text="))
+        assertTrue(waUrl!!.startsWith("https://wa.me/00000000000?text="))
         assertFalse(waUrl.contains("+"))
 
         assertNull(DebtCalculator.buildWhatsAppUrl("123", msg))
