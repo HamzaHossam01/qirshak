@@ -955,4 +955,8 @@
     <string name="drive_backup_skip">Continue without backup</string>
 <string name="csv_type_expense">Expense</string>
 <string name="csv_type_income">Income</string>
+    <string name="vm_excel_export_ok">Excel file exported (it can be imported back into Qirshak)</string>
+    <string name="vm_excel_export_err">Excel export failed: %1$s</string>
+    <string name="vm_pdf_report_ok">PDF report created</string>
+    <string name="vm_pdf_report_err">PDF report failed: %1$s</string>
 </resources>

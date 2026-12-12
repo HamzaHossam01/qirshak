@@ -28,7 +28,9 @@ import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.AlertDialog
@@ -233,6 +235,9 @@ fun BackupCsvScreen(
     onDismissBackupError: () -> Unit = {},
     onExportCsvAll: (Uri) -> Unit,
     onExportCsvMonth: (Uri, Long, Long) -> Unit,
+    onExportExcelAll: (Uri) -> Unit = {},
+    onExportExcelMonth: (Uri, Long, Long) -> Unit = { _, _, _ -> },
+    onExportPdfMonth: (Uri, Long, Long) -> Unit = { _, _, _ -> },
     onPreviewCsvImport: (Uri) -> Unit,
     onConfirmCsvImport: () -> Unit,
     onDismissCsvPreview: () -> Unit,
@@ -259,6 +264,28 @@ fun BackupCsvScreen(
     val exportCsvAllLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/csv")
     ) { uri -> if (uri != null) onExportCsvAll(uri) }
+
+    val exportExcelAllLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    ) { uri -> if (uri != null) onExportExcelAll(uri) }
+
+    val exportExcelMonthLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    ) { uri ->
+        if (uri != null) {
+            val period = currentFiscalPeriod()
+            onExportExcelMonth(uri, period.startMillis, period.endMillis)
+        }
+    }
+
+    val exportPdfLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri ->
+        if (uri != null) {
+            val period = currentFiscalPeriod()
+            onExportPdfMonth(uri, period.startMillis, period.endMillis)
+        }
+    }
 
     val exportCsvMonthLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/csv")
@@ -469,6 +496,28 @@ fun BackupCsvScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text("تصدير الشهر المالي الحالي إلى CSV")
+                            }
+                            OutlinedButton(
+                                onClick = { exportExcelAllLauncher.launch("qirshak_all.xlsx") },
+                                modifier = Modifier.fillMaxWidth().testTag("export_excel_all_btn"),
+                            ) {
+                                Icon(Icons.Filled.TableChart, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("تصدير كل العمليات إلى Excel (بنفس أعمدة الاستيراد)")
+                            }
+                            OutlinedButton(
+                                onClick = { exportExcelMonthLauncher.launch("qirshak_month.xlsx") },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text("تصدير الشهر المالي الحالي إلى Excel")
+                            }
+                            OutlinedButton(
+                                onClick = { exportPdfLauncher.launch("qirshak_report.pdf") },
+                                modifier = Modifier.fillMaxWidth().testTag("export_pdf_btn"),
+                            ) {
+                                Icon(Icons.Filled.PictureAsPdf, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("تقرير PDF عربي للشهر المالي الحالي")
                             }
                             OutlinedButton(
                                 onClick = { importCsvLauncher.launch(arrayOf("text/*", "text/csv")) },
