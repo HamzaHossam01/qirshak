@@ -88,6 +88,7 @@ fun StatsScreen(
     onOpenWeekly: () -> Unit = {},
     onOpenDailyRule: () -> Unit = {},
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var periodFilter by remember { mutableStateOf(StatsPeriodFilter.THIS_FISCAL) }
     var accountFilter by remember { mutableStateOf<Long?>(null) }
     var categoryFilter by remember { mutableStateOf<Long?>(null) }
@@ -281,7 +282,7 @@ fun StatsScreen(
                             }
                             items(TransactionSource.entries) { src ->
                                 DashChip(
-                                    text = CategoryIconMapper.sourceLabel(src),
+                                    text = CategoryIconMapper.sourceLabel(src, context),
                                     selected = sourceFilter == src,
                                     onClick = { sourceFilter = if (sourceFilter == src) null else src },
                                 )

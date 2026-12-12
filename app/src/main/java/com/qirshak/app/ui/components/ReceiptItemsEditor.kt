@@ -1,5 +1,7 @@
 package com.qirshak.app.ui.components
 
+import com.qirshak.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -80,12 +82,12 @@ fun ReceiptItemsEditor(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "بنود الفاتورة",
+                text = stringResource(R.string.items_section_title),
                 style = DashType.sectionTitle,
                 color = colors.ink,
             )
             Text(
-                text = "+ إضافة بند",
+                text = stringResource(R.string.items_add),
                 style = DashType.sectionAction,
                 color = colors.accent,
                 modifier = Modifier
@@ -121,7 +123,7 @@ fun ReceiptItemsEditor(
 
             if (items.isEmpty()) {
                 Text(
-                    text = "اكتب بند واحد على الأقل، أو سيبها فاضية لو المصروف مش فاتورة.",
+                    text = stringResource(R.string.items_hint_empty),
                     style = DashType.rowSubtitle,
                     color = colors.ink3,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
@@ -137,7 +139,7 @@ fun ReceiptItemsEditor(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("مجموع البنود", style = DashType.rowSubtitle, color = colors.ink2)
+                    Text(stringResource(R.string.items_sum), style = DashType.rowSubtitle, color = colors.ink2)
                     Text(
                         text = "\u2066${ReceiptItemsCalculator.formatMinor(sumMinor)} $currencyLabel\u2069",
                         style = DashType.rowAmount,
@@ -147,7 +149,7 @@ fun ReceiptItemsEditor(
                 if (diff != 0L) {
                     val signed = if (diff > 0) "+${ReceiptItemsCalculator.formatMinor(diff)}" else
                         "-${ReceiptItemsCalculator.formatMinor(-diff)}"
-                    val label = if (diff > 0) "البنود زيادة عن التوتال" else "فاضل عن التوتال"
+                    val label = if (diff > 0) stringResource(R.string.items_over_total) else stringResource(R.string.items_under_total)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -173,7 +175,7 @@ fun ReceiptItemsEditor(
                     horizontalArrangement = Arrangement.End,
                 ) {
                     Text(
-                        text = "استخدم المجموع كتوتال",
+                        text = stringResource(R.string.items_use_sum),
                         style = DashType.sectionAction,
                         color = colors.accent,
                         modifier = Modifier
@@ -208,7 +210,7 @@ private fun ItemRow(
     ) {
         CompactField(
             value = draft.name,
-            placeholder = "اسم الصنف",
+            placeholder = stringResource(R.string.items_name_ph),
             modifier = Modifier
                 .weight(1f)
                 .focusRequester(focusRequester)
@@ -219,7 +221,7 @@ private fun ItemRow(
         Spacer(modifier = Modifier.width(6.dp))
         CompactField(
             value = draft.quantityText,
-            placeholder = "كمية",
+            placeholder = stringResource(R.string.items_qty_ph),
             modifier = Modifier
                 .width(52.dp)
                 .testTag("item_qty_$index"),
@@ -230,7 +232,7 @@ private fun ItemRow(
         Spacer(modifier = Modifier.width(6.dp))
         CompactField(
             value = draft.priceText,
-            placeholder = "سعر",
+            placeholder = stringResource(R.string.items_price_ph),
             modifier = Modifier
                 .width(66.dp)
                 .testTag("item_price_$index"),
@@ -246,7 +248,7 @@ private fun ItemRow(
         ) {
             Icon(
                 imageVector = Icons.Filled.Close,
-                contentDescription = "حذف البند",
+                contentDescription = stringResource(R.string.items_remove),
                 tint = colors.ink3,
                 modifier = Modifier.size(14.dp),
             )
