@@ -130,6 +130,8 @@ fun PrivacyScreen(
                             text = stringResource(R.string.privacy_points),
                             
                         )
+                        Text(stringResource(R.string.updater_network_disclosure))
+                        Text(stringResource(R.string.updater_permission_disclosure))
                     }
                 }
 

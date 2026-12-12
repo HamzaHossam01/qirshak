@@ -411,6 +411,7 @@ fun SettingsScreen(
     onSaveOptionalVoskPath: (String?) -> Unit,
     onSaveOptionalTesseractPath: (String?) -> Unit,
     onBack: () -> Unit,
+    onCheckUpdates: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val isArabicUi = com.qirshak.app.core.util.LocaleController.isArabicUi()
@@ -498,6 +499,12 @@ fun SettingsScreen(
                                 tint = LocalDashColors.current.ink3,
                             )
                         }
+                    }
+                }
+
+                if (onCheckUpdates != null) item {
+                    OutlinedButton(onClick = onCheckUpdates, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.updater_check))
                     }
                 }
 

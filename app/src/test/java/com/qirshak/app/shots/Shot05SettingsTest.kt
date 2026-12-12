@@ -15,6 +15,21 @@ import org.robolectric.annotation.GraphicsMode
 class Shot05SettingsTest {
 
     @Test
+    fun showUpdaterPrompt() = ShotSupport.shoot("updater-available.png") {
+        com.qirshak.app.ui.update.UpdateNoticeDialog(
+            com.qirshak.app.ui.update.UpdateNotice.AVAILABLE, onClose = {}, onAction = {},
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "ar-rEG-ldrtl-w390dp-h1500dp-mdpi")
+    fun showUpdaterInstallerArabic() = ShotSupport.shoot("ar/updater-install.png") {
+        com.qirshak.app.ui.update.UpdateNoticeDialog(
+            com.qirshak.app.ui.update.UpdateNotice.SAVED, onClose = {}, onAction = {},
+        )
+    }
+
+    @Test
     fun render() = renderScreen("05-settings.png")
 
     @Test

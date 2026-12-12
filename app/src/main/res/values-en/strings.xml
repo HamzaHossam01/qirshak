@@ -1136,7 +1136,7 @@
     <string name="debts_payments_count">Payments (%1$s)</string>
     <string name="debts_delete_payment_cd">Delete payment</string>
     <string name="action_delete">Delete</string>
-    <string name="privacy_points">• Notification access: with your permission and the permission enabled, the app reads notifications from the Egyptian banks and wallets you enabled in the whitelist, on your device only. Any other app is ignored immediately before its text is read. The app asks for no SMS permissions and sends no notification or text to any server.\n• Verification codes and non-financial notifications: an OTP is never stored, and the raw notification text is not stored when it is not a financial transaction.\n• Voice: conversion uses the system engine (ar-EG) in offline mode and no audio recording is stored.\n• Camera and receipts: text reading (ML Kit) happens 100% on the device.\n• Internet: your data is never uploaded, there is no analytics and no crash reporting. The only exception is the public gold price and exchange rate request, which carries no personal data.</string>
+    <string name="privacy_points">• Notification access: with your permission and the permission enabled, the app reads notifications from the Egyptian banks and wallets you enabled in the whitelist, on your device only. Any other app is ignored immediately before its text is read. The app asks for no SMS permissions and sends no notification or text to any server.\n• Verification codes and non-financial notifications: an OTP is never stored, and the raw notification text is not stored when it is not a financial transaction.\n• Voice: conversion uses the system engine (ar-EG) in offline mode and no audio recording is stored.\n• Camera and receipts: text reading (ML Kit) happens 100% on the device.\n• Internet: no analytics or crash reporting. Public gold and exchange rate requests carry no personal data. If you enable Google Drive backup or sync, the app transfers data to your own Drive account.</string>
     <string name="privacy_biometric_title">Lock the app with fingerprint / device PIN</string>
     <string name="privacy_biometric_hint">Asks for the lock when the app starts</string>
     <string name="privacy_secure_title">Block screenshots (FLAG_SECURE)</string>
@@ -1652,4 +1652,22 @@
     <string name="pdf_report_transactions">Transactions: %1$s</string>
     <string name="pdf_report_categories">Top categories</string>
     <string name="pdf_report_payees">Top payees</string>
+    <string name="updater_check">Check for updates</string>
+    <string name="updater_title">Qirshak updates</string>
+    <string name="updater_checking">Checking GitHub for an update…</string>
+    <string name="updater_current">There is no newer update.</string>
+    <string name="updater_unavailable">Update information is not available yet. Try again later.</string>
+    <string name="updater_check_error">Could not check for updates. Check your connection and try again.</string>
+    <string name="updater_available">An update is available. Download it now? Installation is a separate step.</string>
+    <string name="updater_downloading">Downloading and verifying the Qirshak update…</string>
+    <string name="updater_failed">The download or verification failed. Nothing was installed.</string>
+    <string name="updater_saved">The update was downloaded and verified. When you are ready, open the installer and confirm in Android.</string>
+    <string name="updater_install_permission">If you allow installs from Qirshak in Android settings, come back and tap Install update.</string>
+    <string name="updater_install_error">Could not open the installer. If the file cannot be installed, download the update again.</string>
+    <string name="updater_install">Install update</string>
+    <string name="updater_download">Download update</string>
+    <string name="updater_close">Close</string>
+    <string name="updater_later">Later</string>
+    <string name="updater_network_disclosure">Qirshak contacts GitHub to check for updates and downloads an update only when you approve. No expense or account data is sent to GitHub.</string>
+    <string name="updater_permission_disclosure">Request to install apps: opens the Android installer for an update you chose to download from GitHub. Android installs it only after you confirm.</string>
 </resources>

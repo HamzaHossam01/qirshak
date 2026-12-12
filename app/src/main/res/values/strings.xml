@@ -1159,7 +1159,7 @@
     <string name="debts_payments_count">الدفعات (%1$s)</string>
     <string name="debts_delete_payment_cd">حذف الدفعة</string>
     <string name="action_delete">حذف</string>
-    <string name="privacy_points">• قارئ الإشعارات (Notification Access): عند موافقتك وتفعيل الصلاحية، يقرأ التطبيق إشعارات تطبيقات البنوك والمحافظ المصرية التي فعّلتها في القائمة البيضاء فقط على جهازك. أي تطبيق آخر يتم تجاهله فورًا قبل قراءة نصه. لا يطلب التطبيق أي صلاحيات رسائل (SMS) ولا يرسل أي إشعار أو نص لأي خادم.\n• رموز التحقق والإشعارات غير المالية: لا يتم تخزين رمز OTP أبدًا، ولا يتم تخزين نص الإشعار الخام إذا لم يكن عملية مالية.\n• الصوت: التحويل يتم عبر محرك النظام (ar-EG) بوضع الأوفلاين المفضل ولا يتم تخزين أي تسجيل صوتي.\n• الكاميرا والفواتير: قراءة النص (ML Kit) بتتم محليًا 100٪ على الجهاز.\n• الإنترنت: لا يوجد أي رفع لبياناتك، ولا تحليلات (Analytics) ولا تقارير أعطال. الاستثناء الوحيد هو طلب سعر الذهب وسعر الصرف العام ولا يحمل أي بيانات شخصية.</string>
+    <string name="privacy_points">• قارئ الإشعارات (Notification Access): عند موافقتك وتفعيل الصلاحية، يقرأ التطبيق إشعارات تطبيقات البنوك والمحافظ المصرية التي فعّلتها في القائمة البيضاء فقط على جهازك. أي تطبيق آخر يتم تجاهله فورًا قبل قراءة نصه. لا يطلب التطبيق أي صلاحيات رسائل (SMS) ولا يرسل أي إشعار أو نص لأي خادم.\n• رموز التحقق والإشعارات غير المالية: لا يتم تخزين رمز OTP أبدًا، ولا يتم تخزين نص الإشعار الخام إذا لم يكن عملية مالية.\n• الصوت: التحويل يتم عبر محرك النظام (ar-EG) بوضع الأوفلاين المفضل ولا يتم تخزين أي تسجيل صوتي.\n• الكاميرا والفواتير: قراءة النص (ML Kit) بتتم محليًا 100٪ على الجهاز.\n• الإنترنت: مفيش تحليلات (Analytics) ولا تقارير أعطال. التطبيق بيجيب أسعار الذهب والعملات العامة من غير بيانات شخصية. لو فعّلت النسخ الاحتياطي أو المزامنة على جوجل درايف، التطبيق بينقل البيانات لحسابك هناك.</string>
     <string name="privacy_biometric_title">قفل التطبيق بالبصمة / رمز الجهاز</string>
     <string name="privacy_biometric_hint">يطلب فتح القفل عند تشغيل التطبيق</string>
     <string name="privacy_secure_title">منع لقطات الشاشة (FLAG_SECURE)</string>
@@ -1675,4 +1675,22 @@
     <string name="pdf_report_transactions">عدد الحركات: %1$s</string>
     <string name="pdf_report_categories">أكبر البنود</string>
     <string name="pdf_report_payees">أكبر المستفيدين</string>
+    <string name="updater_check">ابحث عن تحديثات</string>
+    <string name="updater_title">تحديثات قرشك</string>
+    <string name="updater_checking">بنشوف لو فيه تحديث على جيت هاب…</string>
+    <string name="updater_current">مفيش تحديث أحدث متاح.</string>
+    <string name="updater_unavailable">بيانات التحديث مش متاحة حاليًا. جرّب تاني بعدين.</string>
+    <string name="updater_check_error">مش قادر أشيّك على التحديثات. اتأكد من الإنترنت وجرّب تاني.</string>
+    <string name="updater_available">فيه تحديث جديد. تحب تنزّله دلوقتي؟ التثبيت خطوة منفصلة.</string>
+    <string name="updater_downloading">بننزّل التحديث وبنتأكد إنه نسخة قرشك الأصلية…</string>
+    <string name="updater_failed">التنزيل أو التحقق فشل. مفيش حاجة اتثبّتت.</string>
+    <string name="updater_saved">التحديث اتنزّل واتراجع. لما تكون جاهز، افتح شاشة التثبيت وأكّد من أندرويد.</string>
+    <string name="updater_install_permission">لو سمحت بالتثبيت من قرشك في إعدادات أندرويد، ارجع واضغط تثبيت التحديث.</string>
+    <string name="updater_install_error">مقدرناش نفتح التثبيت. لو الملف مش صالح للتثبيت هنحتاج ننزّل التحديث تاني.</string>
+    <string name="updater_install">تثبيت التحديث</string>
+    <string name="updater_download">نزّل التحديث</string>
+    <string name="updater_close">إغلاق</string>
+    <string name="updater_later">بعدين</string>
+    <string name="updater_network_disclosure">قرشك بيتصل بجيت هاب عشان يتحقق من التحديثات وينزّل التحديث بس لما توافق. مفيش بيانات مصاريف أو حساب بتتبعت لجيت هاب.</string>
+    <string name="updater_permission_disclosure">إذن طلب تثبيت التطبيقات: يفتح شاشة تثبيت أندرويد للتحديث اللي اخترت تنزّله من جيت هاب. التثبيت مش بيتم غير بموافقتك في أندرويد.</string>
 </resources>
