@@ -1,5 +1,17 @@
 # قرشك (Qirshak)
 
+### الجديد في 1.0.0
+- اشتراكات: التطبيق بيكشف الاشتراكات المتكررة من حركاتك وبيذكّرك قبل الخصم.
+- تصدير CSV: صدّر كل حركاتك في ملف CSV، ومع كل حركة بنود فاتورتها.
+- قفل بالبصمة: قفل التطبيق ببصمة الموبايل، مع حجب المحتوى في قائمة التطبيقات المفتوحة.
+- مزامنة اختيارية: تقدر تزامن بياناتك مع Google Drive في الاتجاهين، والأحدث هو اللي يفوز. اختيارية بالكامل ومقفولة افتراضيًا، والتطبيق شغال عادي من غيرها.
+
+### What's new in 1.0.0
+- Subscriptions: detects recurring charges and reminds you before the next one.
+- CSV export: export every transaction with its line items.
+- Biometric lock: lock the app with your fingerprint, with content hidden in the recents list.
+- Optional sync: two-way sync with Google Drive, newest change wins. Fully optional and off by default; the app works normally without it.
+
 تطبيق مصاريف مصري بيعمل كله على الموبايل: يسجّل العملية من رسالة البنك أو من إشعار المحفظة أو من صوتك أو من صورة الفاتورة، ويحسب الميزانية والحد اليومي والأقساط والاشتراكات، ويطلّع تقارير تفهمها من أول نظرة. مفيش سيرفر، ومفيش حساب، ومفيش API مدفوع، ومفيش تحليلات خارجية.
 
 الواجهة عربي بالكامل ومن اليمين للشمال، والأرقام غربية، والعملة الأساسية الجنيه المصري. ولو حبّ يقلبها إنجليزي، عنده الاختيار جوه التطبيق.
