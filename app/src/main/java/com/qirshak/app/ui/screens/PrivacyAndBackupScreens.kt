@@ -273,7 +273,7 @@ fun BackupCsvScreen(
         ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     ) { uri ->
         if (uri != null) {
-            val period = currentFiscalPeriod()
+            val period = FiscalDateUtils.currentFiscalPeriod(prefs.fiscalMonthStartDay)
             onExportExcelMonth(uri, period.startMillis, period.endMillis)
         }
     }
@@ -282,7 +282,7 @@ fun BackupCsvScreen(
         ActivityResultContracts.CreateDocument("application/pdf")
     ) { uri ->
         if (uri != null) {
-            val period = currentFiscalPeriod()
+            val period = FiscalDateUtils.currentFiscalPeriod(prefs.fiscalMonthStartDay)
             onExportPdfMonth(uri, period.startMillis, period.endMillis)
         }
     }
