@@ -12,7 +12,7 @@
 - Biometric lock: lock the app with your fingerprint, with content hidden in the recents list.
 - Optional sync: two-way sync with Google Drive, newest change wins. Fully optional and off by default; the app works normally without it.
 
-تطبيق مصاريف مصري بيعمل كله على الموبايل: يسجّل العملية من رسالة البنك أو من إشعار المحفظة أو من صوتك أو من صورة الفاتورة، ويحسب الميزانية والحد اليومي والأقساط والاشتراكات، ويطلّع تقارير تفهمها من أول نظرة. مفيش سيرفر، ومفيش حساب، ومفيش API مدفوع، ومفيش تحليلات خارجية.
+تطبيق مصاريف مصري بيعمل كله على الموبايل: يسجّل العملية من رسالة البنك أو من إشعار المحفظة أو من صوتك أو من صورة الفاتورة، ويحسب الميزانية والحد اليومي والأقساط والاشتراكات، ويطلّع تقارير تفهمها من أول نظرة. كل بياناتك على جهازك. مفيش سيرفر ومفيش حساب مطلوب — والمزامنة مع Google Drive اختيارية بالكامل وبتستخدم حسابك أنت.
 
 الواجهة عربي بالكامل ومن اليمين للشمال، والأرقام غربية، والعملة الأساسية الجنيه المصري. ولو حبّ يقلبها إنجليزي، عنده الاختيار جوه التطبيق.
 
@@ -111,7 +111,7 @@
 
 # Qirshak
 
-An Egyptian personal finance app that does the whole job on the phone: it records a transaction from a bank message, a wallet notification, your voice or a photo of a receipt, then keeps budgets, a daily allowance, installments and subscriptions, and reports that read at a glance. No server, no account, no paid API, no third-party analytics.
+An Egyptian personal finance app that does the whole job on the phone: it records a transaction from a bank message, a wallet notification, your voice or a photo of a receipt, then keeps budgets, a daily allowance, installments and subscriptions, and reports that read at a glance. All your data stays on your device. No server and no account required — Google Drive sync is entirely optional and uses your own account.
 
 The interface is Arabic first, right to left, with Western digits and the Egyptian pound as the base currency. An English interface ships as a second locale for anyone who prefers it.
 
