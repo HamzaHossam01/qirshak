@@ -978,4 +978,8 @@
     <string name="drive_backup_skip">كمّل من غير باك أب</string>
 <string name="csv_type_expense">مصروف</string>
 <string name="csv_type_income">دخل</string>
+    <string name="vm_excel_export_ok">تم تصدير ملف Excel بنجاح (يقدر تترجّع تستوردها في قرشك)</string>
+    <string name="vm_excel_export_err">فشل تصدير Excel: %1$s</string>
+    <string name="vm_pdf_report_ok">تم إنشاء تقرير PDF</string>
+    <string name="vm_pdf_report_err">فشل إنشاء تقرير PDF: %1$s</string>
 </resources>

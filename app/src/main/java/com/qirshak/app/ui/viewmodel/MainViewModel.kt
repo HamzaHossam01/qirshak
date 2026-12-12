@@ -2186,6 +2186,97 @@ class MainViewModel(
         }
     }
 
+    /** Excel export whose columns match the importer, so the file can be imported back. */
+    fun exportExcel(uri: Uri, startMillis: Long? = null, endMillis: Long? = null) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val loc = locCtx()
+            runCatching {
+                val all = transactions.value
+                val filtered = if (startMillis != null && endMillis != null) {
+                    all.filter { it.timestamp in startMillis..endMillis }
+                } else {
+                    all
+                }
+                val cats = categories.value.associateBy { it.id }
+                appContext.contentResolver.openOutputStream(uri)?.use { os ->
+                    com.qirshak.app.domain.exporter.ExcelExportManager.exportToXlsx(os, filtered, cats, appContext)
+                }
+            }.onSuccess {
+                _statusMessage.value = loc.getString(R.string.vm_excel_export_ok)
+            }.onFailure {
+                _statusMessage.value = loc.getString(
+                    R.string.vm_excel_export_err,
+                    it.localizedMessage ?: loc.getString(R.string.unknown),
+                )
+            }
+        }
+    }
+
+    /** Arabic PDF report for a period: totals, biggest categories, biggest payees. */
+    fun exportPdfReport(uri: Uri, startMillis: Long, endMillis: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val loc = locCtx()
+            runCatching {
+                val cats = categories.value.associateBy { it.id }
+                val filtered = transactions.value
+                    .filter { it.timestamp in startMillis..endMillis }
+                    .sortedBy { it.timestamp }
+                val expenseOnly = filtered.filter { it.type == TransactionType.EXPENSE }
+                val incomeMinor = filtered.filter { it.type == TransactionType.INCOME }.sumOf { it.amount }
+                val expenseMinor = expenseOnly.sumOf { it.amount }
+                val byCategory = expenseOnly.groupBy { it.categoryId }
+                    .map { (id, list) ->
+                        val name = LocaleController.localizedCategoryName(cats[id], loc) ?: "أخرى"
+                        name to list.sumOf { it.amount }
+                    }
+                    .sortedByDescending { it.second }
+                    .take(8)
+                val byPayee = expenseOnly
+                    .filter { it.merchant.isNotBlank() }
+                    .groupBy { it.merchant.trim() }
+                    .map { (name, list) -> name to list.sumOf { it.amount } }
+                    .sortedByDescending { it.second }
+                    .take(5)
+                val zone = java.time.ZoneId.systemDefault()
+                val fmt = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale("ar"))
+                val start = java.time.Instant.ofEpochMilli(startMillis).atZone(zone).toLocalDate()
+                val end = java.time.Instant.ofEpochMilli(endMillis).atZone(zone).toLocalDate()
+                val currency = filtered.firstOrNull()?.currency ?: "EGP"
+                val report = com.qirshak.app.domain.exporter.PdfReportManager.ReportData(
+                    title = "تقرير قرشك",
+                    periodLabel = "الفترة: من ${start.format(fmt)} إلى ${end.format(fmt)}",
+                    currency = currency,
+                    totalIncomeMinor = incomeMinor,
+                    totalExpenseMinor = expenseMinor,
+                    transactionCount = filtered.size,
+                    topCategories = byCategory.map {
+                        com.qirshak.app.domain.exporter.PdfReportManager.Line(
+                            it.first,
+                            com.qirshak.app.domain.exporter.PdfReportManager.money(it.second, currency),
+                        )
+                    },
+                    topPayees = byPayee.map {
+                        com.qirshak.app.domain.exporter.PdfReportManager.Line(
+                            it.first,
+                            com.qirshak.app.domain.exporter.PdfReportManager.money(it.second, currency),
+                        )
+                    },
+                    footer = "قرشك — التقرير اتعمل من بياناتك على تليفونك، من غير إنترنت.",
+                )
+                appContext.contentResolver.openOutputStream(uri)?.use { os ->
+                    com.qirshak.app.domain.exporter.PdfReportManager.write(os, report)
+                }
+            }.onSuccess {
+                _statusMessage.value = loc.getString(R.string.vm_pdf_report_ok)
+            }.onFailure {
+                _statusMessage.value = loc.getString(
+                    R.string.vm_pdf_report_err,
+                    it.localizedMessage ?: loc.getString(R.string.unknown),
+                )
+            }
+        }
+    }
+
     fun previewCsvImport(uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             val loc = locCtx()
