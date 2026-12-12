@@ -1,5 +1,7 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.FeatureIntroDialog
+import com.qirshak.app.ui.components.FeatureIntros
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -78,6 +80,7 @@ fun BudgetsScreen(
     onDeleteBudget: (BudgetEntity) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    FeatureIntroDialog(FeatureIntros.BUDGETS)
     var editingBudget by remember { mutableStateOf<BudgetEntity?>(null) }
     var showAddEditDialog by remember { mutableStateOf(false) }
     val qirshakColors = LocalQirshakColors.current

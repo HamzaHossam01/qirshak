@@ -1,5 +1,7 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.FeatureIntroDialog
+import com.qirshak.app.ui.components.FeatureIntros
 import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -83,6 +85,7 @@ fun NotificationAccessScreen(
     val qirshakColors = LocalQirshakColors.current
     val requestNotificationPermission = rememberNotificationPermissionRequester()
 
+    FeatureIntroDialog(FeatureIntros.BANKS)
     var isListenerEnabled by remember {
         mutableStateOf(NotificationAccessHelper.isNotificationAccessEnabled(context))
     }

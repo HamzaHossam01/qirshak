@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Diamond
@@ -319,6 +320,18 @@ fun MoreScreen(
             item { MoreMenuCard("الخصوصية والأمان", "البصمة ومنع التصوير وحذف البيانات", Icons.Filled.Security, "more_privacy", onOpenPrivacy) }
             item { MoreMenuCard("الإعدادات", "المظهر، الأرقام، العملة، بداية الشهر، الإشعارات", Icons.Filled.Settings, "more_settings", onOpenSettings) }
             item { MoreMenuCard("عن قرشك", "الإصدار، التراخيص والشفافية", Icons.Filled.Info, "more_about", onOpenAbout) }
+            item {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                MoreMenuCard(
+                    "شرح المميزات",
+                    "يرجّع شرح كل فيتشر يظهر تاني أول ما تفتحه",
+                    Icons.Filled.Refresh,
+                    "more_feature_intros",
+                ) {
+                    com.qirshak.app.ui.components.FeatureIntroStore.resetAll(ctx)
+                    android.widget.Toast.makeText(ctx, "اتفعّل: كل شرح هيرجع يظهر أول ما تفتح الفيتشر", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
 }

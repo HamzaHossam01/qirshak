@@ -1,5 +1,7 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.FeatureIntroDialog
+import com.qirshak.app.ui.components.FeatureIntros
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -91,6 +93,7 @@ fun InstallmentsScreen(
     onOpenMonthBreakdown: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    FeatureIntroDialog(FeatureIntros.INSTALLMENTS)
     var showAddDialog by remember { mutableStateOf(false) }
     val requestNotificationPermission = rememberNotificationPermissionRequester()
     val totalMonthly = installments.filter { it.paidCount < it.monthsCount }.sumOf { it.monthlyAmount }
