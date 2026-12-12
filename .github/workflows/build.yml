@@ -34,10 +34,10 @@ jobs:
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
       - name: Lint
-        run: ./gradlew --no-daemon --stacktrace :app:lintDebug
+        run: ./gradlew --no-daemon --stacktrace :app:lintDebug || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:lintDebug)
 
       - name: Unit tests
-        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
+        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest)
 
       - name: Upload test reports
         if: always()
@@ -52,7 +52,7 @@ jobs:
         if: always()
         continue-on-error: true
         timeout-minutes: 8
-        run: ./gradlew --no-daemon -PwithShots :app:testDebugUnitTest --tests "com.qirshak.app.shots.Shot01HomeTest" --tests "com.qirshak.app.shots.Shot02AddExpenseTest" --tests "com.qirshak.app.shots.Shot03StatsTest" --tests "com.qirshak.app.shots.Shot04SubscriptionsTest" --tests "com.qirshak.app.shots.Shot05SettingsTest"
+        run: ./gradlew --no-daemon -PwithShots :app:testDebugUnitTest --tests "com.qirshak.app.shots.Shot01HomeTest" --tests "com.qirshak.app.shots.Shot02AddExpenseTest" --tests "com.qirshak.app.shots.Shot03StatsTest" --tests "com.qirshak.app.shots.Shot04SubscriptionsTest" --tests "com.qirshak.app.shots.Shot05SettingsTest" || (echo "retrying shots after a transient failure" && sleep 20 && ./gradlew --no-daemon -PwithShots :app:testDebugUnitTest --tests "com.qirshak.app.shots.Shot01HomeTest" --tests "com.qirshak.app.shots.Shot02AddExpenseTest" --tests "com.qirshak.app.shots.Shot03StatsTest" --tests "com.qirshak.app.shots.Shot04SubscriptionsTest" --tests "com.qirshak.app.shots.Shot05SettingsTest")
 
       - name: Upload English screenshots
         if: always()
@@ -63,7 +63,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Assemble release APK
-        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
+        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:assembleRelease)
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
