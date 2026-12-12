@@ -1394,4 +1394,9 @@
     <string name="notif_read_condition">Reading condition: notification access is enabled for Qirshak, the bank posts a notification containing the amount (not just an SMS), and the app is added to the list.</string>
     <string name="notif_delete_cd">Remove %1$s</string>
     <string name="notif_alt_no_permission">An alternative without permissions: paste a message or share a notification</string>
+    <string name="tutorial_step">Step %1$d of %2$d</string>
+    <string name="tutorial_skip">Skip</string>
+    <string name="tutorial_prev">Back</string>
+    <string name="tutorial_next">Next</string>
+    <string name="tutorial_start">Let\'s start</string>
 </resources>
