@@ -211,7 +211,6 @@ class MainActivity : AppCompatActivity() {
                     if (isPreferencesLoaded && !prefs.onboardingCompleted) {
                         var showOnboardingLanguage by remember { mutableStateOf(false) }
                         val backupPreview by mainViewModel.backupPreview.collectAsStateWithLifecycle()
-    val driveBackups by mainViewModel.driveBackups.collectAsStateWithLifecycle()
                         val isBackupBusy by mainViewModel.isBackupBusy.collectAsStateWithLifecycle()
                         val backupError by mainViewModel.backupError.collectAsStateWithLifecycle()
 
@@ -243,7 +242,6 @@ class MainActivity : AppCompatActivity() {
                         }
                     } else {
                         QirshakAppShell(
-                            onOpenDriveRestore = { navController.navigate("drive_restore") },
                             mainViewModel = mainViewModel,
                             goldViewModel = goldViewModel,
                             initialSharedSms = initialSharedSms,
@@ -366,7 +364,6 @@ private fun QirshakAppShell(
     initialEditTxId: Long,
     initialEditBudgetId: Long,
     initialOpenRoute: String?,
-    onOpenDriveRestore: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val appContext = LocalContext.current.applicationContext
@@ -407,6 +404,7 @@ private fun QirshakAppShell(
     val applyRulePrompt by mainViewModel.applyRulePrompt.collectAsStateWithLifecycle()
     val csvPreview by mainViewModel.csvPreview.collectAsStateWithLifecycle()
     val backupPreview by mainViewModel.backupPreview.collectAsStateWithLifecycle()
+    val driveBackups by mainViewModel.driveBackups.collectAsStateWithLifecycle()
     val isBackupBusy by mainViewModel.isBackupBusy.collectAsStateWithLifecycle()
     val backupError by mainViewModel.backupError.collectAsStateWithLifecycle()
     val statementImportState by mainViewModel.statementImportState.collectAsStateWithLifecycle()
@@ -679,7 +677,7 @@ private fun QirshakAppShell(
                             onOpenNotificationAccess = { navController.navigate("notification_access") },
                             onOpenSettings = { navController.navigate("settings") },
                             onOpenAbout = { navController.navigate("about") },
-                            onOpenDriveRestore = onOpenDriveRestore,
+                            onOpenDriveRestore = { navController.navigate("drive_restore") },
                             onOpenJameya = { navController.navigate("jameya") },
                             onOpenEllemma = { navController.navigate("ellemma") },
                             onOpenUnitPrice = { navController.navigate("unit_price") },
