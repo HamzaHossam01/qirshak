@@ -55,18 +55,21 @@ fun DriveRestoreScreen(
 ) {
     FeatureIntroDialog(FeatureIntros.BACKUP_RESTORE)
     val colors = LocalDashColors.current
-    val dateFormat = remember { DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm", Locale("ar")) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val dateFormat = remember {
+        DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm", Locale.getDefault())
+    }
 
     LaunchedEffect(Unit) { onRefresh() }
 
     Column(modifier = Modifier.fillMaxSize()) {
         DashTopAppBar(
-            title = { Text("استرجاع من نسخ درايف") },
+            title = { Text(stringResource(R.string.dr2_title)) },
             navigationIcon = {
                 IconButton(onClick = onBack, modifier = Modifier.testTag("drive_restore_back")) {
                     Icon(
                         imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "رجوع",
+                        contentDescription = stringResource(R.string.dr2_back),
                     )
                 }
             },
@@ -79,7 +82,7 @@ fun DriveRestoreScreen(
                 CircularProgressIndicator(modifier = Modifier.width(22.dp))
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = if (state.isPreparing) "بينزّل النسخة وياخد نسخة أمان من بياناتك الحالية…" else "بيدوّر على نسخك على درايف…",
+                    text = if (state.isPreparing) stringResource(R.string.dr2_preparing) else stringResource(R.string.dr2_searching),
                     style = DashType.rowTitle,
                 )
             }
@@ -88,13 +91,13 @@ fun DriveRestoreScreen(
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DashRule()
                 Text(text = message, style = DashType.rowSubtitle, color = colors.ink)
-                OutlinedButton(onClick = onDismissError) { Text("تمام") }
+                OutlinedButton(onClick = onDismissError) { Text(stringResource(R.string.feature_intro_ok)) }
             }
         }
         state.safetyCopyPath?.let {
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Text(
-                    text = "اتاخدت نسخة أمان من بياناتك الحالية قبل أي استرجاع، ومحفوظة على الموبايل.",
+                    text = stringResource(R.string.dr2_safety_copy),
                     style = DashType.rowSubtitle,
                     color = colors.ink3,
                 )
@@ -110,15 +113,15 @@ fun DriveRestoreScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("نسخك على درايف", style = DashType.sectionTitle, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.dr2_backups_title), style = DashType.sectionTitle, fontWeight = FontWeight.Bold)
                         Text(
-                            text = state.signedInEmail?.let { "الحساب: $it" } ?: "مفيش حساب متوصل",
+                            text = state.signedInEmail?.let { stringResource(R.string.dr2_account, it) } ?: stringResource(R.string.dr2_no_account),
                             style = DashType.cellLabel,
                             color = colors.ink3,
                         )
                     }
                     OutlinedButton(onClick = onRefresh, modifier = Modifier.testTag("drive_restore_refresh")) {
-                        Text("تحديث")
+                        Text(stringResource(R.string.dr2_refresh))
                     }
                 }
                 DashRule()
@@ -138,7 +141,7 @@ fun DriveRestoreScreen(
                             )
                             Text(
                                 text = buildString {
-                                    append(sizeLabel(item.sizeBytes))
+                                    append(sizeLabel(item.sizeBytes, context))
                                     append(" · ")
                                     append(item.name)
                                 },
@@ -150,14 +153,14 @@ fun DriveRestoreScreen(
                             onClick = { onPick(item.id) },
                             shape = RoundedCornerShape(3.dp),
                             modifier = Modifier.testTag("drive_restore_pick_${item.id}"),
-                        ) { Text("استرجاع") }
+                        ) { Text(stringResource(R.string.dr2_restore)) }
                     }
                     DashRule()
                 }
             }
             item {
                 Text(
-                    text = "بعد ما تختار نسخة، هيظهرلك ملخصها (كام حركة ومن إمتى لإمتى) وتأكيد قبل ما أي حاجة تتكتب. قرشك بياخد نسخة أمان من بياناتك الحالية الأول، ومش بيمسح حاجة إلا بعد ما الاسترجاع ينجح. ولو مفيش نسخة على درايف، تقدر ترجّع من ملف محلي من شاشة النسخ الاحتياطي.",
+                    text = stringResource(R.string.dr2_explain),ك بياخد نسخة أمان من بياناتك الحالية الأول، ومش بيمسح حاجة إلا بعد ما الاسترجاع ينجح. ولو مفيش نسخة على درايف، تقدر ترجّع من ملف محلي من شاشة النسخ الاحتياطي.",
                     style = DashType.rowSubtitle,
                     color = colors.ink3,
                     modifier = Modifier.padding(vertical = 12.dp),
@@ -167,12 +170,12 @@ fun DriveRestoreScreen(
     }
 }
 
-private fun sizeLabel(bytes: Long): String {
-    if (bytes <= 0L) return "حجم غير معروف"
+private fun sizeLabel(bytes: Long, context: android.content.Context): String {
+    if (bytes <= 0L) return context.getString(R.string.dr2_size_unknown)
     val kb = bytes / 1024.0
     return if (kb < 1024) {
-        String.format(Locale.US, "%.0f كيلوبايت", kb)
+        String.format(Locale.US, context.getString(R.string.dr2_kb), kb)
     } else {
-        String.format(Locale.US, "%.1f ميجا", kb / 1024.0)
+        String.format(Locale.US, context.getString(R.string.dr2_mb), kb / 1024.0)
     }
 }

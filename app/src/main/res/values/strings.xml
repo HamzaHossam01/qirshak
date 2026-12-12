@@ -1492,4 +1492,18 @@
     <string name="rules_delete_body">هل أنت متأكد من حذف قاعدة «%1$s»؟ لن يتم تصنيف العمليات القادمة بهذا الاسم تلقائيًا.</string>
     <string name="rules_error_empty">يرجى إدخال اسم التاجر أو الكلمة</string>
     <string name="rules_error_regex">صيغة التعبير النمطي (Regex) غير صحيحة</string>
+    <string name="dr2_title">استرجاع من نسخ درايف</string>
+    <string name="dr2_back">رجوع</string>
+    <string name="dr2_preparing">بينزّل النسخة وياخد نسخة أمان من بياناتك الحالية…</string>
+    <string name="dr2_searching">بيدوّر على نسخك على درايف…</string>
+    <string name="dr2_safety_copy">اتاخدت نسخة أمان من بياناتك الحالية قبل أي استرجاع، ومحفوظة على الموبايل.</string>
+    <string name="dr2_backups_title">نسخك على درايف</string>
+    <string name="dr2_account">الحساب: %1$s</string>
+    <string name="dr2_no_account">مفيش حساب متوصل</string>
+    <string name="dr2_refresh">تحديث</string>
+    <string name="dr2_restore">استرجاع</string>
+    <string name="dr2_explain">بعد ما تختار نسخة، هيظهرلك ملخصها (كام حركة ومن إمتى لإمتى) وتأكيد قبل ما أي حاجة تتكتب. قرشك مش بيمسح بياناتك الحالية قبل ما الاسترجاع ينجح.</string>
+    <string name="dr2_size_unknown">حجم غير معروف</string>
+    <string name="dr2_kb">%.0f كيلوبايت</string>
+    <string name="dr2_mb">%.1f ميجا</string>
 </resources>
