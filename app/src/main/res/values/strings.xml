@@ -1522,4 +1522,17 @@
     <string name="inst_monthly_summary">%1$s / شهريًا • يوم %2$s</string>
     <string name="inst_paid_of">مدفوع %1$s من %2$s</string>
     <string name="inst_schedule_row">قسط %1$s: %2$s</string>
+    <string name="jameya_close">إغلاق الجمعية</string>
+    <string name="jameya_reopen">إعادة فتح الجمعية</string>
+    <string name="jameya_members_locked">لا يمكن تعديل الأعضاء بعد تسجيل أول دفعة</string>
+    <string name="jameya_edit_members">تعديل الأعضاء</string>
+    <string name="jameya_is_you_suffix"> (دورك)</string>
+    <string name="jameya_timeline">الخط الزمني للأدوار</string>
+    <string name="jameya_round_label">الدور %1$d</string>
+    <string name="jameya_month_and_recipient">الشهر %1$s • %2$s</string>
+    <string name="jameya_your_turn_badge">دورك</string>
+    <string name="jameya_pay_round">دفعت القسط</string>
+    <string name="jameya_round_paid">تم دفع القسط ✓</string>
+    <string name="jameya_receive_payout">استلمت الدور</string>
+    <string name="jameya_payout_received">استلمت الدور ✓</string>
 </resources>
