@@ -1512,4 +1512,21 @@
     <string name="jameya_round_paid">Instalment paid ✓</string>
     <string name="jameya_receive_payout">I received the payout</string>
     <string name="jameya_payout_received">Payout received ✓</string>
+    <string name="sms_auto_on">Automatic reading from bank notifications is on (%1$s apps in the list)</string>
+    <string name="sms_auto_off">Automatic reading from bank notifications is off</string>
+    <string name="sms_manage_access">Manage bank notification access and the whitelist</string>
+    <string name="sms_manual_alt">Manual alternative: paste a message or notification text (or share it to the app)</string>
+    <string name="sms_text_label">Notification or bank message text</string>
+    <string name="sms_saved">Saved %1$s (%2$s) under %3$s</string>
+    <string name="sms_needs_review"> — needs review.</string>
+    <string name="sms_duplicate_skipped">This transaction is already recorded, so the duplicate was skipped.</string>
+    <string name="sms_ignored_otp">The text was ignored because it is a verification code (OTP).</string>
+    <string name="sms_ignored_promo">The text looks like a promotion with no transaction.</string>
+    <string name="sms_ignored_no_amount">We could not find an amount in this text.</string>
+    <string name="sms_ignored_bill">This is a credit card bill, saved under commitments rather than as an expense.</string>
+    <string name="sms_edit_tx">Edit the transaction</string>
+    <string name="sms_review_empty_title">The review inbox is empty</string>
+    <string name="sms_review_empty_sub">Every recorded transaction has high confidence and nothing needs review.</string>
+    <string name="sms_edit">Edit</string>
+    <string name="sms_approve">Approve</string>
 </resources>
