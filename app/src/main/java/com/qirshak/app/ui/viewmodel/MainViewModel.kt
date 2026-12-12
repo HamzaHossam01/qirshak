@@ -10,6 +10,10 @@ import com.qirshak.app.core.util.CurrencyConverter
 import com.qirshak.app.core.util.FiscalDateUtils
 import com.qirshak.app.core.util.LocaleController
 import com.qirshak.app.data.backup.BackupManager
+import com.qirshak.app.data.backup.DriveApi
+import com.qirshak.app.data.backup.DriveBackupPlan
+import com.qirshak.app.data.backup.GoogleDriveAuth
+import com.qirshak.app.data.backup.OkHttpDriveApi
 import com.qirshak.app.data.backup.BackupPayload
 import com.qirshak.app.data.backup.BackupPreviewResult
 import com.qirshak.app.data.backup.BackupSummary
@@ -171,6 +175,23 @@ data class ImportSummaryUi(
     val fileClosingBalanceMinor: Long?,
     val computedClosingMinor: Long?,
     val balanceMatches: Boolean?,
+)
+
+/** One backup file sitting in the user's Drive folder. */
+data class DriveBackupItemUi(
+    val id: String,
+    val name: String,
+    val sizeBytes: Long,
+    val createdAtMillis: Long,
+)
+
+data class DriveBackupsUiState(
+    val isLoading: Boolean = false,
+    val items: List<DriveBackupItemUi> = emptyList(),
+    val signedInEmail: String? = null,
+    val error: String? = null,
+    val isPreparing: Boolean = false,
+    val safetyCopyPath: String? = null,
 )
 
 data class BackupPreviewUiState(
@@ -691,6 +712,9 @@ class MainViewModel(
 
     private val _csvPreview = MutableStateFlow<CsvImportPreview?>(null)
     val csvPreview: StateFlow<CsvImportPreview?> = _csvPreview.asStateFlow()
+
+    private val _driveBackups = MutableStateFlow(DriveBackupsUiState())
+    val driveBackups: StateFlow<DriveBackupsUiState> = _driveBackups.asStateFlow()
 
     private val _backupPreview = MutableStateFlow<BackupPreviewUiState?>(null)
     val backupPreview: StateFlow<BackupPreviewUiState?> = _backupPreview.asStateFlow()
@@ -2221,6 +2245,122 @@ class MainViewModel(
                 }
             }
         }
+    }
+
+    private val driveApi: DriveApi by lazy { OkHttpDriveApi() }
+
+    /** Lists the backup files in the user's Drive folder, newest first. */
+    fun loadDriveBackups() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val loc = locCtx()
+            _driveBackups.value = _driveBackups.value.copy(isLoading = true, error = null)
+            val email = GoogleDriveAuth.signedInEmail(appContext)
+            val token = GoogleDriveAuth.accessToken(appContext)
+            if (token == null) {
+                withContext(Dispatchers.Main) {
+                    _driveBackups.value = DriveBackupsUiState(
+                        isLoading = false,
+                        signedInEmail = email,
+                        error = "مفيش حساب جوجل متوصل في قرشك، فمفيش نسخ على درايف. تقدر ترجّع من ملف محلي من شاشة النسخ الاحتياطي.",
+                    )
+                }
+                return@launch
+            }
+            val folderId = prefsRepo.getSnapshot().driveBackupFolderId.ifBlank { null }
+                ?: runCatching { driveApi.findFolder(token, DriveBackupPlan.FOLDER_NAME) }.getOrNull()
+            val files = if (folderId == null) {
+                emptyList()
+            } else {
+                runCatching { driveApi.listFiles(token, folderId) }.getOrDefault(emptyList())
+            }
+            val items = files
+                .filter { it.name.endsWith(".qirshak") }
+                .sortedByDescending { it.createdAtMillis }
+                .map { DriveBackupItemUi(it.id, it.name, it.sizeBytes, it.createdAtMillis) }
+            withContext(Dispatchers.Main) {
+                _driveBackups.value = DriveBackupsUiState(
+                    isLoading = false,
+                    items = items,
+                    signedInEmail = email,
+                    error = if (items.isEmpty()) {
+                        "مفيش نسخ على درايف لسه. قرشك بيرفع نسخة لوحده كل ٢٤ ساعة لو النسخ التلقائي مفعّل."
+                    } else {
+                        null
+                    },
+                )
+            }
+        }
+    }
+
+    /**
+     * Downloads one Drive backup, takes a safety copy of what is on the phone now,
+     * then opens the same preview the local restore uses. Nothing is written over
+     * the current data until the person confirms in that preview.
+     */
+    fun prepareDriveBackupRestore(fileId: String, onReady: () -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val loc = locCtx()
+            _driveBackups.value = _driveBackups.value.copy(isPreparing = true, error = null)
+            _isBackupBusy.value = true
+            val token = GoogleDriveAuth.accessToken(appContext)
+            if (token == null) {
+                withContext(Dispatchers.Main) {
+                    _isBackupBusy.value = false
+                    _driveBackups.value = _driveBackups.value.copy(
+                        isPreparing = false,
+                        error = "انتهت صلاحية حساب جوجل. سجّل دخول تاني وجرّب.",
+                    )
+                }
+                return@launch
+            }
+            val bytes = runCatching { driveApi.download(token, fileId) }.getOrNull()
+            if (bytes == null || bytes.isEmpty()) {
+                withContext(Dispatchers.Main) {
+                    _isBackupBusy.value = false
+                    _driveBackups.value = _driveBackups.value.copy(
+                        isPreparing = false,
+                        error = "مش قادر أنزّل النسخة من درايف. جرّب تاني.",
+                    )
+                }
+                return@launch
+            }
+
+            // A copy of what is on the phone right now, before anything is replaced.
+            val safetyDir = java.io.File(appContext.filesDir, "pre-restore").apply { mkdirs() }
+            val safetyFile = java.io.File(
+                safetyDir,
+                "before-restore-" + java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date()) + ".qirshak",
+            )
+            val safetyOk = runCatching {
+                java.io.FileOutputStream(safetyFile).use { out -> backupManager.exportBackup(out, null) }
+                safetyFile.length() > 0L
+            }.getOrDefault(false)
+
+            val cacheFile = java.io.File(appContext.cacheDir, "drive-restore-" + fileId + ".qirshak")
+            val written = runCatching {
+                java.io.FileOutputStream(cacheFile).use { out -> out.write(bytes) }
+                true
+            }.getOrDefault(false)
+            withContext(Dispatchers.Main) {
+                _isBackupBusy.value = false
+                _driveBackups.value = _driveBackups.value.copy(
+                    isPreparing = false,
+                    safetyCopyPath = if (safetyOk) safetyFile.absolutePath else null,
+                )
+            }
+            if (!written) {
+                withContext(Dispatchers.Main) {
+                    _driveBackups.value = _driveBackups.value.copy(error = "مش قادر أجهّز النسخة للاسترجاع.")
+                }
+                return@launch
+            }
+            previewBackup(Uri.fromFile(cacheFile), null)
+            withContext(Dispatchers.Main) { onReady() }
+        }
+    }
+
+    fun clearDriveBackupsError() {
+        _driveBackups.value = _driveBackups.value.copy(error = null)
     }
 
     fun previewBackup(uri: Uri, password: String?) {

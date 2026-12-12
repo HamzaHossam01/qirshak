@@ -34,7 +34,7 @@ object DriveBackupPlan {
      * ملف واحد بس في الفولدر، واسمه بيقول آخر مرة اتحفظ فيها.
      * كل رفعة بتشيل القديم وتحط الجديد، عشان الفولدر ما يتوهش.
      */
-    const val KEEP_COUNT = 1
+    const val KEEP_COUNT = 8
 
     fun fileName(now: java.time.LocalDateTime = java.time.LocalDateTime.now()): String =
         String.format(

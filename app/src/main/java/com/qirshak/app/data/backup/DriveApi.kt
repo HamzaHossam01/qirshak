@@ -15,6 +15,7 @@ data class DriveFile(
     val name: String,
     val createdAtMillis: Long,
     val modifiedAtMillis: Long = 0L,
+    val sizeBytes: Long = 0L,
 )
 
 /** الواجهة اللي الباك أب بيكلمها؛ interface عشان تتست بالـfake. */
@@ -134,7 +135,7 @@ class OkHttpDriveApi(
     override suspend fun listFiles(accessToken: String, folderId: String): List<DriveFile> {
         val q = "'$folderId' in parents and trashed=false"
         val url = "$FILES_URL?q=${java.net.URLEncoder.encode(q, "UTF-8")}" +
-            "&fields=files(id,name,createdTime)&orderBy=createdTime desc&pageSize=100"
+            "&fields=files(id,name,createdTime,size)&orderBy=createdTime desc&pageSize=100"
         val request = Request.Builder()
             .url(url)
             .header("Authorization", "Bearer $accessToken")
@@ -150,6 +151,7 @@ class OkHttpDriveApi(
                     id = obj.optString("id"),
                     name = obj.optString("name"),
                     createdAtMillis = parseRfc3339(obj.optString("createdTime")),
+                    sizeBytes = obj.optString("size").toLongOrNull() ?: 0L,
                 )
             }
         }
