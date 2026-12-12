@@ -153,7 +153,7 @@ fun MoreScreen(
             }
             item {
                 Text(
-                    text = "أدواتك",
+                    text = stringResource(R.string.more_tools),
                     style = DashType.rowTitle,
                     fontWeight = FontWeight.Bold,
                     color = LocalDashColors.current.accent,
@@ -173,8 +173,8 @@ fun MoreScreen(
             }
             item {
                 MoreMenuCard(
-                    "تقرير الشهر كصورة",
-                    "صورة فيها أكبر فئة، أيام من غير صرف، والفرق عن الشهر اللي فات",
+                    stringResource(R.string.more_month_report_title),
+                    stringResource(R.string.more_month_report_sub),
                     Icons.Filled.Image,
                     "more_month_report",
                     onOpenMonthReport,
@@ -182,8 +182,8 @@ fun MoreScreen(
             }
             item {
                 MoreMenuCard(
-                    "الظروف",
-                    "فلوس مش بتاعتك في ظروف منفصلة، بره رصيدك وميزانيتك",
+                    stringResource(R.string.more_envelopes_title),
+                    stringResource(R.string.more_envelopes_sub),
                     Icons.Filled.Savings,
                     "more_envelopes",
                     onOpenEnvelopes,
@@ -191,8 +191,8 @@ fun MoreScreen(
             }
             item {
                 MoreMenuCard(
-                    "سعر الوحدة",
-                    "سعر الكيلو واللتر لكل صنف، وزاد ولا قل عن آخر مرة",
+                    stringResource(R.string.more_unit_price_title),
+                    stringResource(R.string.more_unit_price_sub),
                     Icons.Filled.Straighten,
                     "more_unit_price",
                     onOpenUnitPrice,
@@ -200,8 +200,8 @@ fun MoreScreen(
             }
             item {
                 MoreMenuCard(
-                    "اللمة",
-                    "اقسم فاتورة بين أصحابك، بالعزومة والتسوية بأقل تحويلات",
+                    stringResource(R.string.more_ellemma_title),
+                    stringResource(R.string.more_ellemma_sub),
                     Icons.Filled.ReceiptLong,
                     "more_ellemma",
                     onOpenEllemma,
@@ -210,7 +210,7 @@ fun MoreScreen(
             item {
                 MoreMenuCard(
                     stringResource(R.string.title_jameya),
-                    "متابعة أقساط الجمعيات وميعاد دورك",
+                    stringResource(R.string.more_jameya_sub),
                     Icons.Filled.Groups,
                     "more_jameya",
                     onOpenJameya,
@@ -219,7 +219,7 @@ fun MoreScreen(
             item {
                 MoreMenuCard(
                     stringResource(R.string.title_where_money_goes),
-                    "ملخص أسبوعي بالمصري ومقارنة بالأسبوع اللي فات",
+                    stringResource(R.string.more_weekly_sub),
                     Icons.Filled.Insights,
                     "more_weekly_summary",
                     onOpenWeeklySummary,
@@ -227,8 +227,12 @@ fun MoreScreen(
             }
             item {
                 val pwSubtitle = topInflatedPreview?.let {
-                    "أعلى ارتفاع: ${it.watch.name} (+${NumberFormatter.formatPercent(it.overallChangePercent, prefs.useArabicDigits)})"
-                } ?: "متابعة تضخم أسعار السلع الشهرية تلقائيًا"
+                    stringResource(
+                        R.string.more_price_watch_top,
+                        it.watch.name,
+                        NumberFormatter.formatPercent(it.overallChangePercent, prefs.useArabicDigits),
+                    )
+                } ?: stringResource(R.string.more_price_watch_sub)
                 MoreMenuCard(
                     stringResource(R.string.title_price_watch),
                     pwSubtitle,
@@ -240,7 +244,7 @@ fun MoreScreen(
             item {
                 MoreMenuCard(
                     stringResource(R.string.title_debts_friends),
-                    "الفلوس اللي ليك واللي عليك مع تذكير واتساب",
+                    stringResource(R.string.more_debts_sub),
                     Icons.Filled.People,
                     "more_debts",
                     onOpenDebts,
@@ -249,7 +253,7 @@ fun MoreScreen(
             item {
                 MoreMenuCard(
                     stringResource(R.string.title_daily_rule),
-                    "المبلغ المسموح تصرفه النهاردة بعد خصم التزامات الشهر",
+                    stringResource(R.string.more_daily_rule_sub),
                     Icons.Filled.Calculate,
                     "more_daily_rule",
                     onOpenDailyRule,
@@ -291,8 +295,8 @@ fun MoreScreen(
                     onOpenBeforeBuy,
                 )
             }
-            item { MoreMenuCard(stringResource(R.string.title_savings_goals), "تابع خططك ومدخراتك بسهولة", Icons.Filled.Savings, "more_savings", onOpenSavingsGoals) }
-            item { MoreMenuCard("أسعار الذهب ومدخراتي", "أسعار ٢٤ / ٢١ / ١٨ ومتابعة محفظتك", Icons.Filled.Diamond, "more_gold", onOpenGold) }
+            item { MoreMenuCard(stringResource(R.string.title_savings_goals), stringResource(R.string.more_savings_sub), Icons.Filled.Savings, "more_savings", onOpenSavingsGoals) }
+            item { MoreMenuCard(stringResource(R.string.more_gold_title), stringResource(R.string.more_gold_sub), Icons.Filled.Diamond, "more_gold", onOpenGold) }
             item {
                 MoreMenuCard(
                     stringResource(R.string.screen_exchange_rates),
@@ -302,11 +306,11 @@ fun MoreScreen(
                     onOpenExchangeRates,
                 )
             }
-            item { MoreMenuCard("الإحصائيات والرسوم", "توزيع التصنيفات وأعلى ١٠ تجار", Icons.Filled.BarChart, "more_stats", onOpenStats) }
+            item { MoreMenuCard(stringResource(R.string.more_stats_title), stringResource(R.string.more_stats_sub), Icons.Filled.BarChart, "more_stats", onOpenStats) }
             item {
                 MoreMenuCard(
-                    "إشعارات البنوك والمحافظ",
-                    "القائمة البيضاء وصلاحية الوصول للإشعارات",
+                    stringResource(R.string.more_bank_notif_title),
+                    stringResource(R.string.more_bank_notif_sub),
                     Icons.Filled.NotificationsActive,
                     "more_notif_access",
                     onOpenNotificationAccess,
@@ -314,18 +318,18 @@ fun MoreScreen(
             }
             item {
                 val badge = if (needsReviewCount > 0) " (${NumberFormatter.formatInt(needsReviewCount, prefs.useArabicDigits)})" else ""
-                MoreMenuCard("صندوق المراجعة$badge", "مراجعة العمليات ذات الثقة المنخفضة", Icons.Filled.Sms, "more_review", onOpenReview)
+                MoreMenuCard(stringResource(R.string.more_review_title) + badge, stringResource(R.string.more_review_sub), Icons.Filled.Sms, "more_review", onOpenReview)
             }
-            item { MoreMenuCard(stringResource(R.string.title_statement_import), "استيراد ملفات CSV ونصوص ولصق الحركات", Icons.Filled.CloudDownload, "more_statement_import", onOpenStatementImport) }
-            item { MoreMenuCard("قواعد التصنيف الذكي", "قواعد المستخدم والقواعد المتعلمة", Icons.AutoMirrored.Filled.Rule, "more_rules", onOpenRules) }
-            item { MoreMenuCard("النسخ الاحتياطي", "تصدير واستيراد ملفات CSV محليًا بشكل آمن", Icons.Filled.Backup, "more_backup", onOpenBackup) }
-            item { MoreMenuCard("الخصوصية والأمان", "البصمة ومنع التصوير وحذف البيانات", Icons.Filled.Security, "more_privacy", onOpenPrivacy) }
-            item { MoreMenuCard("الإعدادات", "المظهر، الأرقام، العملة، بداية الشهر، الإشعارات", Icons.Filled.Settings, "more_settings", onOpenSettings) }
-            item { MoreMenuCard("عن قرشك", "الإصدار، التراخيص والشفافية", Icons.Filled.Info, "more_about", onOpenAbout) }
+            item { MoreMenuCard(stringResource(R.string.title_statement_import), stringResource(R.string.more_import_sub), Icons.Filled.CloudDownload, "more_statement_import", onOpenStatementImport) }
+            item { MoreMenuCard(stringResource(R.string.more_rules_title), stringResource(R.string.more_rules_sub), Icons.AutoMirrored.Filled.Rule, "more_rules", onOpenRules) }
+            item { MoreMenuCard(stringResource(R.string.more_backup_title), stringResource(R.string.more_backup_sub), Icons.Filled.Backup, "more_backup", onOpenBackup) }
+            item { MoreMenuCard(stringResource(R.string.more_privacy_title), stringResource(R.string.more_privacy_sub), Icons.Filled.Security, "more_privacy", onOpenPrivacy) }
+            item { MoreMenuCard(stringResource(R.string.more_settings_title), stringResource(R.string.more_settings_sub), Icons.Filled.Settings, "more_settings", onOpenSettings) }
+            item { MoreMenuCard(stringResource(R.string.more_about_title), stringResource(R.string.more_about_sub), Icons.Filled.Info, "more_about", onOpenAbout) }
             item {
                 MoreMenuCard(
-                    "استرجاع من نسخ درايف",
-                    "شوف نسخك المحفوظة على درايف وارجّع واحدة بعد ما تشوف ملخصها",
+                    stringResource(R.string.more_drive_restore_title),
+                    stringResource(R.string.more_drive_restore_sub),
                     Icons.Filled.CloudDownload,
                     "more_drive_restore",
                     onOpenDriveRestore,
@@ -334,13 +338,17 @@ fun MoreScreen(
             item {
                 val ctx = androidx.compose.ui.platform.LocalContext.current
                 MoreMenuCard(
-                    "شرح المميزات",
-                    "يرجّع شرح كل فيتشر يظهر تاني أول ما تفتحه",
+                    stringResource(R.string.more_feature_intros_title),
+                    stringResource(R.string.more_feature_intros_sub),
                     Icons.Filled.Refresh,
                     "more_feature_intros",
                 ) {
                     com.qirshak.app.ui.components.FeatureIntroStore.resetAll(ctx)
-                    android.widget.Toast.makeText(ctx, "اتفعّل: كل شرح هيرجع يظهر أول ما تفتح الفيتشر", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(
+                        ctx,
+                        ctx.getString(R.string.more_feature_intros_reset),
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
                 }
             }
         }
