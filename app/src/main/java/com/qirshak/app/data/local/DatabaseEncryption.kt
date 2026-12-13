@@ -62,6 +62,20 @@ object DatabaseEncryption {
         }
     }
 
+    /**
+     * Deletes the plaintext copy the migration left behind, once the encrypted database has
+     * actually opened. Until then the copy is the fallback; after that it is the only
+     * unencrypted copy of the data on the device and must not stay there.
+     */
+    fun clearPlainBackup(context: Context) {
+        runCatching {
+            val plain = context.getDatabasePath(QirshakDatabase.DB_NAME)
+            if (plain.exists() && !isPlaintext(plain)) {
+                File(plain.parentFile, plain.name + ".plain.bak").delete()
+            }
+        }
+    }
+
     fun markFailed(context: Context, failed: Boolean) {
         runCatching {
             context.getSharedPreferences("qirshak_security", Context.MODE_PRIVATE)
