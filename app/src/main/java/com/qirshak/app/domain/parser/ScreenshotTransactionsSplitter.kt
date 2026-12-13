@@ -63,7 +63,11 @@ object ScreenshotTransactionsSplitter {
                     buffer.append(line)
                 }
                 else -> {
-                    if (buffer.isNotEmpty()) buffer.append(' ').append(line)
+                    // Every line belongs to the message being built, including the first one:
+                    // a bank message can open with a greeting before the amount appears, and
+                    // dropping that line would drop the whole message.
+                    if (buffer.isNotEmpty()) buffer.append(' ')
+                    buffer.append(line)
                 }
             }
         }

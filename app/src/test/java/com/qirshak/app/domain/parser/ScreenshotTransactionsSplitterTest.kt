@@ -75,6 +75,37 @@ class ScreenshotTransactionsSplitterTest {
     }
 
     @Test
+    fun aMessageThatOpensWithAGreetingIsNotLost() {
+        val text = """
+            Dear customer,
+            Your card was debited EGP 600.00 at PETROL STATION on 13/12
+        """.trimIndent()
+        val blocks = ScreenshotTransactionsSplitter.split(text)
+        assertEquals(1, blocks.size)
+        val parsed = SmsTransactionParser().parse(blocks[0].text, "")
+        assertTrue(parsed is SmsParseOutcome.Parsed)
+        assertEquals(60000L, (parsed as SmsParseOutcome.Parsed).amountMinor)
+    }
+
+    @Test
+    fun fourMessagesInOneImageAllSurvive() {
+        val text = """
+            CIB
+            تم خصم 100.00 ج.م من بطاقة 1111 لدى SHELL
+            CIB
+            تم خصم 200.00 ج.م من بطاقة 1111 لدى CARREFOUR
+            NBE
+            شراء بمبلغ 300 جنيه من كارت 2222 لدى AMAZON
+            InstaPay
+            تم تحويل 400 جنيه إلى 01000000000
+        """.trimIndent()
+        val blocks = ScreenshotTransactionsSplitter.split(text)
+        assertEquals(4, blocks.size)
+        val amounts = blocks.map { (SmsTransactionParser().parse(it.text, it.bankName.orEmpty()) as SmsParseOutcome.Parsed).amountMinor }
+        assertEquals(listOf(10000L, 20000L, 30000L, 40000L), amounts)
+    }
+
+    @Test
     fun unreadableTextProducesNoBlocks() {
         assertTrue(ScreenshotTransactionsSplitter.split("   \n \n ").isEmpty())
         assertTrue(ScreenshotTransactionsSplitter.split("").isEmpty())
