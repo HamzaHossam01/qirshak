@@ -209,7 +209,7 @@ class PreferencesRepository(private val context: Context) {
             aedToEgpRate = prefs[Keys.AED_TO_EGP] ?: 13.61,
             eurToEgpRate = prefs[Keys.EUR_TO_EGP] ?: 54.0,
             ratesUpdatedAt = prefs[Keys.RATES_UPDATED_AT] ?: 0L,
-            fiscalMonthStartDay = (prefs[Keys.FISCAL_START_DAY] ?: 1).coerceIn(1, 28),
+            fiscalMonthStartDay = (prefs[Keys.FISCAL_START_DAY] ?: 1).coerceIn(1, 31),
             goldPremiumPercent = prefs[Keys.GOLD_PREMIUM_PCT] ?: 0.0,
             manualGold24PriceEgp = manualGold,
             keepReceiptImages = prefs[Keys.KEEP_RECEIPT_IMAGES] ?: true,
@@ -275,7 +275,7 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun setFiscalMonthStartDay(day: Int) {
-        context.dataStore.edit { it[Keys.FISCAL_START_DAY] = day.coerceIn(1, 28) }
+        context.dataStore.edit { it[Keys.FISCAL_START_DAY] = day.coerceIn(1, 31) }
     }
 
     suspend fun setGoldPremiumPercent(percent: Double) {
@@ -484,7 +484,7 @@ class PreferencesRepository(private val context: Context) {
             values["use_arabic_digits"]?.toBooleanStrictOrNull()?.let { prefs[Keys.USE_ARABIC_DIGITS] = it }
             values["secondary_currency_enabled"]?.toBooleanStrictOrNull()?.let { prefs[Keys.SECONDARY_CURRENCY_ENABLED] = it }
             values["secondary_currency"]?.let { prefs[Keys.SECONDARY_CURRENCY] = it }
-            values["fiscal_start_day"]?.toIntOrNull()?.let { prefs[Keys.FISCAL_START_DAY] = it.coerceIn(1, 28) }
+            values["fiscal_start_day"]?.toIntOrNull()?.let { prefs[Keys.FISCAL_START_DAY] = it.coerceIn(1, 31) }
             values["gold_premium_pct"]?.toDoubleOrNull()?.let { prefs[Keys.GOLD_PREMIUM_PCT] = it }
             values["keep_receipt_images"]?.toBooleanStrictOrNull()?.let { prefs[Keys.KEEP_RECEIPT_IMAGES] = it }
             values["is_privacy_mask_enabled"]?.toBooleanStrictOrNull()?.let { prefs[Keys.IS_PRIVACY_MASK_ENABLED] = it }

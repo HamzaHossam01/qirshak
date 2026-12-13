@@ -570,7 +570,7 @@ fun SettingsScreen(
                                 )
                                 Button(onClick = {
                                     val day = NumberFormatter.normalizeToLatinDigits(fiscalDayText).toIntOrNull() ?: 1
-                                    onSetFiscalStartDay(day.coerceIn(1, 28))
+                                    onSetFiscalStartDay(day.coerceIn(1, 31))
                                 }) {
                                     Text(stringResource(R.string.apply))
                                 }

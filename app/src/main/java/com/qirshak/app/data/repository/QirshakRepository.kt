@@ -380,6 +380,7 @@ class QirshakRepository(
         timestampMillis: Long = System.currentTimeMillis(),
         notifyUser: Boolean = true,
         source: TransactionSource = TransactionSource.SMS,
+        bankName: String? = null,
     ): SmsSaveResult {
         // A credit-card statement is a commitment to pay, never an expense: detect it before the
         // transaction parser so the same SMS cannot be logged twice.
@@ -397,6 +398,8 @@ class QirshakRepository(
                 val accounts = accountDao.getAllSnapshot()
                 val matchedAccount = outcome.cardLast4?.let { last4 ->
                     accounts.firstOrNull { it.last4 == last4 }
+                } ?: bankName?.let { bank ->
+                    accounts.firstOrNull { it.name.contains(bank, ignoreCase = true) }
                 } ?: accounts.firstOrNull { it.id == 2L || it.name.contains("بنك") } ?: accounts.firstOrNull()
 
                 val locCtx = LocaleController.localizedContext(context)
@@ -407,7 +410,7 @@ class QirshakRepository(
                     categoryId = categoryId,
                     merchant = outcome.merchant,
                     note = buildString {
-                        if (outcome.sender.isNotBlank()) append(outcome.sender)
+                        if (outcome.sender.isNotBlank()) append(outcome.sender) else if (!bankName.isNullOrBlank()) append(bankName)
                         if (outcome.cardLast4 != null) {
                             if (isNotEmpty()) append(" • ")
                             append(locCtx.getString(R.string.repo_card_suffix, outcome.cardLast4))

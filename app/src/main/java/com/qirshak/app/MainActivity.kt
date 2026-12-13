@@ -756,11 +756,19 @@ private fun QirshakAppShell(
                             initialSmsText = initialSharedSms.orEmpty(),
                             prefs = prefs,
                             onOpenNotificationAccess = { navController.navigate("notification_access") },
+                            onOpenScreenshotImport = { navController.navigate("screenshot_import") },
                             onParseAndSave = mainViewModel::parseAndSaveSms,
                             onOpenTransaction = { id ->
                                 prefillDraft = null
                                 navController.navigate("add_edit/$id")
                             },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("screenshot_import") {
+                        ScreenshotImportScreen(
+                            onSaveBlocks = mainViewModel::importScreenshotBlocks,
                             onBack = { navController.popBackStack() },
                         )
                     }

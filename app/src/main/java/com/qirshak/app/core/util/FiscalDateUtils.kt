@@ -45,14 +45,20 @@ object FiscalDateUtils {
         referenceDate: LocalDate = LocalDate.now(),
         zoneId: ZoneId = ZoneId.systemDefault(),
     ): FiscalPeriod {
-        val safeDay = startDay.coerceIn(1, 28)
-        val periodStart = if (referenceDate.dayOfMonth >= safeDay) {
-            referenceDate.withDayOfMonth(safeDay.coerceAtMost(referenceDate.lengthOfMonth()))
+        // 1..31 is allowed. A start day the month does not have (31 in February) uses that
+        // month's last day instead, and each month is clamped on its own so periods still meet
+        // exactly: 31 Jan, 28 Feb, 31 Mar, with no overlap and no gap.
+        val safeDay = startDay.coerceIn(1, 31)
+        fun clampedStart(month: java.time.YearMonth): LocalDate =
+            month.atDay(safeDay.coerceAtMost(month.lengthOfMonth()))
+        val thisMonth = java.time.YearMonth.from(referenceDate)
+        val startThisMonth = clampedStart(thisMonth)
+        val periodStart = if (!referenceDate.isBefore(startThisMonth)) {
+            startThisMonth
         } else {
-            val prevMonth = referenceDate.minusMonths(1)
-            prevMonth.withDayOfMonth(safeDay.coerceAtMost(prevMonth.lengthOfMonth()))
+            clampedStart(thisMonth.minusMonths(1))
         }
-        val nextStart = periodStart.plusMonths(1)
+        val nextStart = clampedStart(java.time.YearMonth.from(periodStart).plusMonths(1))
         val periodEnd = nextStart.minusDays(1)
         val startMillis = periodStart.atStartOfDay(zoneId).toInstant().toEpochMilli()
         val endMillis = nextStart.atStartOfDay(zoneId).toInstant().toEpochMilli() - 1L
