@@ -300,6 +300,16 @@ class HomeDashboardRenderTest {
 
     @Test
     fun renderPermissions() {
+        // The screen resolves its preferences through Koin, so the graph has to exist for the
+        // render test to stand on its own instead of relying on another test having started it.
+        if (org.koin.core.context.GlobalContext.getOrNull() == null) {
+            org.koin.core.context.startKoin {
+                org.koin.android.ext.koin.androidContext(
+                    androidx.test.core.app.ApplicationProvider.getApplicationContext(),
+                )
+                modules(com.qirshak.app.di.qirshakModule)
+            }
+        }
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()
         activity.setContent {
