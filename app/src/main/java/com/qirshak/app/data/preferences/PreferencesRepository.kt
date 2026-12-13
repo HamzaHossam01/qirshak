@@ -87,7 +87,6 @@ data class UserPreferences(
     val customNotificationPackages: Set<String> = emptySet(),
     val notificationDisclosureAccepted: Boolean = false,
     val goldHistory: List<GoldHistoryPoint> = emptyList(),
-    val voskModelPath: String? = null,
     val tesseractDataPath: String? = null,
     val budgetAlertLevelsSent: Map<String, Int> = emptyMap(),
     val snoozedInstallmentsUntil: Map<Long, Long> = emptyMap(),
@@ -155,7 +154,6 @@ class PreferencesRepository(private val context: Context) {
         val CUSTOM_PACKAGES = stringPreferencesKey("custom_notification_packages_csv")
         val NOTIFICATION_DISCLOSURE_ACCEPTED = booleanPreferencesKey("notification_disclosure_accepted")
         val GOLD_HISTORY = stringPreferencesKey("gold_history_csv")
-        val VOSK_MODEL_PATH = stringPreferencesKey("vosk_model_path")
         val TESSERACT_PATH = stringPreferencesKey("tesseract_path")
         val BUDGET_ALERTS_SENT = stringPreferencesKey("budget_alerts_sent_csv")
         val SNOOZED_INSTALLMENTS = stringPreferencesKey("snoozed_installments_csv")
@@ -226,7 +224,6 @@ class PreferencesRepository(private val context: Context) {
             customNotificationPackages = customPackages,
             notificationDisclosureAccepted = prefs[Keys.NOTIFICATION_DISCLOSURE_ACCEPTED] ?: false,
             goldHistory = history,
-            voskModelPath = prefs[Keys.VOSK_MODEL_PATH],
             tesseractDataPath = prefs[Keys.TESSERACT_PATH],
             budgetAlertLevelsSent = parseIntMap(prefs[Keys.BUDGET_ALERTS_SENT].orEmpty()),
             snoozedInstallmentsUntil = parseLongMap(prefs[Keys.SNOOZED_INSTALLMENTS].orEmpty()),
@@ -428,12 +425,6 @@ class PreferencesRepository(private val context: Context) {
         context.dataStore.edit {
             it[Keys.CUSTOM_PACKAGES] = updatedCustom.joinToString(",")
             it[Keys.WHITELISTED_PACKAGES] = if (updatedWhitelisted.isEmpty()) NONE_SENTINEL else updatedWhitelisted.joinToString(",")
-        }
-    }
-
-    suspend fun setVoskModelPath(path: String?) {
-        context.dataStore.edit {
-            if (path == null) it.remove(Keys.VOSK_MODEL_PATH) else it[Keys.VOSK_MODEL_PATH] = path
         }
     }
 

@@ -982,7 +982,6 @@ private fun QirshakAppShell(
                             onUpdateSmsSenders = mainViewModel::setSmsSenders,
                             onAddAccount = mainViewModel::addAccount,
                             onToggleSmsPattern = mainViewModel::toggleSmsPattern,
-                            onSaveOptionalVoskPath = mainViewModel::setVoskModelPath,
                             onSaveOptionalTesseractPath = mainViewModel::setTesseractDataPath,
                             onBack = { navController.popBackStack() },
                         )

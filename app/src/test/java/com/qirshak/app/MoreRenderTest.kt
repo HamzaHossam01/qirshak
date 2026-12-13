@@ -94,7 +94,6 @@ class MoreRenderTest {
                     onUpdateSmsSenders = {},
                     onAddAccount = { _, _ -> },
                     onToggleSmsPattern = {},
-                    onSaveOptionalVoskPath = {},
                     onSaveOptionalTesseractPath = {},
                     onBack = {},
                 )

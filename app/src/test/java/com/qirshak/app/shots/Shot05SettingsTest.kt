@@ -54,7 +54,6 @@ class Shot05SettingsTest {
             onUpdateSmsSenders = {},
             onAddAccount = { _, _ -> },
             onToggleSmsPattern = {},
-            onSaveOptionalVoskPath = {},
             onSaveOptionalTesseractPath = {},
             onBack = {},
         )

@@ -1052,12 +1052,10 @@
     <string name="settings_add_sender">إضافة مرسل (مثل Telda)</string>
     <string name="settings_sms_templates">قوالب SMS المفعلة:</string>
     <string name="settings_offline_packs_title">حزم أوفلاين اختيارية (تحسينات متقدمة)</string>
-    <string name="settings_offline_packs_hint">لو عايز تنزل حزمة صوت عربي (Vosk) أو حزمة قراءة عربي للفواتير (Tesseract ara.traineddata)، التطبيق بيفحص حجم التحميل الحقيقي من الخادم قبل التنزيل.</string>
-    <string name="settings_vosk_url">رابط حزمة Vosk العربية</string>
+    <string name="settings_offline_packs_hint">لو عايز تنزل حزمة قراءة عربي للفواتير (Tesseract ara.traineddata)، التطبيق بيفحص حجم التحميل الحقيقي من الخادم قبل التنزيل.</string>
     <string name="settings_tesseract_url">رابط حزمة Tesseract (ara.traineddata)</string>
     <string name="settings_checking_size">جاري فحص الحجم من الخادم…</string>
     <string name="settings_downloading">جاري التنزيل…</string>
-    <string name="settings_vosk_saved">تم حفظ حزمة Vosk محليًا</string>
     <string name="settings_tesseract_saved">تم حفظ حزمة Tesseract محليًا</string>
     <string name="settings_server_code">الخادم رد برمز %1$d</string>
     <string name="settings_server_size_mb">الحجم الفعلي على الخادم: %1$s ميجابايت</string>

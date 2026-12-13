@@ -1029,12 +1029,10 @@
     <string name="settings_add_sender">Add a sender (e.g. Telda)</string>
     <string name="settings_sms_templates">Active SMS templates:</string>
     <string name="settings_offline_packs_title">Optional offline packs (advanced)</string>
-    <string name="settings_offline_packs_hint">If you want an Arabic speech pack (Vosk) or an Arabic receipt-reading pack (Tesseract ara.traineddata), the app checks the real download size from the server before downloading.</string>
-    <string name="settings_vosk_url">Arabic Vosk pack URL</string>
+    <string name="settings_offline_packs_hint">If you want an Arabic receipt-reading pack (Tesseract ara.traineddata), the app checks the real download size from the server before downloading.</string>
     <string name="settings_tesseract_url">Tesseract pack URL (ara.traineddata)</string>
     <string name="settings_checking_size">Checking the size on the server…</string>
     <string name="settings_downloading">Downloading…</string>
-    <string name="settings_vosk_saved">Vosk pack saved on this device</string>
     <string name="settings_tesseract_saved">Tesseract pack saved on this device</string>
     <string name="settings_server_code">The server replied with code %1$d</string>
     <string name="settings_server_size_mb">Actual size on the server: %1$s MB</string>

@@ -408,7 +408,6 @@ fun SettingsScreen(
     onUpdateSmsSenders: (List<String>) -> Unit,
     onAddAccount: (String, String?) -> Unit,
     onToggleSmsPattern: (SmsPatternEntity) -> Unit,
-    onSaveOptionalVoskPath: (String?) -> Unit,
     onSaveOptionalTesseractPath: (String?) -> Unit,
     onBack: () -> Unit,
     onCheckUpdates: (() -> Unit)? = null,
@@ -431,11 +430,7 @@ fun SettingsScreen(
     var newAccName by remember { mutableStateOf("") }
     var newAccLast4 by remember { mutableStateOf("") }
 
-    // Phase 9 Optional Offline Packs: measure real HTTP Content-Length dynamically (zero hardcoded file sizes)
-    var voskUrl by remember {
-        mutableStateOf("https://alphacephei.com/vosk/models/vosk-model-small-ar-tn-0.1-linto.zip")
-    }
-    var voskStatus by remember { mutableStateOf<String?>(null) }
+    // Optional offline packs: the real HTTP Content-Length is measured before downloading.
     var tesseractUrl by remember {
         mutableStateOf("https://github.com/tesseract-ocr/tessdata_fast/raw/main/ara.traineddata")
     }
@@ -949,50 +944,6 @@ fun SettingsScreen(
                                 style = DashType.rowSubtitle,
                                 color = LocalDashColors.current.ink3,
                             )
-
-                            OutlinedTextField(
-                                value = voskUrl,
-                                onValueChange = { voskUrl = it },
-                                label = { Text(stringResource(R.string.settings_vosk_url)) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(
-                                    onClick = {
-                                        scope.launch {
-                                            voskStatus = context.getString(R.string.settings_checking_size)
-                                            voskStatus = fetchContentLengthLabel(voskUrl, prefs.useArabicDigits, context)
-                                        }
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    Text(stringResource(R.string.action_check_size))
-                                }
-                                Button(
-                                    onClick = {
-                                        scope.launch {
-                                            voskStatus = context.getString(R.string.settings_downloading)
-                                            val file = File(context.filesDir, "offline_packs/vosk_ar.zip")
-                                            val result = downloadPack(voskUrl, file, prefs.useArabicDigits, context)
-                                            if (result.first) onSaveOptionalVoskPath(file.absolutePath)
-                                            voskStatus = result.second
-                                        }
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    Icon(Icons.Filled.CloudDownload, contentDescription = null)
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(stringResource(R.string.action_download))
-                                }
-                            }
-                            if (voskStatus != null || prefs.voskModelPath != null) {
-                                Text(
-                                    text = voskStatus ?: stringResource(R.string.settings_vosk_saved),
-                                    style = DashType.cellLabel,
-                                    color = LocalDashColors.current.accent,
-                                )
-                            }
 
                             OutlinedTextField(
                                 value = tesseractUrl,

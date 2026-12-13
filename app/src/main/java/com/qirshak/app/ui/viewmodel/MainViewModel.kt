@@ -2145,10 +2145,6 @@ class MainViewModel(
         viewModelScope.launch { prefsRepo.setSmsSenders(senders) }
     }
 
-    fun setVoskModelPath(path: String?) {
-        viewModelScope.launch { prefsRepo.setVoskModelPath(path) }
-    }
-
     fun setTesseractDataPath(path: String?) {
         viewModelScope.launch { prefsRepo.setTesseractDataPath(path) }
     }
@@ -2427,6 +2423,16 @@ class MainViewModel(
                 java.io.FileOutputStream(safetyFile).use { out -> backupManager.exportBackup(out, null) }
                 safetyFile.length() > 0L
             }.getOrDefault(false)
+            if (safetyOk) {
+                // These copies hold the whole database in the app's private storage, so only the
+                // newest few are kept instead of letting them pile up for the life of the install.
+                runCatching {
+                    safetyDir.listFiles()
+                        ?.sortedByDescending { it.lastModified() }
+                        ?.drop(3)
+                        ?.forEach { it.delete() }
+                }
+            }
 
             val cacheFile = java.io.File(appContext.cacheDir, "drive-restore-" + fileId + ".qirshak")
             val written = runCatching {

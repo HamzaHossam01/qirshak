@@ -69,10 +69,8 @@ class ArabicDefaultLocaleTest {
         // Strip only the expected technical names and examples from their own keys.
         val technicalTerms = mapOf(
             "settings_add_sender" to listOf("Telda"),
-            "settings_offline_packs_hint" to listOf("Vosk", "Tesseract ara.traineddata"),
-            "settings_vosk_url" to listOf("Vosk"),
+            "settings_offline_packs_hint" to listOf("Tesseract ara.traineddata"),
             "settings_tesseract_url" to listOf("Tesseract", "ara.traineddata"),
-            "settings_vosk_saved" to listOf("Vosk"),
             "settings_tesseract_saved" to listOf("Tesseract"),
             "settings_server_no_length" to listOf("Content-Length"),
             "privacy_points" to listOf("Notification Access", "ML Kit", "Analytics"),
