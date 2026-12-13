@@ -87,7 +87,6 @@ fun SmsPasteScreen(
     autoParse: Boolean = false,
     prefs: UserPreferences,
     onOpenNotificationAccess: () -> Unit,
-    onOpenScreenshotImport: () -> Unit = {},
     onParseAndSave: (rawText: String, sender: String, onDone: (SmsSaveResult) -> Unit) -> Unit,
     onOpenTransaction: (Long) -> Unit,
     onBack: () -> Unit,
@@ -275,15 +274,6 @@ fun SmsPasteScreen(
                             color = LocalDashColors.current.ink2,
                         )
 
-                        OutlinedButton(
-                            onClick = onOpenScreenshotImport,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("open_screenshot_import_btn"),
-                            shape = RoundedCornerShape(3.dp),
-                        ) {
-                            Text(stringResource(R.string.screenshot_open_from_paste))
-                        }
                     }
                 }
 

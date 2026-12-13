@@ -1721,4 +1721,7 @@
     <string name="notif_setup_pick_banks">اختار بنوكك</string>
     <string name="notif_setup_banks_list">بتتقرا: %1$s</string>
     <string name="notif_setup_edit_banks">تعديل قائمة البنوك</string>
+    <string name="version_stamp_title">التطبيق فتح</string>
+    <string name="version_stamp_status">دي النسخة اللي متسطّبة على الموبايل. لو الشاشة دي ظهرت يبقى التطبيق فتح خير.</string>
+    <string name="version_stamp_continue">كمّل</string>
 </resources>

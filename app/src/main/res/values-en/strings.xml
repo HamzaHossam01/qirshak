@@ -1698,4 +1698,7 @@
     <string name="notif_setup_pick_banks">Choose your banks</string>
     <string name="notif_setup_banks_list">Reading: %1$s</string>
     <string name="notif_setup_edit_banks">Edit the bank list</string>
+    <string name="version_stamp_title">The app started</string>
+    <string name="version_stamp_status">This is the build installed on the phone. If you can read this, the app started.</string>
+    <string name="version_stamp_continue">Continue</string>
 </resources>

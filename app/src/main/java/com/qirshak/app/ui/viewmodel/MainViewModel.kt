@@ -1019,41 +1019,6 @@ class MainViewModel(
         }
     }
 
-    /**
-     * Saves every transaction read out of one screenshot. Each block goes through the same
-     * parser, duplicate check and categoriser as a pasted message, so a screenshot cannot create
-     * a transaction twice.
-     */
-    fun importScreenshotBlocks(
-        blocks: List<com.qirshak.app.domain.parser.ScreenshotBlock>,
-        onDone: (saved: Int, duplicates: Int, ignored: Int) -> Unit,
-    ) {
-        viewModelScope.launch {
-            var saved = 0
-            var duplicates = 0
-            var ignored = 0
-            for (block in blocks) {
-                val result = runCatching {
-                    repository.parseAndSaveSms(
-                        rawBody = block.text,
-                        sender = block.bankName.orEmpty(),
-                        timestampMillis = System.currentTimeMillis(),
-                        notifyUser = false,
-                        bankName = block.bankName,
-                    )
-                }.getOrNull()
-                when (result) {
-                    is SmsSaveResult.Saved -> saved++
-                    SmsSaveResult.Duplicate -> duplicates++
-                    is SmsSaveResult.Ignored -> ignored++
-                    null -> ignored++
-                }
-            }
-            refreshWidget()
-            onDone(saved, duplicates, ignored)
-        }
-    }
-
     fun parseAndSaveSms(rawText: String, sender: String, onDone: (SmsSaveResult) -> Unit) {
         viewModelScope.launch {
             val loc = locCtx()

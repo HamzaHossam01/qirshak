@@ -91,7 +91,6 @@ import com.qirshak.app.ui.screens.AboutScreen
 import com.qirshak.app.ui.screens.AddEditTransactionScreen
 import com.qirshak.app.ui.screens.BackupCsvScreen
 import com.qirshak.app.ui.screens.BeforeBuyScreen
-import com.qirshak.app.ui.screens.ScreenshotImportScreen
 import com.qirshak.app.ui.screens.BudgetsScreen
 import com.qirshak.app.ui.screens.BurnRateDetailScreen
 import com.qirshak.app.ui.screens.ChallengesScreen
@@ -177,6 +176,23 @@ class MainActivity : AppCompatActivity() {
                     report = report,
                     onDismiss = {
                         com.qirshak.app.core.util.CrashGuard.clear(this)
+                        recreate()
+                    },
+                )
+            }
+            return
+        }
+        // The very first thing drawn by this build: the exact version on the phone. It needs no
+        // database, no Koin and no library beyond Compose itself, so if it does not appear the
+        // fault is below app code.
+        val stampPrefs = getSharedPreferences("qirshak_build_stamp", android.content.Context.MODE_PRIVATE)
+        if (stampPrefs.getInt("acknowledged", -1) != BuildConfig.VERSION_CODE) {
+            setContent {
+                com.qirshak.app.ui.screens.VersionStampScreen(
+                    versionCode = BuildConfig.VERSION_CODE,
+                    versionName = BuildConfig.VERSION_NAME,
+                    onContinue = {
+                        stampPrefs.edit().putInt("acknowledged", BuildConfig.VERSION_CODE).apply()
                         recreate()
                     },
                 )
@@ -771,19 +787,11 @@ private fun QirshakAppShell(
                             autoParse = !initialSharedSms.isNullOrBlank(),
                             prefs = prefs,
                             onOpenNotificationAccess = { navController.navigate("notification_access") },
-                            onOpenScreenshotImport = { navController.navigate("screenshot_import") },
                             onParseAndSave = mainViewModel::parseAndSaveSms,
                             onOpenTransaction = { id ->
                                 prefillDraft = null
                                 navController.navigate("add_edit/$id")
                             },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-
-                    composable("screenshot_import") {
-                        ScreenshotImportScreen(
-                            onSaveBlocks = mainViewModel::importScreenshotBlocks,
                             onBack = { navController.popBackStack() },
                         )
                     }
