@@ -61,7 +61,4 @@ object BankDirectory {
             bank.tokens.any { token -> haystack.contains(token) }
         }?.display
     }
-
-    /** Every bank name this app can recognise, for the settings and privacy text. */
-    fun knownBanks(): List<String> = banks.map { it.display }
 }
