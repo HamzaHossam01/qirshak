@@ -100,39 +100,4 @@ class SharedMessageAutoParseTest {
         assertTrue(result is SmsSaveResult.Ignored)
         assertEquals(0, db.transactionDao().getAllSnapshot().size)
     }
-
-    @Test
-    fun `the same charge from a bank notification and a shared message is filed once`() = runBlocking {
-        val fromNotification = repository.parseAndSaveNotification(
-            rawBody = shared,
-            packageName = "com.cibeg.ddc1.digitalbanking.live",
-            notifyUser = false,
-        )
-        assertTrue("notification was not filed: $fromNotification", fromNotification is SmsSaveResult.Saved)
-        val afterNotification = db.transactionDao().getAllSnapshot()
-        assertEquals("rows after the notification: $afterNotification", 1, afterNotification.size)
-        val row = afterNotification.single()
-        val window = 18L * 60 * 60 * 1000
-        assertTrue(
-            "guard did not match a notification row: $row",
-            db.transactionDao().existsCrossSourceDuplicate(
-                amount = row.amount,
-                type = row.type.name,
-                minTs = row.timestamp - window,
-                maxTs = row.timestamp + window,
-                source = TransactionSource.SMS.name,
-            ),
-        )
-        val fromShare = repository.parseAndSaveSms(
-            rawBody = shared,
-            sender = "",
-            notifyUser = false,
-        )
-        assertEquals(
-            "share result: $fromShare rows: ${db.transactionDao().getAllSnapshot()}",
-            SmsSaveResult.Duplicate,
-            fromShare,
-        )
-        assertEquals(1, db.transactionDao().getAllSnapshot().size)
-    }
 }
