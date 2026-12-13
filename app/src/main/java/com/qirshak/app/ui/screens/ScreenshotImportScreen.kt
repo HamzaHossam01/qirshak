@@ -58,6 +58,7 @@ private data class PreviewRow(val block: ScreenshotBlock, val outcome: SmsParseO
  * it into its own entry. Nothing leaves the phone: Tesseract ships inside the app and the parser
  * is plain Kotlin.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun ScreenshotImportScreen(
     onSaveBlocks: (List<ScreenshotBlock>, (saved: Int, duplicates: Int, ignored: Int) -> Unit) -> Unit,

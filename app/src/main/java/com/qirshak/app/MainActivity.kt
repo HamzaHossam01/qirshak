@@ -91,6 +91,7 @@ import com.qirshak.app.ui.screens.AboutScreen
 import com.qirshak.app.ui.screens.AddEditTransactionScreen
 import com.qirshak.app.ui.screens.BackupCsvScreen
 import com.qirshak.app.ui.screens.BeforeBuyScreen
+import com.qirshak.app.ui.screens.ScreenshotImportScreen
 import com.qirshak.app.ui.screens.BudgetsScreen
 import com.qirshak.app.ui.screens.BurnRateDetailScreen
 import com.qirshak.app.ui.screens.ChallengesScreen

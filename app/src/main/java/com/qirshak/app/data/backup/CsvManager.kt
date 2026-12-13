@@ -246,6 +246,7 @@ object CsvManager {
         TransactionSource.NOTIFICATION -> "إشعار"
         TransactionSource.VOICE -> "صوت"
         TransactionSource.RECEIPT -> "فاتورة"
+        TransactionSource.SUBSCRIPTION -> "اشتراك ثابت"
     }
 
     private fun buildSourceLookupMap(locCtx: Context?): Map<String, TransactionSource> = buildMap {
