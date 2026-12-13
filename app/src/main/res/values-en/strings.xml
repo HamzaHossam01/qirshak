@@ -1676,8 +1676,6 @@
     <string name="screenshot_save">Save %1$d transactions</string>
     <string name="screenshot_saved_summary">Saved %1$d, %2$d were already there, %3$d skipped.</string>
     <string name="screenshot_open_from_paste">Import from a screenshot</string>
-    <string name="sms_auto_read_title">Read bank messages for me</string>
-    <string name="sms_auto_read_desc">Qirshak reads a bank message as it arrives and files it, with no copying. Android asks for the permission.</string>
     <string name="notif_duplicate_skipped">This one is already in your transactions, so it was not added again.</string>
     <string name="notif_subscription_already_logged">%1$s is already in your transactions, so it was not added again.</string>
     <string name="repo_subscription_auto_note">Recurring expense</string>

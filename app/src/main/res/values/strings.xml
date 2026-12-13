@@ -1699,8 +1699,6 @@
     <string name="screenshot_save">احفظ %1$d حركة</string>
     <string name="screenshot_saved_summary">اتحفظت %1$d حركة، %2$d كانت متكررة، %3$d اتخطّت.</string>
     <string name="screenshot_open_from_paste">استورد من صورة سكرين شوت</string>
-    <string name="sms_auto_read_title">اقرا رسايل البنك لوحدك</string>
-    <string name="sms_auto_read_desc">قرشك يقرا رسايل البنك أول ما توصل ويحوّلها لحركة، من غير ما تنسخ حاجة. الإذن بيطلب من أندرويد.</string>
     <string name="notif_duplicate_skipped">الحركة دي موجودة قبل كده، فمضفتنهاش تاني.</string>
     <string name="notif_subscription_already_logged">%1$s موجود في حركاتك بالفعل، فمضفتنهوش تاني.</string>
     <string name="repo_subscription_auto_note">اشتراك ثابت</string>

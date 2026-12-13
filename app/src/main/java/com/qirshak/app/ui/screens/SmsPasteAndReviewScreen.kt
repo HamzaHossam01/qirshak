@@ -1,12 +1,5 @@
 package com.qirshak.app.ui.screens
 
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.Switch
-import androidx.core.content.ContextCompat
-import com.qirshak.app.data.preferences.SmsIngestSettings
 import com.qirshak.app.ui.theme.LocalDashColors
 
 import com.qirshak.app.ui.theme.DashType
@@ -98,13 +91,6 @@ fun SmsPasteScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val qirshakColors = LocalQirshakColors.current
 
-    var smsAutoRead by remember { mutableStateOf(SmsIngestSettings.enabled(context)) }
-    val smsPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        smsAutoRead = granted
-        SmsIngestSettings.setEnabled(context, granted)
-    }
     var isListenerEnabled by remember {
         mutableStateOf(NotificationAccessHelper.isNotificationAccessEnabled(context))
     }
@@ -196,43 +182,6 @@ fun SmsPasteScreen(
                             Icon(Icons.Filled.NotificationsActive, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(stringResource(R.string.sms_manage_access))
-                        }
-
-                        // Bank SMS read straight off the phone, no copying. Off until turned on,
-                        // and the system permission is asked for here, not silently.
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(R.string.sms_auto_read_title),
-                                    style = DashType.rowTitle,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                                Text(
-                                    text = stringResource(R.string.sms_auto_read_desc),
-                                    style = DashType.rowSubtitle,
-                                    color = LocalDashColors.current.ink3,
-                                )
-                            }
-                            Switch(
-                                checked = smsAutoRead,
-                                onCheckedChange = { want ->
-                                    if (want && ContextCompat.checkSelfPermission(
-                                            context,
-                                            Manifest.permission.RECEIVE_SMS,
-                                        ) != PackageManager.PERMISSION_GRANTED
-                                    ) {
-                                        smsPermissionLauncher.launch(Manifest.permission.RECEIVE_SMS)
-                                    } else {
-                                        smsAutoRead = want
-                                        SmsIngestSettings.setEnabled(context, want)
-                                    }
-                                },
-                                modifier = Modifier.testTag("sms_auto_read_switch"),
-                            )
                         }
 
                         OutlinedButton(
