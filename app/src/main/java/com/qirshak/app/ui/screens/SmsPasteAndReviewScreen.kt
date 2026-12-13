@@ -89,7 +89,7 @@ fun SmsPasteScreen(
     initialSmsText: String = "",
     prefs: UserPreferences,
     onOpenNotificationAccess: () -> Unit,
-    onOpenScreenshotImport: () -> Unit,
+    onOpenScreenshotImport: () -> Unit = {},
     onParseAndSave: (rawText: String, sender: String, onDone: (SmsSaveResult) -> Unit) -> Unit,
     onOpenTransaction: (Long) -> Unit,
     onBack: () -> Unit,
