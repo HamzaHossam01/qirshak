@@ -2420,7 +2420,7 @@ class MainViewModel(
                 "before-restore-" + java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date()) + ".qirshak",
             )
             val safetyOk = runCatching {
-                java.io.FileOutputStream(safetyFile).use { out -> backupManager.exportBackup(out, null) }
+                java.io.FileOutputStream(safetyFile).use { out -> backupManager.exportBackup(out, null, useDeviceKey = true) }
                 safetyFile.length() > 0L
             }.getOrDefault(false)
             if (safetyOk) {

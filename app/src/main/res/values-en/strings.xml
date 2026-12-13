@@ -617,6 +617,7 @@
     <string name="backup_err_password_len">Password must be at least 8 characters.</string>
     <string name="backup_err_read">Could not read backup file.</string>
     <string name="backup_err_empty">Backup file is empty.</string>
+    <string name="backup_err_device_key">This backup is encrypted with the key of the device that made it, so it only opens there. For a copy you can carry to another phone, make a password backup.</string>
     <string name="backup_err_password_required">This backup is password-protected. Enter the password to open it.</string>
     <string name="backup_err_wrong_password_or_corrupt">Incorrect password or corrupted backup file.</string>
     <string name="backup_err_not_qirshak">File is not a valid Qirshak backup (.qirshak).</string>
@@ -944,7 +945,7 @@
 
     <!-- Optional Google Drive backup -->
     <string name="drive_backup_title">Google Drive backup</string>
-    <string name="drive_backup_subtitle">A copy of your data uploads itself to a “Qirshak” folder, without encryption. For an encrypted copy, use the manual export with a password. Optional — the app works fine without it.</string>
+    <string name="drive_backup_subtitle">A copy of your data uploads itself, encrypted with this device’s key, to a “Qirshak” folder. It opens on this device; for a copy you can carry to another phone, make a password backup from the backup screen. Optional — the app works fine without it.</string>
     <string name="drive_backup_sign_in">Sign in with Google</string>
     <string name="drive_backup_sign_out">Disconnect account</string>
     <string name="drive_backup_not_connected">Not connected to a Google account</string>
@@ -1134,7 +1135,7 @@
     <string name="debts_payments_count">Payments (%1$s)</string>
     <string name="debts_delete_payment_cd">Delete payment</string>
     <string name="action_delete">Delete</string>
-    <string name="privacy_points">• Notification access: with your permission and the permission enabled, the app reads notifications from the Egyptian banks and wallets you enabled in the whitelist, on your device only. Any other app is ignored immediately before its text is read. The app asks for no SMS permissions and sends no notification or text to any server.\n• Verification codes and non-financial notifications: an OTP is never stored, and the raw notification text is not stored when it is not a financial transaction.\n• Voice: conversion uses the system engine (ar-EG) in offline mode and no audio recording is stored.\n• Camera and receipts: text reading (ML Kit) happens 100% on the device.\n• Internet: no analytics or crash reporting. Public gold and exchange rate requests carry no personal data. If you enable Google Drive backup or sync, the app transfers data to your own Drive account.</string>
+    <string name="privacy_points">• Notification access: with your permission and the permission enabled, the app reads notifications from the Egyptian banks and wallets you enabled in the whitelist, on your device only. Any other app is ignored immediately before its text is read. The app asks for no SMS permissions and sends no notification or text to any server.\n• Verification codes and non-financial notifications: an OTP is never stored, and the raw notification text is not stored when it is not a financial transaction.\n• Voice: conversion uses the system engine (ar-EG) in offline mode and no audio recording is stored.\n• Camera and receipts: text reading (Tesseract) happens 100% on the device.\n• Internet: no analytics or crash reporting. Public gold and exchange rate requests carry no personal data. If you enable Google Drive backup or sync, the app transfers data to your own Drive account.</string>
     <string name="privacy_biometric_title">Lock the app with fingerprint / device PIN</string>
     <string name="privacy_biometric_hint">Asks for the lock when the app starts</string>
     <string name="privacy_secure_title">Block screenshots (FLAG_SECURE)</string>
@@ -1156,7 +1157,7 @@
     <string name="backup_folder_set">Save folder selected</string>
     <string name="backup_folder_pick_hint">Choose a folder for the automatic backup</string>
     <string name="backup_folder_pick">Choose the automatic backup folder</string>
-    <string name="backup_auto_note">Saved without encryption in the folder you choose. For an encrypted copy, use the manual export above.</string>
+    <string name="backup_auto_note">Saved encrypted with this device’s key in the folder you choose, and it opens on this device. For a copy you can carry to another phone, use the manual export with a password.</string>
     <string name="backup_export_dialog_title">Create an encrypted backup (.qirshak)</string>
     <string name="backup_password_hint">Pick a password to protect your backup (at least 8 characters). The password is never stored on the device.</string>
     <string name="backup_password_confirm">Confirm the password</string>

@@ -41,7 +41,7 @@ class DriveBackupWorker(
         val coordinator = DriveBackupCoordinator(
             api = OkHttpDriveApi(),
             source = BackupSource { output: ByteArrayOutputStream, password: String? ->
-                backupManager.exportBackup(output, password)
+                backupManager.exportBackup(output, password, useDeviceKey = password.isNullOrBlank())
             },
         )
 

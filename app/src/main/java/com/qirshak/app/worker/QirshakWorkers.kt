@@ -354,7 +354,22 @@ class AutoBackupWorker(
                 return Result.failure()
             }
             os.use { stream ->
-                backupManager.exportBackup(stream, password = null)
+                backupManager.exportBackup(stream, password = null, useDeviceKey = true)
+            }
+            // Any older copy that is a plain zip (no encryption header) is deleted right away:
+            // the app must never leave an unencrypted backup of the database behind.
+            runCatching {
+                dir.listFiles().toList()
+                    .filter { it.name.orEmpty().endsWith(".qirshak", ignoreCase = true) && it.uri != target.uri }
+                    .forEach { old ->
+                        val head = applicationContext.contentResolver.openInputStream(old.uri)?.use { input ->
+                            val buffer = ByteArray(4)
+                            if (input.read(buffer) == 4) buffer else null
+                        }
+                        if (head != null && head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte()) {
+                            old.delete()
+                        }
+                    }
             }
             val toPrune = BackupManager.selectFilesToPruneKeepLatest(
                 items = dir.listFiles().toList(),

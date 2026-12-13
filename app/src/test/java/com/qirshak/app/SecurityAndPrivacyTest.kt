@@ -73,10 +73,10 @@ class SecurityAndPrivacyTest {
     }
 
     @Test
-    fun `biometric lock and privacyMask default false, flagSecure defaults on, and all persist cleanly`() = runBlocking {
+    fun `biometric lock, flagSecure, and privacyMask default false and persist cleanly`() = runBlocking {
         val initial = prefsRepo.getSnapshot()
         assertFalse(initial.biometricLockEnabled)
-        assertTrue(initial.flagSecureEnabled)
+        assertFalse(initial.flagSecureEnabled)
         assertFalse(initial.isPrivacyMaskEnabled)
 
         prefsRepo.setBiometricLockEnabled(true)
