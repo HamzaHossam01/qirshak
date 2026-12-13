@@ -137,11 +137,9 @@ object SpreadsheetReader {
         return out.toByteArray()
     }
 
-    private companion object {
-        const val MAX_ZIP_ENTRIES = 200
-        const val MAX_ZIP_ENTRY_BYTES = 8L * 1024 * 1024
-        const val MAX_ZIP_TOTAL_BYTES = 48L * 1024 * 1024
-    }
+    private const val MAX_ZIP_ENTRIES = 200
+    private const val MAX_ZIP_ENTRY_BYTES = 8L * 1024 * 1024
+    private const val MAX_ZIP_TOTAL_BYTES = 48L * 1024 * 1024
 
     private fun normaliseSheetPath(target: String): String {
         val clean = target.removePrefix("/")
