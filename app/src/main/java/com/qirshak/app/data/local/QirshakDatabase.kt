@@ -565,14 +565,17 @@ abstract class QirshakDatabase : RoomDatabase() {
                     }
                 }
             }
-            instance = Room.databaseBuilder(
+            val builder = Room.databaseBuilder(
                 context.applicationContext,
                 QirshakDatabase::class.java,
                 DB_NAME,
             )
                 .addMigrations(*ALL_MIGRATIONS)
                 .addCallback(callback)
-                .build()
+            // SQLCipher opens the file with a key held by the Android Keystore. If the key or
+            // the migration is unavailable the builder stays plain, so the app always opens.
+            DatabaseEncryption.prepare(context.applicationContext)?.let(builder::openHelperFactory)
+            instance = builder.build()
             return instance
         }
 

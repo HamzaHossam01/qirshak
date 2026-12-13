@@ -436,6 +436,14 @@ fun BackupCsvScreen(
                                 }
                             }
 
+                            if (com.qirshak.app.data.local.DatabaseEncryption.hasFailed(context)) {
+                                Text(
+                                    text = stringResource(R.string.db_encryption_note),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            }
+
                             Button(
                                 onClick = {
                                     exportPassword = ""

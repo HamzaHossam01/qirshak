@@ -617,6 +617,7 @@
     <string name="backup_err_password_len">Password must be at least 8 characters.</string>
     <string name="backup_err_read">Could not read backup file.</string>
     <string name="backup_err_empty">Backup file is empty.</string>
+    <string name="db_encryption_note">Database encryption did not finish on this device, so the app opened your plain copy and all your data is intact. Update the app and try again.</string>
     <string name="backup_err_device_key">This backup is encrypted with the key of the device that made it, so it only opens there. For a copy you can carry to another phone, make a password backup.</string>
     <string name="backup_err_password_required">This backup is password-protected. Enter the password to open it.</string>
     <string name="backup_err_wrong_password_or_corrupt">Incorrect password or corrupted backup file.</string>

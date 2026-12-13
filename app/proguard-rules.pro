@@ -28,6 +28,11 @@
 -keep class org.koin.** { *; }
 -dontwarn org.koin.**
 
+# SQLCipher: native library reached from Java through JNI
+-keep class net.zetetic.database.sqlcipher.** { *; }
+-keep class net.zetetic.database.** { *; }
+-dontwarn net.zetetic.database.**
+
 # Tesseract4Android (the only OCR engine in the app; Vosk and ML Kit are not dependencies)
 -keep class com.googlecode.tesseract.** { *; }
 -keep class com.googlecode.leptonica.** { *; }

@@ -636,6 +636,7 @@
     <string name="backup_err_password_len">كلمة السر يجب ألا تقل عن ٨ خانات.</string>
     <string name="backup_err_read">تعذر قراءة ملف النسخة الاحتياطية.</string>
     <string name="backup_err_empty">ملف النسخة الاحتياطية فارغ.</string>
+    <string name="db_encryption_note">تشفير قاعدة البيانات ما كمّلش على الجهاز ده، فالتطبيق فاتح نسختك العادية وكل بياناتك زي ما هي. حدّث التطبيق وجرّب تاني.</string>
     <string name="backup_err_device_key">النسخة دي متشفّرة بمفتاح الجهاز اللي اتعملت عليه. مش بتتفتح على جهاز تاني — لو محتاج نسخة تتنقل، اعمل نسخة بكلمة سر.</string>
     <string name="backup_err_password_required">هذه النسخة مشفرة بكلمة سر. أدخل كلمة السر لفتحها.</string>
     <string name="backup_err_wrong_password_or_corrupt">كلمة السر غير صحيحة أو ملف النسخة الاحتياطية تالف.</string>
