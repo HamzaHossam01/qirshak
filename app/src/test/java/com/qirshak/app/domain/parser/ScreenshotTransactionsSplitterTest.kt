@@ -112,6 +112,32 @@ class ScreenshotTransactionsSplitterTest {
     }
 
     @Test
+    fun aBlurryImageProducesNothingToSave() {
+        val garbage = "12 #@! ~ ~~ CIB ... 4,5"
+        val blocks = ScreenshotTransactionsSplitter.split(garbage)
+        val parser = SmsTransactionParser()
+        assertTrue(blocks.none { parser.parse(it.text, it.bankName.orEmpty()) is SmsParseOutcome.Parsed })
+    }
+
+    @Test
+    fun aMessageFromAnUnknownBankStillParses() {
+        val text = "تم خصم 75.50 ج.م من بطاقة 3333 لدى PHARMACY"
+        val blocks = ScreenshotTransactionsSplitter.split(text)
+        assertEquals(1, blocks.size)
+        assertEquals(null, blocks[0].bankName)
+        val parsed = SmsTransactionParser().parse(blocks[0].text, "")
+        assertEquals(7550L, (parsed as SmsParseOutcome.Parsed).amountMinor)
+    }
+
+    @Test
+    fun aPromotionalMessageIsNotATransaction() {
+        val text = "CIB: عرض خاص كاش باك يصل إلى 20% عند الشراء من متاجرنا"
+        val blocks = ScreenshotTransactionsSplitter.split(text)
+        val outcome = SmsTransactionParser().parse(blocks.first().text, blocks.first().bankName.orEmpty())
+        assertTrue(outcome is SmsParseOutcome.Ignored)
+    }
+
+    @Test
     fun recognisesBanksFromSenders() {
         assertEquals("CIB", BankDirectory.fromSender("CIB"))
         assertEquals("InstaPay", BankDirectory.fromSender("InstaPay"))
