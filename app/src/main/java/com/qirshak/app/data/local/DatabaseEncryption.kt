@@ -138,8 +138,16 @@ object DatabaseEncryption {
     private fun migrate(context: Context, plain: File, passphrase: ByteArray) {
         val copy = File(plain.parentFile, plain.name + ".migrating")
         val encrypted = File(plain.parentFile, plain.name + ".enc")
+        // The database runs in WAL mode, so committed rows can still live in the -wal file.
+        // Copying all three keeps them; SQLite replays the log when the copy is attached.
         plain.copyTo(copy, overwrite = true)
+        for (suffix in listOf("-wal", "-shm")) {
+            val side = File(plain.parentFile, plain.name + suffix)
+            if (side.isFile) side.copyTo(File(plain.parentFile, copy.name + suffix), overwrite = true)
+        }
         encrypted.delete()
+        File(plain.parentFile, encrypted.name + "-wal").delete()
+        File(plain.parentFile, encrypted.name + "-shm").delete()
         try {
             val db = SQLiteDatabase.openOrCreateDatabase(encrypted, passphrase, null, null)
             try {
@@ -164,15 +172,26 @@ object DatabaseEncryption {
                 backup.renameTo(plain)
                 error("cannot move the encrypted database into place")
             }
+            // The old log files belong to the plain file that is now the backup: leaving them
+            // next to the encrypted database would make SQLite replay the wrong log.
+            for (suffix in listOf("-wal", "-shm")) {
+                File(plain.parentFile, plain.name + suffix).delete()
+            }
             markFailed(context, false)
         } catch (t: Throwable) {
             Log.w(TAG, "database migration failed", t)
             markFailed(context, true)
             encrypted.delete()
             copy.delete()
+            for (suffix in listOf("-wal", "-shm")) {
+                File(plain.parentFile, copy.name + suffix).delete()
+            }
             throw t
         }
         copy.delete()
+        for (suffix in listOf("-wal", "-shm")) {
+            File(plain.parentFile, copy.name + suffix).delete()
+        }
     }
 
     private fun countRows(file: File, passphrase: ByteArray?, table: String): Long {
