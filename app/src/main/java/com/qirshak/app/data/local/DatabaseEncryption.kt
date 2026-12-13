@@ -173,10 +173,18 @@ object DatabaseEncryption {
                 db.close()
             }
 
+            // Compare against the ORIGINAL database, not only the copy: if the copy itself were
+            // ever incomplete, comparing copy with encrypted would still agree and we would swap
+            // in a database missing rows. Both the copy and the encrypted file must match the
+            // original count before anything is moved.
+            val originalCount = countRows(plain, null, "transactions")
+            val copyCount = countRows(copy, null, "transactions")
             val encryptedCount = countRows(encrypted, passphrase, "transactions")
-            val plainCount = countRows(copy, null, "transactions")
-            require(encryptedCount == plainCount) {
-                "row count mismatch $encryptedCount != $plainCount"
+            require(copyCount == originalCount) {
+                "migration copy incomplete $copyCount != $originalCount"
+            }
+            require(encryptedCount == originalCount) {
+                "row count mismatch $encryptedCount != $originalCount"
             }
 
             val backup = File(plain.parentFile, plain.name + ".plain.bak")
