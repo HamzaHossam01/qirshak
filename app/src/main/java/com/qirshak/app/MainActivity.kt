@@ -183,9 +183,56 @@ class MainActivity : AppCompatActivity() {
             }
             return
         }
+        // The very first thing drawn: the exact version on the phone. No database, no Koin data
+        // layer, nothing that can fail before the screen is up.
+        val stampPrefs = getSharedPreferences("qirshak_build_stamp", android.content.Context.MODE_PRIVATE)
+        if (stampPrefs.getInt("acknowledged", -1) != BuildConfig.VERSION_CODE) {
+            setContent {
+                com.qirshak.app.ui.screens.VersionStampScreen(
+                    versionCode = BuildConfig.VERSION_CODE,
+                    versionName = BuildConfig.VERSION_NAME,
+                    onContinue = {
+                        stampPrefs.edit().putInt("acknowledged", BuildConfig.VERSION_CODE).apply()
+                        recreate()
+                    },
+                )
+            }
+            return
+        }
+        // The database is opened here, once, and a failure is caught: the app shows a recovery
+        // screen instead of closing, and nothing is deleted.
+        val databaseFailure = runCatching {
+            val db = org.koin.core.context.GlobalContext.get()
+                .get<com.qirshak.app.data.local.QirshakDatabase>()
+            kotlinx.coroutines.runBlocking {
+                kotlinx.coroutines.withTimeout(8_000L) { db.transactionDao().getAllSnapshot() }
+            }
+            null
+        }.getOrElse { error -> error.stackTraceToString().take(1_500) }
+        if (databaseFailure != null) {
+            setContent {
+                com.qirshak.app.ui.screens.RecoveryScreen(
+                    details = databaseFailure,
+                    onStartFresh = {
+                        com.qirshak.app.core.util.Recovery.startFresh(this)
+                        android.os.Process.killProcess(android.os.Process.myPid())
+                    },
+                )
+            }
+            return
+        }
         NotificationHelper.createChannels(this)
         mainViewModel.refreshLocale()
         goldViewModel.refreshLocale()
+
+        // The app reached its first frame: leave a marker the next diagnosis can read, and run
+        // the startup work that used to happen in Application.onCreate.
+        runCatching {
+            java.io.File(filesDir, "startup_ok.txt").writeText(
+                "versionCode=" + BuildConfig.VERSION_CODE + " at " + System.currentTimeMillis(),
+            )
+        }
+        com.qirshak.app.core.util.StartupTasks.runAfterFirstFrame(this)
 
         val initialSharedSms = extractSharedText(intent)
         val initialEditTxId = intent?.getLongExtra(NotificationHelper.EXTRA_EDIT_TX_ID, -1L) ?: -1L

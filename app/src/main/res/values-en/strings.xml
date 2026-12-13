@@ -1690,4 +1690,11 @@
     <string name="crash_report_desc">This is what Qirshak recorded before it closed. Copy it and send it, then carry on as usual.</string>
     <string name="crash_report_copy">Copy the details</string>
     <string name="crash_report_continue">Continue</string>
+    <string name="version_stamp_title">The app started</string>
+    <string name="version_stamp_status">This is the build installed on the phone. If you can read this, the app started.</string>
+    <string name="version_stamp_continue">Continue</string>
+    <string name="recovery_title">The ledger cannot be opened</string>
+    <string name="recovery_body">The app started, but the database on this phone will not open. Nothing has been deleted: if you start a fresh ledger, the old file is kept on the device under another name. Once the app opens you can restore your encrypted copy from Drive in the backup screen.</string>
+    <string name="recovery_copy">Copy the details</string>
+    <string name="recovery_start_fresh">Start a fresh ledger (the old one is kept)</string>
 </resources>

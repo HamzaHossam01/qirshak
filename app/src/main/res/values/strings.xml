@@ -1713,4 +1713,11 @@
     <string name="crash_report_desc">ده اللي التطبيق سجّله قبل ما يقفل. انسخه وابعته، وبعدها كمّل عادي.</string>
     <string name="crash_report_copy">انسخ التفاصيل</string>
     <string name="crash_report_continue">كمّل</string>
+    <string name="version_stamp_title">التطبيق فتح</string>
+    <string name="version_stamp_status">دي النسخة اللي متسطّبة على الموبايل. لو الشاشة دي ظهرت يبقى التطبيق فتح خير.</string>
+    <string name="version_stamp_continue">كمّل</string>
+    <string name="recovery_title">مش قادرين نفتح الدفتر</string>
+    <string name="recovery_body">التطبيق فتح، بس قاعدة البيانات اللي على الموبايل مش بتتفتح. مفيش حاجة اتمسحت: لو بدأت دفتر جديد، الملف القديم بيتحفظ على الجهاز باسم تاني. وبعد ما التطبيق يفتح تقدر ترجّع نسختك المشفرة من درايف من شاشة النسخ الاحتياطي.</string>
+    <string name="recovery_copy">انسخ التفاصيل</string>
+    <string name="recovery_start_fresh">ابدأ دفتر جديد (القديم بيتحفظ)</string>
 </resources>
