@@ -1701,6 +1701,10 @@
     <string name="screenshot_open_from_paste">استورد من صورة سكرين شوت</string>
     <string name="sms_auto_read_title">اقرا رسايل البنك لوحدك</string>
     <string name="sms_auto_read_desc">قرشك يقرا رسايل البنك أول ما توصل ويحوّلها لحركة، من غير ما تنسخ حاجة. الإذن بيطلب من أندرويد.</string>
+    <string name="notif_duplicate_skipped">الحركة دي موجودة قبل كده، فمضفتنهاش تاني.</string>
+    <string name="notif_subscription_already_logged">%1$s موجود في حركاتك بالفعل، فمضفتنهوش تاني.</string>
+    <string name="repo_subscription_auto_note">اشتراك ثابت</string>
+    <string name="source_subscription">اشتراك ثابت</string>
     <string name="updater_install">تثبيت التحديث</string>
     <string name="updater_download">نزّل التحديث</string>
     <string name="updater_close">إغلاق</string>

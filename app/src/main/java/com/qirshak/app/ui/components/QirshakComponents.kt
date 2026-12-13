@@ -123,6 +123,7 @@ object CategoryIconMapper {
         TransactionSource.NOTIFICATION -> context.getString(R.string.src_notification)
         TransactionSource.VOICE -> context.getString(R.string.src_voice)
         TransactionSource.RECEIPT -> context.getString(R.string.src_receipt)
+        TransactionSource.SUBSCRIPTION -> context.getString(R.string.source_subscription)
     }
 }
 

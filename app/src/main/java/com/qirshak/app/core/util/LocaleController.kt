@@ -158,6 +158,7 @@ object LocaleController {
         TransactionSource.NOTIFICATION -> context.getString(R.string.source_notification)
         TransactionSource.VOICE -> context.getString(R.string.source_voice)
         TransactionSource.RECEIPT -> context.getString(R.string.source_receipt)
+        TransactionSource.SUBSCRIPTION -> context.getString(R.string.source_subscription)
     }
 
     fun localizedBankAppName(app: BankNotificationApp, context: Context): String =

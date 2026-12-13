@@ -212,6 +212,43 @@ object NotificationHelper {
         notifySafely(context, notifId, notification)
     }
 
+    /** The same purchase arrived twice from two places; it was kept once and nothing was added. */
+    fun showDuplicateSkippedNotification(context: Context, amountMinor: Long, currency: String) {
+        if (!canPostNotifications(context)) return
+        val locCtx = LocaleController.localizedContext(context)
+        val notifId = 4100
+        val notification = NotificationCompat.Builder(locCtx, CHANNEL_EXPENSE_LOGGED)
+            .setSmallIcon(R.drawable.ic_stat_qirshak)
+            .setColor(COLOR_BRAND_GREEN)
+            .setContentTitle(locCtx.getString(R.string.app_name))
+            .setContentText(locCtx.getString(R.string.notif_duplicate_skipped))
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(true)
+            .build()
+        notifySafely(locCtx, notifId, notification)
+    }
+
+    /** A recurring charge is already in the ledger, so nothing was added a second time. */
+    fun showSubscriptionAlreadyLoggedNotification(
+        context: Context,
+        displayName: String,
+        amountMinor: Long,
+        currency: String,
+    ) {
+        if (!canPostNotifications(context)) return
+        val locCtx = LocaleController.localizedContext(context)
+        val notifId = 4101 + displayName.hashCode().and(0xFF)
+        val notification = NotificationCompat.Builder(locCtx, CHANNEL_DAILY_SUMMARY)
+            .setSmallIcon(R.drawable.ic_stat_qirshak)
+            .setColor(COLOR_BRAND_GREEN)
+            .setContentTitle(locCtx.getString(R.string.app_name))
+            .setContentText(locCtx.getString(R.string.notif_subscription_already_logged, displayName))
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(true)
+            .build()
+        notifySafely(locCtx, notifId, notification)
+    }
+
     fun showBudgetAlertNotification(
         context: Context,
         budgetId: Long,

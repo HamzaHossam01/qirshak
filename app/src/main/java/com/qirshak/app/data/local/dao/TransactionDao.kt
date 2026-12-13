@@ -36,6 +36,9 @@ interface TransactionDao {
     @Query("SELECT EXISTS(SELECT 1 FROM transactions WHERE smsHash = :hash)")
     suspend fun existsBySmsHash(hash: String): Boolean
 
+    @Query("SELECT EXISTS(SELECT 1 FROM transactions WHERE amount = :amount AND type = :type AND timestamp BETWEEN :minTs AND :maxTs AND source != :source)")
+    suspend fun existsCrossSourceDuplicate(amount: Long, type: String, minTs: Long, maxTs: Long, source: String): Boolean
+
     @Query("SELECT EXISTS(SELECT 1 FROM transactions WHERE amount = :amount AND timestamp BETWEEN :minTs AND :maxTs AND merchant = :merchant)")
     suspend fun existsDuplicateWindow(amount: Long, minTs: Long, maxTs: Long, merchant: String): Boolean
 
