@@ -133,13 +133,18 @@ class SubscriptionReminderWorker(
     params: WorkerParameters,
     private val db: QirshakDatabase,
     private val prefsRepo: PreferencesRepository,
-    private val repository: com.qirshak.app.data.repository.QirshakRepository,
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
         val todayEpoch = LocalDate.now().toEpochDay()
         // A confirmed recurring expense is written into the ledger on its date. If it is already
-        // there, it is flagged instead of being added twice.
-        runCatching { repository.autoLogDueSubscriptions(todayEpoch) }
+        // there, it is flagged instead of being added twice. The repository is looked up inside
+        // the work, so the worker keeps the constructor WorkManager has stored for it since 1.0.1
+        // and can always be rebuilt from its saved work spec.
+        runCatching {
+            org.koin.core.context.GlobalContext.get()
+                .get<com.qirshak.app.data.repository.QirshakRepository>()
+                .autoLogDueSubscriptions(todayEpoch)
+        }
         val confirmed = db.subscriptionDao().getConfirmedSubscriptionsSnapshot()
         val prefs = prefsRepo.getSnapshot()
         for (sub in confirmed) {

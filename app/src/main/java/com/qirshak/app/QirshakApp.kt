@@ -31,6 +31,9 @@ class QirshakApp : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        // Written down before anything else, so a start that dies still leaves its reason behind
+        // and the next open can show it instead of closing again.
+        com.qirshak.app.core.util.CrashGuard.install(this)
         if (GlobalContext.getOrNull() == null) {
             startKoin {
                 androidContext(this@QirshakApp)
@@ -42,19 +45,33 @@ class QirshakApp : Application(), Configuration.Provider {
         com.qirshak.app.core.util.LocaleController.applySelection(
             com.qirshak.app.core.util.LocaleController.currentSelection(this),
         )
-        NotificationHelper.createChannels(this)
+        // A report from the last start means the app died before the first frame. This run keeps
+        // the essentials only (language, notifications, the database) so it can get far enough to
+        // show that report.
+        val safeMode = com.qirshak.app.core.util.CrashGuard.hasReport(this)
+        runCatching { NotificationHelper.createChannels(this) }
         CoroutineScope(Dispatchers.IO).launch {
-            QirshakDatabase.seedDefaults(database)
-            WorkScheduler.rescheduleAllJameyaReminders(this@QirshakApp, database)
+            // The encrypted database opened in an earlier run, so the plaintext copy the migration
+            // left behind is no longer needed and must not stay on the device.
+            runCatching { com.qirshak.app.data.local.DatabaseEncryption.clearPlainBackup(this@QirshakApp) }
+            if (safeMode) return@launch
+            // Nothing in here may take the process down before the first frame: a database that
+            // cannot be opened is reported by the screens that need it, not by a dead app.
+            runCatching { QirshakDatabase.seedDefaults(database) }
+            runCatching { WorkScheduler.rescheduleAllJameyaReminders(this@QirshakApp, database) }
         }
-        WorkScheduler.scheduleDefaultJobs(this)
-        // الباك أب على درايف شغال بس لو المستخدم فعّله وربط حسابه.
-        CoroutineScope(Dispatchers.IO).launch {
-            val prefs = org.koin.core.context.GlobalContext.get()
-                .get<com.qirshak.app.data.preferences.PreferencesRepository>()
-                .getSnapshot()
-            if (prefs.driveBackupEnabled && prefs.driveBackupEmail.isNotBlank()) {
-                com.qirshak.app.worker.DriveBackupWorker.schedule(this@QirshakApp)
+        if (!safeMode) {
+            runCatching { WorkScheduler.scheduleDefaultJobs(this) }
+            // الباك أب على درايف شغال بس لو المستخدم فعّله وربط حسابه.
+            CoroutineScope(Dispatchers.IO).launch {
+                runCatching {
+                    val prefs = org.koin.core.context.GlobalContext.get()
+                        .get<com.qirshak.app.data.preferences.PreferencesRepository>()
+                        .getSnapshot()
+                    if (prefs.driveBackupEnabled && prefs.driveBackupEmail.isNotBlank()) {
+                        com.qirshak.app.worker.DriveBackupWorker.schedule(this@QirshakApp)
+                    }
+                }
             }
         }
     }

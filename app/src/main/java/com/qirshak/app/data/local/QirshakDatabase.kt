@@ -558,13 +558,6 @@ abstract class QirshakDatabase : RoomDatabase() {
         fun create(context: Context): QirshakDatabase {
             lateinit var instance: QirshakDatabase
             val callback = object : Callback() {
-                override fun onOpen(db: SupportSQLiteDatabase) {
-                    super.onOpen(db)
-                    // The encrypted database opened: the plaintext migration copy is no longer
-                    // needed and must not stay on the device.
-                    DatabaseEncryption.clearPlainBackup(context.applicationContext)
-                }
-
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
                     CoroutineScope(Dispatchers.IO).launch {

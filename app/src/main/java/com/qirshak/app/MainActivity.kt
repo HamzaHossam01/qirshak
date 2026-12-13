@@ -170,6 +170,19 @@ class MainActivity : AppCompatActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (com.qirshak.app.core.util.CrashGuard.hasReport(this)) {
+            val report = com.qirshak.app.core.util.CrashGuard.read(this)
+            setContent {
+                com.qirshak.app.ui.screens.CrashReportScreen(
+                    report = report,
+                    onDismiss = {
+                        com.qirshak.app.core.util.CrashGuard.clear(this)
+                        recreate()
+                    },
+                )
+            }
+            return
+        }
         NotificationHelper.createChannels(this)
         mainViewModel.refreshLocale()
         goldViewModel.refreshLocale()
