@@ -1,5 +1,7 @@
 package com.qirshak.app
 
+import org.koin.android.ext.koin.androidContext
+
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
@@ -304,9 +306,7 @@ class HomeDashboardRenderTest {
         // render test to stand on its own instead of relying on another test having started it.
         if (org.koin.core.context.GlobalContext.getOrNull() == null) {
             org.koin.core.context.startKoin {
-                org.koin.android.ext.koin.androidContext(
-                    androidx.test.core.app.ApplicationProvider.getApplicationContext(),
-                )
+                androidContext(androidx.test.core.app.ApplicationProvider.getApplicationContext())
                 modules(com.qirshak.app.di.qirshakModule)
             }
         }
