@@ -73,7 +73,7 @@ class ArabicDefaultLocaleTest {
             "settings_tesseract_url" to listOf("Tesseract", "ara.traineddata"),
             "settings_tesseract_saved" to listOf("Tesseract"),
             "settings_server_no_length" to listOf("Content-Length"),
-            "privacy_points" to listOf("Notification Access", "ML Kit", "Analytics"),
+            "privacy_points" to listOf("Notification Access", "Tesseract", "Analytics"),
             "privacy_secure_title" to listOf("FLAG_SECURE"),
             "backup_card_hint" to listOf("AES-256-GCM"),
             "imp_tab_file" to listOf("TXT"),
