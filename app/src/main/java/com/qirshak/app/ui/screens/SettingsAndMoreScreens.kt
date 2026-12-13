@@ -1045,10 +1045,20 @@ fun SettingsScreen(
     }
 }
 
+private const val MAX_PACK_BYTES = 200L * 1024 * 1024
+
+private fun hardenedHttpClient(): OkHttpClient = OkHttpClient.Builder()
+    .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+    .readTimeout(120, java.util.concurrent.TimeUnit.SECONDS)
+    .writeTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+    .callTimeout(600, java.util.concurrent.TimeUnit.SECONDS)
+    .build()
+
 private suspend fun fetchContentLengthLabel(url: String, useArabicDigits: Boolean, context: Context): String =
     withContext(Dispatchers.IO) {
         runCatching {
-            val client = OkHttpClient()
+            require(url.startsWith("https://")) { "https only" }
+            val client = hardenedHttpClient()
             val req = Request.Builder().url(url).head().build()
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext context.getString(R.string.settings_server_code, resp.code)
@@ -1067,16 +1077,30 @@ private suspend fun fetchContentLengthLabel(url: String, useArabicDigits: Boolea
 private suspend fun downloadPack(url: String, destFile: File, useArabicDigits: Boolean, context: Context): Pair<Boolean, String> =
     withContext(Dispatchers.IO) {
         runCatching {
+            require(url.startsWith("https://")) { "https only" }
             destFile.parentFile?.mkdirs()
-            val client = OkHttpClient()
+            val client = hardenedHttpClient()
             val req = Request.Builder().url(url).build()
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext false to context.getString(R.string.settings_download_failed, resp.code)
                 val body = resp.body ?: return@withContext false to context.getString(R.string.settings_download_empty)
                 val contentLength = body.contentLength()
+                if (contentLength > MAX_PACK_BYTES) {
+                    return@withContext false to context.getString(R.string.settings_download_failed, 0)
+                }
+                var copied = 0L
                 body.byteStream().use { input ->
                     FileOutputStream(destFile).use { output ->
-                        input.copyTo(output)
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            copied += read
+                            if (copied > MAX_PACK_BYTES) {
+                                throw java.io.IOException("pack too large")
+                            }
+                            output.write(buffer, 0, read)
+                        }
                     }
                 }
                 val actualMb = (if (contentLength > 0) contentLength else destFile.length()) / (1024.0 * 1024.0)

@@ -967,7 +967,7 @@
 
     <!-- باك أب اختياري على جوجل درايف -->
     <string name="drive_backup_title">باك أب على جوجل درايف</string>
-    <string name="drive_backup_subtitle">نسخة مشفرة من بياناتك تترفع لوحدها في فولدر «قرشك». اختياري تمامًا — التطبيق شغال عادي من غيره.</string>
+    <string name="drive_backup_subtitle">نسخة من بياناتك بتترفع لوحدها في فولدر «قرشك»، من غير تشفير. للنسخة المشفّرة استخدم التصدير اليدوي بكلمة سر. اختياري تمامًا — التطبيق شغال عادي من غيره.</string>
     <string name="drive_backup_sign_in">سجّل بجوجل</string>
     <string name="drive_backup_sign_out">افصل الحساب</string>
     <string name="drive_backup_not_connected">مش متصل بحساب جوجل</string>
@@ -1181,6 +1181,7 @@
     <string name="backup_folder_set">مجلد الحفظ محدد</string>
     <string name="backup_folder_pick_hint">اختار مجلد للحفظ التلقائي</string>
     <string name="backup_folder_pick">اختيار مجلد النسخ التلقائي</string>
+    <string name="backup_auto_note">بتتحفظ من غير تشفير في المجلد اللي تختاره. للنسخة المشفّرة استخدم التصدير اليدوي فوق.</string>
     <string name="backup_export_dialog_title">إنشاء نسخة مشفرة (.qirshak)</string>
     <string name="backup_password_hint">اختر كلمة سر لحماية نسختك (على الأقل ٨ خانات). لن يتم حفظ كلمة السر على الجهاز أبدًا.</string>
     <string name="backup_password_confirm">تأكيد كلمة السر</string>

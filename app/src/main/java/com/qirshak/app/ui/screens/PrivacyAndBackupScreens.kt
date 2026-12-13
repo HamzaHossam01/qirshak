@@ -557,6 +557,11 @@ fun BackupCsvScreen(
                                         },
                                         style = MaterialTheme.typography.bodySmall,
                                     )
+                                    Text(
+                                        text = stringResource(R.string.backup_auto_note),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
                                 Switch(
                                     checked = prefs.autoBackupEnabled,

@@ -15,7 +15,7 @@ android {
     applicationId = "com.qirshak.app"
     minSdk = 26
     targetSdk = 36
-    versionCode = 34
+    versionCode = 35
     versionName = "1.0.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -57,6 +57,7 @@ android {
       ndk { debugSymbolLevel = "none" }
       isMinifyEnabled = !skipMinify
       isShrinkResources = !skipMinify
+      isDebuggable = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Signing is applied only when a release keystore is actually present. On a machine
       // without the keystore (CI) the release output stays unsigned, so the build still runs.
@@ -155,7 +156,6 @@ dependencies {
   // implementation(libs.firebase.appcheck.debug)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
-  implementation(libs.logging.interceptor)
   implementation(libs.moshi.kotlin)
   implementation(libs.okhttp)
   // implementation(libs.play.services.location)

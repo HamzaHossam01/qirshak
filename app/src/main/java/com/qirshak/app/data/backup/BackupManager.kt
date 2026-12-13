@@ -237,6 +237,9 @@ class BackupManager(
         const val SALT_LENGTH = 16
         const val IV_LENGTH = 12
         const val GCM_TAG_LENGTH = 128
+
+        /** Hard ceiling for a backup file or for the JSON inside it (64 MiB). */
+        const val MAX_BACKUP_BYTES = 64L * 1024 * 1024
         const val AUTO_BACKUP_KEEP_COUNT = 8
 
         fun generateBackupFileName(now: LocalDateTime = LocalDateTime.now()): String {
@@ -351,7 +354,7 @@ class BackupManager(
     }
 
     fun previewBackup(input: InputStream, password: String?): BackupPreviewResult {
-        val rawBytes = runCatching { input.readBytes() }.getOrNull()
+        val rawBytes = runCatching { readBounded(input, MAX_BACKUP_BYTES) }.getOrNull()
             ?: return BackupPreviewResult.Failure(
                 locString(R.string.backup_err_read, "تعذر قراءة ملف النسخة الاحتياطية.")
             )
@@ -784,12 +787,30 @@ class BackupManager(
                     entry.name == "backup.json" ||
                     entry.name.endsWith(".json")
                 ) {
-                    return zis.bufferedReader(Charsets.UTF_8).readText()
+                    // A crafted archive must not be able to exhaust memory: the entry is read
+                    // with a hard ceiling instead of readText().
+                    val jsonBytes = readBounded(zis, MAX_BACKUP_BYTES) ?: return null
+                    return String(jsonBytes, Charsets.UTF_8)
                 }
                 entry = zis.nextEntry
             }
         }
         return null
+    }
+
+    /** Reads at most [limit] bytes; returns null when the input is larger than that. */
+    private fun readBounded(input: InputStream, limit: Long): ByteArray? {
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(64 * 1024)
+        var total = 0L
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            total += read
+            if (total > limit) return null
+            out.write(buffer, 0, read)
+        }
+        return out.toByteArray()
     }
 
     private fun startsWithMagic(bytes: ByteArray, magic: ByteArray): Boolean {

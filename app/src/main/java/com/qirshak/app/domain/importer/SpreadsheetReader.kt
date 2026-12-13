@@ -98,17 +98,49 @@ object SpreadsheetReader {
 
     private fun unzip(bytes: ByteArray): Map<String, ByteArray> {
         val out = LinkedHashMap<String, ByteArray>()
+        var total = 0L
+        var entries = 0
         ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
             var entry = zip.nextEntry
             while (entry != null) {
+                entries++
+                if (entries > MAX_ZIP_ENTRIES) {
+                    throw SpreadsheetReadException("الملف فيه أجزاء أكتر من المتوقع، فاترفض.")
+                }
                 if (!entry.isDirectory) {
-                    out[entry.name] = zip.readBytes()
+                    val data = readBounded(zip, MAX_ZIP_ENTRY_BYTES)
+                        ?: throw SpreadsheetReadException("جزء جوه الملف كبير أكتر من المسموح.")
+                    total += data.size
+                    if (total > MAX_ZIP_TOTAL_BYTES) {
+                        throw SpreadsheetReadException("الملف كبير أكتر من المسموح بعد فك الضغط.")
+                    }
+                    out[entry.name] = data
                 }
                 zip.closeEntry()
                 entry = zip.nextEntry
             }
         }
         return out
+    }
+
+    private fun readBounded(input: java.io.InputStream, limit: Long): ByteArray? {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(32 * 1024)
+        var total = 0L
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            total += read
+            if (total > limit) return null
+            out.write(buffer, 0, read)
+        }
+        return out.toByteArray()
+    }
+
+    private companion object {
+        const val MAX_ZIP_ENTRIES = 200
+        const val MAX_ZIP_ENTRY_BYTES = 8L * 1024 * 1024
+        const val MAX_ZIP_TOTAL_BYTES = 48L * 1024 * 1024
     }
 
     private fun normaliseSheetPath(target: String): String {

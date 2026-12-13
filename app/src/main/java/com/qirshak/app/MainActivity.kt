@@ -281,9 +281,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun extractSharedText(intent: Intent?): String? {
         if (intent?.action == Intent.ACTION_SEND && intent.type == "text/plain") {
-            return intent.getStringExtra(Intent.EXTRA_TEXT)
+            // Shared text comes from another app, so it is bounded before it reaches the parser.
+            return intent.getStringExtra(Intent.EXTRA_TEXT)?.take(MAX_SHARED_TEXT_CHARS)
         }
         return null
+    }
+
+    private companion object {
+        const val MAX_SHARED_TEXT_CHARS = 4_000
     }
 
     private fun launchBiometricPrompt(onSuccess: () -> Unit) {

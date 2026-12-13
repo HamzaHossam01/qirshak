@@ -28,16 +28,7 @@
 -keep class org.koin.** { *; }
 -dontwarn org.koin.**
 
-# ML Kit Text Recognition (Bundled)
--keep class com.google.mlkit.** { *; }
--dontwarn com.google.mlkit.**
-
-# Vosk & JNA + Tesseract4Android
--keep class org.vosk.** { *; }
--keep class com.sun.jna.** { *; }
--keepclassmembers class * extends com.sun.jna.** { *; }
--dontwarn org.vosk.**
--dontwarn com.sun.jna.**
+# Tesseract4Android (the only OCR engine in the app; Vosk and ML Kit are not dependencies)
 -keep class com.googlecode.tesseract.** { *; }
 -keep class com.googlecode.leptonica.** { *; }
 -dontwarn com.googlecode.tesseract.**
