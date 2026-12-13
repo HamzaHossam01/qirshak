@@ -74,7 +74,7 @@ class UpgradeFrom101RobolectricTest {
     }
 
     @Test
-    fun `every source value from 1.0.1 still reads back and labels`() = runBlocking {
+    fun `every source value from the previous release still reads back and labels`() = runBlocking {
         val now = System.currentTimeMillis()
         val oldSources = listOf(
             TransactionSource.MANUAL,
@@ -118,7 +118,7 @@ class UpgradeFrom101RobolectricTest {
     }
 
     @Test
-    fun `a recurring charge that fell due on 1_0_1 is logged once on the first open`() = runBlocking {
+    fun `a recurring charge that fell due while on the old release is logged once on the first open`() = runBlocking {
         val today = LocalDate.now().toEpochDay()
         val due = today - 3
         db.subscriptionDao().insertSubscription(
