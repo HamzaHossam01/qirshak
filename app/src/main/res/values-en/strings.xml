@@ -1690,4 +1690,12 @@
     <string name="crash_report_desc">This is what Qirshak recorded before it closed. Copy it and send it, then carry on as usual.</string>
     <string name="crash_report_copy">Copy the details</string>
     <string name="crash_report_continue">Continue</string>
+    <string name="notif_setup_off_title">Bank notification reading is off</string>
+    <string name="notif_setup_off_desc">Qirshak can read a bank notification the moment it arrives, turn it into a transaction and categorise it, with nothing copied. The permission is granted in Android settings, and nothing leaves the device.</string>
+    <string name="notif_setup_open_settings">Open notification settings</string>
+    <string name="notif_setup_no_banks_title">Permission is on, but no bank is selected</string>
+    <string name="notif_setup_no_banks_desc">Choose the banks and wallets you want Qirshak to read. It reads nothing you did not pick.</string>
+    <string name="notif_setup_pick_banks">Choose your banks</string>
+    <string name="notif_setup_banks_list">Reading: %1$s</string>
+    <string name="notif_setup_edit_banks">Edit the bank list</string>
 </resources>

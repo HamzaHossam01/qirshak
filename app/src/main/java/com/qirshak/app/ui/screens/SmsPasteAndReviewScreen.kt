@@ -1,5 +1,7 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.core.util.LocaleController
+import com.qirshak.app.domain.notification.BankAppWhitelist
 import com.qirshak.app.ui.theme.LocalDashColors
 
 import com.qirshak.app.ui.theme.DashType
@@ -180,6 +182,14 @@ fun SmsPasteScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 // Primary Auto Route: Whitelisted Notification Access (no SMS permission)
+                val enabledBanks = prefs.whitelistedNotificationPackages
+                val bankCount = enabledBanks.size
+                val selectedBankNames = remember(enabledBanks) {
+                    enabledBanks
+                        .mapNotNull { pkg -> BankAppWhitelist.findByPackage(pkg) }
+                        .map { LocaleController.localizedBankAppName(it, context) }
+                        .take(3)
+                }
                 Column(
                 ) {
                     DashRule()
@@ -201,20 +211,47 @@ fun SmsPasteScreen(
                                 tint = if (isListenerEnabled) qirshakColors.income else LocalDashColors.current.ink2,
                             )
                             Text(
-                                text = if (isListenerEnabled) {
-                                    stringResource(R.string.sms_auto_on, NumberFormatter.formatInt(prefs.whitelistedNotificationPackages.size, prefs.useArabicDigits))
-                                } else {
-                                    stringResource(R.string.sms_auto_off)
+                                text = when {
+                                    !isListenerEnabled -> stringResource(R.string.notif_setup_off_title)
+                                    bankCount == 0 -> stringResource(R.string.notif_setup_no_banks_title)
+                                    else -> stringResource(
+                                        R.string.sms_auto_on,
+                                        NumberFormatter.formatInt(bankCount, prefs.useArabicDigits),
+                                    )
                                 },
                                 style = DashType.catLabel,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
                         Text(
-                            text = stringResource(R.string.sms_privacy_notice),
+                            text = when {
+                                !isListenerEnabled -> stringResource(R.string.notif_setup_off_desc)
+                                bankCount == 0 -> stringResource(R.string.notif_setup_no_banks_desc)
+                                else -> stringResource(
+                                    R.string.notif_setup_banks_list,
+                                    selectedBankNames.joinToString("، "),
+                                )
+                            },
                             style = DashType.rowSubtitle,
                             color = LocalDashColors.current.ink2,
                         )
+                        if (!isListenerEnabled) {
+                            // Straight to the system screen that holds the switch, not to a
+                            // screen that then explains where the switch is.
+                            Button(
+                                onClick = {
+                                    NotificationAccessHelper.openNotificationListenerSettings(context)
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("open_notif_settings_btn"),
+                                shape = RoundedCornerShape(3.dp),
+                            ) {
+                                Icon(Icons.Filled.NotificationsActive, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.notif_setup_open_settings))
+                            }
+                        }
                         Button(
                             onClick = onOpenNotificationAccess,
                             modifier = Modifier
@@ -224,8 +261,19 @@ fun SmsPasteScreen(
                         ) {
                             Icon(Icons.Filled.NotificationsActive, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.sms_manage_access))
+                            Text(
+                                if (bankCount == 0) {
+                                    stringResource(R.string.notif_setup_pick_banks)
+                                } else {
+                                    stringResource(R.string.notif_setup_edit_banks)
+                                },
+                            )
                         }
+                        Text(
+                            text = stringResource(R.string.sms_privacy_notice),
+                            style = DashType.rowSubtitle,
+                            color = LocalDashColors.current.ink2,
+                        )
 
                         OutlinedButton(
                             onClick = onOpenScreenshotImport,

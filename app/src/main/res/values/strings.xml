@@ -1713,4 +1713,12 @@
     <string name="crash_report_desc">ده اللي التطبيق سجّله قبل ما يقفل. انسخه وابعته، وبعدها كمّل عادي.</string>
     <string name="crash_report_copy">انسخ التفاصيل</string>
     <string name="crash_report_continue">كمّل</string>
+    <string name="notif_setup_off_title">قراءة إشعارات البنوك مقفولة</string>
+    <string name="notif_setup_off_desc">قرشك يقدر يقرا إشعار البنك أول ما يوصل، يحوّله لحركة، ويصنّفه — من غير ما تنسخ حاجة. الإذن بيتفعّل من إعدادات أندرويد، ومفيش حاجة بتسيب الجهاز.</string>
+    <string name="notif_setup_open_settings">افتح إعدادات الإشعارات</string>
+    <string name="notif_setup_no_banks_title">الإذن متاح، بس مفيش بنك مختار</string>
+    <string name="notif_setup_no_banks_desc">اختار البنوك والمحافظ اللي عايز قرشك يقرا إشعاراتها. مش بيقرا غير اللي تختاره.</string>
+    <string name="notif_setup_pick_banks">اختار بنوكك</string>
+    <string name="notif_setup_banks_list">بتتقرا: %1$s</string>
+    <string name="notif_setup_edit_banks">تعديل قائمة البنوك</string>
 </resources>
