@@ -768,6 +768,7 @@ private fun QirshakAppShell(
                     composable("paste_sms") {
                         SmsPasteScreen(
                             initialSmsText = initialSharedSms.orEmpty(),
+                            autoParse = !initialSharedSms.isNullOrBlank(),
                             prefs = prefs,
                             onOpenNotificationAccess = { navController.navigate("notification_access") },
                             onOpenScreenshotImport = { navController.navigate("screenshot_import") },

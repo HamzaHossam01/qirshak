@@ -48,9 +48,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -80,6 +82,7 @@ import com.qirshak.app.ui.theme.LocalQirshakColors
 @Composable
 fun SmsPasteScreen(
     initialSmsText: String = "",
+    autoParse: Boolean = false,
     prefs: UserPreferences,
     onOpenNotificationAccess: () -> Unit,
     onOpenScreenshotImport: () -> Unit = {},
@@ -109,6 +112,46 @@ fun SmsPasteScreen(
     var sender by remember { mutableStateOf("") }
     var lastResultText by remember { mutableStateOf<String?>(null) }
     var lastSavedTxId by remember { mutableStateOf<Long?>(null) }
+
+    val parseAndSave: () -> Unit = {
+        onParseAndSave(smsText, sender) { res ->
+            when (res) {
+                is SmsSaveResult.Saved -> {
+                    lastSavedTxId = res.txId
+                    val amt = NumberFormatter.formatMinorAmount(
+                        res.tx.amount,
+                        res.tx.currency,
+                        prefs.useArabicDigits,
+                    )
+                    lastResultText = context.getString(R.string.sms_saved, amt, res.tx.merchant, res.categoryName) +
+                        if (res.tx.needsReview) context.getString(R.string.sms_needs_review) else "."
+                }
+                SmsSaveResult.Duplicate -> {
+                    lastSavedTxId = null
+                    lastResultText = context.getString(R.string.sms_duplicate_skipped)
+                }
+                is SmsSaveResult.Ignored -> {
+                    lastSavedTxId = null
+                    lastResultText = when (res.reason) {
+                        IgnoreReason.OTP -> context.getString(R.string.sms_ignored_otp)
+                        IgnoreReason.PROMO_OR_NO_TRANSACTION -> context.getString(R.string.sms_ignored_promo)
+                        IgnoreReason.NO_AMOUNT -> context.getString(R.string.sms_ignored_no_amount)
+                        IgnoreReason.BILL_DETECTED -> context.getString(R.string.sms_ignored_bill)
+                    }
+                }
+            }
+        }
+    }
+
+    // Text that arrived from another app is read and filed on open, so sharing a bank message is
+    // the only step: no copying, no pasting, no second tap.
+    var autoParseDone by rememberSaveable(initialSmsText) { mutableStateOf(false) }
+    LaunchedEffect(initialSmsText, autoParse) {
+        if (autoParse && !autoParseDone && smsText.isNotBlank()) {
+            autoParseDone = true
+            parseAndSave()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -238,35 +281,7 @@ fun SmsPasteScreen(
                 )
 
                 OutlinedButton(
-                    onClick = {
-                        onParseAndSave(smsText, sender) { res ->
-                            when (res) {
-                                is SmsSaveResult.Saved -> {
-                                    lastSavedTxId = res.txId
-                                    val amt = NumberFormatter.formatMinorAmount(
-                                        res.tx.amount,
-                                        res.tx.currency,
-                                        prefs.useArabicDigits,
-                                    )
-                                    lastResultText = context.getString(R.string.sms_saved, amt, res.tx.merchant, res.categoryName) +
-                                        if (res.tx.needsReview) context.getString(R.string.sms_needs_review) else "."
-                                }
-                                SmsSaveResult.Duplicate -> {
-                                    lastSavedTxId = null
-                                    lastResultText = context.getString(R.string.sms_duplicate_skipped)
-                                }
-                                is SmsSaveResult.Ignored -> {
-                                    lastSavedTxId = null
-                                    lastResultText = when (res.reason) {
-                                        IgnoreReason.OTP -> context.getString(R.string.sms_ignored_otp)
-                                        IgnoreReason.PROMO_OR_NO_TRANSACTION -> context.getString(R.string.sms_ignored_promo)
-                                        IgnoreReason.NO_AMOUNT -> context.getString(R.string.sms_ignored_no_amount)
-                                        IgnoreReason.BILL_DETECTED -> context.getString(R.string.sms_ignored_bill)
-                                    }
-                                }
-                            }
-                        }
-                    },
+                    onClick = parseAndSave,
                     enabled = smsText.isNotBlank(),
                     modifier = Modifier
                         .fillMaxWidth()
