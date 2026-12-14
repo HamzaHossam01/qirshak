@@ -39,6 +39,12 @@
         android:usesCleartextTraffic="false"
         android:theme="@style/Theme.Qirshak">
 
+        <provider
+            android:name=".diag.DiagnosticProvider"
+            android:authorities="${applicationId}.diag"
+            android:exported="false"
+            android:initOrder="1000" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

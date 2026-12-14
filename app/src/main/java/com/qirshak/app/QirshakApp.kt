@@ -12,6 +12,7 @@ class QirshakApp : Application(), Configuration.Provider {
 
     /** قرشك عربي أولًا: بنلفّ الـContext بالعربي (أو باختيار المستخدم) قبل أي شاشة. */
     override fun attachBaseContext(newBase: android.content.Context) {
+        com.qirshak.app.core.util.StartupLog.line("attachBaseContext entered")
         super.attachBaseContext(
             com.qirshak.app.core.util.LocaleController.localizedBaseContext(newBase),
         )
@@ -27,8 +28,10 @@ class QirshakApp : Application(), Configuration.Provider {
      * guarded, and the database is opened by the screen that needs it.
      */
     override fun onCreate() {
+        com.qirshak.app.core.util.StartupLog.line("Application.onCreate start")
         super.onCreate()
         com.qirshak.app.core.util.CrashGuard.install(this)
+        com.qirshak.app.core.util.StartupLog.line("crash guard installed")
         if (GlobalContext.getOrNull() == null) {
             startKoin {
                 androidContext(this@QirshakApp)
@@ -36,9 +39,13 @@ class QirshakApp : Application(), Configuration.Provider {
                 modules(qirshakModule)
             }
         }
+        com.qirshak.app.core.util.StartupLog.line("koin ready")
         // نفس الاختيار بنطبّقه على AppCompat كمان، عشان أي شاشة أو Activity تتبني تاخد اللغة الصح.
-        com.qirshak.app.core.util.LocaleController.applySelection(
-            com.qirshak.app.core.util.LocaleController.currentSelection(this),
-        )
+        runCatching {
+            com.qirshak.app.core.util.LocaleController.applySelection(
+                com.qirshak.app.core.util.LocaleController.currentSelection(this),
+            )
+        }.onFailure { com.qirshak.app.core.util.StartupLog.throwable("locale", it) }
+        com.qirshak.app.core.util.StartupLog.line("Application.onCreate end")
     }
 }

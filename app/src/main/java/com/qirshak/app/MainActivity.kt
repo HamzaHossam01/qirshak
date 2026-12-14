@@ -167,6 +167,7 @@ class MainActivity : AppCompatActivity() {
     private var lastBackgroundTimestamp: Long = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        com.qirshak.app.core.util.StartupLog.line("MainActivity.onCreate start")
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -225,6 +226,7 @@ class MainActivity : AppCompatActivity() {
         mainViewModel.refreshLocale()
         goldViewModel.refreshLocale()
 
+        com.qirshak.app.core.util.StartupLog.line("content requested")
         // The app reached its first frame: leave a marker the next diagnosis can read, and run
         // the startup work that used to happen in Application.onCreate.
         runCatching {
@@ -232,6 +234,7 @@ class MainActivity : AppCompatActivity() {
                 "versionCode=" + BuildConfig.VERSION_CODE + " at " + System.currentTimeMillis(),
             )
         }
+        com.qirshak.app.core.util.StartupLog.line("first frame requested")
         com.qirshak.app.core.util.StartupTasks.runAfterFirstFrame(this)
 
         val initialSharedSms = extractSharedText(intent)
@@ -240,6 +243,9 @@ class MainActivity : AppCompatActivity() {
         val initialOpenRoute = intent?.getStringExtra(NotificationHelper.EXTRA_OPEN_ROUTE)
 
         setContent {
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                com.qirshak.app.core.util.StartupLog.line("first frame drawn")
+            }
             val prefs by mainViewModel.preferences.collectAsStateWithLifecycle()
             val isUnlocked by mainViewModel.isAppUnlocked.collectAsStateWithLifecycle()
 
