@@ -39,7 +39,9 @@ object DatabaseRescue {
     fun ensurePlain(context: Context) {
         val db = context.getDatabasePath(QirshakDatabase.DB_NAME)
         if (!db.exists()) {
-            // Fresh install: Room creates a plain file.
+            // No live file: a recovery screen or an earlier attempt may have moved his ledger
+            // aside. Put the newest copy that actually opens back in place before starting blank.
+            restoreFromSetAside(db)
             return
         }
         if (isPlaintext(db)) return
@@ -54,6 +56,37 @@ object DatabaseRescue {
         }
         keepAside(db)
     }
+
+    /**
+     * Finds a ledger that an earlier build moved aside, newest first, and restores the first one
+     * that is plain SQLite and actually opens. Nothing is deleted; a candidate that does not open
+     * is left where it is.
+     */
+    private fun restoreFromSetAside(db: File): Boolean {
+        val candidates = db.parentFile?.listFiles()?.filter { file ->
+            (file.name.startsWith(db.name + ".kept-") ||
+                file.name == db.name + ".plain.bak" ||
+                file.name.startsWith(db.name + ".encrypted-")) &&
+                !file.name.endsWith("-wal") && !file.name.endsWith("-shm") && !file.name.endsWith("-journal")
+        }.orEmpty().sortedByDescending { it.lastModified() }
+        for (candidate in candidates) {
+            if (!isPlaintext(candidate) || !opens(candidate)) continue
+            db.delete()
+            deleteSidecars(db)
+            if (candidate.copyTo(db, overwrite = true).length() > 0) {
+                StartupLog.line("db: restored the ledger set aside as " + candidate.name)
+                return true
+            }
+        }
+        return false
+    }
+
+    /** True when the platform SQLite can read the file, which is what the app will do. */
+    private fun opens(file: File): Boolean = runCatching {
+        PlatformDatabase.openDatabase(file.absolutePath, null, PlatformDatabase.OPEN_READONLY).use { db ->
+            db.rawQuery("SELECT count(*) FROM sqlite_master", null).use { cursor -> cursor.moveToFirst() }
+        }
+    }.getOrDefault(false)
 
     private fun restorePlainBackup(db: File): Boolean {
         val backup = File(db.parentFile, db.name + ".plain.bak")
