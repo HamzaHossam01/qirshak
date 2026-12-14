@@ -29,8 +29,20 @@ import org.robolectric.annotation.Config
 class KoinGraphTest {
 
     private fun app() = koinApplication {
-        androidContext(ApplicationProvider.getApplicationContext<Application>())
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        androidContext(context)
         modules(qirshakModule)
+        // The real definition builds the encrypted database, which needs the Android Keystore and
+        // hangs a plain JVM test. An in-memory database keeps this test about the wiring only.
+        modules(
+            org.koin.dsl.module(override = true) {
+                single {
+                    androidx.room.Room.inMemoryDatabaseBuilder(context, com.qirshak.app.data.local.QirshakDatabase::class.java)
+                        .allowMainThreadQueries()
+                        .build()
+                }
+            },
+        )
     }
 
     @Test
