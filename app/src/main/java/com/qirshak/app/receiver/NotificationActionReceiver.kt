@@ -3,13 +3,17 @@ package com.qirshak.app.receiver
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Log
+import com.qirshak.app.core.util.KoinAccess
 import com.qirshak.app.core.util.NotificationHelper
 import com.qirshak.app.data.local.QirshakDatabase
 import com.qirshak.app.data.preferences.PreferencesRepository
 import com.qirshak.app.data.repository.QirshakRepository
 import com.qirshak.app.widget.QirshakWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -23,11 +27,17 @@ class NotificationActionReceiver : BroadcastReceiver(), KoinComponent {
     private val prefsRepo: PreferencesRepository by inject()
 
     override fun onReceive(context: Context, intent: Intent) {
+        // A notification action can start the process on its own: never assume Koin is up.
+        runCatching { KoinAccess.ensureStarted(context) }
         val action = intent.action ?: return
         val notifId = intent.getIntExtra(NotificationHelper.EXTRA_NOTIFICATION_ID, -1)
         val pendingResult = goAsync()
 
-        CoroutineScope(Dispatchers.IO).launch {
+        CoroutineScope(
+            SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, error ->
+                Log.w("QirshakNotifAction", "action failed", error)
+            },
+        ).launch {
             try {
                 when (action) {
                     NotificationHelper.ACTION_DELETE_TX -> {
