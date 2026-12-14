@@ -572,9 +572,11 @@ abstract class QirshakDatabase : RoomDatabase() {
             )
                 .addMigrations(*ALL_MIGRATIONS)
                 .addCallback(callback)
-            // SQLCipher opens the file with a key held by the Android Keystore. If the key or
-            // the migration is unavailable the builder stays plain, so the app always opens.
-            DatabaseEncryption.prepare(context.applicationContext)?.let(builder::openHelperFactory)
+            // Plain SQLite only. 1.0.2 shipped a SQLCipher layer whose native library did not
+            // load on the phone, and the app died on the first database open; it is gone now.
+            // A database that attempt already encrypted is rescued, or kept aside, right here,
+            // before Room touches the file, and nothing here can throw.
+            runCatching { DatabaseRescue.ensurePlain(context.applicationContext) }
             instance = builder.build()
             return instance
         }

@@ -401,7 +401,7 @@
     <string name="biometric_prompt_title">Unlock Qirshak</string>
     <string name="biometric_prompt_subtitle">Verify your identity using biometrics or device PIN</string>
     <string name="lock_screen_title">Qirshak is Locked</string>
-    <string name="lock_screen_subtitle">Your financial app is encrypted and protected on your device</string>
+    <string name="lock_screen_subtitle">Your financial app is protected on your device</string>
     <string name="lock_screen_unlock_btn">Unlock App</string>
     <string name="apply_rule_dialog_title">Apply to All Transactions?</string>
     <string name="apply_rule_dialog_body">Apply category "%1$s" to all past and future transactions from "%2$s"?</string>
@@ -617,7 +617,6 @@
     <string name="backup_err_password_len">Password must be at least 8 characters.</string>
     <string name="backup_err_read">Could not read backup file.</string>
     <string name="backup_err_empty">Backup file is empty.</string>
-    <string name="db_encryption_note">Database encryption did not finish on this device, so the app opened your plain copy and all your data is intact. Update the app and try again.</string>
     <string name="backup_err_device_key">This backup is encrypted with the key of the device that made it, so it only opens there. For a copy you can carry to another phone, make a password backup.</string>
     <string name="backup_err_password_required">This backup is password-protected. Enter the password to open it.</string>
     <string name="backup_err_wrong_password_or_corrupt">Incorrect password or corrupted backup file.</string>
@@ -682,7 +681,7 @@
     <string name="onboarding_welcome_title">Welcome to Qirshak</string>
     <string name="onboarding_welcome_subtitle">Your smart personal expense manager, designed to run completely offline on your device.</string>
     <string name="onboarding_privacy_title">Your Privacy Is Our Top Priority</string>
-    <string name="onboarding_privacy_body">Your financial data, transactions, and logs are stored locally and encrypted on your device. No servers, no cloud accounts, and no tracking.</string>
+    <string name="onboarding_privacy_body">Your financial data, transactions, and logs are stored locally on your device. No servers, no cloud accounts, and no tracking.</string>
     <string name="backup_drive_saf_notice_body">Have a previous backup on Google Drive or device storage? You can restore it now, or start fresh right away.</string>
     <string name="backup_reading_file">Reading and verifying backup file…</string>
     <string name="onboarding_start_fresh_btn">Start Fresh</string>

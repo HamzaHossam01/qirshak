@@ -15,7 +15,7 @@ android {
     applicationId = "com.qirshak.app"
     minSdk = 26
     targetSdk = 36
-    versionCode = 46
+    versionCode = 47
     versionName = "1.0.2"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -170,11 +170,11 @@ dependencies {
   implementation(libs.androidx.glance.material3)
   implementation(libs.androidx.documentfile)
   implementation(libs.koin.android)
+  implementation(libs.sqlcipher.android)
   implementation(libs.koin.androidx.compose)
   implementation(libs.koin.androidx.workmanager)
   // implementation(libs.vosk.android)
   implementation(libs.tesseract.android)
-  implementation(libs.sqlcipher.android)
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)

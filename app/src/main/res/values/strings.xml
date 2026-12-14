@@ -400,7 +400,7 @@
     <string name="biometric_prompt_title">فتح قرشك</string>
     <string name="biometric_prompt_subtitle">أكد هويتك بالبصمة أو رمز الجهاز</string>
     <string name="lock_screen_title">قرشك مقفل</string>
-    <string name="lock_screen_subtitle">تطبيقك المالي مشفر ومحمي على جهازك</string>
+    <string name="lock_screen_subtitle">تطبيقك المالي محمي على جهازك</string>
     <string name="lock_screen_unlock_btn">فتح التطبيق</string>
     <string name="apply_rule_dialog_title">تطبيق على كل العمليات؟</string>
     <string name="apply_rule_dialog_body">تطبق تصنيف «%1$s» على كل عمليات «%2$s» الجاية والقديمة؟</string>
@@ -636,7 +636,6 @@
     <string name="backup_err_password_len">كلمة السر يجب ألا تقل عن ٨ خانات.</string>
     <string name="backup_err_read">تعذر قراءة ملف النسخة الاحتياطية.</string>
     <string name="backup_err_empty">ملف النسخة الاحتياطية فارغ.</string>
-    <string name="db_encryption_note">تشفير قاعدة البيانات ما كمّلش على الجهاز ده، فالتطبيق فاتح نسختك العادية وكل بياناتك زي ما هي. حدّث التطبيق وجرّب تاني.</string>
     <string name="backup_err_device_key">النسخة دي متشفّرة بمفتاح الجهاز اللي اتعملت عليه. مش بتتفتح على جهاز تاني — لو محتاج نسخة تتنقل، اعمل نسخة بكلمة سر.</string>
     <string name="backup_err_password_required">هذه النسخة مشفرة بكلمة سر. أدخل كلمة السر لفتحها.</string>
     <string name="backup_err_wrong_password_or_corrupt">كلمة السر غير صحيحة أو ملف النسخة الاحتياطية تالف.</string>
@@ -705,7 +704,7 @@
     <string name="onboarding_welcome_title">أهلاً بك في قرشك</string>
     <string name="onboarding_welcome_subtitle">مدير مصاريفك الشخصية الذكي، بالعامية المصرية ومصمم للعمل بالكامل أوفلاين على جهازك.</string>
     <string name="onboarding_privacy_title">خصوصيتك أولويتنا المطلقة</string>
-    <string name="onboarding_privacy_body">بياناتك المالية، معاملاتك، وسجلاتك مخزنة محليًا ومشفرة على جهازك فقط. لا سيرفرات، لا حسابات سحابية، ولا تتبع.</string>
+    <string name="onboarding_privacy_body">بياناتك المالية، معاملاتك، وسجلاتك مخزنة محليًا على جهازك فقط. لا سيرفرات، لا حسابات سحابية، ولا تتبع.</string>
     <string name="backup_drive_saf_notice_body">هل لديك نسخة احتياطية سابقة على Google Drive أو ذاكرة الهاتف؟ يمكنك استعادتها الآن، أو البدء فورًا بسجل جديد.</string>
     <string name="backup_reading_file">جاري قراءة وفحص ملف النسخة الاحتياطية…</string>
     <string name="onboarding_start_fresh_btn">ابدأ سجل جديد</string>

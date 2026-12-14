@@ -31,9 +31,9 @@ class KoinGraphTest {
     private fun app() = koinApplication {
         val context = ApplicationProvider.getApplicationContext<Application>()
         androidContext(context)
-        // The real database definition builds the encrypted database, which needs the Android
-        // Keystore and hangs a plain JVM test. An in-memory database keeps this test about the
-        // wiring only. allowOverride lets this stand in for the module's own definition.
+        // The real database definition opens a file on disk, which a graph test does not need.
+        // An in-memory database keeps this test about the wiring only; allowOverride lets it stand
+        // in for the module's own definition.
         allowOverride(true)
         modules(
             qirshakModule,

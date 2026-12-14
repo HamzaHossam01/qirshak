@@ -1,7 +1,6 @@
 package com.qirshak.app.core.util
 
 import android.content.Context
-import com.qirshak.app.data.local.DatabaseEncryption
 import com.qirshak.app.data.local.QirshakDatabase
 import com.qirshak.app.data.preferences.PreferencesRepository
 import com.qirshak.app.worker.DriveBackupWorker
@@ -21,7 +20,6 @@ object StartupTasks {
     fun runAfterFirstFrame(context: Context) {
         val appContext = context.applicationContext
         CoroutineScope(Dispatchers.IO).launch {
-            runCatching { DatabaseEncryption.clearPlainBackup(appContext) }
             runCatching {
                 val db = GlobalContext.get().get<QirshakDatabase>()
                 QirshakDatabase.seedDefaults(db)
