@@ -94,6 +94,9 @@ val qirshakModule = module {
     single { QirshakRepository(androidContext(), get(), get(), get(), get()) }
     single { WidgetDataRepository(get(), get(), androidContext()) }
     single { BackupManager(get(), get(), androidContext()) }
+    // MainViewModel takes an importer with a default argument, but a Koin definition still
+    // has to exist for every constructor parameter, or resolving the ViewModel throws.
+    single { com.qirshak.app.domain.importer.ExpenseAppImporter(get()) }
 
     viewModelOf(::MainViewModel)
     viewModelOf(::GoldViewModel)

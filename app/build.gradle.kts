@@ -15,7 +15,7 @@ android {
     applicationId = "com.qirshak.app"
     minSdk = 26
     targetSdk = 36
-    versionCode = 45
+    versionCode = 46
     versionName = "1.0.2"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
