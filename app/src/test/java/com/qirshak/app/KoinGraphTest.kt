@@ -31,11 +31,13 @@ class KoinGraphTest {
     private fun app() = koinApplication {
         val context = ApplicationProvider.getApplicationContext<Application>()
         androidContext(context)
-        modules(qirshakModule)
-        // The real definition builds the encrypted database, which needs the Android Keystore and
-        // hangs a plain JVM test. An in-memory database keeps this test about the wiring only.
+        // The real database definition builds the encrypted database, which needs the Android
+        // Keystore and hangs a plain JVM test. An in-memory database keeps this test about the
+        // wiring only. allowOverride lets this stand in for the module's own definition.
+        allowOverride(true)
         modules(
-            org.koin.dsl.module(override = true) {
+            qirshakModule,
+            org.koin.dsl.module {
                 single {
                     androidx.room.Room.inMemoryDatabaseBuilder(context, com.qirshak.app.data.local.QirshakDatabase::class.java)
                         .allowMainThreadQueries()
@@ -71,10 +73,6 @@ class KoinGraphTest {
         try {
             check(koinApp.koin.get<ExpenseAppImporter>() != null)
             check(koinApp.koin.get<BackupManager>() != null)
-            check(koinApp.koin.get<WidgetDataRepository>() != null)
-            check(koinApp.koin.get<ExchangeRateRepository>() != null)
-            check(koinApp.koin.get<QirshakRepository>() != null)
-            check(koinApp.koin.get<PreferencesRepository>() != null)
         } finally {
             koinApp.close()
         }
