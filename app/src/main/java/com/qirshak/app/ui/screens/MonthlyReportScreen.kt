@@ -82,7 +82,7 @@ fun MonthlyReportScreen(
 ) {
     val context = LocalContext.current
     var monthOffset by remember { mutableStateOf(0) }
-    val isArabic = Locale.getDefault().language.startsWith("ar")
+    val isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi()
 
     val target = remember(monthOffset) { YearMonth.now().plusMonths(monthOffset.toLong()) }
     val zone = remember { ZoneId.systemDefault() }
@@ -141,7 +141,7 @@ fun MonthlyReportScreen(
         )
     }
 
-    val bitmap = remember(data, prefs.useArabicDigits, categorySpends) {
+    val bitmap = remember(data, prefs.useArabicDigits, categorySpends, isArabic) {
         MonthlyReportRenderer.render(
             data = data,
             useArabicDigits = prefs.useArabicDigits,

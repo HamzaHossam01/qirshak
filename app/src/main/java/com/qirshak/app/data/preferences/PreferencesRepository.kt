@@ -87,7 +87,6 @@ data class UserPreferences(
     val customNotificationPackages: Set<String> = emptySet(),
     val notificationDisclosureAccepted: Boolean = false,
     val goldHistory: List<GoldHistoryPoint> = emptyList(),
-    val voskModelPath: String? = null,
     val tesseractDataPath: String? = null,
     val budgetAlertLevelsSent: Map<String, Int> = emptyMap(),
     val snoozedInstallmentsUntil: Map<Long, Long> = emptyMap(),
@@ -155,7 +154,6 @@ class PreferencesRepository(private val context: Context) {
         val CUSTOM_PACKAGES = stringPreferencesKey("custom_notification_packages_csv")
         val NOTIFICATION_DISCLOSURE_ACCEPTED = booleanPreferencesKey("notification_disclosure_accepted")
         val GOLD_HISTORY = stringPreferencesKey("gold_history_csv")
-        val VOSK_MODEL_PATH = stringPreferencesKey("vosk_model_path")
         val TESSERACT_PATH = stringPreferencesKey("tesseract_path")
         val BUDGET_ALERTS_SENT = stringPreferencesKey("budget_alerts_sent_csv")
         val SNOOZED_INSTALLMENTS = stringPreferencesKey("snoozed_installments_csv")
@@ -211,7 +209,7 @@ class PreferencesRepository(private val context: Context) {
             aedToEgpRate = prefs[Keys.AED_TO_EGP] ?: 13.61,
             eurToEgpRate = prefs[Keys.EUR_TO_EGP] ?: 54.0,
             ratesUpdatedAt = prefs[Keys.RATES_UPDATED_AT] ?: 0L,
-            fiscalMonthStartDay = (prefs[Keys.FISCAL_START_DAY] ?: 1).coerceIn(1, 28),
+            fiscalMonthStartDay = (prefs[Keys.FISCAL_START_DAY] ?: 1).coerceIn(1, 31),
             goldPremiumPercent = prefs[Keys.GOLD_PREMIUM_PCT] ?: 0.0,
             manualGold24PriceEgp = manualGold,
             keepReceiptImages = prefs[Keys.KEEP_RECEIPT_IMAGES] ?: true,
@@ -226,7 +224,6 @@ class PreferencesRepository(private val context: Context) {
             customNotificationPackages = customPackages,
             notificationDisclosureAccepted = prefs[Keys.NOTIFICATION_DISCLOSURE_ACCEPTED] ?: false,
             goldHistory = history,
-            voskModelPath = prefs[Keys.VOSK_MODEL_PATH],
             tesseractDataPath = prefs[Keys.TESSERACT_PATH],
             budgetAlertLevelsSent = parseIntMap(prefs[Keys.BUDGET_ALERTS_SENT].orEmpty()),
             snoozedInstallmentsUntil = parseLongMap(prefs[Keys.SNOOZED_INSTALLMENTS].orEmpty()),
@@ -278,7 +275,7 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun setFiscalMonthStartDay(day: Int) {
-        context.dataStore.edit { it[Keys.FISCAL_START_DAY] = day.coerceIn(1, 28) }
+        context.dataStore.edit { it[Keys.FISCAL_START_DAY] = day.coerceIn(1, 31) }
     }
 
     suspend fun setGoldPremiumPercent(percent: Double) {
@@ -431,12 +428,6 @@ class PreferencesRepository(private val context: Context) {
         }
     }
 
-    suspend fun setVoskModelPath(path: String?) {
-        context.dataStore.edit {
-            if (path == null) it.remove(Keys.VOSK_MODEL_PATH) else it[Keys.VOSK_MODEL_PATH] = path
-        }
-    }
-
     suspend fun setTesseractDataPath(path: String?) {
         context.dataStore.edit {
             if (path == null) it.remove(Keys.TESSERACT_PATH) else it[Keys.TESSERACT_PATH] = path
@@ -493,7 +484,7 @@ class PreferencesRepository(private val context: Context) {
             values["use_arabic_digits"]?.toBooleanStrictOrNull()?.let { prefs[Keys.USE_ARABIC_DIGITS] = it }
             values["secondary_currency_enabled"]?.toBooleanStrictOrNull()?.let { prefs[Keys.SECONDARY_CURRENCY_ENABLED] = it }
             values["secondary_currency"]?.let { prefs[Keys.SECONDARY_CURRENCY] = it }
-            values["fiscal_start_day"]?.toIntOrNull()?.let { prefs[Keys.FISCAL_START_DAY] = it.coerceIn(1, 28) }
+            values["fiscal_start_day"]?.toIntOrNull()?.let { prefs[Keys.FISCAL_START_DAY] = it.coerceIn(1, 31) }
             values["gold_premium_pct"]?.toDoubleOrNull()?.let { prefs[Keys.GOLD_PREMIUM_PCT] = it }
             values["keep_receipt_images"]?.toBooleanStrictOrNull()?.let { prefs[Keys.KEEP_RECEIPT_IMAGES] = it }
             values["is_privacy_mask_enabled"]?.toBooleanStrictOrNull()?.let { prefs[Keys.IS_PRIVACY_MASK_ENABLED] = it }

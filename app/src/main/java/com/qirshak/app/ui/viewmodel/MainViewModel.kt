@@ -10,6 +10,10 @@ import com.qirshak.app.core.util.CurrencyConverter
 import com.qirshak.app.core.util.FiscalDateUtils
 import com.qirshak.app.core.util.LocaleController
 import com.qirshak.app.data.backup.BackupManager
+import com.qirshak.app.data.backup.DriveApi
+import com.qirshak.app.data.backup.DriveBackupPlan
+import com.qirshak.app.data.backup.GoogleDriveAuth
+import com.qirshak.app.data.backup.OkHttpDriveApi
 import com.qirshak.app.data.backup.BackupPayload
 import com.qirshak.app.data.backup.BackupPreviewResult
 import com.qirshak.app.data.backup.BackupSummary
@@ -171,6 +175,23 @@ data class ImportSummaryUi(
     val fileClosingBalanceMinor: Long?,
     val computedClosingMinor: Long?,
     val balanceMatches: Boolean?,
+)
+
+/** One backup file sitting in the user's Drive folder. */
+data class DriveBackupItemUi(
+    val id: String,
+    val name: String,
+    val sizeBytes: Long,
+    val createdAtMillis: Long,
+)
+
+data class DriveBackupsUiState(
+    val isLoading: Boolean = false,
+    val items: List<DriveBackupItemUi> = emptyList(),
+    val signedInEmail: String? = null,
+    val error: String? = null,
+    val isPreparing: Boolean = false,
+    val safetyCopyPath: String? = null,
 )
 
 data class BackupPreviewUiState(
@@ -692,6 +713,9 @@ class MainViewModel(
     private val _csvPreview = MutableStateFlow<CsvImportPreview?>(null)
     val csvPreview: StateFlow<CsvImportPreview?> = _csvPreview.asStateFlow()
 
+    private val _driveBackups = MutableStateFlow(DriveBackupsUiState())
+    val driveBackups: StateFlow<DriveBackupsUiState> = _driveBackups.asStateFlow()
+
     private val _backupPreview = MutableStateFlow<BackupPreviewUiState?>(null)
     val backupPreview: StateFlow<BackupPreviewUiState?> = _backupPreview.asStateFlow()
 
@@ -995,6 +1019,41 @@ class MainViewModel(
         }
     }
 
+    /**
+     * Saves every transaction read out of one screenshot. Each block goes through the same
+     * parser, duplicate check and categoriser as a pasted message, so a screenshot cannot create
+     * a transaction twice.
+     */
+    fun importScreenshotBlocks(
+        blocks: List<com.qirshak.app.domain.parser.ScreenshotBlock>,
+        onDone: (saved: Int, duplicates: Int, ignored: Int) -> Unit,
+    ) {
+        viewModelScope.launch {
+            var saved = 0
+            var duplicates = 0
+            var ignored = 0
+            for (block in blocks) {
+                val result = runCatching {
+                    repository.parseAndSaveSms(
+                        rawBody = block.text,
+                        sender = block.bankName.orEmpty(),
+                        timestampMillis = System.currentTimeMillis(),
+                        notifyUser = false,
+                        bankName = block.bankName,
+                    )
+                }.getOrNull()
+                when (result) {
+                    is SmsSaveResult.Saved -> saved++
+                    SmsSaveResult.Duplicate -> duplicates++
+                    is SmsSaveResult.Ignored -> ignored++
+                    null -> ignored++
+                }
+            }
+            refreshWidget()
+            onDone(saved, duplicates, ignored)
+        }
+    }
+
     fun parseAndSaveSms(rawText: String, sender: String, onDone: (SmsSaveResult) -> Unit) {
         viewModelScope.launch {
             val loc = locCtx()
@@ -1065,7 +1124,7 @@ class MainViewModel(
                     totalAmount = monthlyAmountMinor * monthsCount,
                     monthlyAmount = monthlyAmountMinor,
                     startDate = startDate,
-                    dayOfMonth = dayOfMonth.coerceIn(1, 28),
+                    dayOfMonth = dayOfMonth.coerceIn(1, 31),
                     monthsCount = monthsCount.coerceAtLeast(1),
                     paidCount = 0,
                     categoryId = 13L,
@@ -1942,6 +2001,7 @@ class MainViewModel(
             categories = categories.value,
             existingTransactions = repository.getAllTransactionsSnapshot(),
             defaultCurrency = accounts.value.firstOrNull()?.currency ?: "EGP",
+            isArabic = LocaleController.isArabicConfiguration(loc.resources.configuration),
         )
         if (outcome.rows.isEmpty()) return false
 
@@ -1971,7 +2031,7 @@ class MainViewModel(
             sheetName = sheetName,
             headerRow = headerRowNumber,
             currency = currency,
-            dateOrder = dateOrder.labelAr,
+            dateOrder = locCtx().getString(when (dateOrder) { com.qirshak.app.domain.importer.DateOrder.DAY_FIRST -> R.string.import_date_order_day_first; com.qirshak.app.domain.importer.DateOrder.MONTH_FIRST -> R.string.import_date_order_month_first; com.qirshak.app.domain.importer.DateOrder.UNKNOWN -> R.string.import_date_order_unknown; }),
             mappedColumns = mappedColumns,
             newCount = newCount,
             duplicateCount = duplicateCount,
@@ -2120,10 +2180,6 @@ class MainViewModel(
         viewModelScope.launch { prefsRepo.setSmsSenders(senders) }
     }
 
-    fun setVoskModelPath(path: String?) {
-        viewModelScope.launch { prefsRepo.setVoskModelPath(path) }
-    }
-
     fun setTesseractDataPath(path: String?) {
         viewModelScope.launch { prefsRepo.setTesseractDataPath(path) }
     }
@@ -2156,6 +2212,97 @@ class MainViewModel(
             }.onFailure {
                 _statusMessage.value = loc.getString(
                     R.string.vm_csv_export_err,
+                    it.localizedMessage ?: loc.getString(R.string.unknown),
+                )
+            }
+        }
+    }
+
+    /** Excel export whose columns match the importer, so the file can be imported back. */
+    fun exportExcel(uri: Uri, startMillis: Long? = null, endMillis: Long? = null) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val loc = locCtx()
+            runCatching {
+                val all = transactions.value
+                val filtered = if (startMillis != null && endMillis != null) {
+                    all.filter { it.timestamp in startMillis..endMillis }
+                } else {
+                    all
+                }
+                val cats = categories.value.associateBy { it.id }
+                appContext.contentResolver.openOutputStream(uri)?.use { os ->
+                    com.qirshak.app.domain.exporter.ExcelExportManager.exportToXlsx(os, filtered, cats, appContext)
+                }
+            }.onSuccess {
+                _statusMessage.value = loc.getString(R.string.vm_excel_export_ok)
+            }.onFailure {
+                _statusMessage.value = loc.getString(
+                    R.string.vm_excel_export_err,
+                    it.localizedMessage ?: loc.getString(R.string.unknown),
+                )
+            }
+        }
+    }
+
+    /** Arabic PDF report for a period: totals, biggest categories, biggest payees. */
+    fun exportPdfReport(uri: Uri, startMillis: Long, endMillis: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val loc = locCtx()
+            runCatching {
+                val cats = categories.value.associateBy { it.id }
+                val filtered = transactions.value
+                    .filter { it.timestamp in startMillis..endMillis }
+                    .sortedBy { it.timestamp }
+                val expenseOnly = filtered.filter { it.type == TransactionType.EXPENSE }
+                val incomeMinor = filtered.filter { it.type == TransactionType.INCOME }.sumOf { it.amount }
+                val expenseMinor = expenseOnly.sumOf { it.amount }
+                val byCategory = expenseOnly.groupBy { it.categoryId }
+                    .map { (id, list) ->
+                        val name = LocaleController.localizedCategoryName(cats[id], loc) ?: loc.getString(R.string.pdf_category_other)
+                        name to list.sumOf { it.amount }
+                    }
+                    .sortedByDescending { it.second }
+                    .take(8)
+                val byPayee = expenseOnly
+                    .filter { it.merchant.isNotBlank() }
+                    .groupBy { it.merchant.trim() }
+                    .map { (name, list) -> name to list.sumOf { it.amount } }
+                    .sortedByDescending { it.second }
+                    .take(5)
+                val zone = java.time.ZoneId.systemDefault()
+                val fmt = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", loc.resources.configuration.locales[0])
+                val start = java.time.Instant.ofEpochMilli(startMillis).atZone(zone).toLocalDate()
+                val end = java.time.Instant.ofEpochMilli(endMillis).atZone(zone).toLocalDate()
+                val currency = filtered.firstOrNull()?.currency ?: "EGP"
+                val report = com.qirshak.app.domain.exporter.PdfReportManager.ReportData(
+                    title = loc.getString(R.string.pdf_title),
+                    periodLabel = loc.getString(R.string.pdf_period, start.format(fmt), end.format(fmt)),
+                    currency = currency,
+                    totalIncomeMinor = incomeMinor,
+                    totalExpenseMinor = expenseMinor,
+                    transactionCount = filtered.size,
+                    topCategories = byCategory.map {
+                        com.qirshak.app.domain.exporter.PdfReportManager.Line(
+                            it.first,
+                            com.qirshak.app.domain.exporter.PdfReportManager.money(it.second, currency),
+                        )
+                    },
+                    topPayees = byPayee.map {
+                        com.qirshak.app.domain.exporter.PdfReportManager.Line(
+                            it.first,
+                            com.qirshak.app.domain.exporter.PdfReportManager.money(it.second, currency),
+                        )
+                    },
+                    footer = loc.getString(R.string.pdf_footer),
+                )
+                appContext.contentResolver.openOutputStream(uri)?.use { os ->
+                    com.qirshak.app.domain.exporter.PdfReportManager.write(os, report, loc)
+                }
+            }.onSuccess {
+                _statusMessage.value = loc.getString(R.string.vm_pdf_report_ok)
+            }.onFailure {
+                _statusMessage.value = loc.getString(
+                    R.string.vm_pdf_report_err,
                     it.localizedMessage ?: loc.getString(R.string.unknown),
                 )
             }
@@ -2221,6 +2368,132 @@ class MainViewModel(
                 }
             }
         }
+    }
+
+    private val driveApi: DriveApi by lazy { OkHttpDriveApi() }
+
+    /** Lists the backup files in the user's Drive folder, newest first. */
+    fun loadDriveBackups() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val loc = locCtx()
+            _driveBackups.value = _driveBackups.value.copy(isLoading = true, error = null)
+            val email = GoogleDriveAuth.signedInEmail(appContext)
+            val token = GoogleDriveAuth.accessToken(appContext)
+            if (token == null) {
+                withContext(Dispatchers.Main) {
+                    _driveBackups.value = DriveBackupsUiState(
+                        isLoading = false,
+                        signedInEmail = email,
+                        error = loc.getString(R.string.drive_restore_no_account),
+                    )
+                }
+                return@launch
+            }
+            val folderId = prefsRepo.getSnapshot().driveBackupFolderId.ifBlank { null }
+                ?: runCatching { driveApi.findFolder(token, DriveBackupPlan.FOLDER_NAME) }.getOrNull()
+            val files = if (folderId == null) {
+                emptyList()
+            } else {
+                runCatching { driveApi.listFiles(token, folderId) }.getOrDefault(emptyList())
+            }
+            val items = files
+                .filter { it.name.endsWith(".qirshak") }
+                .sortedByDescending { it.createdAtMillis }
+                .map { DriveBackupItemUi(it.id, it.name, it.sizeBytes, it.createdAtMillis) }
+            withContext(Dispatchers.Main) {
+                _driveBackups.value = DriveBackupsUiState(
+                    isLoading = false,
+                    items = items,
+                    signedInEmail = email,
+                    error = if (items.isEmpty()) {
+                        loc.getString(R.string.drive_restore_no_backups)
+                    } else {
+                        null
+                    },
+                )
+            }
+        }
+    }
+
+    /**
+     * Downloads one Drive backup, takes a safety copy of what is on the phone now,
+     * then opens the same preview the local restore uses. Nothing is written over
+     * the current data until the person confirms in that preview.
+     */
+    fun prepareDriveBackupRestore(fileId: String, onReady: () -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val loc = locCtx()
+            _driveBackups.value = _driveBackups.value.copy(isPreparing = true, error = null)
+            _isBackupBusy.value = true
+            val token = GoogleDriveAuth.accessToken(appContext)
+            if (token == null) {
+                withContext(Dispatchers.Main) {
+                    _isBackupBusy.value = false
+                    _driveBackups.value = _driveBackups.value.copy(
+                        isPreparing = false,
+                        error = loc.getString(R.string.drive_restore_expired),
+                    )
+                }
+                return@launch
+            }
+            val bytes = runCatching { driveApi.download(token, fileId) }.getOrNull()
+            if (bytes == null || bytes.isEmpty()) {
+                withContext(Dispatchers.Main) {
+                    _isBackupBusy.value = false
+                    _driveBackups.value = _driveBackups.value.copy(
+                        isPreparing = false,
+                        error = loc.getString(R.string.drive_restore_download_failed),
+                    )
+                }
+                return@launch
+            }
+
+            // A copy of what is on the phone right now, before anything is replaced.
+            val safetyDir = java.io.File(appContext.filesDir, "pre-restore").apply { mkdirs() }
+            val safetyFile = java.io.File(
+                safetyDir,
+                "before-restore-" + java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date()) + ".qirshak",
+            )
+            val safetyOk = runCatching {
+                java.io.FileOutputStream(safetyFile).use { out -> backupManager.exportBackup(out, null, useDeviceKey = true) }
+                safetyFile.length() > 0L
+            }.getOrDefault(false)
+            if (safetyOk) {
+                // These copies hold the whole database in the app's private storage, so only the
+                // newest few are kept instead of letting them pile up for the life of the install.
+                runCatching {
+                    safetyDir.listFiles()
+                        ?.sortedByDescending { it.lastModified() }
+                        ?.drop(3)
+                        ?.forEach { it.delete() }
+                }
+            }
+
+            val cacheFile = java.io.File(appContext.cacheDir, "drive-restore-" + fileId + ".qirshak")
+            val written = runCatching {
+                java.io.FileOutputStream(cacheFile).use { out -> out.write(bytes) }
+                true
+            }.getOrDefault(false)
+            withContext(Dispatchers.Main) {
+                _isBackupBusy.value = false
+                _driveBackups.value = _driveBackups.value.copy(
+                    isPreparing = false,
+                    safetyCopyPath = if (safetyOk) safetyFile.absolutePath else null,
+                )
+            }
+            if (!written) {
+                withContext(Dispatchers.Main) {
+                    _driveBackups.value = _driveBackups.value.copy(error = loc.getString(R.string.drive_restore_prepare_failed))
+                }
+                return@launch
+            }
+            previewBackup(Uri.fromFile(cacheFile), null)
+            withContext(Dispatchers.Main) { onReady() }
+        }
+    }
+
+    fun clearDriveBackupsError() {
+        _driveBackups.value = _driveBackups.value.copy(error = null)
     }
 
     fun previewBackup(uri: Uri, password: String?) {

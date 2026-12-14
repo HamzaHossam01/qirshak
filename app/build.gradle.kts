@@ -15,8 +15,8 @@ android {
     applicationId = "com.qirshak.app"
     minSdk = 26
     targetSdk = 36
-    versionCode = 3
-    versionName = "1.0.1"
+    versionCode = 48
+    versionName = "1.0.2"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -57,6 +57,7 @@ android {
       ndk { debugSymbolLevel = "none" }
       isMinifyEnabled = !skipMinify
       isShrinkResources = !skipMinify
+      isDebuggable = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Signing is applied only when a release keystore is actually present. On a machine
       // without the keystore (CI) the release output stays unsigned, so the build still runs.
@@ -95,7 +96,20 @@ android {
     compose = true
     buildConfig = true
   }
-  testOptions { unitTests { isIncludeAndroidResources = true } }
+  testOptions {
+    unitTests {
+      isIncludeAndroidResources = true
+      // Robolectric fetches its android-all jar itself at test time, outside Gradle's
+      // repositories. Point it at the same mirror so a 429 from Maven Central cannot stall the
+      // suite.
+      all { test ->
+        test.systemProperty(
+          "robolectric.dependency.repo.url",
+          "https://maven-central.storage-download.googleapis.com/maven2/",
+        )
+      }
+    }
+  }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
@@ -155,7 +169,6 @@ dependencies {
   // implementation(libs.firebase.appcheck.debug)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
-  implementation(libs.logging.interceptor)
   implementation(libs.moshi.kotlin)
   implementation(libs.okhttp)
   // implementation(libs.play.services.location)
@@ -170,6 +183,7 @@ dependencies {
   implementation(libs.androidx.glance.material3)
   implementation(libs.androidx.documentfile)
   implementation(libs.koin.android)
+  implementation(libs.sqlcipher.android)
   implementation(libs.koin.androidx.compose)
   implementation(libs.koin.androidx.workmanager)
   // implementation(libs.vosk.android)
@@ -189,4 +203,12 @@ dependencies {
   debugImplementation(libs.androidx.compose.ui.tooling)
   "ksp"(libs.androidx.room.compiler)
   "ksp"(libs.moshi.kotlin.codegen)
+}
+
+// The English site screenshots are slow renders that CI runs on their own, so the
+// normal unit-test task skips them unless the build is asked for them explicitly.
+tasks.withType<Test>().configureEach {
+  if (!project.hasProperty("withShots")) {
+    filter { excludeTestsMatching("com.qirshak.app.shots.*") }
+  }
 }

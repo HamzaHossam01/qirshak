@@ -28,7 +28,9 @@ import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.AlertDialog
@@ -125,13 +127,11 @@ fun PrivacyScreen(
                             )
                         }
                         Text(
-                            text = "• قارئ الإشعارات (Notification Access): عند موافقتك وتفعيل الصلاحية، يقرأ التطبيق إشعارات تطبيقات البنوك والمحافظ المصرية التي فعّلتها في القائمة البيضاء فقط على جهازك. أي تطبيق آخر يتم تجاهله فورًا قبل قراءة نصه. لا يطلب التطبيق أي صلاحيات رسائل (SMS) ولا يرسل أي إشعار أو نص لأي خادم.\n" +
-                                "• رموز التحقق والإشعارات غير المالية: لا يتم تخزين رمز OTP أبدًا، ولا يتم تخزين نص الإشعار الخام إذا لم يكن عملية مالية.\n" +
-                                "• الصوت: التحويل يتم عبر محرك النظام (ar-EG) بوضع الأوفلاين المفضل ولا يتم تخزين أي تسجيل صوتي.\n" +
-                                "• الكاميرا والفواتير: قراءة النص (ML Kit) بتتم محليًا 100٪ على الجهاز.\n" +
-                                "• الإنترنت: لا يوجد أي رفع لبياناتك، ولا تحليلات (Analytics) ولا تقارير أعطال. الاستثناء الوحيد هو طلب سعر الذهب وسعر الصرف العام ولا يحمل أي بيانات شخصية.",
-                            style = MaterialTheme.typography.bodySmall,
+                            text = stringResource(R.string.privacy_points),
+                            
                         )
+                        Text(stringResource(R.string.updater_network_disclosure))
+                        Text(stringResource(R.string.updater_permission_disclosure))
                     }
                 }
 
@@ -146,9 +146,9 @@ fun PrivacyScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("قفل التطبيق بالبصمة / رمز الجهاز", fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.privacy_biometric_title), fontWeight = FontWeight.SemiBold)
                                 Text(
-                                    "يطلب فتح القفل عند تشغيل التطبيق",
+                                    stringResource(R.string.privacy_biometric_hint),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -166,9 +166,9 @@ fun PrivacyScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("منع لقطات الشاشة (FLAG_SECURE)", fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.privacy_secure_title), fontWeight = FontWeight.SemiBold)
                                 Text(
-                                    "يمنع تصوير شاشات التطبيق أو ظهورها في مبدل التطبيقات",
+                                    stringResource(R.string.privacy_secure_hint),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -233,6 +233,9 @@ fun BackupCsvScreen(
     onDismissBackupError: () -> Unit = {},
     onExportCsvAll: (Uri) -> Unit,
     onExportCsvMonth: (Uri, Long, Long) -> Unit,
+    onExportExcelAll: (Uri) -> Unit = {},
+    onExportExcelMonth: (Uri, Long, Long) -> Unit = { _, _, _ -> },
+    onExportPdfMonth: (Uri, Long, Long) -> Unit = { _, _, _ -> },
     onPreviewCsvImport: (Uri) -> Unit,
     onConfirmCsvImport: () -> Unit,
     onDismissCsvPreview: () -> Unit,
@@ -259,6 +262,28 @@ fun BackupCsvScreen(
     val exportCsvAllLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/csv")
     ) { uri -> if (uri != null) onExportCsvAll(uri) }
+
+    val exportExcelAllLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    ) { uri -> if (uri != null) onExportExcelAll(uri) }
+
+    val exportExcelMonthLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    ) { uri ->
+        if (uri != null) {
+            val period = FiscalDateUtils.currentFiscalPeriod(prefs.fiscalMonthStartDay)
+            onExportExcelMonth(uri, period.startMillis, period.endMillis)
+        }
+    }
+
+    val exportPdfLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri ->
+        if (uri != null) {
+            val period = FiscalDateUtils.currentFiscalPeriod(prefs.fiscalMonthStartDay)
+            onExportPdfMonth(uri, period.startMillis, period.endMillis)
+        }
+    }
 
     val exportCsvMonthLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/csv")
@@ -347,7 +372,7 @@ fun BackupCsvScreen(
                             ) {
                                 CircularProgressIndicator(modifier = Modifier.width(24.dp).height(24.dp))
                                 Text(
-                                    text = "جاري تشفير/فك تشفير ومعالجة النسخة الاحتياطية…",
+                                    text = stringResource(R.string.backup_working),
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
                             }
@@ -373,7 +398,7 @@ fun BackupCsvScreen(
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
                                 TextButton(onClick = onDismissBackupError) {
-                                    Text("إخفاء")
+                                    Text(stringResource(R.string.privacy_hide))
                                 }
                             }
                         }
@@ -399,12 +424,12 @@ fun BackupCsvScreen(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Column {
                                     Text(
-                                        text = "نسخة احتياطية مشفرة (.qirshak)",
+                                        text = stringResource(R.string.backup_card_title),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                     )
                                     Text(
-                                        text = "تشفير AES-256-GCM محلي بكلمة سر بدون رفع لأي سيرفر",
+                                        text = stringResource(R.string.backup_card_hint),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -424,7 +449,7 @@ fun BackupCsvScreen(
                             ) {
                                 Icon(Icons.Filled.Backup, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("تصدير نسخة مشفرة (.qirshak)")
+                                Text(stringResource(R.string.backup_export_btn))
                             }
 
                             OutlinedButton(
@@ -435,7 +460,7 @@ fun BackupCsvScreen(
                             ) {
                                 Icon(Icons.Filled.Restore, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("استعادة من نسخة احتياطية (.qirshak)")
+                                Text(stringResource(R.string.backup_restore_btn))
                             }
                         }
                     }
@@ -443,6 +468,9 @@ fun BackupCsvScreen(
 
                 // CSV Section
                 item {
+                    com.qirshak.app.ui.components.FeatureIntroDialog(
+                        com.qirshak.app.ui.components.FeatureIntros.EXPORT,
+                    )
                     Card(
                         shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -452,7 +480,7 @@ fun BackupCsvScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Text(
-                                text = "تصدير واستيراد ملفات CSV",
+                                text = stringResource(R.string.export_card_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -462,13 +490,35 @@ fun BackupCsvScreen(
                             ) {
                                 Icon(Icons.Filled.Download, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("تصدير كل العمليات إلى CSV")
+                                Text(stringResource(R.string.export_csv_all))
                             }
                             OutlinedButton(
                                 onClick = { exportCsvMonthLauncher.launch("qirshak_month.csv") },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text("تصدير الشهر المالي الحالي إلى CSV")
+                                Text(stringResource(R.string.export_csv_month))
+                            }
+                            OutlinedButton(
+                                onClick = { exportExcelAllLauncher.launch("qirshak_all.xlsx") },
+                                modifier = Modifier.fillMaxWidth().testTag("export_excel_all_btn"),
+                            ) {
+                                Icon(Icons.Filled.TableChart, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.export_excel_all))
+                            }
+                            OutlinedButton(
+                                onClick = { exportExcelMonthLauncher.launch("qirshak_month.xlsx") },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(stringResource(R.string.export_excel_month))
+                            }
+                            OutlinedButton(
+                                onClick = { exportPdfLauncher.launch("qirshak_report.pdf") },
+                                modifier = Modifier.fillMaxWidth().testTag("export_pdf_btn"),
+                            ) {
+                                Icon(Icons.Filled.PictureAsPdf, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.export_pdf_month))
                             }
                             OutlinedButton(
                                 onClick = { importCsvLauncher.launch(arrayOf("text/*", "text/csv")) },
@@ -476,7 +526,7 @@ fun BackupCsvScreen(
                             ) {
                                 Icon(Icons.Filled.UploadFile, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("استيراد من ملف CSV")
+                                Text(stringResource(R.string.import_csv_btn))
                             }
                         }
                     }
@@ -498,10 +548,19 @@ fun BackupCsvScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("نسخة تلقائية أسبوعية", fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.backup_auto_title), fontWeight = FontWeight.Bold)
                                     Text(
-                                        text = if (prefs.autoBackupTreeUri != null) "مجلد الحفظ محدد" else "اختار مجلد للحفظ التلقائي",
+                                        text = if (prefs.autoBackupTreeUri != null) {
+                                            stringResource(R.string.backup_folder_set)
+                                        } else {
+                                            stringResource(R.string.backup_folder_pick_hint)
+                                        },
                                         style = MaterialTheme.typography.bodySmall,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.backup_auto_note),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                                 Switch(
@@ -521,7 +580,7 @@ fun BackupCsvScreen(
                             ) {
                                 Icon(Icons.Filled.FolderOpen, contentDescription = null)
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("اختيار مجلد النسخ التلقائي")
+                                Text(stringResource(R.string.backup_folder_pick))
                             }
                         }
                     }
@@ -534,11 +593,11 @@ fun BackupCsvScreen(
     if (showExportPasswordDialog) {
         AlertDialog(
             onDismissRequest = { showExportPasswordDialog = false },
-            title = { Text("إنشاء نسخة مشفرة (.qirshak)") },
+            title = { Text(stringResource(R.string.backup_export_dialog_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "اختر كلمة سر لحماية نسختك (على الأقل ٨ خانات). لن يتم حفظ كلمة السر على الجهاز أبدًا.",
+                        text = stringResource(R.string.backup_password_hint),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     OutlinedTextField(
@@ -558,7 +617,7 @@ fun BackupCsvScreen(
                             exportPasswordConfirm = it
                             exportPasswordError = null
                         },
-                        label = { Text("تأكيد كلمة السر") },
+                        label = { Text(stringResource(R.string.backup_password_confirm)) },
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("export_password_confirm_input"),
@@ -577,10 +636,10 @@ fun BackupCsvScreen(
                     onClick = {
                         when {
                             exportPassword.length < 8 -> {
-                                exportPasswordError = "كلمة السر يجب ألا تقل عن ٨ خانات"
+                                exportPasswordError = context.getString(R.string.backup_password_too_short)
                             }
                             exportPassword != exportPasswordConfirm -> {
-                                exportPasswordError = "كلمتا السر غير متطابقتين"
+                                exportPasswordError = context.getString(R.string.backup_password_mismatch)
                             }
                             else -> {
                                 showExportPasswordDialog = false
@@ -591,7 +650,7 @@ fun BackupCsvScreen(
                         }
                     },
                     modifier = Modifier.testTag("confirm_export_password_btn"),
-                ) { Text("متابعة للحفظ") }
+                ) { Text(stringResource(R.string.backup_continue_save)) }
             },
             dismissButton = {
                 TextButton(onClick = { showExportPasswordDialog = false }) { Text(stringResource(R.string.cancel)) }
@@ -606,11 +665,11 @@ fun BackupCsvScreen(
                 showRestorePasswordDialog = false
                 pendingRestoreUri = null
             },
-            title = { Text("فك تشفير النسخة الاحتياطية") },
+            title = { Text(stringResource(R.string.backup_decrypt_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "أدخل كلمة السر الخاصة بهذه النسخة لقراءتها ومعاينة محتواها:",
+                        text = stringResource(R.string.backup_decrypt_hint),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     OutlinedTextField(
@@ -633,7 +692,7 @@ fun BackupCsvScreen(
                         }
                     },
                     modifier = Modifier.testTag("preview_restore_btn"),
-                ) { Text("معاينة النسخة") }
+                ) { Text(stringResource(R.string.backup_preview_btn)) }
             },
             dismissButton = {
                 TextButton(
@@ -650,7 +709,7 @@ fun BackupCsvScreen(
     if (backupPreview != null) {
         AlertDialog(
             onDismissRequest = onDismissBackupPreview,
-            title = { Text("معاينة محتوى النسخة الاحتياطية") },
+            title = { Text(stringResource(R.string.backup_preview_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Card(
@@ -658,16 +717,16 @@ fun BackupCsvScreen(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                     ) {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("• عدد العمليات: ${NumberFormatter.formatInt(backupPreview.summary.transactionsCount, prefs.useArabicDigits)}")
-                            Text("• عدد قواعد التصنيف: ${NumberFormatter.formatInt(backupPreview.summary.rulesCount, prefs.useArabicDigits)}")
-                            Text("• عدد الميزانيات: ${NumberFormatter.formatInt(backupPreview.summary.budgetsCount, prefs.useArabicDigits)}")
-                            Text("• عدد الأقساط: ${NumberFormatter.formatInt(backupPreview.summary.installmentsCount, prefs.useArabicDigits)}")
-                            Text("• عدد أهداف التوفير: ${NumberFormatter.formatInt(backupPreview.summary.savingsGoalsCount, prefs.useArabicDigits)}")
-                            Text("• تاريخ التصدير: ${FiscalDateUtils.formatArabicDate(backupPreview.summary.exportedAt, prefs.useArabicDigits)}")
+                            Text(stringResource(R.string.backup_count_transactions, NumberFormatter.formatInt(backupPreview.summary.transactionsCount, prefs.useArabicDigits)))
+                            Text(stringResource(R.string.backup_count_rules, NumberFormatter.formatInt(backupPreview.summary.rulesCount, prefs.useArabicDigits)))
+                            Text(stringResource(R.string.backup_count_budgets, NumberFormatter.formatInt(backupPreview.summary.budgetsCount, prefs.useArabicDigits)))
+                            Text(stringResource(R.string.backup_count_installments, NumberFormatter.formatInt(backupPreview.summary.installmentsCount, prefs.useArabicDigits)))
+                            Text(stringResource(R.string.backup_count_goals, NumberFormatter.formatInt(backupPreview.summary.savingsGoalsCount, prefs.useArabicDigits)))
+                            Text(stringResource(R.string.backup_exported_at, FiscalDateUtils.formatArabicDate(backupPreview.summary.exportedAt, prefs.useArabicDigits, isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi())))
                         }
                     }
 
-                    Text("طريقة الاستعادة:", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.backup_restore_mode_title), fontWeight = FontWeight.Bold)
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(
@@ -676,8 +735,8 @@ fun BackupCsvScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Column {
-                            Text("دمج مع البيانات الحالية (افتراضي)", fontWeight = FontWeight.Medium)
-                            Text("إضافة الحركات والقواعد الجديدة وتخطي المكرر تلقائيًا", style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.backup_mode_merge), fontWeight = FontWeight.Medium)
+                            Text(stringResource(R.string.backup_mode_merge_hint), style = MaterialTheme.typography.bodySmall)
                         }
                     }
 
@@ -688,8 +747,8 @@ fun BackupCsvScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Column {
-                            Text("استبدال بالكامل", fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.error)
-                            Text("مسح البيانات الحالية واستبدالها بمحتوى النسخة", style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.backup_mode_replace), fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(R.string.backup_mode_replace_hint), style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -698,7 +757,7 @@ fun BackupCsvScreen(
                 TextButton(
                     onClick = { onConfirmRestoreBackup(selectedRestoreMode) },
                     modifier = Modifier.testTag("confirm_restore_backup_btn"),
-                ) { Text("بدء الاستعادة") }
+                ) { Text(stringResource(R.string.backup_start_restore)) }
             },
             dismissButton = {
                 TextButton(onClick = onDismissBackupPreview) { Text(stringResource(R.string.cancel)) }
@@ -709,15 +768,16 @@ fun BackupCsvScreen(
     if (csvPreview != null) {
         AlertDialog(
             onDismissRequest = onDismissCsvPreview,
-            title = { Text("معاينة استيراد CSV") },
+            title = { Text(stringResource(R.string.csv_preview_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("عمليات صالحة للاستيراد: ${NumberFormatter.formatInt(csvPreview.validRows.size, prefs.useArabicDigits)}")
-                    Text("مكرر (سيتم تخطيه): ${NumberFormatter.formatInt(csvPreview.duplicateCount, prefs.useArabicDigits)}")
+                    Text(stringResource(R.string.csv_valid_rows, NumberFormatter.formatInt(csvPreview.validRows.size, prefs.useArabicDigits)))
+                    Text(stringResource(R.string.csv_duplicates, NumberFormatter.formatInt(csvPreview.duplicateCount, prefs.useArabicDigits)))
                     if (csvPreview.errors.isNotEmpty()) {
                         val errCountStr = NumberFormatter.formatInt(csvPreview.errors.size, prefs.useArabicDigits)
                         Text(
-                            text = "أخطاء ($errCountStr):\n" + csvPreview.errors.take(4).joinToString("\n"),
+                            text = stringResource(R.string.csv_errors, errCountStr) + "\n" +
+                                csvPreview.errors.take(4).joinToString("\n"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -728,7 +788,7 @@ fun BackupCsvScreen(
                 TextButton(
                     onClick = onConfirmCsvImport,
                     enabled = csvPreview.validRows.isNotEmpty(),
-                ) { Text("استيراد") }
+                ) { Text(stringResource(R.string.csv_import_btn)) }
             },
             dismissButton = {
                 TextButton(onClick = onDismissCsvPreview) { Text(stringResource(R.string.cancel)) }

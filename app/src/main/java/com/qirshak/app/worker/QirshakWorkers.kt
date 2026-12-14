@@ -136,6 +136,15 @@ class SubscriptionReminderWorker(
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
         val todayEpoch = LocalDate.now().toEpochDay()
+        // A confirmed recurring expense is written into the ledger on its date. If it is already
+        // there, it is flagged instead of being added twice. The repository is looked up inside
+        // the work, so the worker keeps the constructor WorkManager has stored for it since 1.0.1
+        // and can always be rebuilt from its saved work spec.
+        runCatching {
+            org.koin.core.context.GlobalContext.get()
+                .get<com.qirshak.app.data.repository.QirshakRepository>()
+                .autoLogDueSubscriptions(todayEpoch)
+        }
         val confirmed = db.subscriptionDao().getConfirmedSubscriptionsSnapshot()
         val prefs = prefsRepo.getSnapshot()
         for (sub in confirmed) {
@@ -354,7 +363,22 @@ class AutoBackupWorker(
                 return Result.failure()
             }
             os.use { stream ->
-                backupManager.exportBackup(stream, password = null)
+                backupManager.exportBackup(stream, password = null, useDeviceKey = true)
+            }
+            // Any older copy that is a plain zip (no encryption header) is deleted right away:
+            // the app must never leave an unencrypted backup of the database behind.
+            runCatching {
+                dir.listFiles().toList()
+                    .filter { it.name.orEmpty().endsWith(".qirshak", ignoreCase = true) && it.uri != target.uri }
+                    .forEach { old ->
+                        val head = applicationContext.contentResolver.openInputStream(old.uri)?.use { input ->
+                            val buffer = ByteArray(4)
+                            if (input.read(buffer) == 4) buffer else null
+                        }
+                        if (head != null && head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte()) {
+                            old.delete()
+                        }
+                    }
             }
             val toPrune = BackupManager.selectFilesToPruneKeepLatest(
                 items = dir.listFiles().toList(),

@@ -12,6 +12,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -71,7 +73,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.core.graphics.toColorInt
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.qirshak.app.R
@@ -116,15 +117,17 @@ object CategoryIconMapper {
         runCatching { Color(hex.toColorInt()) }
             .getOrDefault(fallback)
 
-    fun sourceLabel(source: TransactionSource): String = when (source) {
-        TransactionSource.MANUAL -> "يدوي"
-        TransactionSource.SMS -> "رسالة"
-        TransactionSource.NOTIFICATION -> "إشعار"
-        TransactionSource.VOICE -> "صوت"
-        TransactionSource.RECEIPT -> "فاتورة"
+    fun sourceLabel(source: TransactionSource, context: android.content.Context): String = when (source) {
+        TransactionSource.MANUAL -> context.getString(R.string.src_manual)
+        TransactionSource.SMS -> context.getString(R.string.src_sms)
+        TransactionSource.NOTIFICATION -> context.getString(R.string.src_notification)
+        TransactionSource.VOICE -> context.getString(R.string.src_voice)
+        TransactionSource.RECEIPT -> context.getString(R.string.src_receipt)
+        TransactionSource.SUBSCRIPTION -> context.getString(R.string.source_subscription)
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TransactionItemCard(
     tx: TransactionEntity,
@@ -134,6 +137,8 @@ fun TransactionItemCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val isArabicUi = com.qirshak.app.core.util.LocaleController.isArabicUi()
     val qirshakColors = LocalQirshakColors.current
     val catColor = category?.let { CategoryIconMapper.colorFor(it.colorHex, MaterialTheme.colorScheme.primary) }
         ?: MaterialTheme.colorScheme.primary
@@ -144,7 +149,7 @@ fun TransactionItemCard(
     val formattedPrimary = if (prefs.isPrivacyMaskEnabled) {
         "••••"
     } else {
-        "\u2066$sign${NumberFormatter.formatMinorAmount(tx.amount, tx.currency, prefs.useArabicDigits)}\u2069"
+        "\u2066$sign${NumberFormatter.formatMinorAmount(tx.amount, tx.currency, prefs.useArabicDigits, isArabicLocale = isArabicUi)}\u2069"
     }
 
     val convertedSecondary = if (prefs.isPrivacyMaskEnabled) {
@@ -152,10 +157,10 @@ fun TransactionItemCard(
     } else if (prefs.secondaryCurrencyEnabled && tx.currency != prefs.secondaryCurrency) {
         val egp = CurrencyConverter.toEgpMinor(tx.amount, tx.currency, prefs.ratesMap())
         val sec = CurrencyConverter.fromEgpMinor(egp, prefs.secondaryCurrency, prefs.ratesMap())
-        NumberFormatter.formatMinorAmount(sec, prefs.secondaryCurrency, prefs.useArabicDigits)
+        NumberFormatter.formatMinorAmount(sec, prefs.secondaryCurrency, prefs.useArabicDigits, isArabicLocale = isArabicUi)
     } else if (tx.currency != "EGP") {
         val egp = CurrencyConverter.toEgpMinor(tx.amount, tx.currency, prefs.ratesMap())
-        NumberFormatter.formatMinorAmount(egp, "EGP", prefs.useArabicDigits)
+        NumberFormatter.formatMinorAmount(egp, "EGP", prefs.useArabicDigits, isArabicLocale = isArabicUi)
     } else {
         null
     }
@@ -186,19 +191,17 @@ fun TransactionItemCard(
             Spacer(modifier = Modifier.width(11.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = tx.merchant.ifBlank { category?.name ?: "عملية" },
+                    text = tx.merchant.ifBlank { category?.let { com.qirshak.app.core.util.LocaleController.localizedCategoryName(it, context) } ?: stringResource(R.string.tx_unknown_title) },
                     style = com.qirshak.app.ui.theme.DashType.rowTitle,
                     color = com.qirshak.app.ui.theme.LocalDashColors.current.ink,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
-                        text = category?.name ?: stringResource(R.string.label_other),
+                        text = category?.let { com.qirshak.app.core.util.LocaleController.localizedCategoryName(it, context) } ?: stringResource(R.string.label_other),
                         style = com.qirshak.app.ui.theme.DashType.rowSubtitle,
                         color = com.qirshak.app.ui.theme.LocalDashColors.current.ink3,
                     )
@@ -208,7 +211,7 @@ fun TransactionItemCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = FiscalDateUtils.formatArabicDate(tx.timestamp, prefs.useArabicDigits),
+                        text = FiscalDateUtils.formatArabicDate(tx.timestamp, prefs.useArabicDigits, isArabic = com.qirshak.app.core.util.LocaleController.isArabicUi()),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -218,7 +221,7 @@ fun TransactionItemCard(
                             color = MaterialTheme.colorScheme.secondaryContainer,
                         ) {
                             Text(
-                                text = CategoryIconMapper.sourceLabel(tx.source),
+                                text = CategoryIconMapper.sourceLabel(tx.source, context),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -231,7 +234,7 @@ fun TransactionItemCard(
                             color = qirshakColors.warning.copy(alpha = 0.18f),
                         ) {
                             Text(
-                                text = "مراجعة",
+                                text = stringResource(R.string.tx_needs_review),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = qirshakColors.warning,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -244,8 +247,6 @@ fun TransactionItemCard(
                         text = listOfNotNull(account?.name, tx.note.takeIf { it.isNotBlank() }).joinToString(" • "),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -301,7 +302,7 @@ fun ExpandableSpeedDialFab(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 SpeedDialItem(
-                    label = "لصق رسالة",
+                    label = stringResource(R.string.fab_paste_sms),
                     icon = Icons.Filled.Sms,
                     tag = "fab_paste_sms",
                     onClick = {
@@ -310,7 +311,7 @@ fun ExpandableSpeedDialFab(
                     },
                 )
                 SpeedDialItem(
-                    label = "كاميرا فاتورة",
+                    label = stringResource(R.string.fab_camera),
                     icon = Icons.Filled.CameraAlt,
                     tag = "fab_camera",
                     onClick = {
@@ -319,7 +320,7 @@ fun ExpandableSpeedDialFab(
                     },
                 )
                 SpeedDialItem(
-                    label = "صوت",
+                    label = stringResource(R.string.fab_voice),
                     icon = Icons.Filled.Mic,
                     tag = "fab_voice",
                     onClick = {
@@ -352,7 +353,7 @@ fun ExpandableSpeedDialFab(
             ) {
                 Icon(
                     imageVector = if (expanded) Icons.Filled.Close else Icons.Filled.Add,
-                    contentDescription = "إضافة عملية",
+                    contentDescription = stringResource(R.string.fab_add_tx),
                     modifier = Modifier.rotate(rotation),
                 )
             }

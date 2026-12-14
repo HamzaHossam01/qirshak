@@ -3,4 +3,5 @@
     <files-path name="receipt_images" path="receipts/" />
     <cache-path name="camera_cache" path="camera/" />
     <cache-path name="reports" path="reports/" />
+    <files-path name="app_updates" path="updates/" />
 </paths>

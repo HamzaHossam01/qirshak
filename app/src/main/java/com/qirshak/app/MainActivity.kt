@@ -1,5 +1,6 @@
 package com.qirshak.app
 
+import com.qirshak.app.R
 import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
@@ -90,6 +91,7 @@ import com.qirshak.app.ui.screens.AboutScreen
 import com.qirshak.app.ui.screens.AddEditTransactionScreen
 import com.qirshak.app.ui.screens.BackupCsvScreen
 import com.qirshak.app.ui.screens.BeforeBuyScreen
+import com.qirshak.app.ui.screens.ScreenshotImportScreen
 import com.qirshak.app.ui.screens.BudgetsScreen
 import com.qirshak.app.ui.screens.BurnRateDetailScreen
 import com.qirshak.app.ui.screens.ChallengesScreen
@@ -109,6 +111,7 @@ import com.qirshak.app.ui.screens.LanguageScreen
 import com.qirshak.app.ui.screens.MonthlyReportScreen
 import com.qirshak.app.ui.screens.MoreScreen
 import com.qirshak.app.ui.screens.NotificationAccessScreen
+import com.qirshak.app.ui.screens.DriveRestoreScreen
 import com.qirshak.app.ui.screens.OnboardingRestoreScreen
 import com.qirshak.app.ui.screens.OnboardingTutorialScreen
 import com.qirshak.app.ui.screens.PriceWatchDetailScreen
@@ -164,12 +167,75 @@ class MainActivity : AppCompatActivity() {
     private var lastBackgroundTimestamp: Long = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        com.qirshak.app.core.util.StartupLog.line("MainActivity.onCreate start")
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (com.qirshak.app.core.util.CrashGuard.hasReport(this)) {
+            val report = com.qirshak.app.core.util.CrashGuard.read(this)
+            setContent {
+                com.qirshak.app.ui.screens.CrashReportScreen(
+                    report = report,
+                    onDismiss = {
+                        com.qirshak.app.core.util.CrashGuard.clear(this)
+                        recreate()
+                    },
+                )
+            }
+            return
+        }
+        // The very first thing drawn: the exact version on the phone. No database, no Koin data
+        // layer, nothing that can fail before the screen is up.
+        val stampPrefs = getSharedPreferences("qirshak_build_stamp", android.content.Context.MODE_PRIVATE)
+        if (stampPrefs.getInt("acknowledged", -1) != BuildConfig.VERSION_CODE) {
+            setContent {
+                com.qirshak.app.ui.screens.VersionStampScreen(
+                    versionCode = BuildConfig.VERSION_CODE,
+                    versionName = BuildConfig.VERSION_NAME,
+                    onContinue = {
+                        stampPrefs.edit().putInt("acknowledged", BuildConfig.VERSION_CODE).apply()
+                        recreate()
+                    },
+                )
+            }
+            return
+        }
+        // The database is opened here, once, and a failure is caught: the app shows a recovery
+        // screen instead of closing, and nothing is deleted.
+        val databaseFailure = runCatching {
+            val db = org.koin.core.context.GlobalContext.get()
+                .get<com.qirshak.app.data.local.QirshakDatabase>()
+            kotlinx.coroutines.runBlocking {
+                kotlinx.coroutines.withTimeout(8_000L) { db.transactionDao().getAllSnapshot() }
+            }
+            null
+        }.getOrElse { error -> error.stackTraceToString().take(1_500) }
+        if (databaseFailure != null) {
+            setContent {
+                com.qirshak.app.ui.screens.RecoveryScreen(
+                    details = databaseFailure,
+                    onStartFresh = {
+                        com.qirshak.app.core.util.Recovery.startFresh(this)
+                        android.os.Process.killProcess(android.os.Process.myPid())
+                    },
+                )
+            }
+            return
+        }
         NotificationHelper.createChannels(this)
         mainViewModel.refreshLocale()
         goldViewModel.refreshLocale()
+
+        com.qirshak.app.core.util.StartupLog.line("content requested")
+        // The app reached its first frame: leave a marker the next diagnosis can read, and run
+        // the startup work that used to happen in Application.onCreate.
+        runCatching {
+            java.io.File(filesDir, "startup_ok.txt").writeText(
+                "versionCode=" + BuildConfig.VERSION_CODE + " at " + System.currentTimeMillis(),
+            )
+        }
+        com.qirshak.app.core.util.StartupLog.line("first frame requested")
+        com.qirshak.app.core.util.StartupTasks.runAfterFirstFrame(this)
 
         val initialSharedSms = extractSharedText(intent)
         val initialEditTxId = intent?.getLongExtra(NotificationHelper.EXTRA_EDIT_TX_ID, -1L) ?: -1L
@@ -177,6 +243,9 @@ class MainActivity : AppCompatActivity() {
         val initialOpenRoute = intent?.getStringExtra(NotificationHelper.EXTRA_OPEN_ROUTE)
 
         setContent {
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                com.qirshak.app.core.util.StartupLog.line("first frame drawn")
+            }
             val prefs by mainViewModel.preferences.collectAsStateWithLifecycle()
             val isUnlocked by mainViewModel.isAppUnlocked.collectAsStateWithLifecycle()
 
@@ -240,7 +309,11 @@ class MainActivity : AppCompatActivity() {
                             )
                         }
                     } else {
+                        val updatePrompt = remember { com.qirshak.app.ui.update.UpdatePrompt() }
+                        val checkUpdates = com.qirshak.app.ui.update.BindUpdatePrompt(updatePrompt)
                         QirshakAppShell(
+                            onCheckUpdates = checkUpdates,
+                            onShowStagedUpdate = if (updatePrompt.hasStaged) ({ updatePrompt.notice = com.qirshak.app.ui.update.UpdateNotice.SAVED }) else null,
                             mainViewModel = mainViewModel,
                             goldViewModel = goldViewModel,
                             initialSharedSms = initialSharedSms,
@@ -275,9 +348,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun extractSharedText(intent: Intent?): String? {
         if (intent?.action == Intent.ACTION_SEND && intent.type == "text/plain") {
-            return intent.getStringExtra(Intent.EXTRA_TEXT)
+            // Shared text comes from another app, so it is bounded before it reaches the parser.
+            return intent.getStringExtra(Intent.EXTRA_TEXT)?.take(MAX_SHARED_TEXT_CHARS)
         }
         return null
+    }
+
+    private companion object {
+        const val MAX_SHARED_TEXT_CHARS = 4_000
     }
 
     private fun launchBiometricPrompt(onSuccess: () -> Unit) {
@@ -357,6 +435,8 @@ private fun BiometricLockGate(
 
 @Composable
 private fun QirshakAppShell(
+    onCheckUpdates: () -> Unit,
+    onShowStagedUpdate: (() -> Unit)?,
     mainViewModel: MainViewModel,
     goldViewModel: GoldViewModel,
     initialSharedSms: String?,
@@ -403,6 +483,7 @@ private fun QirshakAppShell(
     val applyRulePrompt by mainViewModel.applyRulePrompt.collectAsStateWithLifecycle()
     val csvPreview by mainViewModel.csvPreview.collectAsStateWithLifecycle()
     val backupPreview by mainViewModel.backupPreview.collectAsStateWithLifecycle()
+    val driveBackups by mainViewModel.driveBackups.collectAsStateWithLifecycle()
     val isBackupBusy by mainViewModel.isBackupBusy.collectAsStateWithLifecycle()
     val backupError by mainViewModel.backupError.collectAsStateWithLifecycle()
     val statementImportState by mainViewModel.statementImportState.collectAsStateWithLifecycle()
@@ -675,6 +756,7 @@ private fun QirshakAppShell(
                             onOpenNotificationAccess = { navController.navigate("notification_access") },
                             onOpenSettings = { navController.navigate("settings") },
                             onOpenAbout = { navController.navigate("about") },
+                            onOpenDriveRestore = { navController.navigate("drive_restore") },
                             onOpenJameya = { navController.navigate("jameya") },
                             onOpenEllemma = { navController.navigate("ellemma") },
                             onOpenUnitPrice = { navController.navigate("unit_price") },
@@ -739,13 +821,22 @@ private fun QirshakAppShell(
                     composable("paste_sms") {
                         SmsPasteScreen(
                             initialSmsText = initialSharedSms.orEmpty(),
+                            autoParse = !initialSharedSms.isNullOrBlank(),
                             prefs = prefs,
                             onOpenNotificationAccess = { navController.navigate("notification_access") },
+                            onOpenScreenshotImport = { navController.navigate("screenshot_import") },
                             onParseAndSave = mainViewModel::parseAndSaveSms,
                             onOpenTransaction = { id ->
                                 prefillDraft = null
                                 navController.navigate("add_edit/$id")
                             },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("screenshot_import") {
+                        ScreenshotImportScreen(
+                            onSaveBlocks = mainViewModel::importScreenshotBlocks,
                             onBack = { navController.popBackStack() },
                         )
                     }
@@ -930,6 +1021,9 @@ private fun QirshakAppShell(
                             onDismissBackupError = mainViewModel::clearBackupError,
                             onExportCsvAll = { uri -> mainViewModel.exportCsv(uri) },
                             onExportCsvMonth = { uri, start, end -> mainViewModel.exportCsv(uri, start, end) },
+                            onExportExcelAll = { uri -> mainViewModel.exportExcel(uri) },
+                            onExportExcelMonth = { uri, start, end -> mainViewModel.exportExcel(uri, start, end) },
+                            onExportPdfMonth = { uri, start, end -> mainViewModel.exportPdfReport(uri, start, end) },
                             onPreviewCsvImport = mainViewModel::previewCsvImport,
                             onConfirmCsvImport = mainViewModel::confirmCsvImport,
                             onDismissCsvPreview = mainViewModel::clearCsvPreview,
@@ -944,6 +1038,8 @@ private fun QirshakAppShell(
 
                     composable("settings") {
                         SettingsScreen(
+                            onCheckUpdates = onCheckUpdates,
+                            onShowStagedUpdate = onShowStagedUpdate,
                             prefs = prefs,
                             accounts = accounts,
                             smsPatterns = smsPatterns,
@@ -962,7 +1058,6 @@ private fun QirshakAppShell(
                             onUpdateSmsSenders = mainViewModel::setSmsSenders,
                             onAddAccount = mainViewModel::addAccount,
                             onToggleSmsPattern = mainViewModel::toggleSmsPattern,
-                            onSaveOptionalVoskPath = mainViewModel::setVoskModelPath,
                             onSaveOptionalTesseractPath = mainViewModel::setTesseractDataPath,
                             onBack = { navController.popBackStack() },
                         )
@@ -981,6 +1076,20 @@ private fun QirshakAppShell(
                                 mainViewModel.refreshLocale()
                                 goldViewModel.refreshLocale()
                             },
+                        )
+                    }
+
+                    composable("drive_restore") {
+                        DriveRestoreScreen(
+                            state = driveBackups,
+                            onRefresh = mainViewModel::loadDriveBackups,
+                            onPick = { fileId ->
+                                mainViewModel.prepareDriveBackupRestore(fileId) {
+                                    navController.popBackStack()
+                                }
+                            },
+                            onDismissError = mainViewModel::clearDriveBackupsError,
+                            onBack = { navController.popBackStack() },
                         )
                     }
 

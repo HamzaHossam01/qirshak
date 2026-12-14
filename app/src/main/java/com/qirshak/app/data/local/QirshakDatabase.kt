@@ -565,14 +565,19 @@ abstract class QirshakDatabase : RoomDatabase() {
                     }
                 }
             }
-            instance = Room.databaseBuilder(
+            val builder = Room.databaseBuilder(
                 context.applicationContext,
                 QirshakDatabase::class.java,
                 DB_NAME,
             )
                 .addMigrations(*ALL_MIGRATIONS)
                 .addCallback(callback)
-                .build()
+            // Plain SQLite only. 1.0.2 shipped a SQLCipher layer whose native library did not
+            // load on the phone, and the app died on the first database open; it is gone now.
+            // A database that attempt already encrypted is rescued, or kept aside, right here,
+            // before Room touches the file, and nothing here can throw.
+            runCatching { DatabaseRescue.ensurePlain(context.applicationContext) }
+            instance = builder.build()
             return instance
         }
 

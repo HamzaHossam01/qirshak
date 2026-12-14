@@ -231,12 +231,17 @@ class BackupManager(
 
     companion object {
         private val MAGIC_QIRSHAK = "QIRSHAK_ENC\u0001".toByteArray(Charsets.US_ASCII) // 12 bytes
+        private val MAGIC_DEVICE = "QIRSHAK_DK\u0001".toByteArray(Charsets.US_ASCII)  // 12 bytes
+        const val DEVICE_KEY_ALIAS = "qirshak-backup-device-key"
         private val MAGIC_LEGACY = "MSRF".toByteArray(Charsets.US_ASCII)               // 4 bytes
         const val PBKDF2_ITERATIONS = 200_000
         const val LEGACY_PBKDF2_ITERATIONS = 65_536
         const val SALT_LENGTH = 16
         const val IV_LENGTH = 12
         const val GCM_TAG_LENGTH = 128
+
+        /** Hard ceiling for a backup file or for the JSON inside it (64 MiB). */
+        const val MAX_BACKUP_BYTES = 64L * 1024 * 1024
         const val AUTO_BACKUP_KEEP_COUNT = 8
 
         fun generateBackupFileName(now: LocalDateTime = LocalDateTime.now()): String {
@@ -272,7 +277,7 @@ class BackupManager(
         }
     }
 
-    suspend fun exportBackup(output: OutputStream, password: String? = null) {
+    suspend fun exportBackup(output: OutputStream, password: String? = null, useDeviceKey: Boolean = false) {
         if (password != null) {
             require(password.length >= 8) {
                 locString(R.string.backup_err_password_len, "كلمة السر يجب ألا تقل عن ٨ خانات.")
@@ -344,14 +349,18 @@ class BackupManager(
 
         val jsonBytes = adapter.toJson(payload).toByteArray(Charsets.UTF_8)
         val zipBytes = compressToZip(jsonBytes)
-        val outBytes = if (!password.isNullOrBlank()) encrypt(zipBytes, password) else zipBytes
+        val outBytes = when {
+            !password.isNullOrBlank() -> encrypt(zipBytes, password)
+            useDeviceKey -> encryptWithDeviceKey(zipBytes)
+            else -> zipBytes
+        }
 
         output.write(outBytes)
         output.flush()
     }
 
     fun previewBackup(input: InputStream, password: String?): BackupPreviewResult {
-        val rawBytes = runCatching { input.readBytes() }.getOrNull()
+        val rawBytes = runCatching { readBounded(input, MAX_BACKUP_BYTES) }.getOrNull()
             ?: return BackupPreviewResult.Failure(
                 locString(R.string.backup_err_read, "تعذر قراءة ملف النسخة الاحتياطية.")
             )
@@ -388,6 +397,16 @@ class BackupManager(
                 }.getOrElse {
                     return BackupPreviewResult.Failure(
                         locString(R.string.backup_err_wrong_password_or_corrupt, "كلمة السر غير صحيحة أو ملف النسخة الاحتياطية تالف.")
+                    )
+                }
+            }
+            startsWithMagic(rawBytes, MAGIC_DEVICE) -> {
+                runCatching { decryptWithDeviceKey(rawBytes) }.getOrElse {
+                    return BackupPreviewResult.Failure(
+                        locString(
+                            R.string.backup_err_device_key,
+                            "النسخة دي متشفّرة بمفتاح الجهاز اللي اتعملت عليه. مش بتتفتح على جهاز تاني — لو محتاج نسخة تتنقل، اعمل نسخة بكلمة سر.",
+                        )
                     )
                 }
             }
@@ -784,12 +803,30 @@ class BackupManager(
                     entry.name == "backup.json" ||
                     entry.name.endsWith(".json")
                 ) {
-                    return zis.bufferedReader(Charsets.UTF_8).readText()
+                    // A crafted archive must not be able to exhaust memory: the entry is read
+                    // with a hard ceiling instead of readText().
+                    val jsonBytes = readBounded(zis, MAX_BACKUP_BYTES) ?: return null
+                    return String(jsonBytes, Charsets.UTF_8)
                 }
                 entry = zis.nextEntry
             }
         }
         return null
+    }
+
+    /** Reads at most [limit] bytes; returns null when the input is larger than that. */
+    private fun readBounded(input: InputStream, limit: Long): ByteArray? {
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(64 * 1024)
+        var total = 0L
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            total += read
+            if (total > limit) return null
+            out.write(buffer, 0, read)
+        }
+        return out.toByteArray()
     }
 
     private fun startsWithMagic(bytes: ByteArray, magic: ByteArray): Boolean {
@@ -803,6 +840,56 @@ class BackupManager(
     private fun isZipBytes(bytes: ByteArray): Boolean =
         bytes.size > 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte() &&
             bytes[2] == 0x03.toByte() && bytes[3] == 0x04.toByte()
+
+    /**
+     * The automatic backups never carry a password, so they are encrypted with a key that lives
+     * in the Android Keystore: the file is useless if it leaks, and the app opens it silently.
+     * The flip side is that such a file only opens on this device; the password export is the
+     * portable one.
+     */
+    private fun encryptWithDeviceKey(plain: ByteArray): ByteArray {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, deviceBackupKey())
+        val iv = cipher.iv
+        val cipherText = cipher.doFinal(plain)
+        return ByteArrayOutputStream().use { out ->
+            out.write(MAGIC_DEVICE)
+            out.write(iv.size)
+            out.write(iv)
+            out.write(cipherText)
+            out.toByteArray()
+        }
+    }
+
+    private fun decryptWithDeviceKey(payload: ByteArray): ByteArray {
+        val offset = MAGIC_DEVICE.size
+        val ivLength = payload[offset].toInt()
+        require(ivLength in 12..16 && payload.size > offset + 1 + ivLength)
+        val iv = payload.copyOfRange(offset + 1, offset + 1 + ivLength)
+        val cipherText = payload.copyOfRange(offset + 1 + ivLength, payload.size)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, deviceBackupKey(), GCMParameterSpec(GCM_TAG_LENGTH, iv))
+        return cipher.doFinal(cipherText)
+    }
+
+    private fun deviceBackupKey(): javax.crypto.SecretKey {
+        val keyStore = java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (keyStore.getEntry(DEVICE_KEY_ALIAS, null) as? java.security.KeyStore.SecretKeyEntry)
+            ?.let { return it.secretKey }
+        val generator = javax.crypto.KeyGenerator.getInstance("AES", "AndroidKeyStore")
+        generator.init(
+            android.security.keystore.KeyGenParameterSpec.Builder(
+                DEVICE_KEY_ALIAS,
+                android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or
+                    android.security.keystore.KeyProperties.PURPOSE_DECRYPT,
+            )
+                .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build(),
+        )
+        return generator.generateKey()
+    }
 
     private fun encrypt(plain: ByteArray, password: String): ByteArray {
         val random = SecureRandom()

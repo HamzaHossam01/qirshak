@@ -183,6 +183,82 @@ class QirshakRepository(
     suspend fun getTransactionById(id: Long): TransactionEntity? = txDao.getById(id)
     suspend fun getAllTransactionsSnapshot(): List<TransactionEntity> = txDao.getAllSnapshot()
 
+    /**
+     * Writes a confirmed recurring expense into the ledger on its date. If the person already
+     * entered that charge himself, nothing is added a second time: he is told instead.
+     */
+    suspend fun autoLogDueSubscriptions(todayEpochDay: Long = LocalDate.now().toEpochDay()): Int {
+        var added = 0
+        val zone = java.time.ZoneId.systemDefault()
+        for (sub in subscriptionDao.getConfirmedSubscriptionsSnapshot()) {
+            if (sub.nextExpectedDate > todayEpochDay) continue
+            val chargedOn = sub.nextExpectedDate
+            val atNine = LocalDate.ofEpochDay(chargedOn).atTime(9, 0).atZone(zone).toInstant().toEpochMilli()
+            val minTs = atNine - CROSS_SOURCE_WINDOW_MS
+            val maxTs = atNine + CROSS_SOURCE_WINDOW_MS
+            val alreadyThere = txDao.existsCrossSourceDuplicate(
+                amount = sub.amount,
+                type = TransactionType.EXPENSE.name,
+                minTs = minTs,
+                maxTs = maxTs,
+                source = TransactionSource.SUBSCRIPTION.name,
+            )
+            if (alreadyThere) {
+                NotificationHelper.showSubscriptionAlreadyLoggedNotification(
+                    context = context,
+                    displayName = sub.displayName,
+                    amountMinor = sub.amount,
+                    currency = sub.currency,
+                )
+            } else {
+                val categoryId = sub.categoryId ?: categorizer.suggestCategory(sub.displayName, TransactionType.EXPENSE)
+                val txId = saveTransaction(
+                    TransactionEntity(
+                        amount = sub.amount,
+                        currency = sub.currency,
+                        type = TransactionType.EXPENSE,
+                        categoryId = categoryId,
+                        merchant = sub.displayName,
+                        note = context.getString(R.string.repo_subscription_auto_note),
+                        timestamp = atNine,
+                        source = TransactionSource.SUBSCRIPTION,
+                        confidence = 1f,
+                        accountId = accountDao.getAllSnapshot().firstOrNull()?.id ?: 1L,
+                    ),
+                )
+                subscriptionDao.insertCharge(
+                    SubscriptionChargeEntity(
+                        subscriptionId = sub.id,
+                        transactionId = txId,
+                        amount = sub.amount,
+                        date = chargedOn,
+                    ),
+                )
+                added++
+            }
+            subscriptionDao.updateSubscription(
+                sub.copy(lastChargeDate = chargedOn, nextExpectedDate = nextChargeDay(sub.cadence, chargedOn)),
+            )
+        }
+        return added
+    }
+
+    private fun nextChargeDay(cadence: String, fromEpochDay: Long): Long {
+        val date = LocalDate.ofEpochDay(fromEpochDay)
+        val next = when (cadence.uppercase()) {
+            "WEEKLY" -> date.plusWeeks(1)
+            "QUARTERLY" -> date.plusMonths(3)
+            "YEARLY" -> date.plusYears(1)
+            else -> date.plusMonths(1)
+        }
+        return next.toEpochDay()
+    }
+
+    private companion object {
+        /** Eighteen hours either side: a purchase and its message or screenshot land together. */
+        const val CROSS_SOURCE_WINDOW_MS = 18L * 60 * 60 * 1000
+    }
+
     suspend fun saveTransaction(tx: TransactionEntity): Long {
         val id = txDao.insert(tx)
         val saved = tx.copy(id = id)
@@ -380,6 +456,7 @@ class QirshakRepository(
         timestampMillis: Long = System.currentTimeMillis(),
         notifyUser: Boolean = true,
         source: TransactionSource = TransactionSource.SMS,
+        bankName: String? = null,
     ): SmsSaveResult {
         // A credit-card statement is a commitment to pay, never an expense: detect it before the
         // transaction parser so the same SMS cannot be logged twice.
@@ -393,10 +470,32 @@ class QirshakRepository(
                 if (txDao.existsBySmsHash(outcome.smsHash)) {
                     return SmsSaveResult.Duplicate
                 }
+                // The same purchase can arrive twice from two places: once by bank message and
+                // once from a screenshot or a photo. Same amount, same type, within eighteen
+                // hours, from another source is the same purchase, so it is not counted twice.
+                val crossSource = txDao.existsCrossSourceDuplicate(
+                    amount = outcome.amountMinor,
+                    type = outcome.type.name,
+                    minTs = timestampMillis - CROSS_SOURCE_WINDOW_MS,
+                    maxTs = timestampMillis + CROSS_SOURCE_WINDOW_MS,
+                    source = source.name,
+                )
+                if (crossSource) {
+                    if (notifyUser) {
+                        NotificationHelper.showDuplicateSkippedNotification(
+                            context = context,
+                            amountMinor = outcome.amountMinor,
+                            currency = outcome.currency,
+                        )
+                    }
+                    return SmsSaveResult.Duplicate
+                }
                 val categoryId = categorizer.suggestCategory(outcome.merchant, outcome.type)
                 val accounts = accountDao.getAllSnapshot()
                 val matchedAccount = outcome.cardLast4?.let { last4 ->
                     accounts.firstOrNull { it.last4 == last4 }
+                } ?: bankName?.let { bank ->
+                    accounts.firstOrNull { it.name.contains(bank, ignoreCase = true) }
                 } ?: accounts.firstOrNull { it.id == 2L || it.name.contains("بنك") } ?: accounts.firstOrNull()
 
                 val locCtx = LocaleController.localizedContext(context)
@@ -407,7 +506,7 @@ class QirshakRepository(
                     categoryId = categoryId,
                     merchant = outcome.merchant,
                     note = buildString {
-                        if (outcome.sender.isNotBlank()) append(outcome.sender)
+                        if (outcome.sender.isNotBlank()) append(outcome.sender) else if (!bankName.isNullOrBlank()) append(bankName)
                         if (outcome.cardLast4 != null) {
                             if (isNotEmpty()) append(" • ")
                             append(locCtx.getString(R.string.repo_card_suffix, outcome.cardLast4))

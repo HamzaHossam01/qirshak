@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationManagerCompat
+import com.qirshak.app.core.util.KoinAccess
 import com.qirshak.app.data.preferences.PreferencesRepository
 import com.qirshak.app.data.repository.QirshakRepository
 import com.qirshak.app.data.repository.SmsSaveResult
@@ -98,6 +99,7 @@ class QirshakNotificationListenerService : NotificationListenerService(), KoinCo
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        runCatching { KoinAccess.ensureStarted(this) }
         liveInstance = this
         serviceScope.launch {
             enabledWhitelist = prefsRepo.getSnapshot().whitelistedNotificationPackages
@@ -105,6 +107,11 @@ class QirshakNotificationListenerService : NotificationListenerService(), KoinCo
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
+        // The system owns this callback: nothing in here may take the process down.
+        runCatching { handleNotification(sbn) }
+    }
+
+    private fun handleNotification(sbn: StatusBarNotification?) {
         if (sbn == null) return
 
         // Never inspect our own notifications

@@ -82,18 +82,19 @@ fun SilentBillScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isArabicUi = com.qirshak.app.core.util.LocaleController.isArabicUi()
     val qirshakColors = LocalQirshakColors.current
     val todayEpochDay = LocalDate.now().toEpochDay()
 
     fun maskOrAmount(minor: Long): String =
         if (prefs.isPrivacyMaskEnabled) "••••"
-        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits)
+        else NumberFormatter.formatMinorAmount(minor, "EGP", prefs.useArabicDigits, isArabicLocale = isArabicUi)
 
     fun formatDate(epochDay: Long): String {
         if (epochDay <= 0L) return "—"
         val date = LocalDate.ofEpochDay(epochDay)
         val dayStr = NumberFormatter.formatInt(date.dayOfMonth, prefs.useArabicDigits)
-        val monthStr = FiscalDateUtils.arabicMonthName(date.monthValue)
+        val monthStr = FiscalDateUtils.arabicMonthName(date.monthValue, isArabicUi)
         val yearStr = NumberFormatter.formatInt(date.year, prefs.useArabicDigits)
         return "$dayStr $monthStr $yearStr"
     }
@@ -360,7 +361,7 @@ fun SilentBillScreen(
                                                 )
                                                 Spacer(modifier = Modifier.height(4.dp))
                                                 Text(
-                                                    text = "${cadence.labelAr} • ${stringResource(R.string.silent_bill_next_charge)} ${formatDate(sub.nextExpectedDate)}",
+                                                    text = "${stringResource(when (cadence) { SubscriptionCadence.WEEKLY -> R.string.sub_cadence_weekly; SubscriptionCadence.MONTHLY -> R.string.sub_cadence_monthly; SubscriptionCadence.QUARTERLY -> R.string.sub_cadence_quarterly; SubscriptionCadence.YEARLY -> R.string.sub_cadence_yearly; })} • ${stringResource(R.string.silent_bill_next_charge)} ${formatDate(sub.nextExpectedDate)}",
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 )
@@ -486,7 +487,7 @@ fun SilentBillScreen(
                                                 )
                                                 Spacer(modifier = Modifier.height(4.dp))
                                                 Text(
-                                                    text = "${cadence.labelAr} • ${stringResource(R.string.silent_bill_next_charge)} ${formatDate(sub.nextExpectedDate)}",
+                                                    text = "${stringResource(when (cadence) { SubscriptionCadence.WEEKLY -> R.string.sub_cadence_weekly; SubscriptionCadence.MONTHLY -> R.string.sub_cadence_monthly; SubscriptionCadence.QUARTERLY -> R.string.sub_cadence_quarterly; SubscriptionCadence.YEARLY -> R.string.sub_cadence_yearly; })} • ${stringResource(R.string.silent_bill_next_charge)} ${formatDate(sub.nextExpectedDate)}",
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 )
@@ -543,7 +544,10 @@ fun SilentBillScreen(
                                                 )
                                                 Spacer(modifier = Modifier.width(4.dp))
                                                 Text(
-                                                    text = "تنبيه قبل ${NumberFormatter.formatInt(sub.remindDaysBefore, prefs.useArabicDigits)} يوم",
+                                                    text = stringResource(
+                                                        R.string.silent_bill_remind_days,
+                                                        NumberFormatter.formatInt(sub.remindDaysBefore, prefs.useArabicDigits),
+                                                    ),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 )

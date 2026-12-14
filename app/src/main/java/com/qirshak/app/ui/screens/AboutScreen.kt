@@ -108,14 +108,14 @@ fun AboutScreen(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "قرشك (Qirshak)",
+                                text = stringResource(R.string.about_app_name),
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Black,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                         }
                         Text(
-                            text = "الإصدار $versionLabel • رفيقك الشخصي لإدارة المصاريف والميزانيات والأقساط وأهداف التوفير وأسعار الذهب بالكامل على جهازك.",
+                            text = stringResource(R.string.about_version_line, versionLabel),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
@@ -133,10 +133,10 @@ fun AboutScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.FontDownload, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("الخط والتراخيص المفتوحة", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.about_fonts), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         }
                         Text(
-                            text = "يستخدم التطبيق خط Noto Kufi Arabic من Google Fonts المرخص بموجب رخصة SIL Open Font License 1.1 (OFL.txt المرفق مع التطبيق).",
+                            text = stringResource(R.string.about_fonts_body),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -151,9 +151,9 @@ fun AboutScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Text("الشفافية والأذونات", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.about_transparency), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(
-                            text = "جميع عمليات التحليل المالي والرسائل والإشعارات والفواتير تتم محليًا على جهازك فقط. الإنترنت يُستخدم فقط لجلب سعر الذهب وأسعار الصرف العامة.",
+                            text = stringResource(R.string.about_transparency_body),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -194,7 +194,7 @@ fun AboutScreen(
                         ) {
                             Icon(Icons.Filled.Email, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("تواصل معنا")
+                            Text(stringResource(R.string.about_contact))
                         }
                         OutlinedButton(
                             onClick = { openLink("https://github.com/HamzaHossam01/qirshak") },
@@ -203,10 +203,10 @@ fun AboutScreen(
                         ) {
                             Icon(Icons.Filled.Code, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("ريبو المشروع على جيت هاب")
+                            Text(stringResource(R.string.about_repo))
                         }
                         Text(
-                            text = "صفحات التواصل بتاعت Hamza Apps",
+                            text = stringResource(R.string.about_social),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -221,7 +221,7 @@ fun AboutScreen(
                                     contentDescription = null,
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("إنستجرام")
+                                Text(stringResource(R.string.about_instagram))
                             }
                             OutlinedButton(
                                 onClick = { openLink("https://www.facebook.com/people/Hamza-Apps/pfbid02r5aD7h49fB4f7Z2nBTEQUPUnzdx65FfxVYyYCVw2oVtcFmQPwcudJXwXMwALtT1jl/") },
@@ -233,7 +233,7 @@ fun AboutScreen(
                                     contentDescription = null,
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("فيسبوك")
+                                Text(stringResource(R.string.about_facebook))
                             }
                         }
                     }

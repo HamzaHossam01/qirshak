@@ -4,6 +4,7 @@
 
     <!-- Internet is used ONLY for gold price & exchange rate updates (or optional user-initiated offline packs) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Optional hardware permissions requested with clear rationale before use -->
@@ -15,6 +16,11 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Merged in by WorkManager; Qirshak never runs foreground work, so it is removed again. -->
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE"
+        tools:node="remove" />
 
     <uses-feature
         android:name="android.hardware.camera"
@@ -29,7 +35,15 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_c2_round"
         android:supportsRtl="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:usesCleartextTraffic="false"
         android:theme="@style/Theme.Qirshak">
+
+        <provider
+            android:name=".diag.DiagnosticProvider"
+            android:authorities="${applicationId}.diag"
+            android:exported="false"
+            android:initOrder="1000" />
 
         <activity
             android:name=".MainActivity"
@@ -104,7 +118,7 @@
 
         <receiver
             android:name=".receiver.BootCompletedReceiver"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
@@ -113,7 +127,7 @@
 
         <receiver
             android:name=".receiver.DateChangeReceiver"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.DATE_CHANGED" />
                 <action android:name="android.intent.action.TIME_SET" />
@@ -123,7 +137,7 @@
 
         <receiver
             android:name=".widget.MonthSpendWidgetReceiver"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/widget_label_month_spend">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -135,7 +149,7 @@
 
         <receiver
             android:name=".widget.TodayBudgetWidgetReceiver"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/widget_label_today_budget">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -147,7 +161,7 @@
 
         <receiver
             android:name=".widget.RecentTransactionsWidgetReceiver"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/widget_label_recent_tx">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -159,7 +173,7 @@
 
         <receiver
             android:name=".widget.NextInstallmentWidgetReceiver"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/widget_label_next_installment">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -171,7 +185,7 @@
 
         <receiver
             android:name=".widget.GoldPriceWidgetReceiver"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/widget_label_gold_price">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -183,7 +197,7 @@
 
         <receiver
             android:name=".widget.QirshakQuickAddWidgetReceiver"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/widget_label_quick_add">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -195,7 +209,7 @@
 
         <receiver
             android:name=".widget.WeeklySummaryWidgetReceiver"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/widget_label_weekly_summary">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -207,7 +221,7 @@
 
         <receiver
             android:name=".widget.SavingsGoalsWidgetReceiver"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/widget_label_savings_goals">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -219,7 +233,7 @@
 
         <receiver
             android:name=".widget.DailyRuleWidgetReceiver"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/widget_label_daily_rule">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

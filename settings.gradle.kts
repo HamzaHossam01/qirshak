@@ -12,12 +12,15 @@ pluginManagement {
   }
 }
 
-plugins { id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0" }
+// CI installs JDK 21 explicitly; no toolchain download resolver is needed.
 
 dependencyResolutionManagement {
   repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
   repositories {
     google()
+    // Maven Central answers CI with 429 Too Many Requests under repeated builds. The Google
+    // mirror serves the same artifacts; mavenCentral stays as the fallback.
+    maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
     mavenCentral()
     // tesseract4android (Arabic OCR on device) is published through JitPack only.
     maven { url = uri("https://jitpack.io") }

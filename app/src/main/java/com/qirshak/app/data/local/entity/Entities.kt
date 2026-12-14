@@ -16,6 +16,7 @@ enum class TransactionSource {
     NOTIFICATION,
     VOICE,
     RECEIPT,
+    SUBSCRIPTION,
 }
 
 enum class RuleSource {

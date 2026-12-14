@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import android.content.Context
 import com.qirshak.app.ui.components.DashRule
 import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.BorderStroke
@@ -117,6 +118,7 @@ fun MoreScreen(
     onOpenNotificationAccess: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenDriveRestore: () -> Unit = {},
     onOpenJameya: () -> Unit = {},
     onOpenEllemma: () -> Unit = {},
     onOpenUnitPrice: () -> Unit = {},
@@ -151,7 +153,7 @@ fun MoreScreen(
             }
             item {
                 Text(
-                    text = "أدواتك",
+                    text = stringResource(R.string.more_tools),
                     style = DashType.rowTitle,
                     fontWeight = FontWeight.Bold,
                     color = LocalDashColors.current.accent,
@@ -171,8 +173,8 @@ fun MoreScreen(
             }
             item {
                 MoreMenuCard(
-                    "تقرير الشهر كصورة",
-                    "صورة فيها أكبر فئة، أيام من غير صرف، والفرق عن الشهر اللي فات",
+                    stringResource(R.string.more_month_report_title),
+                    stringResource(R.string.more_month_report_sub),
                     Icons.Filled.Image,
                     "more_month_report",
                     onOpenMonthReport,
@@ -180,8 +182,8 @@ fun MoreScreen(
             }
             item {
                 MoreMenuCard(
-                    "الظروف",
-                    "فلوس مش بتاعتك في ظروف منفصلة، بره رصيدك وميزانيتك",
+                    stringResource(R.string.more_envelopes_title),
+                    stringResource(R.string.more_envelopes_sub),
                     Icons.Filled.Savings,
                     "more_envelopes",
                     onOpenEnvelopes,
@@ -189,8 +191,8 @@ fun MoreScreen(
             }
             item {
                 MoreMenuCard(
-                    "سعر الوحدة",
-                    "سعر الكيلو واللتر لكل صنف، وزاد ولا قل عن آخر مرة",
+                    stringResource(R.string.more_unit_price_title),
+                    stringResource(R.string.more_unit_price_sub),
                     Icons.Filled.Straighten,
                     "more_unit_price",
                     onOpenUnitPrice,
@@ -198,8 +200,8 @@ fun MoreScreen(
             }
             item {
                 MoreMenuCard(
-                    "اللمة",
-                    "اقسم فاتورة بين أصحابك، بالعزومة والتسوية بأقل تحويلات",
+                    stringResource(R.string.more_ellemma_title),
+                    stringResource(R.string.more_ellemma_sub),
                     Icons.Filled.ReceiptLong,
                     "more_ellemma",
                     onOpenEllemma,
@@ -208,7 +210,7 @@ fun MoreScreen(
             item {
                 MoreMenuCard(
                     stringResource(R.string.title_jameya),
-                    "متابعة أقساط الجمعيات وميعاد دورك",
+                    stringResource(R.string.more_jameya_sub),
                     Icons.Filled.Groups,
                     "more_jameya",
                     onOpenJameya,
@@ -217,7 +219,7 @@ fun MoreScreen(
             item {
                 MoreMenuCard(
                     stringResource(R.string.title_where_money_goes),
-                    "ملخص أسبوعي بالمصري ومقارنة بالأسبوع اللي فات",
+                    stringResource(R.string.more_weekly_sub),
                     Icons.Filled.Insights,
                     "more_weekly_summary",
                     onOpenWeeklySummary,
@@ -225,8 +227,12 @@ fun MoreScreen(
             }
             item {
                 val pwSubtitle = topInflatedPreview?.let {
-                    "أعلى ارتفاع: ${it.watch.name} (+${NumberFormatter.formatPercent(it.overallChangePercent, prefs.useArabicDigits)})"
-                } ?: "متابعة تضخم أسعار السلع الشهرية تلقائيًا"
+                    stringResource(
+                        R.string.more_price_watch_top,
+                        it.watch.name,
+                        NumberFormatter.formatPercent(it.overallChangePercent, prefs.useArabicDigits),
+                    )
+                } ?: stringResource(R.string.more_price_watch_sub)
                 MoreMenuCard(
                     stringResource(R.string.title_price_watch),
                     pwSubtitle,
@@ -238,7 +244,7 @@ fun MoreScreen(
             item {
                 MoreMenuCard(
                     stringResource(R.string.title_debts_friends),
-                    "الفلوس اللي ليك واللي عليك مع تذكير واتساب",
+                    stringResource(R.string.more_debts_sub),
                     Icons.Filled.People,
                     "more_debts",
                     onOpenDebts,
@@ -247,7 +253,7 @@ fun MoreScreen(
             item {
                 MoreMenuCard(
                     stringResource(R.string.title_daily_rule),
-                    "المبلغ المسموح تصرفه النهاردة بعد خصم التزامات الشهر",
+                    stringResource(R.string.more_daily_rule_sub),
                     Icons.Filled.Calculate,
                     "more_daily_rule",
                     onOpenDailyRule,
@@ -289,8 +295,8 @@ fun MoreScreen(
                     onOpenBeforeBuy,
                 )
             }
-            item { MoreMenuCard(stringResource(R.string.title_savings_goals), "تابع خططك ومدخراتك بسهولة", Icons.Filled.Savings, "more_savings", onOpenSavingsGoals) }
-            item { MoreMenuCard("أسعار الذهب ومدخراتي", "أسعار ٢٤ / ٢١ / ١٨ ومتابعة محفظتك", Icons.Filled.Diamond, "more_gold", onOpenGold) }
+            item { MoreMenuCard(stringResource(R.string.title_savings_goals), stringResource(R.string.more_savings_sub), Icons.Filled.Savings, "more_savings", onOpenSavingsGoals) }
+            item { MoreMenuCard(stringResource(R.string.more_gold_title), stringResource(R.string.more_gold_sub), Icons.Filled.Diamond, "more_gold", onOpenGold) }
             item {
                 MoreMenuCard(
                     stringResource(R.string.screen_exchange_rates),
@@ -300,11 +306,11 @@ fun MoreScreen(
                     onOpenExchangeRates,
                 )
             }
-            item { MoreMenuCard("الإحصائيات والرسوم", "توزيع التصنيفات وأعلى ١٠ تجار", Icons.Filled.BarChart, "more_stats", onOpenStats) }
+            item { MoreMenuCard(stringResource(R.string.more_stats_title), stringResource(R.string.more_stats_sub), Icons.Filled.BarChart, "more_stats", onOpenStats) }
             item {
                 MoreMenuCard(
-                    "إشعارات البنوك والمحافظ",
-                    "القائمة البيضاء وصلاحية الوصول للإشعارات",
+                    stringResource(R.string.more_bank_notif_title),
+                    stringResource(R.string.more_bank_notif_sub),
                     Icons.Filled.NotificationsActive,
                     "more_notif_access",
                     onOpenNotificationAccess,
@@ -312,24 +318,37 @@ fun MoreScreen(
             }
             item {
                 val badge = if (needsReviewCount > 0) " (${NumberFormatter.formatInt(needsReviewCount, prefs.useArabicDigits)})" else ""
-                MoreMenuCard("صندوق المراجعة$badge", "مراجعة العمليات ذات الثقة المنخفضة", Icons.Filled.Sms, "more_review", onOpenReview)
+                MoreMenuCard(stringResource(R.string.more_review_title) + badge, stringResource(R.string.more_review_sub), Icons.Filled.Sms, "more_review", onOpenReview)
             }
-            item { MoreMenuCard(stringResource(R.string.title_statement_import), "استيراد ملفات CSV ونصوص ولصق الحركات", Icons.Filled.CloudDownload, "more_statement_import", onOpenStatementImport) }
-            item { MoreMenuCard("قواعد التصنيف الذكي", "قواعد المستخدم والقواعد المتعلمة", Icons.AutoMirrored.Filled.Rule, "more_rules", onOpenRules) }
-            item { MoreMenuCard("النسخ الاحتياطي", "تصدير واستيراد ملفات CSV محليًا بشكل آمن", Icons.Filled.Backup, "more_backup", onOpenBackup) }
-            item { MoreMenuCard("الخصوصية والأمان", "البصمة ومنع التصوير وحذف البيانات", Icons.Filled.Security, "more_privacy", onOpenPrivacy) }
-            item { MoreMenuCard("الإعدادات", "المظهر، الأرقام، العملة، بداية الشهر، الإشعارات", Icons.Filled.Settings, "more_settings", onOpenSettings) }
-            item { MoreMenuCard("عن قرشك", "الإصدار، التراخيص والشفافية", Icons.Filled.Info, "more_about", onOpenAbout) }
+            item { MoreMenuCard(stringResource(R.string.title_statement_import), stringResource(R.string.more_import_sub), Icons.Filled.CloudDownload, "more_statement_import", onOpenStatementImport) }
+            item { MoreMenuCard(stringResource(R.string.more_rules_title), stringResource(R.string.more_rules_sub), Icons.AutoMirrored.Filled.Rule, "more_rules", onOpenRules) }
+            item { MoreMenuCard(stringResource(R.string.more_backup_title), stringResource(R.string.more_backup_sub), Icons.Filled.Backup, "more_backup", onOpenBackup) }
+            item { MoreMenuCard(stringResource(R.string.more_privacy_title), stringResource(R.string.more_privacy_sub), Icons.Filled.Security, "more_privacy", onOpenPrivacy) }
+            item { MoreMenuCard(stringResource(R.string.more_settings_title), stringResource(R.string.more_settings_sub), Icons.Filled.Settings, "more_settings", onOpenSettings) }
+            item { MoreMenuCard(stringResource(R.string.more_about_title), stringResource(R.string.more_about_sub), Icons.Filled.Info, "more_about", onOpenAbout) }
+            item {
+                MoreMenuCard(
+                    stringResource(R.string.more_drive_restore_title),
+                    stringResource(R.string.more_drive_restore_sub),
+                    Icons.Filled.CloudDownload,
+                    "more_drive_restore",
+                    onOpenDriveRestore,
+                )
+            }
             item {
                 val ctx = androidx.compose.ui.platform.LocalContext.current
                 MoreMenuCard(
-                    "شرح المميزات",
-                    "يرجّع شرح كل فيتشر يظهر تاني أول ما تفتحه",
+                    stringResource(R.string.more_feature_intros_title),
+                    stringResource(R.string.more_feature_intros_sub),
                     Icons.Filled.Refresh,
                     "more_feature_intros",
                 ) {
                     com.qirshak.app.ui.components.FeatureIntroStore.resetAll(ctx)
-                    android.widget.Toast.makeText(ctx, "اتفعّل: كل شرح هيرجع يظهر أول ما تفتح الفيتشر", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(
+                        ctx,
+                        ctx.getString(R.string.more_feature_intros_reset),
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
                 }
             }
         }
@@ -389,11 +408,13 @@ fun SettingsScreen(
     onUpdateSmsSenders: (List<String>) -> Unit,
     onAddAccount: (String, String?) -> Unit,
     onToggleSmsPattern: (SmsPatternEntity) -> Unit,
-    onSaveOptionalVoskPath: (String?) -> Unit,
     onSaveOptionalTesseractPath: (String?) -> Unit,
     onBack: () -> Unit,
+    onCheckUpdates: (() -> Unit)? = null,
+    onShowStagedUpdate: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val isArabicUi = com.qirshak.app.core.util.LocaleController.isArabicUi()
     val scope = rememberCoroutineScope()
     val requestNotificationPermission = com.qirshak.app.ui.components.rememberNotificationPermissionRequester { granted ->
         onToggleDailySummary(granted)
@@ -409,11 +430,7 @@ fun SettingsScreen(
     var newAccName by remember { mutableStateOf("") }
     var newAccLast4 by remember { mutableStateOf("") }
 
-    // Phase 9 Optional Offline Packs: measure real HTTP Content-Length dynamically (zero hardcoded file sizes)
-    var voskUrl by remember {
-        mutableStateOf("https://alphacephei.com/vosk/models/vosk-model-small-ar-tn-0.1-linto.zip")
-    }
-    var voskStatus by remember { mutableStateOf<String?>(null) }
+    // Optional offline packs: the real HTTP Content-Length is measured before downloading.
     var tesseractUrl by remember {
         mutableStateOf("https://github.com/tesseract-ocr/tessdata_fast/raw/main/ara.traineddata")
     }
@@ -481,6 +498,18 @@ fun SettingsScreen(
                     }
                 }
 
+                if (onCheckUpdates != null) item {
+                    OutlinedButton(onClick = onCheckUpdates, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.updater_check))
+                    }
+                }
+
+                if (onShowStagedUpdate != null) item {
+                    OutlinedButton(onClick = onShowStagedUpdate, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.updater_install))
+                    }
+                }
+
                 // Display & Fiscal Month
                 item {
                     Column(
@@ -490,9 +519,9 @@ fun SettingsScreen(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Text("المظهر والعرض والشهر المالي", style = DashType.rowTitle, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.settings_section_appearance), style = DashType.rowTitle, fontWeight = FontWeight.Bold)
                             Text(
-                                text = "وضع الألوان:",
+                                text = stringResource(R.string.settings_theme_mode),
                                 style = DashType.button,
                                 color = LocalDashColors.current.ink3,
                             )
@@ -501,7 +530,7 @@ fun SettingsScreen(
                                     FilterChip(
                                         selected = prefs.themeMode == mode,
                                         onClick = { onSetThemeMode(mode) },
-                                        label = { Text(mode.labelAr) },
+                                        label = { Text(stringResource(when (mode) { ThemeMode.SYSTEM -> R.string.theme_picker_system; ThemeMode.LIGHT -> R.string.theme_picker_light; ThemeMode.DARK -> R.string.theme_picker_dark; ThemeMode.PURE_WHITE -> R.string.theme_picker_pure_white; })) },
                                         modifier = Modifier.testTag("theme_mode_${mode.name.lowercase()}"),
                                     )
                                 }
@@ -512,9 +541,9 @@ fun SettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("الأرقام العربية-الهندية (٠١٢٣)")
+                                    Text(stringResource(R.string.settings_arabic_digits))
                                     Text(
-                                        "إيقافها يعرض الأرقام اللاتينية (0123)",
+                                        stringResource(R.string.settings_arabic_digits_hint),
                                         style = DashType.rowSubtitle,
                                         color = LocalDashColors.current.ink3,
                                     )
@@ -534,14 +563,14 @@ fun SettingsScreen(
                                 OutlinedTextField(
                                     value = fiscalDayText,
                                     onValueChange = { fiscalDayText = it },
-                                    label = { Text("بداية الشهر المالي (١ - ٢٨)") },
+                                    label = { Text(stringResource(R.string.settings_fiscal_start)) },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     singleLine = true,
                                     modifier = Modifier.weight(1f),
                                 )
                                 Button(onClick = {
                                     val day = NumberFormatter.normalizeToLatinDigits(fiscalDayText).toIntOrNull() ?: 1
-                                    onSetFiscalStartDay(day.coerceIn(1, 28))
+                                    onSetFiscalStartDay(day.coerceIn(1, 31))
                                 }) {
                                     Text(stringResource(R.string.apply))
                                 }
@@ -560,12 +589,12 @@ fun SettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Text(
-                                text = "أيقونة التطبيق",
+                                text = stringResource(R.string.settings_app_icon),
                                 style = DashType.rowTitle,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = "اختر شكل أيقونة قرشك على الشاشة الرئيسية بدون مسح أي بيانات:",
+                                text = stringResource(R.string.settings_app_icon_hint),
                                 style = DashType.rowSubtitle,
                                 color = LocalDashColors.current.ink3,
                             )
@@ -605,10 +634,10 @@ fun SettingsScreen(
                                                 appIcon = choice,
                                                 size = 56.dp,
                                                 cornerRadius = 14.dp,
-                                                contentDescription = choice.labelAr,
+                                                contentDescription = stringResource(when (choice) { AppIconChoice.WALLET_C2 -> R.string.icon_picker_wallet_c2; AppIconChoice.COINS_C1 -> R.string.icon_picker_coins_c1; }),
                                             )
                                             Text(
-                                                text = choice.labelAr,
+                                                text = stringResource(when (choice) { AppIconChoice.WALLET_C2 -> R.string.icon_picker_wallet_c2; AppIconChoice.COINS_C1 -> R.string.icon_picker_coins_c1; }),
                                                 style = DashType.catLabel,
                                                 fontWeight = FontWeight.Bold,
                                                 color = if (selected) {
@@ -618,7 +647,7 @@ fun SettingsScreen(
                                                 },
                                             )
                                             Text(
-                                                text = choice.subtitleAr,
+                                                text = stringResource(when (choice) { AppIconChoice.WALLET_C2 -> R.string.icon_picker_sub_wallet_c2; AppIconChoice.COINS_C1 -> R.string.icon_picker_sub_coins_c1; }),
                                                 style = DashType.cellLabel,
                                                 color = if (selected) {
                                                     LocalDashColors.current.accent
@@ -648,7 +677,7 @@ fun SettingsScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text("عرض إجمالي بعملة تانية", fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.settings_secondary_currency), fontWeight = FontWeight.Bold)
                                 Switch(
                                     checked = prefs.secondaryCurrencyEnabled,
                                     onCheckedChange = { onSetSecondaryCurrency(it, prefs.secondaryCurrency) },
@@ -659,7 +688,7 @@ fun SettingsScreen(
                                     FilterChip(
                                         selected = prefs.secondaryCurrency == code,
                                         onClick = { onSetSecondaryCurrency(true, code) },
-                                        label = { Text(NumberFormatter.currencyLabel(code)) },
+                                        label = { Text(NumberFormatter.currencyLabel(code, isArabicLocale = isArabicUi)) },
                                     )
                                 }
                             }
@@ -681,7 +710,7 @@ fun SettingsScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text("حفظ صور الفواتير محليًا", modifier = Modifier.weight(1f))
+                                Text(stringResource(R.string.settings_keep_receipts), modifier = Modifier.weight(1f))
                                 Switch(checked = prefs.keepReceiptImages, onCheckedChange = onToggleKeepReceipts)
                             }
                             Row(
@@ -690,9 +719,9 @@ fun SettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("إشعار يومي «صرفت النهاردة كام»")
+                                    Text(stringResource(R.string.settings_daily_summary_title))
                                     Text(
-                                        "إشعار مسائي يومي بإجمالي مصاريف اليوم",
+                                        stringResource(R.string.settings_daily_summary_hint),
                                         style = DashType.rowSubtitle,
                                         color = LocalDashColors.current.ink3,
                                     )
@@ -710,9 +739,9 @@ fun SettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("إشعار أسبوعي «ملخص الأسبوع»")
+                                    Text(stringResource(R.string.settings_weekly_summary_title))
                                     Text(
-                                        "يوصلك الساعة ٩ صباحًا في أول يوم من أسبوعك",
+                                        stringResource(R.string.settings_weekly_summary_hint),
                                         style = DashType.rowSubtitle,
                                         color = LocalDashColors.current.ink3,
                                     )
@@ -726,17 +755,22 @@ fun SettingsScreen(
                                 )
                             }
                             Text(
-                                text = "بداية الأسبوع:",
+                                text = stringResource(R.string.settings_week_start),
                                 style = DashType.button,
                                 color = LocalDashColors.current.ink3,
                             )
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 listOf(
-                                    5 to "الجمعة",
-                                    6 to "السبت",
-                                    7 to "الأحد",
-                                    1 to "الإثنين",
-                                ).forEach { (dowVal, label) ->
+                                    5 to java.time.DayOfWeek.FRIDAY,
+                                    6 to java.time.DayOfWeek.SATURDAY,
+                                    7 to java.time.DayOfWeek.SUNDAY,
+                                    1 to java.time.DayOfWeek.MONDAY,
+                                ).map { (dowVal, dow) ->
+                                    dowVal to dow.getDisplayName(
+                                        java.time.format.TextStyle.FULL,
+                                        java.util.Locale.getDefault(),
+                                    )
+                                }.forEach { (dowVal, label) ->
                                     FilterChip(
                                         selected = prefs.weekStartDay == dowVal,
                                         onClick = { onSetWeekStartDay(dowVal) },
@@ -754,7 +788,7 @@ fun SettingsScreen(
                             ) {
                                 Icon(Icons.Filled.NotificationsActive, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("إعداد إشعارات البنوك والقائمة البيضاء")
+                                Text(stringResource(R.string.settings_bank_notifications))
                             }
                             OutlinedButton(
                                 onClick = onOpenPermissions,
@@ -780,10 +814,14 @@ fun SettingsScreen(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text("الحسابات والبطاقات", style = DashType.rowTitle, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.settings_accounts_title), style = DashType.rowTitle, fontWeight = FontWeight.Bold)
                             accounts.forEach { acc ->
                                 Text(
-                                    text = "• ${acc.name}" + if (acc.last4 != null) " (آخر ٤ أرقام: ${acc.last4})" else "",
+                                    text = if (!acc.last4.isNullOrBlank()) {
+                                        stringResource(R.string.settings_account_last4, acc.name.trimEnd(), acc.last4)
+                                    } else {
+                                        "• ${acc.name}"
+                                    },
                                     style = DashType.rowTitle,
                                 )
                             }
@@ -791,14 +829,14 @@ fun SettingsScreen(
                                 OutlinedTextField(
                                     value = newAccName,
                                     onValueChange = { newAccName = it },
-                                    label = { Text("اسم الحساب") },
+                                    label = { Text(stringResource(R.string.settings_account_name)) },
                                     singleLine = true,
                                     modifier = Modifier.weight(1f),
                                 )
                                 OutlinedTextField(
                                     value = newAccLast4,
                                     onValueChange = { newAccLast4 = it.take(4) },
-                                    label = { Text("آخر ٤") },
+                                    label = { Text(stringResource(R.string.settings_last4)) },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     singleLine = true,
                                     modifier = Modifier.width(96.dp),
@@ -816,7 +854,7 @@ fun SettingsScreen(
                             ) {
                                 Icon(Icons.Filled.Add, contentDescription = null)
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("إضافة حساب / كارت")
+                                Text(stringResource(R.string.settings_add_account))
                             }
                         }
                     }
@@ -831,7 +869,7 @@ fun SettingsScreen(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text("المرسلين البنكيين المعروفين", style = DashType.rowTitle, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.settings_known_senders), style = DashType.rowTitle, fontWeight = FontWeight.Bold)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 prefs.smsSenders.forEach { s ->
                                     InputChip(
@@ -841,7 +879,7 @@ fun SettingsScreen(
                                         trailingIcon = {
                                             Icon(
                                                 Icons.Filled.Close,
-                                                contentDescription = "إزالة $s",
+                                                contentDescription = stringResource(R.string.settings_remove_sender, s),
                                                 modifier = Modifier.clickable {
                                                     onUpdateSmsSenders(prefs.smsSenders.filterNot { it == s })
                                                 },
@@ -857,7 +895,7 @@ fun SettingsScreen(
                                 OutlinedTextField(
                                     value = newSender,
                                     onValueChange = { newSender = it },
-                                    label = { Text("إضافة مرسل (مثل Telda)") },
+                                    label = { Text(stringResource(R.string.settings_add_sender)) },
                                     singleLine = true,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -872,7 +910,7 @@ fun SettingsScreen(
                                 }
                             }
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text("قوالب SMS المفعلة:", style = DashType.button)
+                            Text(stringResource(R.string.settings_sms_templates), style = DashType.button)
                             smsPatterns.forEach { p ->
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -897,64 +935,20 @@ fun SettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Text(
-                                text = "حزم أوفلاين اختيارية (تحسينات متقدمة)",
+                                text = stringResource(R.string.settings_offline_packs_title),
                                 style = DashType.rowTitle,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = "لو عايز تنزل حزمة صوت عربي (Vosk) أو حزمة قراءة عربي للفواتير (Tesseract ara.traineddata)، التطبيق بيفحص حجم التحميل الحقيقي من الخادم قبل التنزيل.",
+                                text = stringResource(R.string.settings_offline_packs_hint),
                                 style = DashType.rowSubtitle,
                                 color = LocalDashColors.current.ink3,
                             )
 
                             OutlinedTextField(
-                                value = voskUrl,
-                                onValueChange = { voskUrl = it },
-                                label = { Text("رابط حزمة Vosk العربية") },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(
-                                    onClick = {
-                                        scope.launch {
-                                            voskStatus = "جاري فحص الحجم من الخادم…"
-                                            voskStatus = fetchContentLengthLabel(voskUrl, prefs.useArabicDigits)
-                                        }
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    Text(stringResource(R.string.action_check_size))
-                                }
-                                Button(
-                                    onClick = {
-                                        scope.launch {
-                                            voskStatus = "جاري التنزيل…"
-                                            val file = File(context.filesDir, "offline_packs/vosk_ar.zip")
-                                            val result = downloadPack(voskUrl, file, prefs.useArabicDigits)
-                                            if (result.first) onSaveOptionalVoskPath(file.absolutePath)
-                                            voskStatus = result.second
-                                        }
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    Icon(Icons.Filled.CloudDownload, contentDescription = null)
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(stringResource(R.string.action_download))
-                                }
-                            }
-                            if (voskStatus != null || prefs.voskModelPath != null) {
-                                Text(
-                                    text = voskStatus ?: "تم حفظ حزمة Vosk محليًا",
-                                    style = DashType.cellLabel,
-                                    color = LocalDashColors.current.accent,
-                                )
-                            }
-
-                            OutlinedTextField(
                                 value = tesseractUrl,
                                 onValueChange = { tesseractUrl = it },
-                                label = { Text("رابط حزمة Tesseract (ara.traineddata)") },
+                                label = { Text(stringResource(R.string.settings_tesseract_url)) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -962,8 +956,8 @@ fun SettingsScreen(
                                 OutlinedButton(
                                     onClick = {
                                         scope.launch {
-                                            tesseractStatus = "جاري فحص الحجم من الخادم…"
-                                            tesseractStatus = fetchContentLengthLabel(tesseractUrl, prefs.useArabicDigits)
+                                            tesseractStatus = context.getString(R.string.settings_checking_size)
+                                            tesseractStatus = fetchContentLengthLabel(tesseractUrl, prefs.useArabicDigits, context)
                                         }
                                     },
                                     modifier = Modifier.weight(1f),
@@ -973,9 +967,9 @@ fun SettingsScreen(
                                 Button(
                                     onClick = {
                                         scope.launch {
-                                            tesseractStatus = "جاري التنزيل…"
+                                            tesseractStatus = context.getString(R.string.settings_downloading)
                                             val file = File(context.filesDir, "offline_packs/ara.traineddata")
-                                            val result = downloadPack(tesseractUrl, file, prefs.useArabicDigits)
+                                            val result = downloadPack(tesseractUrl, file, prefs.useArabicDigits, context)
                                             if (result.first) onSaveOptionalTesseractPath(file.absolutePath)
                                             tesseractStatus = result.second
                                         }
@@ -989,7 +983,7 @@ fun SettingsScreen(
                             }
                             if (tesseractStatus != null || prefs.tesseractDataPath != null) {
                                 Text(
-                                    text = tesseractStatus ?: "تم حفظ حزمة Tesseract محليًا",
+                                    text = tesseractStatus ?: stringResource(R.string.settings_tesseract_saved),
                                     style = DashType.cellLabel,
                                     color = LocalDashColors.current.accent,
                                 )
@@ -1002,43 +996,67 @@ fun SettingsScreen(
     }
 }
 
-private suspend fun fetchContentLengthLabel(url: String, useArabicDigits: Boolean): String =
+private const val MAX_PACK_BYTES = 200L * 1024 * 1024
+
+private fun hardenedHttpClient(): OkHttpClient = OkHttpClient.Builder()
+    .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+    .readTimeout(120, java.util.concurrent.TimeUnit.SECONDS)
+    .writeTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+    .callTimeout(600, java.util.concurrent.TimeUnit.SECONDS)
+    .build()
+
+private suspend fun fetchContentLengthLabel(url: String, useArabicDigits: Boolean, context: Context): String =
     withContext(Dispatchers.IO) {
         runCatching {
-            val client = OkHttpClient()
+            require(url.startsWith("https://")) { "https only" }
+            val client = hardenedHttpClient()
             val req = Request.Builder().url(url).head().build()
             client.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) return@withContext "الخادم رد برمز ${resp.code}"
+                if (!resp.isSuccessful) return@withContext context.getString(R.string.settings_server_code, resp.code)
                 val len = resp.header("Content-Length")?.toLongOrNull()
                 if (len != null && len > 0L) {
                     val mb = len / (1024.0 * 1024.0)
                     val formatted = String.format(java.util.Locale.US, "%.1f", mb)
-                    "الحجم الفعلي على الخادم: ${NumberFormatter.toDisplayDigits(formatted, useArabicDigits)} ميجابايت"
+                    context.getString(R.string.settings_server_size_mb, NumberFormatter.toDisplayDigits(formatted, useArabicDigits))
                 } else {
-                    "الخادم لم يرسل Content-Length"
+                    context.getString(R.string.settings_server_no_length)
                 }
             }
-        }.getOrElse { "تعذر الاتصال بالخادم لفحص الحجم" }
+        }.getOrElse { context.getString(R.string.settings_server_unreachable) }
     }
 
-private suspend fun downloadPack(url: String, destFile: File, useArabicDigits: Boolean): Pair<Boolean, String> =
+private suspend fun downloadPack(url: String, destFile: File, useArabicDigits: Boolean, context: Context): Pair<Boolean, String> =
     withContext(Dispatchers.IO) {
         runCatching {
+            require(url.startsWith("https://")) { "https only" }
             destFile.parentFile?.mkdirs()
-            val client = OkHttpClient()
+            val client = hardenedHttpClient()
             val req = Request.Builder().url(url).build()
             client.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) return@withContext false to "فشل التحميل (${resp.code})"
-                val body = resp.body ?: return@withContext false to "استجابة فارغة"
+                if (!resp.isSuccessful) return@withContext false to context.getString(R.string.settings_download_failed, resp.code)
+                val body = resp.body ?: return@withContext false to context.getString(R.string.settings_download_empty)
                 val contentLength = body.contentLength()
+                if (contentLength > MAX_PACK_BYTES) {
+                    return@withContext false to context.getString(R.string.settings_download_failed, 0)
+                }
+                var copied = 0L
                 body.byteStream().use { input ->
                     FileOutputStream(destFile).use { output ->
-                        input.copyTo(output)
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            copied += read
+                            if (copied > MAX_PACK_BYTES) {
+                                throw java.io.IOException("pack too large")
+                            }
+                            output.write(buffer, 0, read)
+                        }
                     }
                 }
                 val actualMb = (if (contentLength > 0) contentLength else destFile.length()) / (1024.0 * 1024.0)
                 val formatted = String.format(java.util.Locale.US, "%.1f", actualMb)
-                true to "تم تنزيل الحزمة (${NumberFormatter.toDisplayDigits(formatted, useArabicDigits)} ميجابايت)"
+                true to context.getString(R.string.settings_downloaded_mb, NumberFormatter.toDisplayDigits(formatted, useArabicDigits))
             }
-        }.getOrElse { false to "تعذر تنزيل الحزمة بدون اتصال" }
+        }.getOrElse { false to context.getString(R.string.settings_download_offline) }
     }

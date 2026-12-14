@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Qirshak talks to the internet only over HTTPS: GitHub (update checks and the APK
+     download), the public gold/FX feeds, Google Drive, and the optional language packs.
+     No cleartext is allowed anywhere, and the platform trust anchors are used as-is:
+     no custom trust manager and no certificate pinning (pinning would break the app the
+     day a CA rotates a certificate). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

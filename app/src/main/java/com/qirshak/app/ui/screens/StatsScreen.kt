@@ -34,9 +34,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.qirshak.app.R
+import com.qirshak.app.core.util.LocaleController
+import androidx.compose.ui.platform.LocalConfiguration
 import com.qirshak.app.core.util.CurrencyConverter
 import com.qirshak.app.core.util.FiscalDateUtils
 import com.qirshak.app.core.util.NumberFormatter
@@ -62,11 +65,11 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
 
-enum class StatsPeriodFilter(val label: String) {
-    THIS_FISCAL("الشهر الحالي"),
-    PREV_FISCAL("الشهر السابق"),
-    LAST_7_DAYS("آخر ٧ أيام"),
-    ALL_TIME("الكل"),
+enum class StatsPeriodFilter(@StringRes val labelRes: Int) {
+    THIS_FISCAL(R.string.stats_period_this_month),
+    PREV_FISCAL(R.string.stats_period_prev_month),
+    LAST_7_DAYS(R.string.stats_period_last_7_days),
+    ALL_TIME(R.string.stats_period_all),
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -87,12 +90,16 @@ fun StatsScreen(
     onOpenWeekly: () -> Unit = {},
     onOpenDailyRule: () -> Unit = {},
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var periodFilter by remember { mutableStateOf(StatsPeriodFilter.THIS_FISCAL) }
     var accountFilter by remember { mutableStateOf<Long?>(null) }
     var categoryFilter by remember { mutableStateOf<Long?>(null) }
     var sourceFilter by remember { mutableStateOf<TransactionSource?>(null) }
 
-    val catMap = remember(categories) { categories.associateBy { it.id } }
+    val configuration = LocalConfiguration.current
+    val categoryLabels = remember(categories, configuration, context) {
+        categories.associate { it.id to LocaleController.localizedCategoryName(it, context) }
+    }
     val rates = remember(prefs) { prefs.ratesMap() }
     val currPeriod = remember(prefs.fiscalMonthStartDay) {
         FiscalDateUtils.currentFiscalPeriod(prefs.fiscalMonthStartDay)
@@ -135,13 +142,15 @@ fun StatsScreen(
             .sumOf { CurrencyConverter.toEgpMinor(it.amount, it.currency, rates) }
     }
 
+    val statsOtherLabel = stringResource(R.string.stats_other)
+    val statsUnspecifiedLabel = stringResource(R.string.stats_unspecified)
     // name + amount per category, biggest first; the bar length is the share of the biggest category
-    val categorySlices = remember(filteredExpenses, catMap, rates) {
+    val categorySlices = remember(filteredExpenses, categoryLabels, rates, statsOtherLabel) {
         filteredExpenses
             .groupBy { it.categoryId }
             .map { (catId, txs) ->
                 val sum = txs.sumOf { CurrencyConverter.toEgpMinor(it.amount, it.currency, rates) }
-                (catMap[catId]?.name ?: "أخرى") to sum
+                (categoryLabels[catId] ?: statsOtherLabel) to sum
             }
             .sortedByDescending { it.second }
     }
@@ -163,7 +172,7 @@ fun StatsScreen(
 
     val topMerchants = remember(filteredExpenses, rates) {
         filteredExpenses
-            .groupBy { it.merchant.ifBlank { "غير محدد" } }
+            .groupBy { it.merchant.ifBlank { statsUnspecifiedLabel } }
             .mapValues { (_, list) ->
                 list.sumOf { CurrencyConverter.toEgpMinor(it.amount, it.currency, rates) }
             }
@@ -246,7 +255,7 @@ fun StatsScreen(
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(StatsPeriodFilter.entries) { pf ->
                                 DashChip(
-                                    text = pf.label,
+                                    text = stringResource(pf.labelRes),
                                     selected = periodFilter == pf,
                                     onClick = { periodFilter = pf },
                                 )
@@ -255,7 +264,7 @@ fun StatsScreen(
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             item {
                                 DashChip(
-                                    text = "كل الحسابات",
+                                    text = stringResource(R.string.stats_all_accounts),
                                     selected = accountFilter == null,
                                     onClick = { accountFilter = null },
                                 )
@@ -271,14 +280,14 @@ fun StatsScreen(
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             item {
                                 DashChip(
-                                    text = "كل المصادر",
+                                    text = stringResource(R.string.stats_all_sources),
                                     selected = sourceFilter == null,
                                     onClick = { sourceFilter = null },
                                 )
                             }
                             items(TransactionSource.entries) { src ->
                                 DashChip(
-                                    text = CategoryIconMapper.sourceLabel(src),
+                                    text = CategoryIconMapper.sourceLabel(src, context),
                                     selected = sourceFilter == src,
                                     onClick = { sourceFilter = if (sourceFilter == src) null else src },
                                 )
@@ -294,7 +303,7 @@ fun StatsScreen(
                             }
                             items(categories.filter { it.type == TransactionType.EXPENSE }, key = { it.id }) { cat ->
                                 DashChip(
-                                    text = cat.name,
+                                    text = categoryLabels[cat.id] ?: statsOtherLabel,
                                     selected = categoryFilter == cat.id,
                                     onClick = { categoryFilter = if (categoryFilter == cat.id) null else cat.id },
                                 )
@@ -320,7 +329,7 @@ fun StatsScreen(
 
                 if (filteredExpenses.isEmpty()) {
                     item {
-                        DashNote(text = "مفيش بيانات للفترة دي. سجّل مصاريف أو غيّر الفلتر.")
+                        DashNote(text = stringResource(R.string.stats_empty))
                     }
                 } else {
                     item {
@@ -351,8 +360,8 @@ fun StatsScreen(
                     if (dailyTotals.isNotEmpty()) {
                         item {
                             DashSectionHeader(
-                                title = "الصرف اليومي",
-                                action = "${NumberFormatter.formatInt(dailyTotals.size, prefs.useArabicDigits)} أيام",
+                                title = stringResource(R.string.stats_daily_spend),
+                                action = stringResource(R.string.stats_days_count, NumberFormatter.formatInt(dailyTotals.size, prefs.useArabicDigits)),
                             )
                         }
                         item {
@@ -372,7 +381,7 @@ fun StatsScreen(
                     }
 
                     item {
-                        DashSectionHeader(title = "أعلى التجار")
+                        DashSectionHeader(title = stringResource(R.string.stats_top_merchants))
                     }
                     items(topMerchants, key = { it.key }) { entry ->
                         DashListRow(
