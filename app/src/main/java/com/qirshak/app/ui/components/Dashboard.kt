@@ -37,6 +37,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -51,6 +55,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
@@ -184,17 +189,20 @@ fun HeroSlab(
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
 
-    fun heroAnnotated(sizeSp: Int): androidx.compose.ui.text.AnnotatedString = buildAnnotatedString {
-        withStyle(
-            SpanStyle(
+    // الرقم والوحدة بيتقاسوا منفصلين وبينهم فاصل حقيقي، مش حرف مسافة.
+    fun heroWidthDp(sizeSp: Int): Dp = with(density) {
+        val number = measurer.measure(
+            AnnotatedString(amount),
+            style = DashType.heroNumber.copy(
                 fontSize = sizeSp.sp,
-                fontWeight = FontWeight.Bold,
+                lineHeight = (sizeSp + 8).sp,
                 letterSpacing = (-0.03f).em,
-                color = c.heroInk,
-            )
-        ) { append(amount) }
-        append("  ")
-        withStyle(SpanStyle(fontSize = 13.sp, fontWeight = FontWeight.Normal, color = c.heroInk2)) { append(unit) }
+            ),
+            maxLines = 1,
+        ).size.width.toDp()
+        val currency = measurer.measure(AnnotatedString(unit), style = DashType.heroUnit, maxLines = 1)
+            .size.width.toDp()
+        number + HERO_UNIT_GAP + currency
     }
 
     BoxWithConstraints(
@@ -203,12 +211,7 @@ fun HeroSlab(
     ) {
         val available = maxWidth - 40.dp
         val candidates = if (compact) listOf(54, 48, 42, 36, 30) else listOf(70, 62, 54, 46, 40, 34)
-        val chosen = candidates.firstOrNull { size ->
-            with(density) {
-                measurer.measure(heroAnnotated(size), style = TextStyle(fontFamily = ReadexProFontFamily), maxLines = 1)
-                    .size.width.toDp() <= available
-            }
-        } ?: 30
+        val chosen = candidates.firstOrNull { size -> heroWidthDp(size) <= available } ?: 30
 
         Column(
             Modifier
@@ -228,36 +231,23 @@ fun HeroSlab(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
-            // الرقم والوحدة في صف واحد بخط أساس واحد: الوحدة مش بتنزل سطر لوحدها في RTL.
-            Row(
+            // الرقم في نص الشاشة بالظبط، والوحدة قاعدة جنبه على اليمين من غير ما تزحزحه عن
+            // النص. الفاصل بينهم مسافة حقيقية (6dp) مش حرف مسافة، ولو الرقم طال لدرجة إن
+            // الاتنين مش داخلين، بيرجعوا وسط الشاشة كمجموعة بدل ما الوحدة تتقص.
+            AmountWithUnit(
+                amount = amount,
+                unit = unit,
+                amountStyle = DashType.heroNumber.copy(
+                    fontSize = chosen.sp,
+                    lineHeight = (chosen + 8).sp,
+                ),
+                unitStyle = DashType.heroUnit,
+                amountColor = c.heroInk,
+                unitColor = c.heroInk2,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = if (compact) 8.dp else 10.dp),
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                // في RTL أول عنصر بيروح يمين، فبنحط الوحدة الأول عشان تظهر بعد الرقم (رقم ثم ج.م).
-                // نفس خط الأساس بالظبط، ومش لازق في شريط التقدم.
-                Text(
-                    text = unit,
-                    style = DashType.heroUnit,
-                    color = c.heroInk2,
-                    maxLines = 1,
-                    modifier = Modifier.alignByBaseline(),
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = amount,
-                    style = DashType.heroNumber.copy(
-                        fontSize = chosen.sp,
-                        lineHeight = (chosen + 8).sp,
-                    ),
-                    color = c.heroInk,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Clip,
-                    modifier = Modifier.alignByBaseline(),
-                )
-            }
+            )
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -283,6 +273,71 @@ fun HeroSlab(
                 HeroMetaText(label = metaStartLabel, value = metaStartValue, color = c.heroInk2)
                 HeroMetaText(label = metaEndLabel, value = metaEndValue, color = c.heroInk2)
             }
+        }
+    }
+}
+
+/** الفاصل بين الرقم والوحدة: مسافة حقيقية، مش حرف مسافة بيلخبط الاتجاه. */
+internal val HERO_UNIT_GAP: Dp = 6.dp
+
+internal data class AmountUnitPlacement(val amountX: Int, val unitX: Int)
+
+/**
+ * الرقم بيتوسّط على عرض الشاشة دايماً، والوحدة بتقعد على يمينه بعد [gap]. الرقم مش بيتزحزح
+ * عشان الوحدة؛ ولو الرقم طال لدرجة إن الوحدة مش هتلاقي مكان، الوحدة بتتقص عند حد الشاشة
+ * بدل ما تخرج بره.
+ */
+internal fun amountUnitPlacement(width: Int, amountWidth: Int, unitWidth: Int, gap: Int): AmountUnitPlacement {
+    val amountX = (width - amountWidth) / 2
+    val besideNumber = amountX + amountWidth + gap
+    val unitX = minOf(besideNumber, width - unitWidth).coerceAtLeast(0)
+    return AmountUnitPlacement(amountX = amountX, unitX = unitX)
+}
+
+/** رقم كبير ووحدته: الرقم في نص الشاشة، والوحدة جنبه على خط أساس واحد. */
+@Composable
+private fun AmountWithUnit(
+    amount: String,
+    unit: String,
+    amountStyle: TextStyle,
+    unitStyle: TextStyle,
+    amountColor: Color,
+    unitColor: Color,
+    modifier: Modifier = Modifier,
+    gap: Dp = HERO_UNIT_GAP,
+) {
+    Layout(
+        modifier = modifier,
+        content = {
+            Text(
+                text = amount,
+                style = amountStyle,
+                color = amountColor,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
+            )
+            Text(
+                text = unit,
+                style = unitStyle,
+                color = unitColor,
+                maxLines = 1,
+                softWrap = false,
+            )
+        },
+    ) { measurables, constraints ->
+        val gapPx = gap.roundToPx()
+        val amountPlaceable = measurables[0].measure(Constraints(maxWidth = constraints.maxWidth))
+        val unitPlaceable = measurables[1].measure(Constraints())
+        val width = constraints.maxWidth
+        val placement = amountUnitPlacement(width, amountPlaceable.width, unitPlaceable.width, gapPx)
+        val amountBaseline = amountPlaceable[FirstBaseline].takeIf { it != AlignmentLine.Unspecified } ?: 0
+        val unitBaseline = unitPlaceable[FirstBaseline].takeIf { it != AlignmentLine.Unspecified } ?: 0
+        val unitY = (amountBaseline - unitBaseline).coerceAtLeast(0)
+        val height = maxOf(amountPlaceable.height, unitY + unitPlaceable.height)
+        layout(width, height) {
+            amountPlaceable.place(placement.amountX, 0)
+            unitPlaceable.place(placement.unitX, unitY)
         }
     }
 }
