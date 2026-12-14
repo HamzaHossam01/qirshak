@@ -10,7 +10,7 @@ import com.qirshak.app.di.qirshakModule
 import com.qirshak.app.domain.importer.ExpenseAppImporter
 import com.qirshak.app.ui.viewmodel.GoldViewModel
 import com.qirshak.app.ui.viewmodel.MainViewModel
-import com.qirshak.app.widget.WidgetDataRepository
+import com.qirshak.app.data.repository.WidgetDataRepository
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.android.ext.koin.androidContext
