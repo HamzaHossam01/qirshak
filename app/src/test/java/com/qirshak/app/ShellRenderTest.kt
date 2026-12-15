@@ -90,10 +90,10 @@ class ShellRenderTest {
         DashNavItem(label = "المزيد", icon = Icons.Outlined.Apps, testTag = "nav_more"),
     )
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderShellHomeDark() = renderShell(ThemeMode.DARK, "shell-home-dark.png")
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderShellHomeLight() = renderShell(ThemeMode.LIGHT, "shell-home-light.png")
 
     private fun renderShell(mode: ThemeMode, fileName: String) {

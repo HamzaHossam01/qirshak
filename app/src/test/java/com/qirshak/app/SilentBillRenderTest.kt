@@ -75,7 +75,7 @@ class SilentBillRenderTest {
         ),
     )
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderSilentBill() {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()

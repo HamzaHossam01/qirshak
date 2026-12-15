@@ -68,7 +68,7 @@ class ReceiptItemsRenderTest {
         controller.pause().stop().destroy()
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderReceiptWithItemsMatchingTheTotal() = render("addedit-items-light.png") {
         com.qirshak.app.ui.screens.AddEditTransactionScreen(
             existingTx = null,
@@ -85,7 +85,7 @@ class ReceiptItemsRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderReceiptWithItemsThatDoNotAddUp() = render("addedit-items-diff-light.png") {
         com.qirshak.app.ui.screens.AddEditTransactionScreen(
             existingTx = null,

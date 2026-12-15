@@ -98,7 +98,7 @@ class DebtsRenderTest {
         }
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderDebtsLight() {
         render(ThemeMode.LIGHT, "debts-light.png")
     }

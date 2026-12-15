@@ -62,13 +62,13 @@ class MoreRenderTest {
         controller.pause().stop().destroy()
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderMoreLight() = render(ThemeMode.LIGHT, "more-light.png")
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderMoreDark() = render(ThemeMode.DARK, "more-dark.png")
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderSettingsLight() {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()

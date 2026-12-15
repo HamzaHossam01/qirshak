@@ -82,7 +82,7 @@ class GoldRenderTest {
         }
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderGoldLight() {
         render(ThemeMode.LIGHT, "gold-light.png")
     }

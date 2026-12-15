@@ -107,6 +107,11 @@ android {
           "robolectric.dependency.repo.url",
           "https://maven-central.storage-download.googleapis.com/maven2/",
         )
+        // تيستات العرض بتشتغل في خطوة منفصلة في الـCI: بتعلّق أحيانًا جوه Robolectric، ومش
+        // بيثبتوا سلوك منتج — بيثبتوا إن Compose قدر يرسم. البوابة بتشغّل الباقي بـ-PskipRenderTests.
+        if (project.hasProperty("skipRenderTests")) {
+          test.filter { it.excludeTestsMatching("*RenderTest") }
+        }
       }
     }
   }

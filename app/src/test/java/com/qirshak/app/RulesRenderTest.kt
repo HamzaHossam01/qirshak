@@ -71,7 +71,7 @@ class RulesRenderTest {
         }
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderRulesLight() {
         render(ThemeMode.LIGHT, "rules-light.png")
     }

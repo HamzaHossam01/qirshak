@@ -49,7 +49,7 @@ class ReceiptOcrRenderTest {
         }
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderReceiptScreen() {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()

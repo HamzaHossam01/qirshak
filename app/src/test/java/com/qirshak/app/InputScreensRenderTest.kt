@@ -66,7 +66,7 @@ class InputScreensRenderTest {
         controller.pause().stop().destroy()
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderAddEditDark() = render("addedit-dark.png", ThemeMode.DARK) {
         com.qirshak.app.ui.screens.AddEditTransactionScreen(
             existingTx = null,
@@ -82,7 +82,7 @@ class InputScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderAddEdit() = render("addedit-light.png") {
         com.qirshak.app.ui.screens.AddEditTransactionScreen(
             existingTx = null,
@@ -98,7 +98,7 @@ class InputScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderSmsPaste() = render("smspaste-light.png") {
         com.qirshak.app.ui.screens.SmsPasteScreen(
             prefs = prefs,
@@ -109,7 +109,7 @@ class InputScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderReviewInbox() = render("review-inbox-light.png") {
         com.qirshak.app.ui.screens.ReviewInboxScreen(
             transactions = listOf(
@@ -133,7 +133,7 @@ class InputScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderStatementImport() = render("statement-import-light.png") {
         com.qirshak.app.ui.screens.StatementImportScreen(
             state = com.qirshak.app.ui.viewmodel.StatementImportUiState(),

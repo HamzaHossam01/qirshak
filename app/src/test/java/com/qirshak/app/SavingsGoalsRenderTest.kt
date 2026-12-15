@@ -85,7 +85,7 @@ class SavingsGoalsRenderTest {
         }
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderSavingsLight() {
         render(ThemeMode.LIGHT, "savings-light.png")
     }

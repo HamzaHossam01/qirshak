@@ -76,7 +76,7 @@ class PriceWatchRenderTest {
         controller.pause().stop().destroy()
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderListLight() {
         render(ThemeMode.LIGHT, "pricewatch-light.png") {
             PriceWatchListScreen(
@@ -94,7 +94,7 @@ class PriceWatchRenderTest {
         }
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderListDark() {
         render(ThemeMode.DARK, "pricewatch-dark.png") {
             PriceWatchListScreen(
@@ -112,7 +112,7 @@ class PriceWatchRenderTest {
         }
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderDetailLight() {
         render(ThemeMode.LIGHT, "pricewatch-detail-light.png") {
             PriceWatchDetailScreen(

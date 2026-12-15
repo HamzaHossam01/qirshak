@@ -124,7 +124,7 @@ class HomeDashboardRenderTest {
         }
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderEllemmaLight() = renderEllemma(ThemeMode.LIGHT, "ellemma-light.png")
 
     private fun renderEllemma(mode: ThemeMode, fileName: String) {
@@ -170,10 +170,10 @@ class HomeDashboardRenderTest {
         FileOutputStream(File(dir, fileName)).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderEllemmaDark() = renderEllemma(ThemeMode.DARK, "ellemma-dark.png")
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderEllemmaEdit() {
         val people = listOf(
             com.qirshak.app.data.local.entity.EllemmaPersonEntity(sessionId = -1L, name = "يوسف", position = 0),
@@ -211,7 +211,7 @@ class HomeDashboardRenderTest {
         FileOutputStream(File(dir, "ellemma-edit.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderReport() {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()
@@ -244,7 +244,7 @@ class HomeDashboardRenderTest {
         FileOutputStream(File(dir, "report-light.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderReportExport() {
         val data = com.qirshak.app.domain.monthlyreport.MonthlyReportCalculator.calculate(
             year = 2026,
@@ -298,7 +298,7 @@ class HomeDashboardRenderTest {
         FileOutputStream(File(dir, fileName)).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderPermissions() {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()
@@ -310,7 +310,7 @@ class HomeDashboardRenderTest {
         capture(activity, "permissions-light.png")
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderReportWithNav() {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()
@@ -350,7 +350,7 @@ class HomeDashboardRenderTest {
         capture(activity, "report-with-nav.png")
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderExpenses() {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()
@@ -383,10 +383,10 @@ class HomeDashboardRenderTest {
         }
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderHomeLight() = render(ThemeMode.LIGHT, "home-light.png")
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderHomeDark() = render(ThemeMode.DARK, "home-dark.png")
 
     private fun renderInstallments(mode: ThemeMode, fileName: String) {
@@ -421,7 +421,7 @@ class HomeDashboardRenderTest {
         capture(activity, fileName)
     }
 
-    @Test
+    @Test(timeout = 120_000)
     @Config(sdk = [34], qualifiers = "ar-rEG-w390dp-h2600dp-mdpi")
     fun renderHomeFull() {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
@@ -460,13 +460,13 @@ class HomeDashboardRenderTest {
         capture(activity, "home-full.png")
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderInstallmentsLight() = renderInstallments(ThemeMode.LIGHT, "installments-light.png")
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderInstallmentsDark() = renderInstallments(ThemeMode.DARK, "installments-dark.png")
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderHomeWithCommitments() {
         val today = java.time.LocalDate.now()
         val bills = listOf(

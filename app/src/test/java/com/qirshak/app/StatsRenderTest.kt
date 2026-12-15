@@ -84,12 +84,12 @@ class StatsRenderTest {
         }
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderStatsLight() {
         render(ThemeMode.LIGHT, "stats-light.png")
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderStatsDark() {
         render(ThemeMode.DARK, "stats-dark.png")
     }

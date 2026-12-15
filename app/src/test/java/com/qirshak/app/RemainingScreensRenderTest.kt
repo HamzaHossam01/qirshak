@@ -75,7 +75,7 @@ class RemainingScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun budgets() = render("budgets-light.png") {
         com.qirshak.app.ui.screens.BudgetsScreen(
             budgets = listOf(
@@ -107,7 +107,7 @@ class RemainingScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun dailyRule() = render("dailyrule-light.png") {
         com.qirshak.app.ui.screens.DailyRuleScreen(
             result = com.qirshak.app.domain.dailyrule.DailyRuleResult(
@@ -135,7 +135,7 @@ class RemainingScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun smallChange() = render("smallchange-light.png") {
         com.qirshak.app.ui.screens.SmallChangeScreen(
             result = com.qirshak.app.domain.smallchange.SmallChangeResult(
@@ -157,7 +157,7 @@ class RemainingScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun beforeBuy() = render("beforebuy-light.png") {
         com.qirshak.app.ui.screens.BeforeBuyScreen(
             monthlyBudgetLimitMinor = 800_000,
@@ -178,7 +178,7 @@ class RemainingScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun jameyaList() = render("jameya-light.png") {
         com.qirshak.app.ui.screens.JameyaListScreen(
             jameyas = listOf(
@@ -215,7 +215,7 @@ class RemainingScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun exchangeRates() = render("exchangerates-light.png") {
         com.qirshak.app.ui.screens.ExchangeRatesScreen(
             rates = listOf(
@@ -233,7 +233,7 @@ class RemainingScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun notificationAccess() = render("notificationaccess-light.png") {
         com.qirshak.app.ui.screens.NotificationAccessScreen(
             prefs = prefs,
@@ -247,7 +247,7 @@ class RemainingScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun privacy() = render("privacy-light.png") {
         com.qirshak.app.ui.screens.PrivacyScreen(
             prefs = prefs,
@@ -258,7 +258,7 @@ class RemainingScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun about() = render("about-light.png") {
         com.qirshak.app.ui.screens.AboutScreen(
             prefs = prefs,
@@ -268,12 +268,12 @@ class RemainingScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun language() = render("language-light.png") {
         com.qirshak.app.ui.screens.LanguageScreen(onLanguageApplied = {}, onBack = {})
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun voice() = render("voice-light.png") {
         com.qirshak.app.ui.screens.VoiceExpenseScreen(
             prefs = prefs,
@@ -284,7 +284,7 @@ class RemainingScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun unitPrice() = render("unitprice-light.png") {
         com.qirshak.app.ui.screens.UnitPriceScreen(
             itemPrices = listOf(
@@ -299,7 +299,7 @@ class RemainingScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun weeklySummary() = render("weeklysummary-light.png") {
         com.qirshak.app.ui.screens.WeeklySummaryScreen(
             transactions = txs(),
@@ -313,7 +313,7 @@ class RemainingScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun monthlyReport() = render("monthlyreport-light.png") {
         com.qirshak.app.ui.screens.MonthlyReportScreen(
             transactions = txs(),
@@ -324,7 +324,7 @@ class RemainingScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun installmentMonth() = render("installmentmonth-light.png") {
         com.qirshak.app.ui.screens.InstallmentMonthScreen(
             result = com.qirshak.app.domain.installment.InstallmentMonthResult(
@@ -356,7 +356,7 @@ class RemainingScreensRenderTest {
         )
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun envelope() = render("envelope-light.png") {
         com.qirshak.app.ui.screens.EnvelopeScreen(
             envelopes = listOf(

@@ -95,7 +95,7 @@ class ChallengesRenderTest {
         }
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun renderChallengesLight() {
         render(ThemeMode.LIGHT, "challenges-light.png")
     }
