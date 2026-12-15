@@ -186,9 +186,20 @@ object DatabaseRescue {
         runCatching {
             val kept = File(db.parentFile, db.name + ".encrypted-" + System.currentTimeMillis())
             if (db.renameTo(kept)) {
-                deleteSidecars(db)
+                // الـ-wal/-shm بتاعة الملف ده بتتنقل معاه، مش بتتمسح. لو فضلت مكانها هتتطبق على
+                // الدفتر الجديد الفاضي، ولو اتمسحت ممكن تضيع صفوف لسه ما اتكتبتش في الملف.
+                moveSidecars(db, kept)
                 StartupLog.line("db: kept the unreadable file as " + kept.name + " and starting a plain one")
             }
+        }
+    }
+
+    /** Moves `<name>-wal` and `<name>-shm` next to the file they belong to. */
+    private fun moveSidecars(from: File, to: File) {
+        for (suffix in listOf("-wal", "-shm")) {
+            val sidecar = File(from.parentFile, from.name + suffix)
+            if (!sidecar.isFile) continue
+            runCatching { sidecar.renameTo(File(to.parentFile, to.name + suffix)) }
         }
     }
 
