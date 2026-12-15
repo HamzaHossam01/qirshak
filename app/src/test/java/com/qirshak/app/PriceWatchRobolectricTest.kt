@@ -69,11 +69,11 @@ class PriceWatchRobolectricTest {
 
     @Test
     fun `migration 4 to 5 creates price_watch and price_point tables cleanly`() {
-        val dbFile = File(context.cacheDir, "test_migration_4_5.db")
-        if (dbFile.exists()) dbFile.delete()
-
+        // In-memory: the migration is pure DDL, and a file-backed SQLite under the test JVM
+        // can block on file locking (that is what hung this test in CI), which tests nothing
+        // about the migration itself.
         val helperConfig = SupportSQLiteOpenHelper.Configuration.builder(context)
-            .name(dbFile.absolutePath)
+            .name(null)
             .callback(object : SupportSQLiteOpenHelper.Callback(4) {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     db.execSQL("CREATE TABLE IF NOT EXISTS `jameya` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL)")
@@ -101,7 +101,6 @@ class PriceWatchRobolectricTest {
 
         rawDb.close()
         sqliteHelper.close()
-        dbFile.delete()
     }
 
     @Test
