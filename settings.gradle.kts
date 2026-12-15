@@ -7,6 +7,9 @@ pluginManagement {
         includeGroupByRegex("androidx.*")
       }
     }
+    // نفس سبب الـmirror تحت: Maven Central بترد 429 على الـCI. المرآة بتخدم نفس
+    // الـplugin markers، والـrunner بيوصل لـGoogle (بيحمّل منه الـSDK في نفس الرن).
+    maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
     mavenCentral()
     gradlePluginPortal()
   }
