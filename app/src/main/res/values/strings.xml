@@ -976,6 +976,16 @@
     <string name="drive_backup_last_at">آخر نسخة اترفعت: %1$s</string>
     <string name="drive_backup_never">لسه مرفعتش نسخة</string>
     <string name="drive_backup_signin_failed">تسجيل الدخول ما كمّلش. جرّب تاني أو كمّل من غير باك أب.</string>
+    <string name="onb_drive_sign_in">عندك نسخة على درايف؟ سجّل بجوجل</string>
+    <string name="onb_drive_signed_in">متصل بحساب %1$s</string>
+    <string name="onb_drive_protection_title">النسخة على درايف تتقفل بإيه؟</string>
+    <string name="onb_protect_password">نسخة محمية بكلمة سر</string>
+    <string name="onb_protect_password_cost">مشفّرة، وبتفتح على أي موبايل — بس هتكتب الكلمة مرة واحدة على كل جهاز جديد.</string>
+    <string name="onb_protect_google">نسخة محمية بحساب جوجل</string>
+    <string name="onb_protect_google_cost">بترجع لوحدها من غير ما تكتب حاجة — بس الملف مش متشفّر، وأي حد يوصل لحسابك على درايف يقدر يقراه.</string>
+    <string name="onb_drive_auto_title">رفع تلقائي</string>
+    <string name="onb_drive_auto_on_note">التطبيق بيرفع نسخة لوحده كل ٢٤ ساعة وهو على النت.</string>
+    <string name="onb_drive_auto_off_note">مش بيرفع حاجة لوحده. النسخة اليدوية والاسترجاع شغالين عادي.</string>
     <string name="onb_drive_found_title">لقيت نسخة على درايف</string>
     <string name="onb_drive_found_line">%1$s · %2$s · %3$s</string>
     <string name="onb_drive_password_note">النسخة دي محمية بكلمة سر. اكتبها مرة واحدة وهترجع بياناتك على الجهاز ده، وبعد كده مش هتتسأل تاني.</string>

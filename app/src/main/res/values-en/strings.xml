@@ -953,6 +953,16 @@
     <string name="drive_backup_last_at">Last backup uploaded: %1$s</string>
     <string name="drive_backup_never">No backup uploaded yet</string>
     <string name="drive_backup_signin_failed">Sign-in did not finish. Try again or continue without backup.</string>
+    <string name="onb_drive_sign_in">Have a copy on Drive? Sign in with Google</string>
+    <string name="onb_drive_signed_in">Signed in as %1$s</string>
+    <string name="onb_drive_protection_title">What locks the Drive copy?</string>
+    <string name="onb_protect_password">A copy protected by a password</string>
+    <string name="onb_protect_password_cost">Encrypted, and it opens on any phone — but you type the password once on every new device.</string>
+    <string name="onb_protect_google">A copy protected by your Google account</string>
+    <string name="onb_protect_google_cost">It comes back with nothing to type — but the file is not encrypted, and anyone with access to your Drive account can read it.</string>
+    <string name="onb_drive_auto_title">Automatic upload</string>
+    <string name="onb_drive_auto_on_note">The app uploads a copy by itself every 24 hours while it has a connection.</string>
+    <string name="onb_drive_auto_off_note">Nothing is uploaded by itself. The manual copy and the restore still work.</string>
     <string name="onb_drive_found_title">Found a copy on Drive</string>
     <string name="onb_drive_found_line">%1$s · %2$s · %3$s</string>
     <string name="onb_drive_password_note">This copy is protected by a password. Type it once and your data comes back on this phone; after that you are not asked again.</string>
