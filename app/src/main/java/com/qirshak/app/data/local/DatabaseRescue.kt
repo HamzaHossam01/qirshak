@@ -81,8 +81,20 @@ object DatabaseRescue {
         return false
     }
 
-    /** True when the platform SQLite can read the file, which is what the app will do. */
-    private fun opens(file: File): Boolean = runCatching {
+    /**
+     * True when the platform SQLite can read the file, which is what the app will do.
+     *
+     * The probe can lose a race with a connection that is still closing (the ledger was just
+     * closed, or a stale -wal is still being released). One short retry keeps a good ledger from
+     * staying aside and the app from starting blank.
+     */
+    private fun opens(file: File): Boolean {
+        if (probe(file)) return true
+        runCatching { Thread.sleep(60) }
+        return probe(file)
+    }
+
+    private fun probe(file: File): Boolean = runCatching {
         PlatformDatabase.openDatabase(file.absolutePath, null, PlatformDatabase.OPEN_READONLY).use { db ->
             db.rawQuery("SELECT count(*) FROM sqlite_master", null).use { cursor -> cursor.moveToFirst() }
         }
