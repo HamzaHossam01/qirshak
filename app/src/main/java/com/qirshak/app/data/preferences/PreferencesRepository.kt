@@ -564,6 +564,7 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setDriveBackupLastAt(millis: Long) {
         context.dataStore.edit { it[Keys.DRIVE_BACKUP_LAST_AT] = millis }
+    }
 
     /** النسخة المشفّرة من كلمة سر درايف. التفكيك في BackupPasswordStore. */
     suspend fun wrappedDriveBackupPassword(): String? =
@@ -579,6 +580,4 @@ class PreferencesRepository(private val context: Context) {
             else it[Keys.DRIVE_BACKUP_PASSWORD] = wrapped
         }
     }
-    }
-
 }
