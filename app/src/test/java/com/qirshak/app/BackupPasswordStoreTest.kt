@@ -80,4 +80,39 @@ class BackupPasswordStoreTest {
             deviceKey.startsWith("QIRSHAK_DK".toByteArray(Charsets.US_ASCII)),
         )
     }
+
+    @Test
+    fun `the google-account copy opens with nothing typed`() = runBlocking {
+        val plain = ByteArrayOutputStream().also {
+            backupManager.exportBackup(it, password = null, useDeviceKey = false)
+        }.toByteArray()
+        val result = backupManager.previewBackup(java.io.ByteArrayInputStream(plain), null)
+        assertTrue("a copy made for the Google-account path must open with no password", result is com.qirshak.app.data.backup.BackupPreviewResult.Success)
+    }
+
+    @Test
+    fun `the password copy opens only with its password`() = runBlocking {
+        val protected = ByteArrayOutputStream().also {
+            backupManager.exportBackup(it, "Qirshak-Pass-2026")
+        }.toByteArray()
+        val withoutPassword = backupManager.previewBackup(java.io.ByteArrayInputStream(protected), null)
+        val wrongPassword = backupManager.previewBackup(java.io.ByteArrayInputStream(protected), "not-the-password")
+        val rightPassword = backupManager.previewBackup(java.io.ByteArrayInputStream(protected), "Qirshak-Pass-2026")
+        assertTrue(withoutPassword !is com.qirshak.app.data.backup.BackupPreviewResult.Success)
+        assertTrue(wrongPassword !is com.qirshak.app.data.backup.BackupPreviewResult.Success)
+        assertTrue(rightPassword is com.qirshak.app.data.backup.BackupPreviewResult.Success)
+    }
+
+    @Test
+    fun `a wrong password never changes the file`() = runBlocking {
+        val dir = java.io.File(context.cacheDir, "pw-test").apply { mkdirs() }
+        val file = java.io.File(dir, "Qirshak-backup-test.qirshak")
+        java.io.FileOutputStream(file).use { backupManager.exportBackup(it, "Qirshak-Pass-2026") }
+        val before = file.readBytes()
+        repeat(3) {
+            file.inputStream().use { backupManager.previewBackup(it, "wrong-" + it) }
+        }
+        val after = file.readBytes()
+        assertTrue("the Drive copy must survive a wrong password untouched", before.contentEquals(after))
+    }
 }

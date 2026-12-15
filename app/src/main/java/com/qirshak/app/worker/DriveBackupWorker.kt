@@ -10,6 +10,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.qirshak.app.data.backup.BackupManager
 import com.qirshak.app.data.backup.BackupPasswordStore
+import com.qirshak.app.data.backup.DriveBackupPolicy
+import com.qirshak.app.data.backup.DriveUploadKind
 import com.qirshak.app.data.backup.BackupSource
 import com.qirshak.app.data.backup.DriveBackupCoordinator
 import com.qirshak.app.data.backup.DriveBackupResult
@@ -41,17 +43,21 @@ class DriveBackupWorker(
 
         // المسار اللي اختاره: بكلمة سر (مشفّرة، وتتكتب مرة على أي جهاز) أو بحساب جوجل
         // (بترجع لوحدها، والملف مش متشفّر). اللي ما اختارش لسه بيفضل على مفتاح الجهاز زي الأول.
-        val mode = prefs.driveBackupMode
-        val password = if (mode == MODE_PASSWORD) {
+        val kind = DriveBackupPolicy.decide(
+            mode = prefs.driveBackupMode,
+            passwordSet = prefs.driveBackupPasswordSet,
+            automaticUploadEnabled = prefs.driveBackupEnabled,
+            hasAccount = true,
+        )
+        if (kind == DriveUploadKind.SKIP) return Result.success()
+
+        val password = if (kind == DriveUploadKind.PASSWORD) {
             BackupPasswordStore.unwrap(preferences.wrappedDriveBackupPassword())
         } else {
             null
         }
-        if (mode == MODE_PASSWORD && password.isNullOrBlank()) {
-            // مستني كلمة السر، ومفيش رفع من غيرها.
-            return Result.success()
-        }
-        val useDeviceKey = mode != MODE_PASSWORD && mode != MODE_GOOGLE
+        if (kind == DriveUploadKind.PASSWORD && password.isNullOrBlank()) return Result.success()
+        val useDeviceKey = kind == DriveUploadKind.DEVICE_KEY
 
         val coordinator = DriveBackupCoordinator(
             api = OkHttpDriveApi(),
