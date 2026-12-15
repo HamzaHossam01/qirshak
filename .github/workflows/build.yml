@@ -37,7 +37,8 @@ jobs:
         run: ./gradlew --no-daemon --stacktrace :app:lintDebug || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:lintDebug)
 
       - name: Unit tests
-        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest)
+        timeout-minutes: 20
+        run: ./gradlew --no-daemon --stacktrace --info :app:testDebugUnitTest || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace --info :app:testDebugUnitTest)
 
       - name: Upload test reports
         if: always()
