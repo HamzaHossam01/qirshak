@@ -110,7 +110,7 @@ android {
         // تيستات العرض بتشتغل في خطوة منفصلة في الـCI: بتعلّق أحيانًا جوه Robolectric، ومش
         // بيثبتوا سلوك منتج — بيثبتوا إن Compose قدر يرسم. البوابة بتشغّل الباقي بـ-PskipRenderTests.
         if (project.hasProperty("skipRenderTests")) {
-          test.filter { it.excludeTestsMatching("*RenderTest") }
+          test.filter.excludeTestsMatching("*RenderTest")
         }
       }
     }
