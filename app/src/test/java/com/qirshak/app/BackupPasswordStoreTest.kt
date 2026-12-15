@@ -73,11 +73,11 @@ class BackupPasswordStoreTest {
 
         assertTrue(
             "a password backup must start with the portable header",
-            portable.startsWith("QIRSHAK_ENC".toByteArray(Charsets.US_ASCII)),
+            portable.startsWithBytes("QIRSHAK_ENC".toByteArray(Charsets.US_ASCII)),
         )
         assertTrue(
             "the device-key copy keeps its own header",
-            deviceKey.startsWith("QIRSHAK_DK".toByteArray(Charsets.US_ASCII)),
+            deviceKey.startsWithBytes("QIRSHAK_DK".toByteArray(Charsets.US_ASCII)),
         )
     }
 
@@ -116,3 +116,6 @@ class BackupPasswordStoreTest {
         assertTrue("the Drive copy must survive a wrong password untouched", before.contentEquals(after))
     }
 }
+
+private fun ByteArray.startsWithBytes(prefix: ByteArray): Boolean =
+    size >= prefix.size && prefix.indices.all { this[it] == prefix[it] }
