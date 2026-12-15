@@ -945,7 +945,7 @@
 
     <!-- Optional Google Drive backup -->
     <string name="drive_backup_title">Google Drive backup</string>
-    <string name="drive_backup_subtitle">A copy of your data uploads itself, encrypted with this device’s key, to a “Qirshak” folder. It opens on this device; for a copy you can carry to another phone, make a password backup from the backup screen. Optional — the app works fine without it.</string>
+    <string name="drive_backup_subtitle">A copy of your data goes to a “Qirshak” folder in your own Drive. You choose how it is protected: a password that encrypts it and opens it on any phone, or your Google account only, with the file unencrypted. Optional — the app works fine without it.</string>
     <string name="drive_backup_sign_in">Sign in with Google</string>
     <string name="drive_backup_sign_out">Disconnect account</string>
     <string name="drive_backup_not_connected">Not connected to a Google account</string>
@@ -967,7 +967,7 @@
     <string name="onb_drive_found_line">%1$s · %2$s · %3$s</string>
     <string name="onb_drive_password_note">This copy is protected by a password. Type it once and your data comes back on this phone; after that you are not asked again.</string>
     <string name="onb_drive_restore_btn">Restore this copy</string>
-    <string name="drive_pass_not_set">Without a password, the copy on Drive opens on this phone only.</string>
+    <string name="drive_pass_not_set">Without a password: on the Google-account path the file is unencrypted and protected only by your Drive account; on the device-key path the copy opens on this phone only.</string>
     <string name="drive_pass_is_set">The Drive copy is protected with your password and opens on any phone.</string>
     <string name="drive_pass_set_btn">Set a password for the copy</string>
     <string name="drive_pass_change_btn">Change the password</string>

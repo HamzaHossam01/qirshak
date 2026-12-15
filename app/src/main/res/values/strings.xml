@@ -968,7 +968,7 @@
 
     <!-- باك أب اختياري على جوجل درايف -->
     <string name="drive_backup_title">باك أب على جوجل درايف</string>
-    <string name="drive_backup_subtitle">نسخة من بياناتك بتترفع لوحدها مشفّرة بمفتاح الجهاز ده في فولدر «قرشك». بتتفتح على الجهاز ده؛ لو محتاج نسخة تتنقل لجهاز تاني، اعمل نسخة بكلمة سر من شاشة النسخ الاحتياطي. اختياري تمامًا — التطبيق شغال عادي من غيره.</string>
+    <string name="drive_backup_subtitle">نسخة من بياناتك بتترفع في فولدر «قرشك» في حسابك أنت. إنت بتختار حمايتها: كلمة سر بتشفّرها وبتفتح على أي موبايل، أو حساب جوجل بس والملف مش متشفّر. اختياري تمامًا — التطبيق شغال عادي من غيره.</string>
     <string name="drive_backup_sign_in">سجّل بجوجل</string>
     <string name="drive_backup_sign_out">افصل الحساب</string>
     <string name="drive_backup_not_connected">مش متصل بحساب جوجل</string>
@@ -990,7 +990,7 @@
     <string name="onb_drive_found_line">%1$s · %2$s · %3$s</string>
     <string name="onb_drive_password_note">النسخة دي محمية بكلمة سر. اكتبها مرة واحدة وهترجع بياناتك على الجهاز ده، وبعد كده مش هتتسأل تاني.</string>
     <string name="onb_drive_restore_btn">رجّع النسخة دي</string>
-    <string name="drive_pass_not_set">من غير كلمة سر، النسخة اللي على درايف بتتفتح على الجهاز ده بس.</string>
+    <string name="drive_pass_not_set">من غير كلمة سر: لو مختار مسار حساب جوجل فالملف مش متشفّر ومحمي بحسابك على درايف بس، ولو مختار مسار مفتاح الجهاز فالنسخة بتتفتح على الجهاز ده بس.</string>
     <string name="drive_pass_is_set">نسخة درايف محمية بكلمة سرك، وبتتفتح على أي موبايل.</string>
     <string name="drive_pass_set_btn">حدد كلمة سر للنسخة</string>
     <string name="drive_pass_change_btn">تغيير كلمة السر</string>
