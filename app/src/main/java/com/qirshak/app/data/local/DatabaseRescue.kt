@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteDatabase as PlatformDatabase
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Log
+import com.qirshak.app.BuildConfig
 import com.qirshak.app.core.util.StartupLog
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import java.io.File
@@ -94,9 +95,18 @@ object DatabaseRescue {
         return probe(file)
     }
 
-    /** Test hook: lets a unit test stand in for the platform SQLite probe. Never set in the app. */
+    /**
+     * Test hook: lets a unit test stand in for the platform SQLite probe.
+     *
+     * The setter does nothing unless this is a debug build, so a release APK carries no way to
+     * open it. When it is null — always, in the app — [probe] does exactly one real open attempt
+     * and nothing else.
+     */
     @Volatile
     internal var probeOverride: ((File) -> Boolean)? = null
+        set(value) {
+            if (BuildConfig.DEBUG) field = value
+        }
 
     private fun probe(file: File): Boolean {
         probeOverride?.let { return it(file) }
