@@ -38,7 +38,9 @@ jobs:
 
       - name: Unit tests
         timeout-minutes: 20
-        run: ./gradlew --no-daemon --stacktrace --info :app:testDebugUnitTest || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace --info :app:testDebugUnitTest)
+        # No retry on the test step: a retry doubles the time and can hang on a flaky test,
+        # hiding which test actually failed first.
+        run: ./gradlew --no-daemon --stacktrace --info :app:testDebugUnitTest
 
       - name: Upload test reports
         if: always()
