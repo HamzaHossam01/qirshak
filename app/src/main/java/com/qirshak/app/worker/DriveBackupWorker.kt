@@ -9,6 +9,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.qirshak.app.data.backup.BackupManager
+import com.qirshak.app.data.backup.BackupPasswordStore
 import com.qirshak.app.data.backup.BackupSource
 import com.qirshak.app.data.backup.DriveBackupCoordinator
 import com.qirshak.app.data.backup.DriveBackupResult
@@ -38,10 +39,24 @@ class DriveBackupWorker(
 
         val token = GoogleDriveAuth.accessToken(applicationContext) ?: return Result.success()
 
+        // المسار اللي اختاره: بكلمة سر (مشفّرة، وتتكتب مرة على أي جهاز) أو بحساب جوجل
+        // (بترجع لوحدها، والملف مش متشفّر). اللي ما اختارش لسه بيفضل على مفتاح الجهاز زي الأول.
+        val mode = prefs.driveBackupMode
+        val password = if (mode == MODE_PASSWORD) {
+            BackupPasswordStore.unwrap(preferences.wrappedDriveBackupPassword())
+        } else {
+            null
+        }
+        if (mode == MODE_PASSWORD && password.isNullOrBlank()) {
+            // مستني كلمة السر، ومفيش رفع من غيرها.
+            return Result.success()
+        }
+        val useDeviceKey = mode != MODE_PASSWORD && mode != MODE_GOOGLE
+
         val coordinator = DriveBackupCoordinator(
             api = OkHttpDriveApi(),
-            source = BackupSource { output: ByteArrayOutputStream, password: String? ->
-                backupManager.exportBackup(output, password, useDeviceKey = password.isNullOrBlank())
+            source = BackupSource { output: ByteArrayOutputStream, backupPassword: String? ->
+                backupManager.exportBackup(output, backupPassword, useDeviceKey = useDeviceKey)
             },
         )
 
@@ -50,6 +65,7 @@ class DriveBackupWorker(
                 accessToken = token,
                 folderId = prefs.driveBackupFolderId.ifBlank { null },
                 enabled = true,
+                password = password,
             )
         ) {
             is DriveBackupResult.Success -> {
@@ -64,6 +80,8 @@ class DriveBackupWorker(
 
     companion object {
         const val WORK_DRIVE_BACKUP = "qirshak_drive_backup_24h"
+        const val MODE_PASSWORD = "password"
+        const val MODE_GOOGLE = "google"
 
         fun schedule(context: Context) {
             val request = PeriodicWorkRequestBuilder<DriveBackupWorker>(24, TimeUnit.HOURS)

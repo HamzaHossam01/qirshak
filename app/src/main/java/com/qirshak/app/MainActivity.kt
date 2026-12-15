@@ -306,6 +306,15 @@ class MainActivity : AppCompatActivity() {
                                 onDismissBackupPreview = { mainViewModel.dismissBackupPreview() },
                                 onDismissBackupError = { mainViewModel.clearBackupError() },
                                 onOpenLanguage = { showOnboardingLanguage = true },
+                                driveBackups = mainViewModel.driveBackups.collectAsStateWithLifecycle().value,
+                                onLoadDriveBackups = {
+                                    if (com.qirshak.app.data.backup.GoogleDriveAuth.signedInEmail(this@MainActivity) != null) {
+                                        mainViewModel.loadDriveBackups()
+                                    }
+                                },
+                                onRestoreDriveBackup = { fileId, password ->
+                                    mainViewModel.prepareDriveBackupRestore(fileId, password) {}
+                                },
                             )
                         }
                     } else {

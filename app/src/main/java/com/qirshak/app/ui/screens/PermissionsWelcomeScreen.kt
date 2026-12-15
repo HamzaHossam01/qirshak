@@ -22,7 +22,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -37,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.qirshak.app.core.util.NumberFormatter
 import androidx.compose.ui.unit.dp
 import org.koin.core.component.inject
@@ -116,8 +120,11 @@ fun PermissionsWelcomeScreen(
     val prefsRepo = remember { DriveDeps.preferences }
     var driveEmail by remember { mutableStateOf("") }
     var driveBusy by remember { mutableStateOf(false) }
+    var drivePasswordSet by remember { mutableStateOf(false) }
+    var showDrivePasswordDialog by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         driveEmail = prefsRepo.getSnapshot().driveBackupEmail
+        drivePasswordSet = prefsRepo.getSnapshot().driveBackupPasswordSet
     }
     val driveSignInLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
@@ -288,6 +295,47 @@ fun PermissionsWelcomeScreen(
                         )
                     }
                 }
+
+                // كلمة السر هي اللي بتخلي النسخة تفتح على موبايل تاني.
+                Text(
+                    text = if (drivePasswordSet) {
+                        stringResource(R.string.drive_pass_is_set)
+                    } else {
+                        stringResource(R.string.drive_pass_not_set)
+                    },
+                    style = com.qirshak.app.ui.theme.DashType.rowSubtitle,
+                    color = if (drivePasswordSet) dash.accent else dash.ink3,
+                    modifier = Modifier.padding(top = 6.dp).testTag("welcome_drive_password_state"),
+                )
+                androidx.compose.material3.TextButton(
+                    onClick = { showDrivePasswordDialog = true },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                    modifier = Modifier.testTag("welcome_drive_password_set"),
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (drivePasswordSet) R.string.drive_pass_change_btn else R.string.drive_pass_set_btn,
+                        ),
+                        style = com.qirshak.app.ui.theme.DashType.sectionAction,
+                        color = dash.accent,
+                    )
+                }
+
+                if (showDrivePasswordDialog) {
+                    DrivePasswordDialog(
+                        onDismiss = { showDrivePasswordDialog = false },
+                        onSave = { pw ->
+                            scope.launch {
+                                prefsRepo.setWrappedDriveBackupPassword(
+                                    com.qirshak.app.data.backup.BackupPasswordStore.wrap(pw),
+                                )
+                                drivePasswordSet = true
+                                showDrivePasswordDialog = false
+                                com.qirshak.app.worker.DriveBackupWorker.schedule(context)
+                            }
+                        },
+                    )
+                }
             }
         }
         DashRule()
@@ -332,4 +380,74 @@ fun PermissionsWelcomeScreen(
 /** وصول لريبو التفضيلات من غير ما نمرر باراميترات لكل شاشة. */
 private object DriveDeps : org.koin.core.component.KoinComponent {
     val preferences: com.qirshak.app.data.preferences.PreferencesRepository by inject()
+}
+
+/**
+ * كلمة سر نسخة درايف: بتشفّر الملف اللي بيروح درايف، فالملف بيفتح على أي موبايل.
+ * التطبيق مش بيحتفظ بالكلمة زي ما هي — بيحتفظ بنسخة منها مشفّرة بمفتاح الجهاز عشان الرفع
+ * اليومي يشتغل من غير ما يسأله كل يوم.
+ */
+@Composable
+private fun DrivePasswordDialog(
+    onDismiss: () -> Unit,
+    onSave: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    var password by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.drive_pass_dialog_title)) },
+        text = {
+            Column {
+                Text(
+                    text = stringResource(R.string.drive_pass_dialog_body),
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                )
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it; error = null },
+                    label = { Text(stringResource(R.string.drive_pass_field)) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("drive_pass_input"),
+                )
+                OutlinedTextField(
+                    value = confirm,
+                    onValueChange = { confirm = it; error = null },
+                    label = { Text(stringResource(R.string.drive_pass_confirm)) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("drive_pass_confirm_input"),
+                )
+                error?.let {
+                    Text(
+                        text = it,
+                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    error = when {
+                        password.length < com.qirshak.app.data.backup.BackupPasswordStore.MIN_LENGTH ->
+                            context.getString(R.string.drive_pass_short)
+                        password != confirm -> context.getString(R.string.drive_pass_mismatch)
+                        else -> null
+                    }
+                    if (error == null) onSave(password)
+                },
+                modifier = Modifier.testTag("drive_pass_save"),
+            ) { Text(stringResource(R.string.drive_pass_save)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.feature_intro_ok)) }
+        },
+    )
 }

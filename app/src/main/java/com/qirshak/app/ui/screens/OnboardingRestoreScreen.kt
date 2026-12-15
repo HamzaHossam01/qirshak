@@ -3,6 +3,7 @@ package com.qirshak.app.ui.screens
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,9 @@ import androidx.compose.material.icons.filled.RocketLaunch
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Switch
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -41,9 +45,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +57,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.qirshak.app.R
@@ -61,6 +68,7 @@ import com.qirshak.app.data.backup.RestoreMode
 import com.qirshak.app.data.preferences.UserPreferences
 import com.qirshak.app.ui.components.QirshakLogoImage
 import com.qirshak.app.ui.viewmodel.BackupPreviewUiState
+import kotlinx.coroutines.launch
 
 @Composable
 fun OnboardingRestoreScreen(
@@ -74,6 +82,9 @@ fun OnboardingRestoreScreen(
     onDismissBackupPreview: () -> Unit,
     onDismissBackupError: () -> Unit,
     onOpenLanguage: () -> Unit = {},
+    driveBackups: com.qirshak.app.ui.viewmodel.DriveBackupsUiState = com.qirshak.app.ui.viewmodel.DriveBackupsUiState(),
+    onLoadDriveBackups: () -> Unit = {},
+    onRestoreDriveBackup: (fileId: String, password: String?) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     val isAr = LocaleController.isArabicUi()
@@ -81,6 +92,43 @@ fun OnboardingRestoreScreen(
 
     var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
     var restorePassword by remember { mutableStateOf("") }
+
+    // نسخة درايف: بنسأل مرة واحدة عند أول فتح، وبنعرض أحدث نسخة مع تاريخها وحجمها.
+    val driveContext = LocalContext.current
+    val drivePrefs = remember { com.qirshak.app.data.preferences.PreferencesRepository(driveContext) }
+    val scope = rememberCoroutineScope()
+    var drivePassword by remember { mutableStateOf("") }
+    var restoreDrivePassword by remember { mutableStateOf("") }
+    var driveMode by remember { mutableStateOf(prefs.driveBackupMode) }
+    var driveAuto by remember { mutableStateOf(prefs.driveBackupEnabled) }
+    var driveAsked by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!driveAsked) {
+            driveAsked = true
+            onLoadDriveBackups()
+        }
+    }
+    val driveSignIn = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val account = runCatching {
+            com.google.android.gms.auth.api.signin.GoogleSignIn
+                .getSignedInAccountFromIntent(result.data)
+                .result
+        }.getOrNull()
+        if (account?.email != null) {
+            onLoadDriveBackups()
+        }
+    }
+    val newestBackup = driveBackups.items.firstOrNull()
+    val driveWhenText = remember(newestBackup?.createdAtMillis) {
+        newestBackup?.let {
+            java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale.getDefault()).format(java.util.Date(it.createdAtMillis))
+        }.orEmpty()
+    }
+    val driveSizeText = remember(newestBackup?.sizeBytes) {
+        newestBackup?.let { android.text.format.Formatter.formatShortFileSize(driveContext, it.sizeBytes) }.orEmpty()
+    }
 
     val openBackupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -110,6 +158,163 @@ fun OnboardingRestoreScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                // نسخة على درايف: تسجيل دخول، ونوع الحماية، والرفع التلقائي — كلهم هنا
+                // في خطوة واحدة، وكلهم بيتغيروا بعد كده من الإعدادات.
+                Column(Modifier.fillMaxWidth().testTag("onboarding_drive_step")) {
+                    if (driveBackups.signedInEmail == null) {
+                        Button(
+                            onClick = {
+                                runCatching {
+                                    driveSignIn.launch(
+                                        com.qirshak.app.data.backup.GoogleDriveAuth.client(driveContext).signInIntent,
+                                    )
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().testTag("onboarding_drive_sign_in"),
+                        ) {
+                            Text(stringResource(R.string.onb_drive_sign_in), textAlign = TextAlign.Center)
+                        }
+                    } else {
+                        Text(
+                            text = stringResource(R.string.onb_drive_signed_in, driveBackups.signedInEmail.orEmpty()),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.onb_drive_protection_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        ProtectionChoice(
+                            selected = driveMode,
+                            onPick = { mode ->
+                                driveMode = mode
+                                scope.launch {
+                                    drivePrefs.setDriveBackupMode(mode)
+                                    if (mode == com.qirshak.app.worker.DriveBackupWorker.MODE_GOOGLE) {
+                                        com.qirshak.app.worker.DriveBackupWorker.schedule(driveContext)
+                                    }
+                                }
+                            },
+                        )
+                        if (driveMode == com.qirshak.app.worker.DriveBackupWorker.MODE_PASSWORD) {
+                            OutlinedTextField(
+                                value = drivePassword,
+                                onValueChange = { drivePassword = it },
+                                label = { Text(stringResource(R.string.drive_pass_field)) },
+                                singleLine = true,
+                                visualTransformation = PasswordVisualTransformation(),
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                                    .testTag("onboarding_drive_password"),
+                            )
+                            TextButton(
+                                onClick = {
+                                    scope.launch {
+                                        drivePrefs.setWrappedDriveBackupPassword(
+                                            com.qirshak.app.data.backup.BackupPasswordStore.wrap(drivePassword),
+                                        )
+                                        com.qirshak.app.worker.DriveBackupWorker.schedule(driveContext)
+                                    }
+                                },
+                                enabled = drivePassword.length >= com.qirshak.app.data.backup.BackupPasswordStore.MIN_LENGTH,
+                                modifier = Modifier.testTag("onboarding_drive_password_save"),
+                            ) {
+                                Text(stringResource(R.string.drive_pass_save))
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.onb_drive_auto_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Switch(
+                                checked = driveAuto,
+                                onCheckedChange = { on ->
+                                    driveAuto = on
+                                    scope.launch {
+                                        drivePrefs.setDriveBackupEnabled(on)
+                                        if (on) {
+                                            com.qirshak.app.worker.DriveBackupWorker.schedule(driveContext)
+                                        } else {
+                                            com.qirshak.app.worker.DriveBackupWorker.cancel(driveContext)
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.testTag("onboarding_drive_auto"),
+                            )
+                        }
+                        Text(
+                            text = stringResource(
+                                if (driveAuto) R.string.onb_drive_auto_on_note else R.string.onb_drive_auto_off_note,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                }
+
+                if (driveBackups.signedInEmail != null && newestBackup != null) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth().testTag("onboarding_drive_offer"),
+                        colors = CardDefaults.cardColors(),
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                            Text(
+                                text = stringResource(R.string.onb_drive_found_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.onb_drive_found_line,
+                                    newestBackup.name,
+                                    driveWhenText,
+                                    driveSizeText,
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.onb_drive_password_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(top = 8.dp),
+                            )
+                            OutlinedTextField(
+                                value = restoreDrivePassword,
+                                onValueChange = { restoreDrivePassword = it },
+                                label = { Text(stringResource(R.string.drive_pass_field)) },
+                                singleLine = true,
+                                visualTransformation = PasswordVisualTransformation(),
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                                    .testTag("onboarding_drive_restore_password"),
+                            )
+                            driveBackups.error?.let {
+                                Text(
+                                    text = it,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.padding(top = 8.dp),
+                                )
+                            }
+                            Button(
+                                onClick = {
+                                    onRestoreDriveBackup(newestBackup.id, restoreDrivePassword.ifBlank { null })
+                                },
+                                enabled = !isBackupBusy && !driveBackups.isPreparing,
+                                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+                                    .testTag("onboarding_drive_restore"),
+                            ) {
+                                Text(stringResource(R.string.onb_drive_restore_btn))
+                            }
+                        }
+                    }
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
@@ -432,5 +637,42 @@ fun OnboardingRestoreScreen(
                 }
             },
         )
+    }
+}
+
+/** اختيار نوع الحماية: الاتنين مكتوبين بتكلفتهم في نفس السطر. */
+@Composable
+private fun ProtectionChoice(
+    selected: String,
+    onPick: (String) -> Unit,
+) {
+    val password = com.qirshak.app.worker.DriveBackupWorker.MODE_PASSWORD
+    val google = com.qirshak.app.worker.DriveBackupWorker.MODE_GOOGLE
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(
+            password to (R.string.onb_protect_password to R.string.onb_protect_password_cost),
+            google to (R.string.onb_protect_google to R.string.onb_protect_google_cost),
+        ).forEach { (mode, strings) ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onPick(mode) }
+                    .testTag("onb_protect_" + mode),
+                colors = CardDefaults.cardColors(),
+            ) {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text(
+                        text = stringResource(strings.first) + if (selected == mode) " ✓" else "",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = stringResource(strings.second),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
+        }
     }
 }

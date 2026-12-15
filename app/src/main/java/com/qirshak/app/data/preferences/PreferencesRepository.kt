@@ -56,6 +56,10 @@ data class UserPreferences(
     val driveBackupEmail: String = "",
     val driveBackupFolderId: String = "",
     val driveBackupLastAtMillis: Long = 0L,
+    /** true لما المستخدم يحدد كلمة سر لنسخة درايف، فالنسخة بتفتح على أي موبايل. */
+    val driveBackupPasswordSet: Boolean = false,
+    /** "" لحد ما يختار، وبعدها "password" أو "google". */
+    val driveBackupMode: String = "",
     /** مزامنة تلقائية مع مجلد التطبيق المخفي على درايف. اختيارية بالكامل. */
     val driveSyncEnabled: Boolean = false,
     val driveSyncFileId: String = "",
@@ -144,6 +148,10 @@ class PreferencesRepository(private val context: Context) {
         val DRIVE_BACKUP_EMAIL = stringPreferencesKey("drive_backup_email")
         val DRIVE_BACKUP_FOLDER_ID = stringPreferencesKey("drive_backup_folder_id")
         val DRIVE_BACKUP_LAST_AT = longPreferencesKey("drive_backup_last_at")
+        // كلمة سر نسخة درايف، مشفّرة بمفتاح الجهاز — مش مخزّنة زي ما هي.
+        val DRIVE_BACKUP_PASSWORD = stringPreferencesKey("drive_backup_password_wrapped")
+        // "password" أو "google" — المستخدم بيختار مرة واحدة من شاشة الإعداد.
+        val DRIVE_BACKUP_MODE = stringPreferencesKey("drive_backup_mode")
         val DRIVE_SYNC_ENABLED = booleanPreferencesKey("drive_sync_enabled")
         val DRIVE_SYNC_FILE_ID = stringPreferencesKey("drive_sync_file_id")
         val DRIVE_SYNC_LOCAL_CHANGED_AT = longPreferencesKey("drive_sync_local_changed_at")
@@ -194,6 +202,8 @@ class PreferencesRepository(private val context: Context) {
             driveBackupEmail = prefs[Keys.DRIVE_BACKUP_EMAIL] ?: "",
             driveBackupFolderId = prefs[Keys.DRIVE_BACKUP_FOLDER_ID] ?: "",
             driveBackupLastAtMillis = prefs[Keys.DRIVE_BACKUP_LAST_AT] ?: 0L,
+            driveBackupPasswordSet = !prefs[Keys.DRIVE_BACKUP_PASSWORD].isNullOrBlank(),
+            driveBackupMode = prefs[Keys.DRIVE_BACKUP_MODE].orEmpty(),
             driveSyncEnabled = prefs[Keys.DRIVE_SYNC_ENABLED] ?: false,
             driveSyncFileId = prefs[Keys.DRIVE_SYNC_FILE_ID] ?: "",
             driveSyncLocalChangedAtMillis = prefs[Keys.DRIVE_SYNC_LOCAL_CHANGED_AT] ?: 0L,
@@ -559,7 +569,8 @@ class PreferencesRepository(private val context: Context) {
     suspend fun setDriveBackupAccount(email: String?) {
         context.dataStore.edit { prefs ->
             prefs[Keys.DRIVE_BACKUP_EMAIL] = email.orEmpty()
-            prefs[Keys.DRIVE_BACKUP_ENABLED] = !email.isNullOrBlank()
+            // تسجيل الدخول مبيشغّلش الرفع التلقائي لوحده: المستخدم بيختار من مفتاح في شاشته.
+            if (email.isNullOrBlank()) prefs[Keys.DRIVE_BACKUP_ENABLED] = false
         }
     }
 
@@ -569,6 +580,21 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setDriveBackupLastAt(millis: Long) {
         context.dataStore.edit { it[Keys.DRIVE_BACKUP_LAST_AT] = millis }
+
+    /** النسخة المشفّرة من كلمة سر درايف. التفكيك في BackupPasswordStore. */
+    suspend fun wrappedDriveBackupPassword(): String? =
+        context.dataStore.data.first()[Keys.DRIVE_BACKUP_PASSWORD]
+
+    suspend fun setDriveBackupMode(mode: String) {
+        context.dataStore.edit { it[Keys.DRIVE_BACKUP_MODE] = mode }
+    }
+
+    suspend fun setWrappedDriveBackupPassword(wrapped: String?) {
+        context.dataStore.edit {
+            if (wrapped.isNullOrBlank()) it.remove(Keys.DRIVE_BACKUP_PASSWORD)
+            else it[Keys.DRIVE_BACKUP_PASSWORD] = wrapped
+        }
+    }
     }
 
     suspend fun setDriveSyncEnabled(enabled: Boolean) {

@@ -2420,7 +2420,7 @@ class MainViewModel(
      * then opens the same preview the local restore uses. Nothing is written over
      * the current data until the person confirms in that preview.
      */
-    fun prepareDriveBackupRestore(fileId: String, onReady: () -> Unit) {
+    fun prepareDriveBackupRestore(fileId: String, password: String? = null, onReady: () -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             val loc = locCtx()
             _driveBackups.value = _driveBackups.value.copy(isPreparing = true, error = null)
@@ -2487,7 +2487,19 @@ class MainViewModel(
                 }
                 return@launch
             }
-            previewBackup(Uri.fromFile(cacheFile), null)
+            previewBackup(Uri.fromFile(cacheFile), password) {
+                // كلمة السر اللي فتحت النسخة بتتحفظ على الجهاز ده (مشفّرة بمفتاحه) عشان
+                // الرفع اليومي والاسترجاع الجاي ميسألوش تاني.
+                if (!password.isNullOrBlank()) {
+                    viewModelScope.launch(Dispatchers.IO) {
+                        runCatching {
+                            prefsRepo.setWrappedDriveBackupPassword(
+                                com.qirshak.app.data.backup.BackupPasswordStore.wrap(password),
+                            )
+                        }
+                    }
+                }
+            }
             withContext(Dispatchers.Main) { onReady() }
         }
     }
@@ -2496,7 +2508,7 @@ class MainViewModel(
         _driveBackups.value = _driveBackups.value.copy(error = null)
     }
 
-    fun previewBackup(uri: Uri, password: String?) {
+    fun previewBackup(uri: Uri, password: String?, onAccepted: (() -> Unit)? = null) {
         viewModelScope.launch(Dispatchers.IO) {
             val loc = locCtx()
             _isBackupBusy.value = true
@@ -2518,6 +2530,7 @@ class MainViewModel(
                 _isBackupBusy.value = false
                 when (result) {
                     is BackupPreviewResult.Success -> {
+                        onAccepted?.invoke()
                         _backupPreview.value = BackupPreviewUiState(
                             uri = uri,
                             summary = result.summary,
