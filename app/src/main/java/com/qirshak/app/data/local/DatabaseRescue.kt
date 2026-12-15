@@ -94,11 +94,18 @@ object DatabaseRescue {
         return probe(file)
     }
 
-    private fun probe(file: File): Boolean = runCatching {
+    /** Test hook: lets a unit test stand in for the platform SQLite probe. Never set in the app. */
+    @Volatile
+    internal var probeOverride: ((File) -> Boolean)? = null
+
+    private fun probe(file: File): Boolean {
+        probeOverride?.let { return it(file) }
+        return runCatching {
         PlatformDatabase.openDatabase(file.absolutePath, null, PlatformDatabase.OPEN_READONLY).use { db ->
             db.rawQuery("SELECT count(*) FROM sqlite_master", null).use { cursor -> cursor.moveToFirst() }
         }
-    }.getOrDefault(false)
+        }.getOrDefault(false)
+    }
 
     private fun restorePlainBackup(db: File): Boolean {
         val backup = File(db.parentFile, db.name + ".plain.bak")
