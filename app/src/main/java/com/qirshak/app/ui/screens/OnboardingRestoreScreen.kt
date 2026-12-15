@@ -185,14 +185,15 @@ fun OnboardingRestoreScreen(
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                         )
-                        ProtectionChoice(
+                        com.qirshak.app.ui.components.DriveProtectionChoice(
                             selected = driveMode,
                             onPick = { mode ->
                                 driveMode = mode
                                 scope.launch {
                                     drivePrefs.setDriveBackupMode(mode)
-                                    if (mode == com.qirshak.app.worker.DriveBackupWorker.MODE_GOOGLE) {
-                                        com.qirshak.app.worker.DriveBackupWorker.schedule(driveContext)
+                                    // نسخة واحدة على طول بالنوع الجديد، عشان القديمة ما تفضلش لوحدها.
+                                    if (driveAuto) {
+                                        com.qirshak.app.worker.DriveBackupWorker.runNow(driveContext)
                                     }
                                 }
                             },
@@ -213,7 +214,9 @@ fun OnboardingRestoreScreen(
                                         drivePrefs.setWrappedDriveBackupPassword(
                                             com.qirshak.app.data.backup.BackupPasswordStore.wrap(drivePassword),
                                         )
-                                        com.qirshak.app.worker.DriveBackupWorker.schedule(driveContext)
+                                        if (driveAuto) {
+                                            com.qirshak.app.worker.DriveBackupWorker.runNow(driveContext)
+                                        }
                                     }
                                 },
                                 enabled = drivePassword.length >= com.qirshak.app.data.backup.BackupPasswordStore.MIN_LENGTH,
@@ -637,42 +640,5 @@ fun OnboardingRestoreScreen(
                 }
             },
         )
-    }
-}
-
-/** اختيار نوع الحماية: الاتنين مكتوبين بتكلفتهم في نفس السطر. */
-@Composable
-private fun ProtectionChoice(
-    selected: String,
-    onPick: (String) -> Unit,
-) {
-    val password = com.qirshak.app.worker.DriveBackupWorker.MODE_PASSWORD
-    val google = com.qirshak.app.worker.DriveBackupWorker.MODE_GOOGLE
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(
-            password to (R.string.onb_protect_password to R.string.onb_protect_password_cost),
-            google to (R.string.onb_protect_google to R.string.onb_protect_google_cost),
-        ).forEach { (mode, strings) ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onPick(mode) }
-                    .testTag("onb_protect_" + mode),
-                colors = CardDefaults.cardColors(),
-            ) {
-                Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                    Text(
-                        text = stringResource(strings.first) + if (selected == mode) " ✓" else "",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = stringResource(strings.second),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 2.dp),
-                    )
-                }
-            }
-        }
     }
 }

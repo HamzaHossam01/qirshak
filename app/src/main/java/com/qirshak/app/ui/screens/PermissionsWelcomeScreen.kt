@@ -121,10 +121,14 @@ fun PermissionsWelcomeScreen(
     var driveEmail by remember { mutableStateOf("") }
     var driveBusy by remember { mutableStateOf(false) }
     var drivePasswordSet by remember { mutableStateOf(false) }
+    var driveMode by remember { mutableStateOf("") }
+    var driveAuto by remember { mutableStateOf(false) }
     var showDrivePasswordDialog by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         driveEmail = prefsRepo.getSnapshot().driveBackupEmail
         drivePasswordSet = prefsRepo.getSnapshot().driveBackupPasswordSet
+        driveMode = prefsRepo.getSnapshot().driveBackupMode
+        driveAuto = prefsRepo.getSnapshot().driveBackupEnabled
     }
     val driveSignInLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
@@ -306,6 +310,55 @@ fun PermissionsWelcomeScreen(
                     style = com.qirshak.app.ui.theme.DashType.rowSubtitle,
                     color = if (drivePasswordSet) dash.accent else dash.ink3,
                     modifier = Modifier.padding(top = 6.dp).testTag("welcome_drive_password_state"),
+                )
+                Text(
+                    text = stringResource(R.string.onb_drive_protection_title),
+                    style = com.qirshak.app.ui.theme.DashType.rowTitle,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+                com.qirshak.app.ui.components.DriveProtectionChoice(
+                    selected = driveMode,
+                    onPick = { mode ->
+                        driveMode = mode
+                        scope.launch {
+                            prefsRepo.setDriveBackupMode(mode)
+                            if (driveAuto) com.qirshak.app.worker.DriveBackupWorker.runNow(context)
+                        }
+                    },
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.onb_drive_auto_title),
+                        style = com.qirshak.app.ui.theme.DashType.rowTitle,
+                        modifier = Modifier.weight(1f),
+                    )
+                    androidx.compose.material3.Switch(
+                        checked = driveAuto,
+                        onCheckedChange = { on ->
+                            driveAuto = on
+                            scope.launch {
+                                prefsRepo.setDriveBackupEnabled(on)
+                                if (on) {
+                                    com.qirshak.app.worker.DriveBackupWorker.schedule(context)
+                                    com.qirshak.app.worker.DriveBackupWorker.runNow(context)
+                                } else {
+                                    com.qirshak.app.worker.DriveBackupWorker.cancel(context)
+                                }
+                            }
+                        },
+                        modifier = Modifier.testTag("settings_drive_auto"),
+                    )
+                }
+                Text(
+                    text = stringResource(
+                        if (driveAuto) R.string.onb_drive_auto_on_note else R.string.onb_drive_auto_off_note,
+                    ),
+                    style = com.qirshak.app.ui.theme.DashType.rowSubtitle,
+                    color = dash.ink3,
+                    modifier = Modifier.padding(top = 2.dp),
                 )
                 androidx.compose.material3.TextButton(
                     onClick = { showDrivePasswordDialog = true },

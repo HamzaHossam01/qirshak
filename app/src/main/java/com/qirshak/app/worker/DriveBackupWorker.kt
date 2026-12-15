@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -86,6 +88,7 @@ class DriveBackupWorker(
 
     companion object {
         const val WORK_DRIVE_BACKUP = "qirshak_drive_backup_24h"
+        const val WORK_DRIVE_BACKUP_NOW = "qirshak_drive_backup_now"
         const val MODE_PASSWORD = "password"
         const val MODE_GOOGLE = "google"
 
@@ -100,6 +103,25 @@ class DriveBackupWorker(
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 WORK_DRIVE_BACKUP,
                 ExistingPeriodicWorkPolicy.KEEP,
+                request,
+            )
+        }
+
+        /**
+         * رفعة واحدة على طول. بتتنادى لما المستخدم يغيّر نوع الحماية أو كلمة السر، عشان النسخة
+         * الجديدة تحل محل القديمة بدل ما يفضل في الفولدر ملف بالنوع القديم.
+         */
+        fun runNow(context: Context) {
+            val request = OneTimeWorkRequestBuilder<DriveBackupWorker>()
+                .setConstraints(
+                    Constraints.Builder()
+                        .setRequiredNetworkType(NetworkType.CONNECTED)
+                        .build(),
+                )
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                WORK_DRIVE_BACKUP_NOW,
+                ExistingWorkPolicy.REPLACE,
                 request,
             )
         }

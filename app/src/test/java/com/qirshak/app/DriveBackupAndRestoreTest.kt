@@ -194,4 +194,31 @@ class DriveBackupAndRestoreTest {
         prefsRepo.setOnboardingCompleted(false)
         assertFalse(prefsRepo.preferencesFlow.first().onboardingCompleted)
     }
+
+    @Test
+    fun testSwitchingProtectionTypeChangesTheNextUploadOnly() = runBlocking {
+        // اللي بيتغير هو نوع الملف الجاي؛ مفيش ملفات بتتمسح وقت التغيير نفسه.
+        prefsRepo.setDriveBackupMode(com.qirshak.app.data.backup.DriveBackupPolicy.MODE_GOOGLE)
+        assertEquals(
+            com.qirshak.app.data.backup.DriveUploadKind.GOOGLE_ACCOUNT,
+            com.qirshak.app.data.backup.DriveBackupPolicy.decide("google", false, true, true),
+        )
+        prefsRepo.setDriveBackupMode(com.qirshak.app.data.backup.DriveBackupPolicy.MODE_PASSWORD)
+        assertEquals(
+            com.qirshak.app.data.backup.DriveUploadKind.PASSWORD,
+            com.qirshak.app.data.backup.DriveBackupPolicy.decide("password", true, true, true),
+        )
+        assertEquals(
+            "password",
+            prefsRepo.getSnapshot().driveBackupMode,
+        )
+    }
+
+    @Test
+    fun testDecliningTheOfferIsRemembered() = runBlocking {
+        assertFalse("a fresh install has not finished onboarding", prefsRepo.getSnapshot().onboardingCompleted)
+        // ده اللي بيحصل لما يختار «ابدأ من الأول» في شاشة الاسترجاع.
+        prefsRepo.setOnboardingCompleted(true)
+        assertTrue("the offer must not come back after a decline", prefsRepo.getSnapshot().onboardingCompleted)
+    }
 }
