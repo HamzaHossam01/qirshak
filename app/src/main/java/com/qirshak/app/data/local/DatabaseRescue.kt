@@ -71,10 +71,20 @@ object DatabaseRescue {
                 !file.name.endsWith("-wal") && !file.name.endsWith("-shm") && !file.name.endsWith("-journal")
         }.orEmpty().sortedByDescending { it.lastModified() }
         for (candidate in candidates) {
+            // الـ-wal/-shm اللي لسه باسم الملف الحالي بتاعة الدفتر اللي اتحط على جنب، لأن اللي
+            // اتنقل وقتها هو الملف الأساسي بس. بتتنقل معاه قبل أي مسح، وإلا الصفوف اللي لسه في
+            // الـWAL تضيع والدفتر يرجع ناقص.
+            adoptSidecars(db, candidate)
             if (!isPlaintext(candidate) || !opens(candidate)) continue
             db.delete()
             deleteSidecars(db)
             if (candidate.copyTo(db, overwrite = true).length() > 0) {
+                adoptSidecars(candidate, db)
+                if (!opens(db)) {
+                    // مانرميهوش تاني على جنب عشان فحص فاشل: الملف رجع مكانه، وده أحسن من إننا
+                    // نسيب المستخدم على دفتر فاضي. بنسجّل بس إن الفحص ما نجحش.
+                    StartupLog.line("db: restored " + candidate.name + " but the open check did not pass")
+                }
                 StartupLog.line("db: restored the ledger set aside as " + candidate.name)
                 return true
             }
@@ -120,10 +130,15 @@ object DatabaseRescue {
     private fun restorePlainBackup(db: File): Boolean {
         val backup = File(db.parentFile, db.name + ".plain.bak")
         if (!backup.isFile || !isPlaintext(backup)) return false
-        deleteSidecars(db)
+        // نفس السبب: الـwal/-shm بتاعة الدفتر ده بتتنقل مع النسخة، مش بتتمسح.
+        adoptSidecars(db, backup)
         if (!db.delete()) return false
+        deleteSidecars(db)
         if (!backup.renameTo(db)) return false
-        deleteSidecars(backup)
+        adoptSidecars(backup, db)
+        if (!opens(db)) {
+            StartupLog.line("db: restored the plain copy but the open check did not pass")
+        }
         return true
     }
 
@@ -191,6 +206,21 @@ object DatabaseRescue {
                 moveSidecars(db, kept)
                 StartupLog.line("db: kept the unreadable file as " + kept.name + " and starting a plain one")
             }
+        }
+    }
+
+    /**
+     * Hands the `-wal`/`-shm` of one ledger over to another name, without overwriting anything
+     * that is already there. Used when a ledger is moved aside or brought back, so the rows that
+     * are still in the write-ahead log travel with it.
+     */
+    private fun adoptSidecars(from: File, to: File) {
+        for (suffix in listOf("-wal", "-shm")) {
+            val source = File(from.parentFile, from.name + suffix)
+            if (!source.isFile) continue
+            val target = File(to.parentFile, to.name + suffix)
+            if (target.exists()) continue
+            runCatching { source.renameTo(target) }
         }
     }
 
