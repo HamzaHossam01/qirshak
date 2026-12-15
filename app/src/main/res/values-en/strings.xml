@@ -978,6 +978,7 @@
     <string name="drive_pass_short">The password is short: 8 characters or more.</string>
     <string name="drive_pass_mismatch">The two passwords do not match.</string>
     <string name="drive_pass_save">Save</string>
+    <string name="drive_pass_save_failed">Could not save the password on this phone. Try again, or pick the Google-account path.</string>
     <string name="drive_backup_skip">Continue without backup</string>
 <string name="csv_type_expense">Expense</string>
 <string name="csv_type_income">Income</string>

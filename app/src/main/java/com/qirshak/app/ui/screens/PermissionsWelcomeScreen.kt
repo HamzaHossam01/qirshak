@@ -378,14 +378,16 @@ fun PermissionsWelcomeScreen(
                     DrivePasswordDialog(
                         onDismiss = { showDrivePasswordDialog = false },
                         onSave = { pw ->
-                            scope.launch {
-                                prefsRepo.setWrappedDriveBackupPassword(
-                                    com.qirshak.app.data.backup.BackupPasswordStore.wrap(pw),
-                                )
-                                drivePasswordSet = true
-                                showDrivePasswordDialog = false
-                                com.qirshak.app.worker.DriveBackupWorker.schedule(context)
+                            val wrapped = com.qirshak.app.data.backup.BackupPasswordStore.wrap(pw)
+                            if (wrapped != null) {
+                                scope.launch {
+                                    prefsRepo.setWrappedDriveBackupPassword(wrapped)
+                                    drivePasswordSet = true
+                                    showDrivePasswordDialog = false
+                                    com.qirshak.app.worker.DriveBackupWorker.schedule(context)
+                                }
                             }
+                            // لو الـKeystore مش شغال، مبنقولش إن الكلمة اتحفظت ولا بنقفل الشاشة.
                         },
                     )
                 }

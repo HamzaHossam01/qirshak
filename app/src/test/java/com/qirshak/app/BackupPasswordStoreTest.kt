@@ -49,6 +49,7 @@ class BackupPasswordStoreTest {
 
     @Test
     fun `the password survives the keystore wrap and comes back whole`() {
+        org.junit.Assume.assumeTrue("no Android Keystore in this JVM", keystoreAvailable())
         val password = "Qirshak-Pass-2026"
         val wrapped = BackupPasswordStore.wrap(password)
         assertNotNull(wrapped)
@@ -66,6 +67,7 @@ class BackupPasswordStoreTest {
 
     @Test
     fun `a password backup carries the portable header, not the device key one`() = runBlocking {
+        org.junit.Assume.assumeTrue("no Android Keystore in this JVM", keystoreAvailable())
         val portable = ByteArrayOutputStream().also { backupManager.exportBackup(it, "Qirshak-Pass-2026") }.toByteArray()
         val deviceKey = ByteArrayOutputStream().also {
             backupManager.exportBackup(it, password = null, useDeviceKey = true)
@@ -119,3 +121,9 @@ class BackupPasswordStoreTest {
 
 private fun ByteArray.startsWithBytes(prefix: ByteArray): Boolean =
     size >= prefix.size && prefix.indices.all { this[it] == prefix[it] }
+
+/** Robolectric has no Android Keystore; the wrap/device-key paths need a real device. */
+private fun keystoreAvailable(): Boolean = runCatching {
+    java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+    javax.crypto.KeyGenerator.getInstance("AES", "AndroidKeyStore")
+}.isSuccess

@@ -1001,6 +1001,7 @@
     <string name="drive_pass_short">كلمة السر قصيرة — ٨ خانات على الأقل.</string>
     <string name="drive_pass_mismatch">الكلمتين مش زي بعض.</string>
     <string name="drive_pass_save">حفظ</string>
+    <string name="drive_pass_save_failed">مقدرتش أحفظ كلمة السر على الجهاز ده. جرّب تاني، أو اختار مسار حساب جوجل.</string>
     <string name="drive_backup_skip">كمّل من غير باك أب</string>
 <string name="csv_type_expense">مصروف</string>
 <string name="csv_type_income">دخل</string>

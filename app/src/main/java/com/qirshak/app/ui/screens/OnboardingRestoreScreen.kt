@@ -98,6 +98,7 @@ fun OnboardingRestoreScreen(
     val drivePrefs = remember { com.qirshak.app.data.preferences.PreferencesRepository(driveContext) }
     val scope = rememberCoroutineScope()
     var drivePassword by remember { mutableStateOf("") }
+    var driveSaveFailed by remember { mutableStateOf(false) }
     var restoreDrivePassword by remember { mutableStateOf("") }
     var driveMode by remember { mutableStateOf(prefs.driveBackupMode) }
     var driveAuto by remember { mutableStateOf(prefs.driveBackupEnabled) }
@@ -210,12 +211,17 @@ fun OnboardingRestoreScreen(
                             )
                             TextButton(
                                 onClick = {
-                                    scope.launch {
-                                        drivePrefs.setWrappedDriveBackupPassword(
-                                            com.qirshak.app.data.backup.BackupPasswordStore.wrap(drivePassword),
-                                        )
-                                        if (driveAuto) {
-                                            com.qirshak.app.worker.DriveBackupWorker.runNow(driveContext)
+                                    val wrapped = com.qirshak.app.data.backup.BackupPasswordStore.wrap(drivePassword)
+                                    if (wrapped == null) {
+                                        // مفيش Keystore شغال: منقولش إن الكلمة اتحفظت وهي مش محفوظة.
+                                        driveSaveFailed = true
+                                    } else {
+                                        driveSaveFailed = false
+                                        scope.launch {
+                                            drivePrefs.setWrappedDriveBackupPassword(wrapped)
+                                            if (driveAuto) {
+                                                com.qirshak.app.worker.DriveBackupWorker.runNow(driveContext)
+                                            }
                                         }
                                     }
                                 },
@@ -223,6 +229,14 @@ fun OnboardingRestoreScreen(
                                 modifier = Modifier.testTag("onboarding_drive_password_save"),
                             ) {
                                 Text(stringResource(R.string.drive_pass_save))
+                            }
+                            if (driveSaveFailed) {
+                                Text(
+                                    text = stringResource(R.string.drive_pass_save_failed),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.padding(top = 4.dp).testTag("onboarding_drive_password_error"),
+                                )
                             }
                         }
                         Row(
