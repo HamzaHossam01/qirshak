@@ -2,27 +2,41 @@
 
 [![جميع الحقوق محفوظة](https://img.shields.io/badge/license-All%20rights%20reserved-555555)](LICENSE)
 
+### الجديد في 1.0.3
+
+- **النسخة الاحتياطية على درايف بقت اختيارك.** في أول تشغيل تختار واحد من اتنين: نسخة مشفّرة بكلمة سر بتفتح على أي موبايل (بتكتب الكلمة مرة واحدة على كل جهاز جديد)، أو نسخة محمية بحساب جوجل بس بترجع من غير ما تكتب حاجة — والملف في الحالتين التانية دي مش متشفّر. كل واحدة مكتوب جنبها تكلفتها.
+- **الرفع التلقائي مفتاح بإيدك** في نفس الشاشة وفي الإعدادات. لو قافله، مفيش أي رفع بيحصل، والنسخة اليدوية والاسترجاع شغالين عادي.
+- **على موبايل جديد:** التطبيق بيلاقي النسخة اللي على درايف وبيعرضها بتاريخها وحجمها قبل أي استرجاع، وتكتب كلمة السر مرة واحدة بس، وبتتحفظ على الجهاز ده بعد ما الاسترجاع ينجح. كلمة سر غلط مش بتمسح ومش بتغيّر أي حاجة.
+- **النسخ القديمة** اللي اتشفّرت بمفتاح الجهاز لسه بتفتح على الموبايل اللي عملتها.
+- **تنضيف:** اتشال كود مزامنة قديم مكانش بيتنادى من أي مكان.
+
 ### الجديد في 1.0.1
 - **استيراد من أي تطبيق مصاريف تاني (Excel و CSV).** تختار ملف `.xlsx` أو `.csv`، وقرشك يدوّر على صف العناوين في أي مكان في الملف، ويعرف الأعمدة من معناها (تاريخ، مبلغ، دخل، مصروف، مدين، دائن، فئة، فئة رئيسية، مستفيد، وصف، رصيد، عملة) بأي ترتيب، ويستنتج صيغة التاريخ من الملف، ويشيل الإيموجي من أسماء الفئات ويسيب العربي، ويحوّل العملة والفئة لصيغة قرشك. الرصيد الافتتاحي بيدخل كأول حركة، والرصيد الختامي بيتقارن بالملف، والصفوف الناقصة بتتخطى بسبب مكتوب. كله على الجهاز، من غير نت ومن غير سيرفر، وفيه معاينة كاملة قبل أي حفظ.
-- **أي بنك أو محفظة.** القائمة بقت ١٨ بنك ومحفظة بأسماء حزم متأكدة من صفحاتها الرسمية على جوجل بلاي، وأي حزمة تانية بتتقبل مع تحذير بسيط بدل الرفض. وزرار «تحديث القائمة» بيعرض التطبيقات اللي بعتت إشعارات آخر ٧ أيام (اسم الحزمة والوقت بس) فتضيف بنكك بضغطة.
+- **أي بنك أو محفظة.** القائمة بقت ٣٣ بنك ومحفظة بأسماء حزم متأكدة من صفحاتها الرسمية على جوجل بلاي، وأي حزمة تانية بتتقبل مع تحذير بسيط بدل الرفض. وزرار «تحديث القائمة» بيعرض التطبيقات اللي بعتت إشعارات آخر ٧ أيام (اسم الحزمة والوقت بس) فتضيف بنكك بضغطة.
 - **شرح أول مرة لكل فيتشر.** شاشة شرح أول تشغيل، وشرح قصير أول ما تفتح أي فيتشر (الاستيراد، البنوك، الميزانية، الأقساط، اللمة)، ويظهروا مرة واحدة بس، وتقدر ترجّعهم من الإعدادات ← عن قرشك ← شرح المميزات.
 
 ### الجديد في 1.0.0
 - اشتراكات: التطبيق بيكشف الاشتراكات المتكررة من حركاتك وبيذكّرك قبل الخصم.
 - تصدير CSV: صدّر كل حركاتك في ملف CSV، ومع كل حركة بنود فاتورتها.
 - قفل بالبصمة: قفل التطبيق ببصمة الموبايل، مع حجب المحتوى في قائمة التطبيقات المفتوحة.
-- مزامنة اختيارية: تقدر تزامن بياناتك مع Google Drive في الاتجاهين، والأحدث هو اللي يفوز. اختيارية بالكامل ومقفولة افتراضيًا، والتطبيق شغال عادي من غيرها.
+
+### What's new in 1.0.3
+
+- **The Drive copy is your choice.** At first run you pick one of two: a copy encrypted with a password that opens on any phone (you type it once on each new device), or a copy protected by your Google account alone that comes back with nothing to type — and in that second case the file is not encrypted. Each states its cost next to it.
+- **Automatic upload is your switch**, on the same screen and in Settings. With it off, nothing is uploaded at all, and the manual copy and the restore still work.
+- **On a new phone** the app finds the copy in Drive and shows it with its date and size before anything is restored; you type the password once, and it is kept on that device after a successful restore. A wrong password deletes nothing and changes nothing.
+- **Older copies** encrypted with the device key still open on the phone that made them.
+- **Cleanup:** an old two-way sync module that nothing called is gone.
 
 ### What's new in 1.0.1
 - **Import from any other expense app (Excel and CSV).** Pick a `.xlsx` or `.csv` export; Qirshak finds the header row wherever it is, recognises columns by meaning (date, amount, income, expense, debit, credit, category, parent category, payee, description, balance, currency) in any order, works out the date order from the file, strips emoji from category names while keeping the Arabic, and maps the currency and category into Qirshak. The opening balance comes in as the first row, the closing balance is checked against the file, and unreadable rows are skipped with a stated reason. On device, no internet, no server, with a full preview before anything is saved.
-- **Any bank or wallet.** The built-in list is now 18 banks and wallets whose package names were checked against their official Google Play listings, and any other package is accepted with a short warning instead of being rejected. "Refresh the list" shows the apps that posted a notification in the last seven days (package name and time only), so your bank is one tap away.
+- **Any bank or wallet.** The built-in list is now 33 banks and wallets whose package names were checked against their official Google Play listings, and any other package is accepted with a short warning instead of being rejected. "Refresh the list" shows the apps that posted a notification in the last seven days (package name and time only), so your bank is one tap away.
 - **A first-time explanation per feature.** A first-run tutorial, plus a short explanation the first time you open a feature (import, banks, budgets, instalments, group split), shown once and brought back from Settings → About Qirshak → Feature explanations.
 
 ### What's new in 1.0.0
 - Subscriptions: detects recurring charges and reminds you before the next one.
 - CSV export: export every transaction with its line items.
 - Biometric lock: lock the app with your fingerprint, with content hidden in the recents list.
-- Optional sync: two-way sync with Google Drive, newest change wins. Fully optional and off by default; the app works normally without it.
 
 تطبيق مصاريف مصري بيعمل كله على الموبايل: يسجّل العملية من رسالة البنك أو من إشعار المحفظة أو من صوتك أو من صورة الفاتورة، ويحسب الميزانية والحد اليومي والأقساط والاشتراكات، ويطلّع تقارير تفهمها من أول نظرة. كل بياناتك على جهازك. مفيش سيرفر ومفيش حساب مطلوب — والمزامنة مع Google Drive اختيارية بالكامل وبتستخدم حسابك أنت.
 
@@ -74,15 +88,17 @@ https://github.com/HamzaHossam01/qirshak/releases/latest/download/Qirshak.apk
 
 ## اللي بيعمله
 
-**تسجيل الحركات.** إدخال يدوي كامل، وسحب تلقائي من رسائل البنوك والمحافظ، ومن إشعارات تطبيقات الدفع اللي المستخدم يفعّلها بنفسه (InstaPay، فودافون كاش، البنوك)، وتسجيل بالصوت بالعربي على محرك الجهاز، وتصوير فاتورة واستخراج المبلغ منها، واستيراد كشف حساب من PDF أو CSV. أي عملية المحلل مش متأكد منها بتتحول لصندوق مراجعة، مش بتتسجل وخلاص. والتصنيف بيجي من اسم التاجر لوحده، وبيتحسّن بقواعد المستخدم.
+**تسجيل الحركات.** إدخال يدوي كامل، وسحب تلقائي من إشعارات تطبيقات البنوك والمحافظ اللي المستخدم يفعّلها بنفسه (InstaPay، فودافون كاش، البنوك)، وتسجيل بالصوت بالعربي على محرك الجهاز، وتصوير فاتورة واستخراج المبلغ منها، واستيراد كشف حساب نصي أو CSV. أي عملية المحلل مش متأكد منها بتتحول لصندوق مراجعة، مش بتتسجل وخلاص. والتصنيف بيجي من اسم التاجر لوحده، وبيتحسّن بقواعد المستخدم.
 
 **الميزانية.** حد شهري لكل فئة مع ترحيل المتبقي للشهر الجاي، وحد يومي بيقول للمستخدم يصرف كام النهاردة، وميزانية أظرف لتقسيم الدخل، وتوقع لنهاية الشهر من واقع معدل الصرف الحالي.
+
+**الاستيراد من صورة.** صورة سكرين شوت واحدة فيها تلات أو أربع رسايل بتتحوّل حركات، كل واحدة بمبلغها، وقرشك بيعرف البنك من اسم المُرسل أو من نص الرسالة لأكتر من تلاتين بنك ومحفظة.
 
 **التقارير.** إحصائيات برسم يومي ونِسَب للبنود وأعلى التجار، وملخص أسبوعي بصياغة عربية، وتقرير شهر كصورة يقدر يبعتها، وتصدير CSV لكل الحركات أو لفترة محددة يفتح على Excel بالعربي.
 
 **الاستيراد من تطبيقات تانية.** من شاشة استيراد كشف الحساب: اختار ملف Excel (xlsx) أو CSV صدّرته من أي تطبيق مصاريف تاني. التطبيق بيدوّر على صف العناوين لوحده، ويعرضلك معاينة فيها كام حركة هتتدخل وكام مكررة وكام اتخطت وليه، وقبل الحفظ بيتأكد إن الرصيد الختامي المحسوب مطابق للرصيد اللي في الملف. مفيش نت ومفيش سيرفر، والملف ما بيفشلش كله عشان صف ناقص.
 
-**الالتزامات.** اكتشاف الاشتراكات المتكررة والتنبيه قبل الخصم، ومتابعة الأقساط شهر بشهر مع تعليم المدفوع، وفواتير البطاقات ومواعيدها.
+**الالتزامات.** اكتشاف الاشتراكات المتكررة، وبتتسجل في الدفتر في يومها لوحدها، والتنبيه قبل الخصم، ومتابعة الأقساط شهر بشهر مع تعليم المدفوع، وفواتير البطاقات ومواعيدها.
 
 **الحسابات والناس.** حسابات متعددة (كاش وبنك ومحفظة) وبطاقات، وسلف وديون في الاتجاهين، وجمعيات بأدوارها ومواعيدها، وتقسيم فاتورة بين مجموعة.
 
@@ -124,7 +140,7 @@ https://github.com/HamzaHossam01/qirshak/releases/latest/download/Qirshak.apk
 
 ## الخصوصية
 
-كل البيانات المالية في التخزين الخاص بالتطبيق على الجهاز. التحليل والتصنيف وقراءة الفواتير والتعرف على الصوت كله محلي. الوصول للإشعارات مقصور على التطبيقات اللي المستخدم يضيفها بنفسه، وأكواد التحقق مبتتخزنش أبدًا. الشبكة مقصورة على مصدرين عامين لأسعار الذهب والصرف، وعلى درايف المستخدم نفسه لو فعّل النسخ التلقائي. النسخة الاحتياطية محمية بـAES-GCM بمفتاح مشتق من كلمة سر المستخدم.
+كل البيانات المالية في التخزين الخاص بالتطبيق على الجهاز. التحليل والتصنيف وقراءة الفواتير والتعرف على الصوت كله محلي. الوصول للإشعارات مقصور على التطبيقات اللي المستخدم يضيفها بنفسه، وأكواد التحقق مبتتخزنش أبدًا. الشبكة مقصورة على مصدرين عامين لأسعار الذهب والصرف، وعلى درايف المستخدم نفسه لو فعّل النسخ التلقائي. النسخة الاحتياطية اللي بتصدّرها بإيدك محمية بـAES-GCM بمفتاح مشتق من كلمة سر المستخدم. النسخة التلقائية على درايف بتتشفّر بكلمة السر لو اخترت المسار ده، ولو اخترت مسار حساب جوجل فالملف مش متشفّر ومحمي بحسابك على درايف بس.
 
 ## الرخصة
 
@@ -183,13 +199,15 @@ Every screenshot above is a render of the real screens in this codebase at 390 d
 
 ## What it does
 
-**Recording transactions.** Full manual entry, automatic capture from bank and wallet SMS, automatic capture from the notifications of payment apps the user whitelists (InstaPay, Vodafone Cash, banks), voice entry in Egyptian Arabic on the on-device recogniser, receipt photos read by on-device OCR, and statement import from PDF or CSV. Anything the parser is unsure about goes to a review inbox instead of being posted silently, and categorisation is inferred from the merchant name and refined by the user's own rules.
+**Recording transactions.** Full manual entry, automatic capture from the notifications of the bank and wallet apps the user whitelists (InstaPay, Vodafone Cash, banks), voice entry in Egyptian Arabic on the on-device recogniser, receipt photos read by on-device OCR, and statement import from pasted text or CSV. Anything the parser is unsure about goes to a review inbox instead of being posted silently, and categorisation is inferred from the merchant name and refined by the user's own rules.
 
 **Budgeting.** A monthly limit per category with rollover of what is left, a daily allowance that tells the user what they can spend today, envelope budgeting for splitting income, and an end-of-month forecast based on the current burn rate.
 
+**Import from one screenshot.** A single screenshot holding three or four messages becomes transactions, each with its own amount, and Qirshak recognises the bank from the sender name or the message text for more than thirty banks and wallets.
+
 **Reporting.** Statistics with a daily chart, category shares and top merchants; a weekly summary written in Arabic; a monthly report exported as a shareable image; and CSV export of everything or of a chosen date range that opens cleanly in Excel.
 
-**Commitments.** Recurring subscription detection with a warning before the next charge, installments tracked month by month with paid and unpaid state, and credit-card bills with their due dates.
+**Commitments.** Recurring subscription detection, the charge written into the ledger on its date by itself, and a warning before the next one, installments tracked month by month with paid and unpaid state, and credit-card bills with their due dates.
 
 **Accounts and people.** Multiple accounts (cash, bank, wallet) and cards, money lent and borrowed with settlement, money circles with turn order and dates, and bill splitting for a group.
 
@@ -239,7 +257,7 @@ Release signing reads the keystore path, alias and passwords from the `QIRSHAK_S
 
 ## Privacy
 
-All financial data stays in the app's private storage on the device. Parsing, categorisation, receipt reading and speech recognition all run locally. Notification access covers only the apps the user whitelists, and one-time passwords are never stored. Network access is limited to the two public price sources and, if the user enables it, their own Google Drive. The backup file is protected with AES-GCM using a key derived from the user's passphrase.
+All financial data stays in the app's private storage on the device. Parsing, categorisation, receipt reading and speech recognition all run locally. Notification access covers only the apps the user whitelists, and one-time passwords are never stored. Network access is limited to the two public price sources and, if the user enables it, their own Google Drive. A backup you export yourself is protected with AES-GCM using a key derived from your passphrase. The automatic Drive copy is encrypted with your password if you chose that path; if you chose the Google-account path the file is not encrypted and is protected by your Drive account alone.
 
 ## License
 

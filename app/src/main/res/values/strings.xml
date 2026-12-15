@@ -1582,7 +1582,7 @@
     <string name="about_fonts">الخط والتراخيص المفتوحة</string>
     <string name="about_fonts_body">يستخدم التطبيق خط Noto Kufi Arabic من Google Fonts المرخص بموجب رخصة SIL Open Font License.</string>
     <string name="about_transparency">الشفافية والأذونات</string>
-    <string name="about_transparency_body">جميع عمليات التحليل المالي والرسائل والإشعارات والفواتير تتم محليًا على جهازك فقط. الإنترنت مقصور على أسعار الذهب والعملات والنسخ الاختياري.</string>
+    <string name="about_transparency_body">جميع عمليات التحليل المالي والرسائل والإشعارات والفواتير تتم محليًا على جهازك فقط. مفيش حساب بتعمله عندنا، ومفيش سيرفر بيشوف بياناتك. الإنترنت مقصور على أسعار الذهب والعملات، وعلى حساب جوجل بتاعك لو فعّلت النسخة الاحتياطية على درايف.</string>
     <string name="about_contact">تواصل معنا</string>
     <string name="about_repo">ريبو المشروع على جيت هاب</string>
     <string name="about_social">صفحات التواصل بتاعت Hamza Apps</string>

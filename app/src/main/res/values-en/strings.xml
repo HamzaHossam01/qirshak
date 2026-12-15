@@ -1559,7 +1559,7 @@
     <string name="about_fonts">Font and open licences</string>
     <string name="about_fonts_body">The app uses the Noto Kufi Arabic font from Google Fonts, licensed under the SIL Open Font License.</string>
     <string name="about_transparency">Transparency and permissions</string>
-    <string name="about_transparency_body">All financial analysis, messages, notifications and receipts happen on your device only. Network use is limited to gold and currency prices and the optional backup.</string>
+    <string name="about_transparency_body">All financial analysis, messages, notifications and receipts happen on your device only. There is no account with us and no server of ours sees your data. Network use is limited to gold and currency prices, and to your own Google account if you turn on the Drive backup.</string>
     <string name="about_contact">Contact us</string>
     <string name="about_repo">The project repo on GitHub</string>
     <string name="about_social">Hamza Apps social pages</string>
