@@ -49,7 +49,7 @@ class BackupPasswordStoreTest {
 
     @Test
     fun `the password survives the keystore wrap and comes back whole`() {
-        org.junit.Assume.assumeTrue("no Android Keystore in this JVM", keystoreAvailable())
+        org.junit.Assume.assumeTrue("needs a real Android Keystore", hasRealKeystore())
         val password = "Qirshak-Pass-2026"
         val wrapped = BackupPasswordStore.wrap(password)
         assertNotNull(wrapped)
@@ -67,7 +67,7 @@ class BackupPasswordStoreTest {
 
     @Test
     fun `a password backup carries the portable header, not the device key one`() = runBlocking {
-        org.junit.Assume.assumeTrue("no Android Keystore in this JVM", keystoreAvailable())
+        org.junit.Assume.assumeTrue("needs a real Android Keystore", hasRealKeystore())
         val portable = ByteArrayOutputStream().also { backupManager.exportBackup(it, "Qirshak-Pass-2026") }.toByteArray()
         val deviceKey = ByteArrayOutputStream().also {
             backupManager.exportBackup(it, password = null, useDeviceKey = true)
@@ -122,8 +122,10 @@ class BackupPasswordStoreTest {
 private fun ByteArray.startsWithBytes(prefix: ByteArray): Boolean =
     size >= prefix.size && prefix.indices.all { this[it] == prefix[it] }
 
-/** Robolectric has no Android Keystore; the wrap/device-key paths need a real device. */
-private fun keystoreAvailable(): Boolean = runCatching {
-    java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-    javax.crypto.KeyGenerator.getInstance("AES", "AndroidKeyStore")
-}.isSuccess
+/**
+ * مسار الـKeystore محتاج جهاز حقيقي. في Robolectric مفيش Android Keystore، وبنكتشفه من
+ * بصمة البيئة بدل ما نلمس الـKeystore نفسه — لمسه هناك بيعمل hang للتيست.
+ */
+private fun hasRealKeystore(): Boolean =
+    !android.os.Build.FINGERPRINT.contains("robolectric", ignoreCase = true) &&
+        !android.os.Build.HARDWARE.contains("robolectric", ignoreCase = true)
