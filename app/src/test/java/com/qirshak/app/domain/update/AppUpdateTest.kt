@@ -46,7 +46,7 @@ class AppUpdateTest {
     @Test fun aNewerBuildUnderTheSameNameIsAnUpdate() {
         val found = AppUpdate.select(JSONObject(labelled), 52, "1.0.4") as UpdateCheck.Available
         assertEquals(53L, found.asset.code)
-        assertEquals(53L, found.asset.order)
+        assertTrue("مفتاح الترتيب لازم يكبّر، مش رقم البيلد", found.asset.order > 53L)
     }
 
     @Test fun anInstalledBuildAheadOfTheReleaseIsNotDowngraded() {
