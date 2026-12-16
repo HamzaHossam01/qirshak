@@ -302,8 +302,9 @@ class BackupManager(
      * عشان ما نعرضش على حد عنده شغل إنه يستبدله.
      */
     suspend fun localDataIsEmpty(): Boolean = runCatching {
-        db.transactionDao().getAllSnapshot().isEmpty() &&
-            db.accountDao().getAllSnapshot().isEmpty()
+        // الحسابات والفئات الافتراضية بتتزرع أول تشغيل، فمش دليل إن الجهاز فيه بيانات.
+        // الحركات هي الدليل.
+        db.transactionDao().getAllSnapshot().isEmpty()
     }.getOrDefault(false)
 
     /**
