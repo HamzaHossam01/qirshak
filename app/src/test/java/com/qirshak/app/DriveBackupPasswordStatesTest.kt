@@ -51,6 +51,8 @@ class DriveBackupPasswordStatesTest {
     private lateinit var prefsRepo: PreferencesRepository
     private lateinit var backupManager: BackupManager
 
+    private val phoneDbs = mutableListOf<QirshakDatabase>()
+
     private val strongPassword = "كلمة-سر-قوية"
     private val otherPassword = "كلمة-غلط-تماما"
 
@@ -109,6 +111,7 @@ class DriveBackupPasswordStatesTest {
     /** موبايل جديد: قاعدة بيانات فاضية ومفيش أي إعداد قديم. */
     private fun newPhone(): BackupManager {
         val phoneDb = newDatabase()
+        phoneDbs += phoneDb
         val phonePrefs = PreferencesRepository(context)
         runBlocking { phonePrefs.clearAll() }
         return BackupManager(phoneDb, phonePrefs, context)
@@ -161,7 +164,7 @@ class DriveBackupPasswordStatesTest {
         assertTrue("بتتفتح على موبايل جديد من غير أي حاجة", preview is BackupPreviewResult.Success)
         val restored = phone.restorePayload((preview as BackupPreviewResult.Success).payload, RestoreMode.REPLACE)
         assertTrue("والاسترجاع بينجح", restored is RestoreResult.Success)
-        assertEquals(1, phone.transactionDao().getAllSnapshot().size)
+        assertEquals(1, phoneDbs.last().transactionDao().getAllSnapshot().size)
     }
 
     @Test
@@ -215,14 +218,14 @@ class DriveBackupPasswordStatesTest {
             (wrong as BackupPreviewResult.Failure).message,
         )
         // مفيش حاجة اتكتبت على الموبايل: لسه فاضي زي ما كان.
-        assertEquals(0, phone.transactionDao().getAllSnapshot().size)
+        assertEquals(0, phoneDbs.last().transactionDao().getAllSnapshot().size)
         assertTrue("والموبايل لسه فاضي زي ما كان", phone.localDataIsEmpty())
 
         val right = phone.previewBackup(ByteArrayInputStream(bytes), strongPassword)
         assertTrue("وبعد الغلط، الكلمة الصح لسه بتشتغل", right is BackupPreviewResult.Success)
         val restored = phone.restorePayload((right as BackupPreviewResult.Success).payload, RestoreMode.REPLACE)
         assertTrue(restored is RestoreResult.Success)
-        assertEquals(1, phone.transactionDao().getAllSnapshot().size)
+        assertEquals(1, phoneDbs.last().transactionDao().getAllSnapshot().size)
     }
 
     // ---------- 3 ----------
