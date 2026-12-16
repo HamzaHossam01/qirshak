@@ -3,6 +3,7 @@ package com.qirshak.app.domain.update
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -106,6 +107,19 @@ class AppUpdateTest {
             UpdateCheck.Current,
             AppUpdate.select(JSONObject(reinstalled), 53, "1.0.4", 0L, "e".repeat(64)),
         )
+    }
+
+    @Test fun downloadProgressUsesTheActualByteCountsAndContentRangeTotal() {
+        assertEquals(50, AppUpdate.progressPercent(500L, 1_000L) ?: -1)
+        assertEquals(100, AppUpdate.progressPercent(1_500L, 1_000L) ?: -1)
+        assertNull(AppUpdate.progressPercent(500L, -1L))
+        assertEquals(1_000L, AppUpdate.parseContentRangeTotal("bytes 200-399/1000", 200L) ?: -1L)
+        assertEquals(-1L, AppUpdate.parseContentRangeTotal("bytes 200-399/*", 200L) ?: 0L)
+        assertNull(AppUpdate.parseContentRangeTotal("bytes 201-399/1000", 200L))
+        assertTrue(AppUpdate.shouldRetryHttpStatus(408))
+        assertTrue(AppUpdate.shouldRetryHttpStatus(429))
+        assertTrue(AppUpdate.shouldRetryHttpStatus(503))
+        assertFalse(AppUpdate.shouldRetryHttpStatus(404))
     }
 
     @Test fun aDowngradeIsNeverInstalled() {

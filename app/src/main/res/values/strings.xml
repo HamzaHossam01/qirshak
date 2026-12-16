@@ -1683,8 +1683,16 @@
     <string name="updater_check_error">مش قادر أشيّك على التحديثات. اتأكد من الإنترنت وجرّب تاني.</string>
     <string name="updater_available">فيه تحديث جديد. تحب تنزّله دلوقتي؟ التثبيت خطوة منفصلة.</string>
     <string name="updater_downloading">بننزّل التحديث وبنتأكد إنه نسخة قرشك الأصلية…</string>
+    <string name="updater_download_progress">التنزيل: %1$s من %2$s ميجا · %3$s</string>
+    <string name="updater_download_progress_unknown">التنزيل: %1$s ميجا، الحجم الكلي مش متاح دلوقتي</string>
+    <string name="updater_download_network">الاتصال بالإنترنت انقطع أثناء التنزيل بعد كذا محاولة. جرّب تاني.</string>
+    <string name="updater_download_server">جيت هاب رجّع استجابة خطأ للتنزيل. جرّب بعد شوية.</string>
+    <string name="updater_download_storage">مقدرناش نحفظ التحديث على الجهاز. وفّر مساحة وجرب تاني.</string>
+    <string name="updater_download_timeout">التنزيل أخد وقت طويل من غير استجابة، جرب تاني مع اتصال مستقر.</string>
+    <string name="updater_download_incomplete">التنزيل وقف قبل ما يكتمل. هنحتفظ بالجزء اللي نزل وهنكمّله في المحاولة الجاية.</string>
+    <string name="updater_download_integrity">الملف اللي نزل مش مطابق للتحديث الأصلي. مفيش حاجة اتثبّتت.</string>
     <string name="updater_failed">التنزيل أو التحقق فشل. مفيش حاجة اتثبّتت.</string>
-    <string name="updater_saved">التحديث اتنزّل واتراجع. لما تكون جاهز، افتح شاشة التثبيت وأكّد من أندرويد.</string>
+    <string name="updater_saved">اكتمل التنزيل والتحقق. التحديث جاهز للتثبيت، ولما تكون جاهز أكّد من أندرويد.</string>
     <string name="updater_install_permission">لو سمحت بالتثبيت من قرشك في إعدادات أندرويد، ارجع واضغط تثبيت التحديث.</string>
     <string name="updater_install_error">مقدرناش نفتح التثبيت. لو الملف مش صالح للتثبيت هنحتاج ننزّل التحديث تاني.</string>
     <string name="screen_screenshot_import">استيراد من صورة</string>
