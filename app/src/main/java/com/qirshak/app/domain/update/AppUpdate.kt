@@ -216,6 +216,18 @@ internal object AppUpdate {
             }
         }
 
+    /**
+     * A downloaded file is installed only when it is the same build or newer — never older.
+     * Same build counts only when the bytes are not the ones already installed, which is what a
+     * fix re-uploaded under the same version looks like.
+     */
+    internal fun acceptsDownload(downloadedCode: Long, installedCode: Long, sameFile: Boolean): Boolean =
+        when {
+            downloadedCode < installedCode -> false
+            downloadedCode == installedCode -> !sameFile
+            else -> true
+        }
+
     @Suppress("DEPRECATION")
     private fun verifyIdentity(context: Context, file: File, expectedCode: Long?, installedCode: Long) {
         val pm = context.packageManager
@@ -229,7 +241,9 @@ internal object AppUpdate {
             return raw.orEmpty().map { it.toCharsString() }.toSet()
         }
         val trusted = signatures(installed)
-        check(archive.packageName == installed.packageName && (expectedCode == null || actualCode == expectedCode) && actualCode > installedCode)
+        check(archive.packageName == installed.packageName && (expectedCode == null || actualCode == expectedCode))
+        // نفس الملف متثبت؟ مفيش تثبيت. وأقدم من المتثبت؟ مرفوض قبل ما المثبّت يتفتح.
+        check(acceptsDownload(actualCode, installedCode, sameFile = false))
         check(trusted.isNotEmpty() && signatures(archive) == trusted)
     }
 

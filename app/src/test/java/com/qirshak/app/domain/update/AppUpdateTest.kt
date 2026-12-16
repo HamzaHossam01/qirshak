@@ -106,4 +106,11 @@ class AppUpdateTest {
             AppUpdate.select(JSONObject(reinstalled), 53, "1.0.4", 0L, "e".repeat(64)),
         )
     }
+
+    @Test fun aDowngradeIsNeverInstalled() {
+        assertTrue(AppUpdate.acceptsDownload(53, 52, sameFile = false))
+        assertFalse("أقدم من المتثبت", AppUpdate.acceptsDownload(51, 52, sameFile = false))
+        assertFalse("نفس الملف", AppUpdate.acceptsDownload(52, 52, sameFile = true))
+        assertTrue("نفس الرقم بملف مختلف", AppUpdate.acceptsDownload(52, 52, sameFile = false))
+    }
 }
