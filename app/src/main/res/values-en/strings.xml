@@ -1719,7 +1719,7 @@
     <string name="welcome_pass_mismatch">The two do not match.</string>
     <string name="drive_backup_need_password">A password is needed to lock the copy</string>
     <string name="drive_backup_uploaded">The copy is on Drive, locked with your password.</string>
-    <string name="drive_backup_uploaded_open">The copy is on Drive, encrypted with the app's own key. It opens on any phone after signing in with the same Google account.</string>
+    <string name="drive_backup_uploaded_open">The copy is on Drive, encrypted with the app\'s own key. It opens on any phone after signing in with the same Google account.</string>
     <string name="drive_backup_upload_failed">The upload did not finish. Check the connection and that you are signed in to Google.</string>
     <string name="dr2_upload_now">Back up now</string>
     <string name="dr2_last_upload">Last copy uploaded: %1$s</string>
