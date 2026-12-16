@@ -43,12 +43,10 @@ import java.io.ByteArrayOutputStream
  * 4. نسخة اترفعت قبل ما الكلمة تتشال: بتتفتح بكلمتها القديمة، ومن غيرها التطبيق بيقول إنه مش قادر.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], application = Application::class)
+@Config(sdk = [36], application = Application::class, qualifiers = "ar-rEG")
 class DriveBackupPasswordStatesTest {
 
     private lateinit var context: Context
-    /** النصوص العربية بالظبط، عشان الاختبار ما يتعلقش بلغة جهاز التشغيل. */
-    private lateinit var arabic: Context
     private lateinit var db: QirshakDatabase
     private lateinit var prefsRepo: PreferencesRepository
     private lateinit var backupManager: BackupManager
@@ -88,11 +86,6 @@ class DriveBackupPasswordStatesTest {
     @Before
     fun setup() = runBlocking {
         context = ApplicationProvider.getApplicationContext()
-        arabic = context.createConfigurationContext(
-            android.content.res.Configuration(context.resources.configuration).apply {
-                setLocale(java.util.Locale("ar"))
-            },
-        )
         db = newDatabase()
         prefsRepo = PreferencesRepository(context)
         prefsRepo.clearAll()
@@ -151,7 +144,7 @@ class DriveBackupPasswordStatesTest {
         api.uploaded
     }
 
-    private fun text(resId: Int): String = arabic.getString(resId)
+    private fun text(resId: Int): String = context.getString(resId)
 
     private fun mentionsPassword(message: String): Boolean =
         message.contains("كلمة") || message.contains("سر") || message.lowercase().contains("password")
