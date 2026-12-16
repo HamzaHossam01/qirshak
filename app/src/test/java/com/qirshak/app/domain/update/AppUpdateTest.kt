@@ -72,10 +72,11 @@ class AppUpdateTest {
             UpdateCheck.NoMetadata,
             AppUpdate.select(JSONObject(live.replace("https://github.com/", "https://example.com/")), 52, "1.0.3"),
         )
-        assertEquals(
-            UpdateCheck.NoMetadata,
-            AppUpdate.select(JSONObject(live.replace("/v1.0.4/Qirshak.apk", "/v1.0.9/Qirshak.apk")), 52, "1.0.3"),
-        )
+        // ملف من إصدار تاني تحت نفس الريليز: مرفوض، حتى لو فيه ملف تاني باسم صحيح.
+        val wrongTag = """{"tag_name":"v1.0.4","draft":false,"prerelease":false,"assets":[
+            {"name":"Qirshak.apk","label":"","state":"uploaded","size":1000,
+             "browser_download_url":"https://github.com/HamzaHossam01/qirshak/releases/download/v1.0.9/Qirshak.apk"}]}"""
+        assertEquals(UpdateCheck.NoMetadata, AppUpdate.select(JSONObject(wrongTag), 52, "1.0.3"))
     }
 
     @Test fun aPrereleaseIsIgnored() {
