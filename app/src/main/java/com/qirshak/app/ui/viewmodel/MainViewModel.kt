@@ -10,6 +10,7 @@ import com.qirshak.app.core.util.CurrencyConverter
 import com.qirshak.app.core.util.FiscalDateUtils
 import com.qirshak.app.core.util.LocaleController
 import com.qirshak.app.data.backup.BackupManager
+import com.qirshak.app.data.backup.BackupSource
 import com.qirshak.app.data.backup.DriveApi
 import com.qirshak.app.data.backup.DriveBackupPlan
 import com.qirshak.app.data.backup.GoogleDriveAuth
@@ -192,6 +193,19 @@ data class DriveBackupsUiState(
     val error: String? = null,
     val isPreparing: Boolean = false,
     val safetyCopyPath: String? = null,
+    /** آخر مرة اترفعت فيها نسخة على درايف (0 = لسه). */
+    val lastUploadAtMillis: Long = 0L,
+    /** فيه كلمة سر محفوظة على الجهاز ده؟ */
+    val passwordSet: Boolean = false,
+)
+
+/** نسخة لقاها قرشك على درايف، ومستنية قرار المستخدم: يرجّعها ولا يسيبها. */
+data class DriveRestoreOffer(
+    val fileId: String,
+    val fileName: String,
+    val createdAtMillis: Long,
+    /** الملف مقفول بكلمة سر، فلازم نسأل عنها قبل ما نرجّعه. */
+    val needsPassword: Boolean = false,
 )
 
 data class BackupPreviewUiState(
@@ -715,6 +729,11 @@ class MainViewModel(
 
     private val _driveBackups = MutableStateFlow(DriveBackupsUiState())
     val driveBackups: StateFlow<DriveBackupsUiState> = _driveBackups.asStateFlow()
+
+    /** نسخة موجودة على درايف على جهاز فاضي: بنسأل قبل أي استرجاع، ومش بنرجّع لوحدنا أبدًا. */
+    private val _driveRestoreOffer = MutableStateFlow<DriveRestoreOffer?>(null)
+    val driveRestoreOffer: StateFlow<DriveRestoreOffer?> = _driveRestoreOffer.asStateFlow()
+    private var driveRestoreOfferChecked = false
 
     private val _backupPreview = MutableStateFlow<BackupPreviewUiState?>(null)
     val backupPreview: StateFlow<BackupPreviewUiState?> = _backupPreview.asStateFlow()
@@ -2405,6 +2424,8 @@ class MainViewModel(
                     isLoading = false,
                     items = items,
                     signedInEmail = email,
+                    lastUploadAtMillis = prefsRepo.getSnapshot().driveBackupLastAtMillis,
+                    passwordSet = !prefsRepo.driveBackupPassword().isNullOrBlank(),
                     error = if (items.isEmpty()) {
                         loc.getString(R.string.drive_restore_no_backups)
                     } else {
@@ -2420,7 +2441,11 @@ class MainViewModel(
      * then opens the same preview the local restore uses. Nothing is written over
      * the current data until the person confirms in that preview.
      */
-    fun prepareDriveBackupRestore(fileId: String, onReady: () -> Unit) {
+    fun prepareDriveBackupRestore(
+        fileId: String,
+        password: String? = null,
+        onReady: () -> Unit,
+    ) {
         viewModelScope.launch(Dispatchers.IO) {
             val loc = locCtx()
             _driveBackups.value = _driveBackups.value.copy(isPreparing = true, error = null)
@@ -2487,8 +2512,159 @@ class MainViewModel(
                 }
                 return@launch
             }
-            previewBackup(Uri.fromFile(cacheFile), null)
+            previewBackup(Uri.fromFile(cacheFile), password)
             withContext(Dispatchers.Main) { onReady() }
+        }
+    }
+
+    /**
+     * بعد تسجيل الدخول أو أول فتحة: بيدوّر على نسخة على درايف.
+     *
+     * موبايل جديد مفيهوش بيانات -> النسخة بترجع لوحدها، من غير سؤال (وبتاخد نسخة أمان الأول،
+     * ولو الاسترجاع فشل مفيش حاجة بتتغير). فيه بيانات على الموبايل -> بيسأل، ومش بيستبدل حاجة.
+     */
+    fun checkDriveRestoreOffer(force: Boolean = false) {
+        if (driveRestoreOfferChecked && !force) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val prefs = prefsRepo.getSnapshot()
+            // من غير حساب مفيش درايف: منعلّمش إننا اتأكدنا، عشان أول ما يسجل دخول ندور تاني.
+            if (prefs.driveBackupEmail.isBlank()) return@launch
+            driveRestoreOfferChecked = true
+            val token = GoogleDriveAuth.accessToken(appContext) ?: return@launch
+            val folderId = prefs.driveBackupFolderId.ifBlank { null }
+                ?: runCatching { driveApi.findFolder(token, DriveBackupPlan.FOLDER_NAME) }.getOrNull()
+                ?: return@launch
+            val files = runCatching { driveApi.listFiles(token, folderId) }.getOrDefault(emptyList())
+            val newest = files
+                .filter { it.name.endsWith(".qirshak") }
+                .maxByOrNull { it.createdAtMillis }
+                ?: return@launch
+
+            val bytes = runCatching { driveApi.download(token, newest.id) }.getOrNull()
+                ?: return@launch
+            val lockedWithPassword = BackupManager.isPasswordProtected(bytes)
+
+            if (lockedWithPassword || !backupManager.localDataIsEmpty()) {
+                // مقفولة بكلمة سر (فمحتاجة سؤال)، أو فيه بيانات هنا: بنسأل، مش بنلمسها.
+                _driveRestoreOffer.value = DriveRestoreOffer(
+                    fileId = newest.id,
+                    fileName = newest.name,
+                    createdAtMillis = newest.createdAtMillis,
+                    needsPassword = lockedWithPassword,
+                )
+                return@launch
+            }
+
+            // جهاز جديد ومفيش كلمة سر: مفتاح التطبيق بيفتح الملف، فالاسترجاع يمشي لوحده.
+            val preview = backupManager.previewBackup(
+                java.io.ByteArrayInputStream(bytes),
+                null,
+            )
+            if (preview !is com.qirshak.app.data.backup.BackupPreviewResult.Success) return@launch
+            val result = backupManager.restorePayload(
+                preview.payload,
+                com.qirshak.app.data.backup.RestoreMode.REPLACE,
+            )
+            withContext(Dispatchers.Main) {
+                if (result is com.qirshak.app.data.backup.RestoreResult.Success) {
+                    viewModelScope.launch { prefsRepo.setOnboardingCompleted(true) }
+                    refreshWidget()
+                    _statusMessage.value = locCtx().resources.getQuantityString(
+                        R.plurals.vm_backup_restore_ok,
+                        result.transactionsCount,
+                        result.transactionsCount,
+                    )
+                }
+            }
+        }
+    }
+
+    /**
+     * رفعة واحدة دلوقتي، بنفس المسار اللي الرفع اليومي بيستخدمه (ومعاها نسخة محلية على الموبايل).
+     * اللي بيغيّر موبايل محتاج يتأكد إن فيه نسخة جديدة قبل ما يسيب القديم.
+     */
+    fun backupToDriveNow(onDone: (String) -> Unit = {}) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val loc = locCtx()
+            val prefs = prefsRepo.getSnapshot()
+            backupManager.writeLocalCopy()
+            val token = GoogleDriveAuth.accessToken(appContext)
+            if (token == null) {
+                withContext(Dispatchers.Main) {
+                    onDone(loc.getString(R.string.drive_restore_no_account))
+                }
+                return@launch
+            }
+            val password = prefsRepo.driveBackupPassword()
+            val coordinator = com.qirshak.app.data.backup.DriveBackupCoordinator(
+                api = driveApi,
+                source = BackupSource { output, key ->
+                    val secret = key ?: password
+                    if (secret.isNullOrBlank()) backupManager.exportBackup(output)
+                    else backupManager.exportBackup(output, password = secret)
+                },
+            )
+            val result = coordinator.run(
+                accessToken = token,
+                folderId = prefs.driveBackupFolderId.ifBlank { null },
+                enabled = true,
+                password = password,
+            )
+            if (result is com.qirshak.app.data.backup.DriveBackupResult.Success) {
+                prefsRepo.setDriveBackupFolderId(result.folderId)
+                prefsRepo.setDriveBackupLastAt(System.currentTimeMillis())
+            }
+            withContext(Dispatchers.Main) {
+                _driveBackups.value = _driveBackups.value.copy(
+                    lastUploadAtMillis = prefsRepo.getSnapshot().driveBackupLastAtMillis,
+                )
+                val message = loc.getString(
+                    if (result is com.qirshak.app.data.backup.DriveBackupResult.Success) {
+                        R.string.drive_backup_uploaded
+                    } else {
+                        R.string.drive_backup_upload_failed
+                    },
+                )
+                _statusMessage.value = message
+                onDone(message)
+            }
+        }
+    }
+
+    /** المستخدم قال «سيبها»: العرض بيتشال ومفيش حاجة بتتغير. */
+    fun dismissDriveRestoreOffer() {
+        _driveRestoreOffer.value = null
+    }
+
+    /**
+     * كلمة سر اختيارية للنسخة. null أو فاضي = شيلها (وترجع النسخة بمفتاح التطبيق).
+     * بعد أي تغيير بنرفع نسخة جديدة على طول، عشان النسخة الموجودة تتقفل بالوضع الجديد.
+     */
+    fun setDriveBackupPassword(plain: String?, onDone: (Boolean) -> Unit = {}) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val remove = plain.isNullOrBlank()
+            val wanted = plain?.takeIf {
+                it.length >= com.qirshak.app.data.backup.DriveBackupSecret.MIN_LENGTH
+            }
+            if (!remove && wanted == null) {
+                withContext(Dispatchers.Main) { onDone(false) }
+                return@launch
+            }
+            val sealed = if (remove) null
+            else com.qirshak.app.data.backup.DriveBackupSecret.seal(wanted!!)
+            if (!remove && sealed.isNullOrBlank()) {
+                withContext(Dispatchers.Main) { onDone(false) }
+                return@launch
+            }
+            prefsRepo.setDriveBackupSecret(sealed)
+            prefsRepo.setDriveBackupEnabled(true)
+            com.qirshak.app.worker.DriveBackupWorker.schedule(appContext)
+            withContext(Dispatchers.Main) {
+                _driveBackups.value = _driveBackups.value.copy(passwordSet = !remove)
+                onDone(true)
+            }
+            // إعادة التشفير: نسخة جديدة على درايف (ونسخة محلية) بالوضع الجديد.
+            backupToDriveNow()
         }
     }
 

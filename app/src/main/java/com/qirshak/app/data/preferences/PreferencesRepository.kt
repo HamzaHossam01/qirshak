@@ -56,6 +56,11 @@ data class UserPreferences(
     val driveBackupEmail: String = "",
     val driveBackupFolderId: String = "",
     val driveBackupLastAtMillis: Long = 0L,
+    /**
+     * كلمة سر اختيارية للنسخة، في صورة مشفّرة بمفتاح الجهاز (مش الكلمة نفسها).
+     * فاضية = مفيش كلمة، والنسخة بتتقفل بمفتاح التطبيق وترجع لوحدها على موبايل جديد.
+     */
+    val driveBackupSecret: String = "",
     /** مزامنة تلقائية مع مجلد التطبيق المخفي على درايف. اختيارية بالكامل. */
     val driveSyncEnabled: Boolean = false,
     val driveSyncFileId: String = "",
@@ -144,6 +149,7 @@ class PreferencesRepository(private val context: Context) {
         val DRIVE_BACKUP_EMAIL = stringPreferencesKey("drive_backup_email")
         val DRIVE_BACKUP_FOLDER_ID = stringPreferencesKey("drive_backup_folder_id")
         val DRIVE_BACKUP_LAST_AT = longPreferencesKey("drive_backup_last_at")
+        val DRIVE_BACKUP_SECRET = stringPreferencesKey("drive_backup_secret")
         val DRIVE_SYNC_ENABLED = booleanPreferencesKey("drive_sync_enabled")
         val DRIVE_SYNC_FILE_ID = stringPreferencesKey("drive_sync_file_id")
         val DRIVE_SYNC_LOCAL_CHANGED_AT = longPreferencesKey("drive_sync_local_changed_at")
@@ -194,6 +200,7 @@ class PreferencesRepository(private val context: Context) {
             driveBackupEmail = prefs[Keys.DRIVE_BACKUP_EMAIL] ?: "",
             driveBackupFolderId = prefs[Keys.DRIVE_BACKUP_FOLDER_ID] ?: "",
             driveBackupLastAtMillis = prefs[Keys.DRIVE_BACKUP_LAST_AT] ?: 0L,
+            driveBackupSecret = prefs[Keys.DRIVE_BACKUP_SECRET] ?: "",
             driveSyncEnabled = prefs[Keys.DRIVE_SYNC_ENABLED] ?: false,
             driveSyncFileId = prefs[Keys.DRIVE_SYNC_FILE_ID] ?: "",
             driveSyncLocalChangedAtMillis = prefs[Keys.DRIVE_SYNC_LOCAL_CHANGED_AT] ?: 0L,
@@ -562,6 +569,18 @@ class PreferencesRepository(private val context: Context) {
             prefs[Keys.DRIVE_BACKUP_ENABLED] = !email.isNullOrBlank()
         }
     }
+
+    /** بيحفظ كلمة السر في صورة مشفّرة بمفتاح الجهاز. null أو فاضي = شيل الكلمة. */
+    suspend fun setDriveBackupSecret(sealed: String?) {
+        context.dataStore.edit {
+            if (sealed.isNullOrBlank()) it.remove(Keys.DRIVE_BACKUP_SECRET)
+            else it[Keys.DRIVE_BACKUP_SECRET] = sealed
+        }
+    }
+
+    /** كلمة السر المفتوحة، أو null لو مفيش كلمة (أو الجهاز مش قادر يفتح المحفوظة). */
+    suspend fun driveBackupPassword(): String? =
+        com.qirshak.app.data.backup.DriveBackupSecret.open(getSnapshot().driveBackupSecret)
 
     suspend fun setDriveBackupFolderId(folderId: String?) {
         context.dataStore.edit { it[Keys.DRIVE_BACKUP_FOLDER_ID] = folderId.orEmpty() }

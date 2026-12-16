@@ -36,12 +36,21 @@ class DriveBackupWorker(
         val prefs = preferences.getSnapshot()
         if (!prefs.driveBackupEnabled) return Result.success()
 
+        // نسخة محلية على الموبايل الأول: لو النت قطع أو درايف رفض، البيانات لسه في مكانين.
+        backupManager.writeLocalCopy()
+
+        // كلمة سر اختيارية: لو المستخدم حاططها، النسخة بتتقفل بيها؛ ولو مفيش، بمفتاح التطبيق.
+        val password = preferences.driveBackupPassword()
+
         val token = GoogleDriveAuth.accessToken(applicationContext) ?: return Result.success()
 
         val coordinator = DriveBackupCoordinator(
             api = OkHttpDriveApi(),
-            source = BackupSource { output: ByteArrayOutputStream, password: String? ->
-                backupManager.exportBackup(output, password, useDeviceKey = password.isNullOrBlank())
+            // مفتاح التطبيق: نفس المفتاح على كل الأجهزة، فالملف يفتح على موبايل جديد.
+            source = BackupSource { output: ByteArrayOutputStream, key: String? ->
+                val secret = key ?: password
+                if (secret.isNullOrBlank()) backupManager.exportBackup(output)
+                else backupManager.exportBackup(output, password = secret)
             },
         )
 
@@ -50,6 +59,7 @@ class DriveBackupWorker(
                 accessToken = token,
                 folderId = prefs.driveBackupFolderId.ifBlank { null },
                 enabled = true,
+                password = password,
             )
         ) {
             is DriveBackupResult.Success -> {

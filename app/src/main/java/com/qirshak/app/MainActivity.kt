@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -484,6 +485,7 @@ private fun QirshakAppShell(
     val csvPreview by mainViewModel.csvPreview.collectAsStateWithLifecycle()
     val backupPreview by mainViewModel.backupPreview.collectAsStateWithLifecycle()
     val driveBackups by mainViewModel.driveBackups.collectAsStateWithLifecycle()
+    val driveRestoreOffer by mainViewModel.driveRestoreOffer.collectAsStateWithLifecycle()
     val isBackupBusy by mainViewModel.isBackupBusy.collectAsStateWithLifecycle()
     val backupError by mainViewModel.backupError.collectAsStateWithLifecycle()
     val statementImportState by mainViewModel.statementImportState.collectAsStateWithLifecycle()
@@ -660,6 +662,8 @@ private fun QirshakAppShell(
                                     launchSingleTop = true
                                 }
                             },
+                            // بعد تسجيل الدخول: نشوف لو فيه نسخة على درايف ونسأل قبل أي استرجاع.
+                            onDriveReady = { mainViewModel.checkDriveRestoreOffer(force = true) },
                         )
                     }
 
@@ -1083,10 +1087,25 @@ private fun QirshakAppShell(
                         DriveRestoreScreen(
                             state = driveBackups,
                             onRefresh = mainViewModel::loadDriveBackups,
+                            // بعد ما الملف يتحضّر، بنروح لشاشة النسخ الاحتياطي: هناك الملخص
+                            // والتأكيد قبل ما أي حاجة تتكتب.
                             onPick = { fileId ->
                                 mainViewModel.prepareDriveBackupRestore(fileId) {
-                                    navController.popBackStack()
+                                    navController.navigate("backup") {
+                                        popUpTo("drive_restore") { inclusive = true }
+                                    }
                                 }
+                            },
+                            onBackupNow = { mainViewModel.backupToDriveNow() },
+                            onPickWithPassword = { fileId, password ->
+                                mainViewModel.prepareDriveBackupRestore(fileId, password) {
+                                    navController.navigate("backup") {
+                                        popUpTo("drive_restore") { inclusive = true }
+                                    }
+                                }
+                            },
+                            onSetDrivePassword = { password ->
+                                mainViewModel.setDriveBackupPassword(password)
                             },
                             onDismissError = mainViewModel::clearDriveBackupsError,
                             onBack = { navController.popBackStack() },
@@ -1376,6 +1395,72 @@ private fun QirshakAppShell(
                 navController.navigate("savings_goals")
             },
             onDismiss = { mainViewModel.dismissGoalImpactSheet() },
+        )
+    }
+
+    // جهاز جديد وفيه نسخة على درايف: بنسأل. مفيش استرجاع من غير ما حد يوافق.
+    LaunchedEffect(Unit) { mainViewModel.checkDriveRestoreOffer() }
+    val offer = driveRestoreOffer
+    if (offer != null) {
+        val offerDate = remember(offer.createdAtMillis) {
+            runCatching {
+                java.time.Instant.ofEpochMilli(offer.createdAtMillis)
+                    .atZone(java.time.ZoneId.systemDefault())
+                    .format(
+                        java.time.format.DateTimeFormatter.ofPattern(
+                            "d MMM yyyy",
+                            java.util.Locale.getDefault(),
+                        ),
+                    )
+            }.getOrDefault(offer.fileName)
+        }
+        var offerPassword by remember(offer.fileId) { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { mainViewModel.dismissDriveRestoreOffer() },
+            title = { Text(stringResource(R.string.offer_title)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.offer_body, offerDate))
+                    if (offer.needsPassword) {
+                        Text(
+                            text = stringResource(R.string.dr2_password_body),
+                            style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 10.dp),
+                        )
+                        androidx.compose.material3.OutlinedTextField(
+                            value = offerPassword,
+                            onValueChange = { offerPassword = it },
+                            label = { Text(stringResource(R.string.label_password)) },
+                            singleLine = true,
+                            visualTransformation =
+                                androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("drive_offer_password"),
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        mainViewModel.dismissDriveRestoreOffer()
+                        mainViewModel.prepareDriveBackupRestore(
+                            offer.fileId,
+                            offerPassword.takeIf { offer.needsPassword },
+                        ) {
+                            navController.navigate("backup")
+                        }
+                    },
+                    modifier = Modifier.testTag("drive_offer_restore"),
+                ) { Text(stringResource(R.string.offer_restore)) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { mainViewModel.dismissDriveRestoreOffer() },
+                    modifier = Modifier.testTag("drive_offer_skip"),
+                ) { Text(stringResource(R.string.offer_skip)) }
+            },
         )
     }
 

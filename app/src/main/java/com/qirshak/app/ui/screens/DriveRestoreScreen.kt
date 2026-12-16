@@ -15,19 +15,26 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.qirshak.app.ui.components.DashRule
 import com.qirshak.app.ui.components.DashTopAppBar
@@ -52,6 +59,9 @@ fun DriveRestoreScreen(
     state: DriveBackupsUiState,
     onRefresh: () -> Unit,
     onPick: (fileId: String) -> Unit,
+    onBackupNow: () -> Unit = {},
+    onPickWithPassword: (fileId: String, password: String) -> Unit = { _, _ -> },
+    onSetDrivePassword: (String?) -> Unit = {},
     onDismissError: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -61,6 +71,14 @@ fun DriveRestoreScreen(
     val dateFormat = remember {
         DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm", Locale.getDefault())
     }
+
+    // كلمة سر اختيارية: لو محددة، الاسترجاع بيسأل عنها. لو مفيش، الملف بيفتح بمفتاح التطبيق.
+    var passwordFor by remember { mutableStateOf<String?>(null) }
+    var typedPassword by remember { mutableStateOf("") }
+    var showPasswordSetup by remember { mutableStateOf(false) }
+    var newPassword by remember { mutableStateOf("") }
+    var newPasswordAgain by remember { mutableStateOf("") }
+    var passwordError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) { onRefresh() }
 
@@ -127,6 +145,63 @@ fun DriveRestoreScreen(
                     }
                 }
                 DashRule()
+                // كلمة السر: اختيارية تمامًا، وبتتغير أو تتشال من هنا.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (state.passwordSet) R.string.dr2_password_set
+                            else R.string.dr2_password_none,
+                        ),
+                        style = DashType.cellLabel,
+                        color = colors.ink3,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(
+                        onClick = {
+                            newPassword = ""
+                            newPasswordAgain = ""
+                            passwordError = null
+                            showPasswordSetup = true
+                        },
+                        modifier = Modifier.testTag("dr2_set_password"),
+                    ) {
+                        Text(stringResource(R.string.dr2_password_action))
+                    }
+                }
+                // آخر نسخة اترفعت، ورفعة يدوية دلوقتي: اللي بيغيّر موبايل لازم يتأكد إن فيه
+                // نسخة جديدة قبل ما يسيب القديم.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = if (state.lastUploadAtMillis > 0L) {
+                            stringResource(
+                                R.string.dr2_last_upload,
+                                runCatching {
+                                    Instant.ofEpochMilli(state.lastUploadAtMillis)
+                                        .atZone(ZoneId.systemDefault())
+                                        .format(dateFormat)
+                                }.getOrDefault(""),
+                            )
+                        } else {
+                            stringResource(R.string.dr2_no_upload_yet)
+                        },
+                        style = DashType.cellLabel,
+                        color = colors.ink3,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(
+                        onClick = onBackupNow,
+                        modifier = Modifier.testTag("dr2_backup_now"),
+                    ) {
+                        Text(stringResource(R.string.dr2_upload_now))
+                    }
+                }
+                DashRule()
             }
             items(state.items, key = { it.id }) { item ->
                 Column(modifier = Modifier.fillMaxWidth().testTag("drive_backup_${item.id}")) {
@@ -169,6 +244,107 @@ fun DriveRestoreScreen(
                 )
             }
         }
+    }
+
+    if (passwordFor != null) {
+        AlertDialog(
+            onDismissRequest = { passwordFor = null },
+            title = { Text(stringResource(R.string.dr2_password_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.dr2_password_body),
+                        style = DashType.rowSubtitle,
+                        color = colors.ink3,
+                    )
+                    OutlinedTextField(
+                        value = typedPassword,
+                        onValueChange = { typedPassword = it },
+                        label = { Text(stringResource(R.string.label_password)) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth().testTag("dr2_password_input"),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val file = passwordFor ?: return@TextButton
+                        passwordFor = null
+                        onPickWithPassword(file, typedPassword)
+                    },
+                    modifier = Modifier.testTag("dr2_password_confirm"),
+                ) { Text(stringResource(R.string.dr2_restore)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { passwordFor = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+
+    if (showPasswordSetup) {
+        AlertDialog(
+            onDismissRequest = { showPasswordSetup = false },
+            title = { Text(stringResource(R.string.dr2_password_dialog_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.dr2_password_dialog_body),
+                        style = DashType.rowSubtitle,
+                        color = colors.ink3,
+                    )
+                    OutlinedTextField(
+                        value = newPassword,
+                        onValueChange = { newPassword = it; passwordError = null },
+                        label = { Text(stringResource(R.string.label_password)) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth().testTag("dr2_new_password"),
+                    )
+                    OutlinedTextField(
+                        value = newPasswordAgain,
+                        onValueChange = { newPasswordAgain = it; passwordError = null },
+                        label = { Text(stringResource(R.string.dr2_password_again)) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth().testTag("dr2_new_password_again"),
+                    )
+                    passwordError?.let {
+                        Text(text = it, style = DashType.rowSubtitle, color = colors.ink)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        when {
+                            newPassword.isEmpty() && newPasswordAgain.isEmpty() -> {
+                                // شيل الكلمة: النسخة ترجع بمفتاح التطبيق
+                                showPasswordSetup = false
+                                onSetDrivePassword(null)
+                            }
+                            newPassword.length < 8 -> passwordError =
+                                context.getString(R.string.dr2_password_short)
+                            newPassword != newPasswordAgain -> passwordError =
+                                context.getString(R.string.dr2_password_mismatch)
+                            else -> {
+                                showPasswordSetup = false
+                                onSetDrivePassword(newPassword)
+                            }
+                        }
+                    },
+                    modifier = Modifier.testTag("dr2_save_password"),
+                ) { Text(stringResource(R.string.dr2_password_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPasswordSetup = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
     }
 }
 

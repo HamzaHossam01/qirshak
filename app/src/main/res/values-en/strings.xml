@@ -945,7 +945,7 @@
 
     <!-- Optional Google Drive backup -->
     <string name="drive_backup_title">Google Drive backup</string>
-    <string name="drive_backup_subtitle">A copy of your data uploads itself, encrypted with this device’s key, to a “Qirshak” folder. It opens on this device; for a copy you can carry to another phone, make a password backup from the backup screen. Optional — the app works fine without it.</string>
+    <string name="drive_backup_subtitle">A copy of your data uploads itself to a "Qirshak" folder on Drive, locked with a password you choose, so it opens on any new phone with that password. Completely optional: the app works fine without it.</string>
     <string name="drive_backup_sign_in">Sign in with Google</string>
     <string name="drive_backup_sign_out">Disconnect account</string>
     <string name="drive_backup_not_connected">Not connected to a Google account</string>
@@ -1696,4 +1696,31 @@
     <string name="recovery_body">The app started, but the database on this phone will not open. Nothing has been deleted: if you start a fresh ledger, the old file is kept on the device under another name. Once the app opens you can restore your encrypted copy from Drive in the backup screen.</string>
     <string name="recovery_copy">Copy the details</string>
     <string name="recovery_start_fresh">Start a fresh ledger (the old one is kept)</string>
+    <string name="dr2_password_set">The automatic Drive copy is locked with a password you chose.</string>
+    <string name="dr2_password_none">No password for the automatic copy, so nothing is uploaded to Drive.</string>
+    <string name="dr2_password_action">Password</string>
+    <string name="dr2_password_title">This backup is locked</string>
+    <string name="dr2_password_body">Type the password you chose for the Drive copy. Without it the file cannot be opened, and there is no other way in.</string>
+    <string name="dr2_password_dialog_title">Drive backup password</string>
+    <string name="dr2_password_dialog_body">A password (at least 8 characters) locks the copy uploaded to Drive and opens it on any phone. Write it somewhere you will find it: if it is lost the file cannot be opened, and the password cannot be recovered.</string>
+    <string name="dr2_password_again">Type it again</string>
+    <string name="dr2_password_save">Save</string>
+    <string name="dr2_password_short">At least 8 characters.</string>
+    <string name="dr2_password_mismatch">The two do not match.</string>
+    <string name="offer_title">I found a backup on Drive</string>
+    <string name="offer_body">There is a copy on Drive saved on %1$s. Bring it back to this phone? Nothing on this phone is deleted, and a safety copy is taken before any restore.</string>
+    <string name="offer_restore">Bring it back</string>
+    <string name="offer_skip">Leave it</string>
+    <string name="welcome_pass_title">Drive backup password</string>
+    <string name="welcome_pass_body">Choose a password (at least 8 characters) that locks the copy uploaded to Drive and opens it on any new phone. Write it somewhere you will find it: if it is lost the copy cannot be opened, and the password cannot be recovered.</string>
+    <string name="welcome_pass_again">Type it again</string>
+    <string name="welcome_pass_save">Save and start</string>
+    <string name="welcome_pass_short">At least 8 characters.</string>
+    <string name="welcome_pass_mismatch">The two do not match.</string>
+    <string name="drive_backup_need_password">A password is needed to lock the copy</string>
+    <string name="drive_backup_uploaded">The copy is on Drive, locked with your password.</string>
+    <string name="drive_backup_upload_failed">The upload did not finish. Check the connection and that you are signed in to Google.</string>
+    <string name="dr2_upload_now">Back up now</string>
+    <string name="dr2_last_upload">Last copy uploaded: %1$s</string>
+    <string name="dr2_no_upload_yet">No copy has been uploaded from this app yet.</string>
 </resources>

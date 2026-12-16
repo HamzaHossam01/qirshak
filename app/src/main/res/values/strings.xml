@@ -968,7 +968,7 @@
 
     <!-- باك أب اختياري على جوجل درايف -->
     <string name="drive_backup_title">باك أب على جوجل درايف</string>
-    <string name="drive_backup_subtitle">نسخة من بياناتك بتترفع لوحدها مشفّرة بمفتاح الجهاز ده في فولدر «قرشك». بتتفتح على الجهاز ده؛ لو محتاج نسخة تتنقل لجهاز تاني، اعمل نسخة بكلمة سر من شاشة النسخ الاحتياطي. اختياري تمامًا — التطبيق شغال عادي من غيره.</string>
+    <string name="drive_backup_subtitle">نسخة من بياناتك بتترفع لوحدها على درايف في فولدر «قرشك»، مقفولة بكلمة سر بتختارها انت — فبتتفتح على أي موبايل جديد بنفس الكلمة. اختياري تمامًا — التطبيق شغال عادي من غيره.</string>
     <string name="drive_backup_sign_in">سجّل بجوجل</string>
     <string name="drive_backup_sign_out">افصل الحساب</string>
     <string name="drive_backup_not_connected">مش متصل بحساب جوجل</string>
@@ -1719,4 +1719,31 @@
     <string name="recovery_body">التطبيق فتح، بس قاعدة البيانات اللي على الموبايل مش بتتفتح. مفيش حاجة اتمسحت: لو بدأت دفتر جديد، الملف القديم بيتحفظ على الجهاز باسم تاني. وبعد ما التطبيق يفتح تقدر ترجّع نسختك المشفرة من درايف من شاشة النسخ الاحتياطي.</string>
     <string name="recovery_copy">انسخ التفاصيل</string>
     <string name="recovery_start_fresh">ابدأ دفتر جديد (القديم بيتحفظ)</string>
+    <string name="dr2_password_set">النسخة التلقائية على درايف مقفولة بكلمة سر اخترتها.</string>
+    <string name="dr2_password_none">مفيش كلمة سر للنسخة التلقائية، فمفيش رفع على درايف.</string>
+    <string name="dr2_password_action">كلمة السر</string>
+    <string name="dr2_password_title">النسخة مقفولة بكلمة سر</string>
+    <string name="dr2_password_body">اكتب كلمة السر اللي اخترتها للنسخة على درايف. من غيرها الملف مش هيتفتح — مفيش طريقة تانية.</string>
+    <string name="dr2_password_dialog_title">كلمة سر النسخة على درايف</string>
+    <string name="dr2_password_dialog_body">كلمة سر (٨ حروف على الأقل) بتتقفل بيها النسخة اللي بتترفع على درايف، وتفتح بيها على أي موبايل. اكتبها في مكان تعرفه: لو ضاعت، الملف مش هيتفتح ومفيش استرجاع للكلمة.</string>
+    <string name="dr2_password_again">اكتبها تاني</string>
+    <string name="dr2_password_save">احفظ</string>
+    <string name="dr2_password_short">٨ حروف على الأقل.</string>
+    <string name="dr2_password_mismatch">الكلمتين مش زي بعض.</string>
+    <string name="offer_title">لقيت نسخة على درايف</string>
+    <string name="offer_body">على درايف فيه نسخة محفوظة بتاريخ %1$s. تحب أرجّعها على الموبايل ده؟ اللي على الموبايل مش هيتمسح، وهيتاخد نسخة أمان قبل أي استرجاع.</string>
+    <string name="offer_restore">رجّعها</string>
+    <string name="offer_skip">سيبها</string>
+    <string name="welcome_pass_title">كلمة سر النسخة على درايف</string>
+    <string name="welcome_pass_body">اختار كلمة سر (٨ حروف على الأقل) بتتقفل بيها النسخة اللي بتترفع على درايف، وتفتح بيها على أي موبايل جديد. اكتبها في مكان تعرفه: لو ضاعت، النسخة مش هتتفتح ومفيش استرجاع للكلمة.</string>
+    <string name="welcome_pass_again">اكتبها تاني</string>
+    <string name="welcome_pass_save">احفظ وابدأ</string>
+    <string name="welcome_pass_short">٨ حروف على الأقل.</string>
+    <string name="welcome_pass_mismatch">الكلمتين مش زي بعض.</string>
+    <string name="drive_backup_need_password">محتاج كلمة سر عشان النسخة تتقفل بيها</string>
+    <string name="drive_backup_uploaded">النسخة اترفعت على درايف مقفولة بكلمة السر.</string>
+    <string name="drive_backup_upload_failed">الرفع مكملش. اتأكد من النت ومن إنك مسجل دخول بجوجل.</string>
+    <string name="dr2_upload_now">ارفع نسخة دلوقتي</string>
+    <string name="dr2_last_upload">آخر نسخة اترفعت: %1$s</string>
+    <string name="dr2_no_upload_yet">لسه مفيش نسخة اترفعت من التطبيق ده.</string>
 </resources>

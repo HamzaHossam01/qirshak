@@ -232,6 +232,16 @@ class BackupManager(
     companion object {
         private val MAGIC_QIRSHAK = "QIRSHAK_ENC\u0001".toByteArray(Charsets.US_ASCII) // 12 bytes
         private val MAGIC_DEVICE = "QIRSHAK_DK\u0001".toByteArray(Charsets.US_ASCII)  // 12 bytes
+        /**
+         * النسخة اللي بتروح درايف ونسخة الموبايل بتتقفل بالمفتاح ده.
+         *
+         * المفتاح جوه التطبيق نفسه (مش على الجهاز، ومش مع المستخدم)، عشان نفس الملف يفتح على
+         * أي موبايل بعد تسجيل الدخول بحساب جوجل صاحبه. اللي يشوف الملف على درايف ما يشوفش
+         * غير بايتات. الحد الصادق: اللي يفكّ الـAPK ويستخرج المفتاح يقدر يفتح الملف — دي حماية
+         * من نظرة عابرة ومن حد شايف الملف، مش حماية من حد عنده النسخة ومتخصص.
+         */
+        private const val APP_KEY_B64 = "p/8KW7bYcdvNFZ2mJSzmA+HiFkZpI8k/BxAMuMd8PYI="
+        private val MAGIC_APPKEY = "QIRSHAK_AK\u0001".toByteArray(Charsets.US_ASCII)
         const val DEVICE_KEY_ALIAS = "qirshak-backup-device-key"
         private val MAGIC_LEGACY = "MSRF".toByteArray(Charsets.US_ASCII)               // 4 bytes
         const val PBKDF2_ITERATIONS = 200_000
@@ -239,6 +249,16 @@ class BackupManager(
         const val SALT_LENGTH = 16
         const val IV_LENGTH = 12
         const val GCM_TAG_LENGTH = 128
+
+        /** النسخة دي متقفولة بمفتاح التطبيق؟ (اللي بترفع على درايف والنسخة المحلية) */
+        fun isAppKeyProtected(bytes: ByteArray): Boolean =
+            bytes.size > MAGIC_APPKEY.size &&
+                bytes.copyOfRange(0, MAGIC_APPKEY.size).contentEquals(MAGIC_APPKEY)
+
+        /** النسخة دي مقفولة بكلمة سر؟ (الملفات القديمة اللي بمفتاح الجهاز مش داخلة هنا) */
+        fun isPasswordProtected(bytes: ByteArray): Boolean =
+            bytes.size > MAGIC_QIRSHAK.size &&
+                bytes.copyOfRange(0, MAGIC_QIRSHAK.size).contentEquals(MAGIC_QIRSHAK)
 
         /** Hard ceiling for a backup file or for the JSON inside it (64 MiB). */
         const val MAX_BACKUP_BYTES = 64L * 1024 * 1024
@@ -276,6 +296,27 @@ class BackupManager(
                 .drop(safeKeep)
         }
     }
+
+    /**
+     * هل الموبايل ده لسه مفيهوش بيانات؟ العرض «لقيت نسخة على درايف» بيظهر في الحالة دي بس،
+     * عشان ما نعرضش على حد عنده شغل إنه يستبدله.
+     */
+    suspend fun localDataIsEmpty(): Boolean = runCatching {
+        db.transactionDao().getAllSnapshot().isEmpty() &&
+            db.accountDao().getAllSnapshot().isEmpty()
+    }.getOrDefault(false)
+
+    /**
+     * نسخة محلية على الموبايل، متقفولة بنفس مفتاح التطبيق: بياناتك في مكانين، والملف على
+     * الموبايل ما يتقراش كـJSON ولا كـSQLite. آخر ٣ نسخ بس بتتحفظ.
+     */
+    suspend fun writeLocalCopy(): java.io.File? = runCatching {
+        val dir = java.io.File(context!!.filesDir, "backups").apply { mkdirs() }
+        val file = java.io.File(dir, "qirshak-local.qirshak")
+        java.io.FileOutputStream(file).use { out -> exportBackup(out) }
+        dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(3)?.forEach { it.delete() }
+        file.takeIf { it.length() > 0L }
+    }.getOrNull()
 
     suspend fun exportBackup(output: OutputStream, password: String? = null, useDeviceKey: Boolean = false) {
         if (password != null) {
@@ -352,7 +393,8 @@ class BackupManager(
         val outBytes = when {
             !password.isNullOrBlank() -> encrypt(zipBytes, password)
             useDeviceKey -> encryptWithDeviceKey(zipBytes)
-            else -> zipBytes
+            // النسخة التلقائية (درايف + نسخة الموبايل): مفتاح التطبيق، مش مفتاح الجهاز
+            else -> encryptWithAppKey(zipBytes)
         }
 
         output.write(outBytes)
@@ -397,6 +439,16 @@ class BackupManager(
                 }.getOrElse {
                     return BackupPreviewResult.Failure(
                         locString(R.string.backup_err_wrong_password_or_corrupt, "كلمة السر غير صحيحة أو ملف النسخة الاحتياطية تالف.")
+                    )
+                }
+            }
+            startsWithMagic(rawBytes, MAGIC_APPKEY) -> {
+                runCatching { decryptWithAppKey(rawBytes) }.getOrElse {
+                    return BackupPreviewResult.Failure(
+                        locString(
+                            R.string.backup_err_incompatible,
+                            "تعذر قراءة النسخة. جرّب نسخة تانية.",
+                        )
                     )
                 }
             }
@@ -847,6 +899,36 @@ class BackupManager(
      * The flip side is that such a file only opens on this device; the password export is the
      * portable one.
      */
+    /**
+     * نفس المفتاح على كل الأجهزة: بيتحسب من ثابت جوه التطبيق، وفيه IV جديد لكل ملف.
+     * الشكل: MAGIC + IV(12) + AES-GCM.
+     */
+    private fun encryptWithAppKey(plain: ByteArray): ByteArray {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, appKey())
+        val body = cipher.doFinal(plain)
+        val iv = cipher.iv
+        val out = ByteArray(MAGIC_APPKEY.size + iv.size + body.size)
+        System.arraycopy(MAGIC_APPKEY, 0, out, 0, MAGIC_APPKEY.size)
+        System.arraycopy(iv, 0, out, MAGIC_APPKEY.size, iv.size)
+        System.arraycopy(body, 0, out, MAGIC_APPKEY.size + iv.size, body.size)
+        return out
+    }
+
+    private fun decryptWithAppKey(payload: ByteArray): ByteArray {
+        val start = MAGIC_APPKEY.size
+        val iv = payload.copyOfRange(start, start + IV_LENGTH)
+        val body = payload.copyOfRange(start + IV_LENGTH, payload.size)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, appKey(), GCMParameterSpec(GCM_TAG_LENGTH, iv))
+        return cipher.doFinal(body)
+    }
+
+    private fun appKey(): SecretKeySpec {
+        val raw = android.util.Base64.decode(APP_KEY_B64, android.util.Base64.NO_WRAP)
+        return SecretKeySpec(raw, "AES")
+    }
+
     private fun encryptWithDeviceKey(plain: ByteArray): ByteArray {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, deviceBackupKey())
