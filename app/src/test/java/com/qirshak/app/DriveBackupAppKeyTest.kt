@@ -56,7 +56,7 @@ class DriveBackupAppKeyTest {
         db.close()
     }
 
-    private fun seedOneTransaction() {
+    private fun seedOneTransaction() = runBlocking {
         db.transactionDao().insert(
             TransactionEntity(
                 amount = 15000L,
