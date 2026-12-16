@@ -1104,6 +1104,7 @@ private fun QirshakAppShell(
                                     }
                                 }
                             },
+                            onPasswordDismissed = { mainViewModel.clearDrivePasswordPrompt() },
                             onSetDrivePassword = { password ->
                                 mainViewModel.setDriveBackupPassword(password)
                             },

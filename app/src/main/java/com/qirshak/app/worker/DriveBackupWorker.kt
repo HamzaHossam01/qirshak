@@ -9,7 +9,6 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.qirshak.app.data.backup.BackupManager
-import com.qirshak.app.data.backup.BackupSource
 import com.qirshak.app.data.backup.DriveBackupCoordinator
 import com.qirshak.app.data.backup.DriveBackupResult
 import com.qirshak.app.data.backup.GoogleDriveAuth
@@ -47,11 +46,7 @@ class DriveBackupWorker(
         val coordinator = DriveBackupCoordinator(
             api = OkHttpDriveApi(),
             // مفتاح التطبيق: نفس المفتاح على كل الأجهزة، فالملف يفتح على موبايل جديد.
-            source = BackupSource { output: ByteArrayOutputStream, key: String? ->
-                val secret = key ?: password
-                if (secret.isNullOrBlank()) backupManager.exportBackup(output)
-                else backupManager.exportBackup(output, password = secret)
-            },
+            source = com.qirshak.app.data.backup.driveBackupSource(backupManager, password),
         )
 
         return when (

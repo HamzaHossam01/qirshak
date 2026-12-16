@@ -968,7 +968,7 @@
 
     <!-- باك أب اختياري على جوجل درايف -->
     <string name="drive_backup_title">باك أب على جوجل درايف</string>
-    <string name="drive_backup_subtitle">نسخة من بياناتك بتترفع لوحدها على درايف في فولدر «قرشك»، مقفولة بكلمة سر بتختارها انت — فبتتفتح على أي موبايل جديد بنفس الكلمة. اختياري تمامًا — التطبيق شغال عادي من غيره.</string>
+    <string name="drive_backup_subtitle">نسخة من بياناتك بتترفع لوحدها على درايف في فولدر «قرشك»، متشفّرة، وبتتفتح على أي موبايل جديد بعد تسجيل الدخول بنفس حساب جوجل. تقدر تحميها بكلمة سر لو حبيت. اختياري تمامًا — التطبيق شغال عادي من غيره.</string>
     <string name="drive_backup_sign_in">سجّل بجوجل</string>
     <string name="drive_backup_sign_out">افصل الحساب</string>
     <string name="drive_backup_not_connected">مش متصل بحساب جوجل</string>
@@ -1180,7 +1180,7 @@
     <string name="backup_folder_set">مجلد الحفظ محدد</string>
     <string name="backup_folder_pick_hint">اختار مجلد للحفظ التلقائي</string>
     <string name="backup_folder_pick">اختيار مجلد النسخ التلقائي</string>
-    <string name="backup_auto_note">بتتحفظ مشفّرة بمفتاح الجهاز ده في المجلد اللي تختاره، وبتتفتح على الجهاز ده. للنسخة اللي تتنقل لجهاز تاني استخدم التصدير اليدوي بكلمة سر.</string>
+    <string name="backup_auto_note">بتتحفظ مشفّرة بمفتاح جوّه التطبيق، فبتتفتح على أي موبايل بعد تسجيل الدخول بنفس حساب جوجل. للنسخة اللي تفتحها انت بنفسك بكلمة سر، استخدم التصدير اليدوي.</string>
     <string name="backup_export_dialog_title">إنشاء نسخة مشفرة (.qirshak)</string>
     <string name="backup_password_hint">اختر كلمة سر لحماية نسختك (على الأقل ٨ خانات). لن يتم حفظ كلمة السر على الجهاز أبدًا.</string>
     <string name="backup_password_confirm">تأكيد كلمة السر</string>
@@ -1720,7 +1720,7 @@
     <string name="recovery_copy">انسخ التفاصيل</string>
     <string name="recovery_start_fresh">ابدأ دفتر جديد (القديم بيتحفظ)</string>
     <string name="dr2_password_set">النسخة التلقائية على درايف مقفولة بكلمة سر اخترتها.</string>
-    <string name="dr2_password_none">مفيش كلمة سر للنسخة التلقائية، فمفيش رفع على درايف.</string>
+    <string name="dr2_password_none">النسخة التلقائية على درايف متشفّرة بمفتاح جوّه التطبيق، وبتتفتح على أي موبايل بعد تسجيل الدخول بنفس حساب جوجل.</string>
     <string name="dr2_password_action">كلمة السر</string>
     <string name="dr2_password_title">النسخة مقفولة بكلمة سر</string>
     <string name="dr2_password_body">اكتب كلمة السر اللي اخترتها للنسخة على درايف. من غيرها الملف مش هيتفتح — مفيش طريقة تانية.</string>
@@ -1742,6 +1742,7 @@
     <string name="welcome_pass_mismatch">الكلمتين مش زي بعض.</string>
     <string name="drive_backup_need_password">محتاج كلمة سر عشان النسخة تتقفل بيها</string>
     <string name="drive_backup_uploaded">النسخة اترفعت على درايف مقفولة بكلمة السر.</string>
+    <string name="drive_backup_uploaded_open">النسخة اترفعت على درايف مشفّرة بمفتاح التطبيق — بتتفتح على أي موبايل بعد تسجيل الدخول بنفس حساب جوجل.</string>
     <string name="drive_backup_upload_failed">الرفع مكملش. اتأكد من النت ومن إنك مسجل دخول بجوجل.</string>
     <string name="dr2_upload_now">ارفع نسخة دلوقتي</string>
     <string name="dr2_last_upload">آخر نسخة اترفعت: %1$s</string>

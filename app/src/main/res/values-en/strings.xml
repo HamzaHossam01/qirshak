@@ -945,7 +945,7 @@
 
     <!-- Optional Google Drive backup -->
     <string name="drive_backup_title">Google Drive backup</string>
-    <string name="drive_backup_subtitle">A copy of your data uploads itself to a "Qirshak" folder on Drive, locked with a password you choose, so it opens on any new phone with that password. Completely optional: the app works fine without it.</string>
+    <string name="drive_backup_subtitle">A copy of your data uploads itself to a "Qirshak" folder on Drive, encrypted, and opens on any new phone after signing in with the same Google account. You can protect it with a password if you want. Completely optional: the app works fine without it.</string>
     <string name="drive_backup_sign_in">Sign in with Google</string>
     <string name="drive_backup_sign_out">Disconnect account</string>
     <string name="drive_backup_not_connected">Not connected to a Google account</string>
@@ -1157,7 +1157,7 @@
     <string name="backup_folder_set">Save folder selected</string>
     <string name="backup_folder_pick_hint">Choose a folder for the automatic backup</string>
     <string name="backup_folder_pick">Choose the automatic backup folder</string>
-    <string name="backup_auto_note">Saved encrypted with this device’s key in the folder you choose, and it opens on this device. For a copy you can carry to another phone, use the manual export with a password.</string>
+    <string name="backup_auto_note">Kept encrypted with a key inside the app, so it opens on any phone after signing in with the same Google account. For a copy you unlock yourself with a password, use the manual export.</string>
     <string name="backup_export_dialog_title">Create an encrypted backup (.qirshak)</string>
     <string name="backup_password_hint">Pick a password to protect your backup (at least 8 characters). The password is never stored on the device.</string>
     <string name="backup_password_confirm">Confirm the password</string>
@@ -1697,7 +1697,7 @@
     <string name="recovery_copy">Copy the details</string>
     <string name="recovery_start_fresh">Start a fresh ledger (the old one is kept)</string>
     <string name="dr2_password_set">The automatic Drive copy is locked with a password you chose.</string>
-    <string name="dr2_password_none">No password for the automatic copy, so nothing is uploaded to Drive.</string>
+    <string name="dr2_password_none">The automatic Drive copy is encrypted with a key inside the app, and it opens on any phone after signing in with the same Google account.</string>
     <string name="dr2_password_action">Password</string>
     <string name="dr2_password_title">This backup is locked</string>
     <string name="dr2_password_body">Type the password you chose for the Drive copy. Without it the file cannot be opened, and there is no other way in.</string>
@@ -1719,6 +1719,7 @@
     <string name="welcome_pass_mismatch">The two do not match.</string>
     <string name="drive_backup_need_password">A password is needed to lock the copy</string>
     <string name="drive_backup_uploaded">The copy is on Drive, locked with your password.</string>
+    <string name="drive_backup_uploaded_open">The copy is on Drive, encrypted with the app's own key. It opens on any phone after signing in with the same Google account.</string>
     <string name="drive_backup_upload_failed">The upload did not finish. Check the connection and that you are signed in to Google.</string>
     <string name="dr2_upload_now">Back up now</string>
     <string name="dr2_last_upload">Last copy uploaded: %1$s</string>

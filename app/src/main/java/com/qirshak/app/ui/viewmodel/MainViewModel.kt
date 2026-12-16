@@ -197,6 +197,8 @@ data class DriveBackupsUiState(
     val lastUploadAtMillis: Long = 0L,
     /** فيه كلمة سر محفوظة على الجهاز ده؟ */
     val passwordSet: Boolean = false,
+    /** النسخة اللي اتاختارت مقفولة بكلمة سر، ومستنيين المستخدم يكتبها. */
+    val passwordRequiredFor: String? = null,
 )
 
 /** نسخة لقاها قرشك على درايف، ومستنية قرار المستخدم: يرجّعها ولا يسيبها. */
@@ -2448,7 +2450,11 @@ class MainViewModel(
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             val loc = locCtx()
-            _driveBackups.value = _driveBackups.value.copy(isPreparing = true, error = null)
+            _driveBackups.value = _driveBackups.value.copy(
+                isPreparing = true,
+                error = null,
+                passwordRequiredFor = null,
+            )
             _isBackupBusy.value = true
             val token = GoogleDriveAuth.accessToken(appContext)
             if (token == null) {
@@ -2468,6 +2474,19 @@ class MainViewModel(
                     _driveBackups.value = _driveBackups.value.copy(
                         isPreparing = false,
                         error = loc.getString(R.string.drive_restore_download_failed),
+                    )
+                }
+                return@launch
+            }
+
+            // مقفولة بكلمة سر ومفيش كلمة مكتوبة؟ بنسأل عنها الأول، ومش بنلمس حاجة على الموبايل.
+            if (com.qirshak.app.data.backup.DriveRestorePrompt.needsPassword(bytes, password)) {
+                withContext(Dispatchers.Main) {
+                    _isBackupBusy.value = false
+                    _driveBackups.value = _driveBackups.value.copy(
+                        isPreparing = false,
+                        error = null,
+                        passwordRequiredFor = fileId,
                     )
                 }
                 return@launch
@@ -2598,11 +2617,7 @@ class MainViewModel(
             val password = prefsRepo.driveBackupPassword()
             val coordinator = com.qirshak.app.data.backup.DriveBackupCoordinator(
                 api = driveApi,
-                source = BackupSource { output, key ->
-                    val secret = key ?: password
-                    if (secret.isNullOrBlank()) backupManager.exportBackup(output)
-                    else backupManager.exportBackup(output, password = secret)
-                },
+                source = com.qirshak.app.data.backup.driveBackupSource(backupManager, password),
             )
             val result = coordinator.run(
                 accessToken = token,
@@ -2620,7 +2635,8 @@ class MainViewModel(
                 )
                 val message = loc.getString(
                     if (result is com.qirshak.app.data.backup.DriveBackupResult.Success) {
-                        R.string.drive_backup_uploaded
+                        // الكلام بيوصف الوضع الحقيقي: بكلمة سر، ولا بمفتاح التطبيق.
+                        com.qirshak.app.ui.DriveBackupWording.uploaded(!password.isNullOrBlank())
                     } else {
                         R.string.drive_backup_upload_failed
                     },
@@ -2666,6 +2682,11 @@ class MainViewModel(
             // إعادة التشفير: نسخة جديدة على درايف (ونسخة محلية) بالوضع الجديد.
             backupToDriveNow()
         }
+    }
+
+    /** المستخدم قفل سؤال كلمة السر: بنشيل الطلب، ومفيش حاجة اتغيرت. */
+    fun clearDrivePasswordPrompt() {
+        _driveBackups.value = _driveBackups.value.copy(passwordRequiredFor = null)
     }
 
     fun clearDriveBackupsError() {
