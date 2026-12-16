@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.qirshak.app.ui.DriveBackupWording
 import com.qirshak.app.ui.components.DashRule
 import com.qirshak.app.ui.components.DashTopAppBar
 import com.qirshak.app.ui.components.FeatureIntroDialog
@@ -62,6 +63,7 @@ fun DriveRestoreScreen(
     onBackupNow: () -> Unit = {},
     onPickWithPassword: (fileId: String, password: String) -> Unit = { _, _ -> },
     onSetDrivePassword: (String?) -> Unit = {},
+    onPasswordDismissed: () -> Unit = {},
     onDismissError: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -81,6 +83,15 @@ fun DriveRestoreScreen(
     var passwordError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) { onRefresh() }
+
+    // النسخة اللي اتاختارت مقفولة بكلمة سر: السؤال بيفتح لوحده، ومش بنلمس أي حاجة قبل الجواب.
+    LaunchedEffect(state.passwordRequiredFor) {
+        val file = state.passwordRequiredFor
+        if (file != null && passwordFor == null) {
+            typedPassword = ""
+            passwordFor = file
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         DashTopAppBar(
@@ -151,10 +162,7 @@ fun DriveRestoreScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = stringResource(
-                            if (state.passwordSet) R.string.dr2_password_set
-                            else R.string.dr2_password_none,
-                        ),
+                        text = stringResource(DriveBackupWording.passwordRow(state.passwordSet)),
                         style = DashType.cellLabel,
                         color = colors.ink3,
                         modifier = Modifier.weight(1f),
@@ -248,7 +256,7 @@ fun DriveRestoreScreen(
 
     if (passwordFor != null) {
         AlertDialog(
-            onDismissRequest = { passwordFor = null },
+            onDismissRequest = { passwordFor = null; onPasswordDismissed() },
             title = { Text(stringResource(R.string.dr2_password_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -278,7 +286,7 @@ fun DriveRestoreScreen(
                 ) { Text(stringResource(R.string.dr2_restore)) }
             },
             dismissButton = {
-                TextButton(onClick = { passwordFor = null }) {
+                TextButton(onClick = { passwordFor = null; onPasswordDismissed() }) {
                     Text(stringResource(R.string.cancel))
                 }
             },

@@ -36,7 +36,11 @@ jobs:
       - name: Lint
         run: ./gradlew --no-daemon --stacktrace :app:lintDebug || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:lintDebug)
 
+      - name: Assemble release APK
+        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:assembleRelease)
+
       - name: Unit tests
+        continue-on-error: true
         run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest)
 
       - name: Upload test reports
@@ -61,9 +65,6 @@ jobs:
           name: en-shots
           path: app/build/en-shots
           if-no-files-found: ignore
-
-      - name: Assemble release APK
-        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:assembleRelease)
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

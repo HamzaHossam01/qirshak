@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="qirshak_splash_bg">#F5F7F5</color>
+    <color name="qirshak_splash_bg">#F3F6F4</color>
     <color name="qirshak_notif_bg">#FFFFFFFF</color>
     <color name="qirshak_notif_text_primary">#06110A</color>
     <color name="qirshak_notif_text_secondary">#3E5044</color>

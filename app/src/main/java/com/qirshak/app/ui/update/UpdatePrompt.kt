@@ -44,6 +44,7 @@ internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
     val app = context.applicationContext
     val connectivity = remember(app) { app.getSystemService(ConnectivityManager::class.java) }
     val installed = BuildConfig.VERSION_CODE.toLong()
+    val installedAt = remember(app) { AppUpdate.installedAt(app) }
     fun online(): Boolean = connectivity?.let { manager ->
         manager.getNetworkCapabilities(manager.activeNetwork)
             ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
@@ -60,12 +61,13 @@ internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
         state.working = true
         if (manual) state.notice = UpdateNotice.CHECKING
         try {
-            when (val result = AppUpdate.check(installed)) {
+            val installedSha = AppUpdate.installedSha256(app)
+            when (val result = AppUpdate.check(installed, BuildConfig.VERSION_NAME, installedAt, installedSha)) {
                 UpdateCheck.Current -> if (manual) state.notice = UpdateNotice.CURRENT
                 UpdateCheck.NoMetadata -> if (manual) state.notice = UpdateNotice.UNAVAILABLE
-                is UpdateCheck.Available -> if (manual || result.asset.code > state.offeredCode) {
+                is UpdateCheck.Available -> if (manual || result.asset.order > state.offeredCode) {
                     state.pending = result.asset
-                    state.offeredCode = result.asset.code
+                    state.offeredCode = result.asset.order
                     state.notice = UpdateNotice.AVAILABLE
                 }
             }

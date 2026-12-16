@@ -12,6 +12,17 @@ fun interface BackupSource {
     suspend fun writeTo(output: ByteArrayOutputStream, password: String?)
 }
 
+/**
+ * مصدر الرفع: بكلمة السر لو المستخدم حاطط واحدة، وبمفتاح التطبيق لو مفيش.
+ * مكان واحد للاتنين (الرفع اليومي والرفع اليدوي) عشان ما يختلفوش.
+ */
+fun driveBackupSource(manager: BackupManager, password: String?): BackupSource =
+    BackupSource { output, key ->
+        val secret = key ?: password
+        if (secret.isNullOrBlank()) manager.exportBackup(output)
+        else manager.exportBackup(output, password = secret)
+    }
+
 sealed class DriveBackupResult {
     /** المستخدم مختارش يسجل دخول، فمفيش رفع ومفيش رسالة خطأ. */
     data object SkippedNoAccount : DriveBackupResult()
