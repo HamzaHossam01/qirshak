@@ -4,7 +4,9 @@ import android.content.Context
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -12,7 +14,10 @@ import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 import java.io.InputStream
+import java.net.SocketTimeoutException
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.coroutineContext
@@ -35,6 +40,19 @@ internal sealed interface UpdateCheck {
     data class Available(val asset: UpdateAsset) : UpdateCheck
 }
 
+internal enum class UpdateDownloadFailure { NETWORK, SERVER, STORAGE, TIMEOUT, INCOMPLETE, INTEGRITY }
+
+internal class UpdateDownloadException(
+    val reason: UpdateDownloadFailure,
+    val statusCode: Int? = null,
+    cause: Throwable? = null,
+) : IOException("Update download failed: $reason${statusCode?.let { " ($it)" } ?: ""}", cause)
+
+internal data class UpdateDownloadProgress(val receivedBytes: Long, val totalBytes: Long) {
+    val percent: Int?
+        get() = if (totalBytes <= 0L) null else ((receivedBytes.coerceAtLeast(0L) * 100L / totalBytes).coerceIn(0L, 100L)).toInt()
+}
+
 internal object AppUpdate {
     private const val repo = "HamzaHossam01/qirshak"
     private const val appName = "qirshak"
@@ -43,8 +61,11 @@ internal object AppUpdate {
     private val shaLabel = Regex("sha256:([0-9a-fA-F]{64})")
     private val versionTag = Regex("^v?(\\d+)\\.(\\d+)\\.(\\d+)")
     private val http = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
-        .connectTimeout(10, TimeUnit.SECONDS).readTimeout(25, TimeUnit.SECONDS)
-        .callTimeout(90, TimeUnit.SECONDS).build()
+        .connectTimeout(30, TimeUnit.SECONDS).readTimeout(5, TimeUnit.MINUTES)
+        .callTimeout(0, TimeUnit.MILLISECONDS).build()
+    private const val maxDownloadAttempts = 4
+    private const val maxDownloadBytes = 100L * 1024 * 1024
+    private val contentRangePattern = Regex("^bytes (\\d+)-(\\d+)/(\\d+|\\*)$", RegexOption.IGNORE_CASE)
 
     /**
      * Reads one release. The tag (v1.0.4) and the build number in the asset label are the only
@@ -174,47 +195,235 @@ internal object AppUpdate {
         return result.toByteArray()
     }
 
-    suspend fun download(context: Context, asset: UpdateAsset, installedCode: Long) =
-        withContext(Dispatchers.IO) {
-            val target = stagedFile(context)
-            val tmp = File.createTempFile("download-", ".tmp", target.parentFile)
+    suspend fun download(
+        context: Context,
+        asset: UpdateAsset,
+        installedCode: Long,
+        onProgress: (receivedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> },
+    ) = withContext(Dispatchers.IO) {
+        val target = stagedFile(context)
+        val parent = target.parentFile ?: throw UpdateDownloadException(UpdateDownloadFailure.STORAGE)
+        if (!parent.exists() && !parent.mkdirs()) {
+            throw UpdateDownloadException(UpdateDownloadFailure.STORAGE)
+        }
+        val identity = asset.sha256 ?: "${asset.updatedAt}-${asset.order}"
+        val partial = File(parent, "Qirshak-update-$identity.part")
+        if (partial.length() > asset.size || partial.length() > maxDownloadBytes) partial.delete()
+
+        if (partial.isFile && partial.length() == asset.size && asset.size > 0L) {
             try {
-                val request = Request.Builder().url(asset.url).build()
-                val first = http.newCall(request).execute()
-                val response = if (first.isRedirect) {
-                    val next = first.use { it.request.url.resolve(it.header("Location").orEmpty()) }
-                    require(next != null && next.isHttps && next.port == 443 && next.host in setOf(
-                        "release-assets.githubusercontent.com", "objects.githubusercontent.com",
-                    ))
-                    http.newCall(Request.Builder().url(next).build()).execute()
-                } else first
-                val digest = MessageDigest.getInstance("SHA-256")
-                var bytes = 0L
-                response.use { r ->
-                    check(r.isSuccessful)
-                    val body = requireNotNull(r.body)
-                    tmp.outputStream().use { output ->
-                        val input = body.byteStream()
-                        val chunk = ByteArray(64 * 1024)
-                        while (true) {
-                            coroutineContext.ensureActive()
-                            val n = input.read(chunk)
-                            if (n < 0) break
-                            bytes += n
-                            check(bytes <= asset.size)
-                            digest.update(chunk, 0, n)
-                            output.write(chunk, 0, n)
-                        }
-                    }
-                }
-                val actual = digest.digest().joinToString("") { "%02x".format(it) }
-                check(bytes == asset.size && (asset.sha256 == null || actual == asset.sha256))
-                verifyIdentity(context, tmp, asset.code, installedCode)
-                check(tmp.renameTo(target))
-            } finally {
-                tmp.delete()
+                verifyDownloadedFile(context, partial, asset, installedCode)
+                replaceStagedFile(partial, target)
+                onProgress(asset.size, asset.size)
+                return@withContext
+            } catch (_: UpdateDownloadException) {
+                partial.delete()
             }
         }
+
+        var lastFailure: UpdateDownloadException? = null
+        for (attempt in 0 until maxDownloadAttempts) {
+            try {
+                val offset = partial.length()
+                val response = executeDownloadResponse(asset.url, offset)
+                try {
+                    if (response.code == 416) {
+                        partial.delete()
+                        if (attempt == maxDownloadAttempts - 1) {
+                            throw UpdateDownloadException(UpdateDownloadFailure.SERVER, 416)
+                        }
+                        delay(1_000L shl attempt)
+                        continue
+                    }
+                    if (response.code != 200 && response.code != 206) {
+                        throw UpdateDownloadException(UpdateDownloadFailure.SERVER, response.code)
+                    }
+                    val body = response.body
+                        ?: throw UpdateDownloadException(UpdateDownloadFailure.SERVER, response.code)
+                    val resuming = response.code == 206
+                    val total = if (resuming) {
+                        parseContentRangeTotal(response.header("Content-Range"), offset)
+                            ?: throw UpdateDownloadException(UpdateDownloadFailure.INTEGRITY)
+                    } else {
+                        body.contentLength()
+                    }
+                    val start = if (resuming) offset else 0L
+                    if (resuming && offset <= 0L) {
+                        throw UpdateDownloadException(UpdateDownloadFailure.INTEGRITY)
+                    }
+                    if (total > maxDownloadBytes || (total > 0L && total != asset.size)) {
+                        throw UpdateDownloadException(UpdateDownloadFailure.INTEGRITY)
+                    }
+                    if (!resuming) partial.delete()
+                    onProgress(start, total)
+
+                    val input = body.byteStream()
+                    val output = try {
+                        FileOutputStream(partial, resuming && offset > 0L)
+                    } catch (e: IOException) {
+                        throw UpdateDownloadException(UpdateDownloadFailure.STORAGE, cause = e)
+                    }
+                    var received = start
+                    var lastPublished = start
+                    val chunk = ByteArray(64 * 1024)
+                    try {
+                        while (true) {
+                            coroutineContext.ensureActive()
+                            val n = try {
+                                input.read(chunk)
+                            } catch (e: IOException) {
+                                throw ioFailure(e)
+                            }
+                            if (n < 0) break
+                            if (n == 0) continue
+                            received += n
+                            if (received > asset.size || received > maxDownloadBytes || (total > 0L && received > total)) {
+                                throw UpdateDownloadException(UpdateDownloadFailure.INTEGRITY)
+                            }
+                            try {
+                                output.write(chunk, 0, n)
+                            } catch (e: IOException) {
+                                throw UpdateDownloadException(UpdateDownloadFailure.STORAGE, cause = e)
+                            }
+                            if (received - lastPublished >= 256 * 1024L) {
+                                onProgress(received, total)
+                                lastPublished = received
+                            }
+                        }
+                        try {
+                            output.flush()
+                            output.close()
+                        } catch (e: IOException) {
+                            throw UpdateDownloadException(UpdateDownloadFailure.STORAGE, cause = e)
+                        }
+                    } finally {
+                        try { input.close() } catch (_: IOException) { }
+                        try { output.close() } catch (_: IOException) { }
+                    }
+
+                    val actualBytes = partial.length()
+                    if (actualBytes < asset.size || (total > 0L && actualBytes < total)) {
+                        throw UpdateDownloadException(UpdateDownloadFailure.INCOMPLETE)
+                    }
+                    if (actualBytes != asset.size || (total > 0L && actualBytes != total)) {
+                        throw UpdateDownloadException(UpdateDownloadFailure.INTEGRITY)
+                    }
+                    verifyDownloadedFile(context, partial, asset, installedCode)
+                    replaceStagedFile(partial, target)
+                    onProgress(actualBytes, total)
+                    return@withContext
+                } finally {
+                    response.close()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: UpdateDownloadException) {
+                if (e.reason == UpdateDownloadFailure.STORAGE) partial.delete()
+                if (!isRetryable(e) || attempt == maxDownloadAttempts - 1) throw e
+                lastFailure = e
+                delay(1_000L shl attempt)
+            } catch (e: IOException) {
+                val failure = ioFailure(e)
+                if (attempt == maxDownloadAttempts - 1) throw failure
+                lastFailure = failure
+                delay(1_000L shl attempt)
+            }
+        }
+        throw lastFailure ?: UpdateDownloadException(UpdateDownloadFailure.NETWORK)
+    }
+
+    private fun executeDownloadResponse(url: String, offset: Long): okhttp3.Response {
+        var current = url
+        repeat(5) {
+            val request = Request.Builder().url(current).header("User-Agent", "Qirshak")
+                .apply { if (offset > 0L) header("Range", "bytes=$offset-") }
+                .build()
+            val response = http.newCall(request).execute()
+            if (!response.isRedirect) return response
+            val location = response.header("Location")
+            val next = location?.let { response.request.url.resolve(it) }
+            response.close()
+            if (next == null || !next.isHttps || next.port != 443 || next.host !in setOf(
+                    "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com",
+                )) {
+                throw UpdateDownloadException(UpdateDownloadFailure.SERVER)
+            }
+            current = next.toString()
+        }
+        throw UpdateDownloadException(UpdateDownloadFailure.SERVER)
+    }
+
+    internal fun parseContentRangeTotal(value: String?, requestedOffset: Long): Long? {
+        val match = contentRangePattern.matchEntire(value?.trim() ?: return null) ?: return null
+        val start = match.groupValues[1].toLongOrNull() ?: return null
+        val end = match.groupValues[2].toLongOrNull() ?: return null
+        if (start != requestedOffset || end < start) return null
+        val totalText = match.groupValues[3]
+        if (totalText == "*") return -1L
+        val total = totalText.toLongOrNull() ?: return null
+        return total.takeIf { it > end }
+    }
+
+    internal fun shouldRetryHttpStatus(status: Int): Boolean =
+        status == 408 || status == 429 || status in 500..599
+
+    internal fun progressPercent(receivedBytes: Long, totalBytes: Long): Int? =
+        UpdateDownloadProgress(receivedBytes, totalBytes).percent
+
+    private fun isRetryable(failure: UpdateDownloadException): Boolean = when (failure.reason) {
+        UpdateDownloadFailure.NETWORK, UpdateDownloadFailure.TIMEOUT, UpdateDownloadFailure.INCOMPLETE -> true
+        UpdateDownloadFailure.SERVER -> failure.statusCode?.let(::shouldRetryHttpStatus) == true
+        UpdateDownloadFailure.STORAGE, UpdateDownloadFailure.INTEGRITY -> false
+    }
+
+    private fun ioFailure(error: IOException): UpdateDownloadException =
+        if (generateSequence(error as Throwable?) { it.cause }.any { it is SocketTimeoutException }) {
+            UpdateDownloadException(UpdateDownloadFailure.TIMEOUT, cause = error)
+        } else {
+            UpdateDownloadException(UpdateDownloadFailure.NETWORK, cause = error)
+        }
+
+    private fun verifyDownloadedFile(
+        context: Context,
+        file: File,
+        asset: UpdateAsset,
+        installedCode: Long,
+    ) {
+        if (!file.isFile || file.length() != asset.size) {
+            throw UpdateDownloadException(UpdateDownloadFailure.INTEGRITY)
+        }
+        val actualSha = try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    digest.update(buffer, 0, n)
+                }
+            }
+            digest.digest().joinToString("") { "%02x".format(it) }
+        } catch (e: IOException) {
+            throw UpdateDownloadException(UpdateDownloadFailure.STORAGE, cause = e)
+        }
+        if (asset.sha256 != null && actualSha != asset.sha256) {
+            throw UpdateDownloadException(UpdateDownloadFailure.INTEGRITY)
+        }
+        try {
+            verifyIdentity(context, file, asset.code, installedCode)
+        } catch (e: Exception) {
+            throw UpdateDownloadException(UpdateDownloadFailure.INTEGRITY, cause = e)
+        }
+    }
+
+    private fun replaceStagedFile(partial: File, target: File) {
+        if (target.exists() && !target.delete()) {
+            throw UpdateDownloadException(UpdateDownloadFailure.STORAGE)
+        }
+        if (!partial.renameTo(target)) {
+            throw UpdateDownloadException(UpdateDownloadFailure.STORAGE)
+        }
+    }
 
     /**
      * A downloaded file is installed only when it is the same build or newer — never older.

@@ -7,21 +7,39 @@ import android.net.Uri
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.qirshak.app.BuildConfig
 import com.qirshak.app.R
+import com.qirshak.app.core.util.LocaleController
+import com.qirshak.app.core.util.NumberFormatter
 import com.qirshak.app.domain.update.AppUpdate
 import com.qirshak.app.domain.update.UpdateAsset
 import com.qirshak.app.domain.update.UpdateCheck
+import com.qirshak.app.domain.update.UpdateDownloadFailure
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -34,6 +52,9 @@ internal class UpdatePrompt {
     var offeredCode = 0L
     var hasStaged by mutableStateOf(false)
     var pending: UpdateAsset? = null
+    var downloadedBytes by mutableStateOf(0L)
+    var contentLengthBytes by mutableStateOf(-1L)
+    var downloadFailure by mutableStateOf<UpdateDownloadFailure?>(null)
 }
 
 @Composable
@@ -84,15 +105,25 @@ internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
         val asset = state.pending ?: return
         if (state.working) return
         state.working = true
+        state.downloadedBytes = 0L
+        state.contentLengthBytes = -1L
+        state.downloadFailure = null
         state.notice = UpdateNotice.DOWNLOADING
         scope.launch {
             try {
-                AppUpdate.download(app, asset, installed)
+                AppUpdate.download(app, asset, installed) { receivedBytes, totalBytes ->
+                    scope.launch(Dispatchers.Main.immediate) {
+                        state.downloadedBytes = receivedBytes
+                        state.contentLengthBytes = totalBytes
+                    }
+                }
                 state.hasStaged = true
                 state.notice = UpdateNotice.SAVED
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                state.downloadFailure = (e as? com.qirshak.app.domain.update.UpdateDownloadException)?.reason
+                    ?: UpdateDownloadFailure.NETWORK
                 state.notice = UpdateNotice.FAILED
             } finally {
                 state.working = false
@@ -153,20 +184,54 @@ internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
         }
     }
     state.notice?.let { notice ->
-        UpdateNoticeDialog(notice, onClose = { state.notice = null }, onAction = {
-            when (notice) {
-                UpdateNotice.AVAILABLE -> download()
-                UpdateNotice.SAVED, UpdateNotice.INSTALL_PERMISSION -> install()
-                else -> state.notice = null
-            }
-        })
+        UpdateNoticeDialog(
+            notice = notice,
+            onClose = { state.notice = null },
+            onAction = {
+                when (notice) {
+                    UpdateNotice.AVAILABLE -> download()
+                    UpdateNotice.SAVED, UpdateNotice.INSTALL_PERMISSION -> install()
+                    else -> state.notice = null
+                }
+            },
+            downloadedBytes = state.downloadedBytes,
+            totalBytes = state.contentLengthBytes,
+            downloadFailure = state.downloadFailure,
+        )
     }
     return { scope.launch { check(true) } }
 }
 
 @Composable
-internal fun UpdateNoticeDialog(notice: UpdateNotice, onClose: () -> Unit, onAction: () -> Unit) {
-    val busy = notice == UpdateNotice.CHECKING || notice == UpdateNotice.DOWNLOADING
+internal fun UpdateNoticeDialog(
+    notice: UpdateNotice,
+    onClose: () -> Unit,
+    onAction: () -> Unit,
+    downloadedBytes: Long = 0L,
+    totalBytes: Long = -1L,
+    downloadFailure: UpdateDownloadFailure? = null,
+) {
+    val checking = notice == UpdateNotice.CHECKING
+    val downloading = notice == UpdateNotice.DOWNLOADING
+    val busy = checking || downloading
+    val screenMaxHeight = (LocalConfiguration.current.screenHeightDp.dp - 192.dp).coerceAtLeast(180.dp)
+    val isArabic = LocaleController.isArabicUi()
+    val receivedMb = NumberFormatter.formatDouble(
+        downloadedBytes.coerceAtLeast(0L) / 1_000_000.0,
+        decimals = 1,
+        useArabicDigits = false,
+        isArabicLocale = isArabic,
+    )
+    val totalMb = NumberFormatter.formatDouble(
+        totalBytes.coerceAtLeast(0L) / 1_000_000.0,
+        decimals = 1,
+        useArabicDigits = false,
+        isArabicLocale = isArabic,
+    )
+    val percent = AppUpdate.progressPercent(downloadedBytes, totalBytes)
+    val percentText = percent?.let {
+        NumberFormatter.formatPercent(it.toDouble(), useArabicDigits = false, isArabicLocale = isArabic)
+    }
     val message = when (notice) {
         UpdateNotice.CHECKING -> R.string.updater_checking
         UpdateNotice.CURRENT -> R.string.updater_current
@@ -174,15 +239,60 @@ internal fun UpdateNoticeDialog(notice: UpdateNotice, onClose: () -> Unit, onAct
         UpdateNotice.ERROR -> R.string.updater_check_error
         UpdateNotice.AVAILABLE -> R.string.updater_available
         UpdateNotice.DOWNLOADING -> R.string.updater_downloading
-        UpdateNotice.FAILED -> R.string.updater_failed
+        UpdateNotice.FAILED -> when (downloadFailure) {
+            UpdateDownloadFailure.NETWORK -> R.string.updater_download_network
+            UpdateDownloadFailure.SERVER -> R.string.updater_download_server
+            UpdateDownloadFailure.STORAGE -> R.string.updater_download_storage
+            UpdateDownloadFailure.TIMEOUT -> R.string.updater_download_timeout
+            UpdateDownloadFailure.INCOMPLETE -> R.string.updater_download_incomplete
+            UpdateDownloadFailure.INTEGRITY, null -> R.string.updater_download_integrity
+        }
         UpdateNotice.SAVED -> R.string.updater_saved
         UpdateNotice.INSTALL_PERMISSION -> R.string.updater_install_permission
         UpdateNotice.INSTALL_ERROR -> R.string.updater_install_error
     }
     AlertDialog(
+        modifier = Modifier.padding(horizontal = 24.dp).widthIn(max = 420.dp).fillMaxWidth(),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        containerColor = MaterialTheme.colorScheme.surface,
+        tonalElevation = 8.dp,
         onDismissRequest = { if (!busy) onClose() },
-        title = { Text(stringResource(R.string.updater_title)) },
-        text = { Text(stringResource(message)) },
+        title = if (downloading) null else { { Text(stringResource(R.string.updater_title)) } },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = screenMaxHeight)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                if (downloading) {
+                    Text(
+                        text = if (percentText != null && totalBytes > 0L) {
+                            stringResource(R.string.updater_download_progress, receivedMb, totalMb, percentText)
+                        } else {
+                            stringResource(R.string.updater_download_progress_unknown, receivedMb)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    if (percent != null) {
+                        LinearProgressIndicator(
+                            progress = { percent / 100f },
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(6.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        )
+                    } else {
+                        LinearProgressIndicator(
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(6.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        )
+                    }
+                } else {
+                    Text(stringResource(message), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        },
         confirmButton = {
             if (!busy) TextButton(onClick = onAction) {
                 Text(stringResource(when (notice) {

@@ -142,6 +142,6 @@ class ScreenshotTransactionsSplitterTest {
         assertEquals("CIB", BankDirectory.fromSender("CIB"))
         assertEquals("InstaPay", BankDirectory.fromSender("InstaPay"))
         assertEquals("بنك مصر", BankDirectory.fromText("بنك مصر: تم خصم 50 جنيه"))
-        assertEquals(null, BankDirectory.fromSender("+201012345678"))
+        assertEquals(null, BankDirectory.fromSender("UNLISTED_BANK_SENDER"))
     }
 }

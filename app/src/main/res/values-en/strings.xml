@@ -1660,8 +1660,16 @@
     <string name="updater_check_error">Could not check for updates. Check your connection and try again.</string>
     <string name="updater_available">An update is available. Download it now? Installation is a separate step.</string>
     <string name="updater_downloading">Downloading and verifying the Qirshak update…</string>
+    <string name="updater_download_progress">Downloading: %1$s of %2$s MB · %3$s</string>
+    <string name="updater_download_progress_unknown">Downloaded: %1$s MB; total size is not available yet</string>
+    <string name="updater_download_network">The internet connection dropped during the download after several retries. Try again.</string>
+    <string name="updater_download_server">GitHub returned an error response for the download. Try again later.</string>
+    <string name="updater_download_storage">The update could not be saved to this device. Free some storage and try again.</string>
+    <string name="updater_download_timeout">The download timed out after waiting for a response. Try again on a stable connection.</string>
+    <string name="updater_download_incomplete">The download stopped before it finished. The received part will be kept for the next attempt.</string>
+    <string name="updater_download_integrity">The downloaded file did not match the original update. Nothing was installed.</string>
     <string name="updater_failed">The download or verification failed. Nothing was installed.</string>
-    <string name="updater_saved">The update was downloaded and verified. When you are ready, open the installer and confirm in Android.</string>
+    <string name="updater_saved">The download is complete and verified. The update is ready to install; confirm in Android when you are ready.</string>
     <string name="updater_install_permission">If you allow installs from Qirshak in Android settings, come back and tap Install update.</string>
     <string name="updater_install_error">Could not open the installer. If the file cannot be installed, download the update again.</string>
     <string name="screen_screenshot_import">Import from an image</string>
