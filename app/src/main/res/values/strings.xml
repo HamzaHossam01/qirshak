@@ -598,7 +598,7 @@
         <item quantity="other">تم استيراد %1$d معاملة (وتخطي %2$d مكرر)</item>
     </plurals>
     <string name="vm_backup_open_export_err">ملف التصدير مافتحش.</string>
-    <string name="vm_backup_export_ok">النسخة الاحتياطية اتحفظت (.qirshak)</string>
+    <string name="vm_backup_export_ok">النسخة الاحتياطية اتحفظت (⁦.qirshak⁩)</string>
     <string name="vm_backup_export_err">النسخة الاحتياطية ماطلعتش: %1$s</string>
     <string name="vm_backup_invalid_format">تنسيق غير صالح</string>
     <string name="vm_backup_preview_err">ملف النسخة مش مقروء: %1$s</string>
@@ -639,7 +639,7 @@
     <string name="backup_err_device_key">النسخة دي متشفّرة بمفتاح الجهاز اللي اتعملت عليه. مش بتتفتح على جهاز تاني — لو محتاج نسخة تتنقل، اعمل نسخة بكلمة سر.</string>
     <string name="backup_err_password_required">هذه النسخة مشفرة بكلمة سر. أدخل كلمة السر لفتحها.</string>
     <string name="backup_err_wrong_password_or_corrupt">كلمة السر غير صحيحة أو ملف النسخة الاحتياطية تالف.</string>
-    <string name="backup_err_not_qirshak">الملف ده مش نسخة قرشك (.qirshak).</string>
+    <string name="backup_err_not_qirshak">الملف ده مش نسخة قرشك (⁦.qirshak⁩).</string>
     <string name="backup_err_no_valid_data">ملف النسخة الاحتياطية لا يحتوي على بيانات صالحة.</string>
     <string name="backup_err_incompatible">تعذر قراءة بيانات النسخة الاحتياطية (تنسيق غير متوافق).</string>
     <string name="backup_err_version_unsupported">إصدار النسخة الاحتياطية (%1$d) غير مدعوم في هذا الإصدار من التطبيق.</string>
@@ -1165,23 +1165,23 @@
     <string name="privacy_secure_hint">يمنع تصوير شاشات التطبيق أو ظهورها في مبدل التطبيقات</string>
     <string name="privacy_hide">إخفاء</string>
     <string name="backup_working">جاري تشفير/فك تشفير ومعالجة النسخة الاحتياطية…</string>
-    <string name="backup_card_title">نسخة احتياطية مشفرة (.qirshak)</string>
+    <string name="backup_card_title">نسخة احتياطية مشفرة (⁦.qirshak⁩)</string>
     <string name="backup_card_hint">تشفير AES-256-GCM محلي بكلمة سر بدون رفع لأي سيرفر</string>
-    <string name="backup_export_btn">تصدير نسخة مشفرة (.qirshak)</string>
-    <string name="backup_restore_btn">استعادة من نسخة احتياطية (.qirshak)</string>
-    <string name="export_card_title">تصدير واستيراد ملفات CSV وExcel</string>
+    <string name="backup_export_btn">تصدير نسخة مشفرة (⁦.qirshak⁩)</string>
+    <string name="backup_restore_btn">استعادة من نسخة احتياطية (⁦.qirshak⁩)</string>
+    <string name="export_card_title">تصدير واستيراد ملفات ⁦CSV⁩ و⁦Excel⁩</string>
     <string name="export_csv_all">تصدير كل العمليات إلى CSV</string>
     <string name="export_csv_month">تصدير الشهر المالي الحالي إلى CSV</string>
     <string name="export_excel_all">تصدير كل العمليات إلى Excel (بنفس أعمدة الاستيراد)</string>
     <string name="export_excel_month">تصدير الشهر المالي الحالي إلى Excel</string>
     <string name="export_pdf_month">تقرير PDF عربي للشهر المالي الحالي</string>
-    <string name="import_csv_btn">استيراد من ملف CSV</string>
+    <string name="import_csv_btn">استيراد من ملف ⁦CSV⁩ أو ⁦Excel⁩</string>
     <string name="backup_auto_title">نسخة تلقائية أسبوعية</string>
     <string name="backup_folder_set">مجلد الحفظ محدد</string>
     <string name="backup_folder_pick_hint">اختار مجلد للحفظ التلقائي</string>
     <string name="backup_folder_pick">اختيار مجلد النسخ التلقائي</string>
     <string name="backup_auto_note">بتتحفظ مشفّرة بمفتاح جوّه التطبيق، فبتتفتح على أي موبايل بعد تسجيل الدخول بنفس حساب جوجل. للنسخة اللي تفتحها انت بنفسك بكلمة سر، استخدم التصدير اليدوي.</string>
-    <string name="backup_export_dialog_title">إنشاء نسخة مشفرة (.qirshak)</string>
+    <string name="backup_export_dialog_title">إنشاء نسخة مشفرة (⁦.qirshak⁩)</string>
     <string name="backup_password_hint">اختر كلمة سر لحماية نسختك (على الأقل ٨ خانات). لن يتم حفظ كلمة السر على الجهاز أبدًا.</string>
     <string name="backup_password_confirm">تأكيد كلمة السر</string>
     <string name="backup_password_too_short">كلمة السر يجب ألا تقل عن ٨ خانات</string>

@@ -422,7 +422,9 @@ fun BackupCsvScreen(
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Column {
+                                // Weight keeps the title and the hint inside the card: without it the
+                                // header row measured the column at one clipped line.
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stringResource(R.string.backup_card_title),
                                         style = MaterialTheme.typography.titleMedium,
@@ -521,7 +523,19 @@ fun BackupCsvScreen(
                                 Text(stringResource(R.string.export_pdf_month))
                             }
                             OutlinedButton(
-                                onClick = { importCsvLauncher.launch(arrayOf("text/*", "text/csv")) },
+                                onClick = {
+                                    // Excel files carry the spreadsheet MIME type, not text/*; without it
+                                    // the picker greys every .xlsx out and the import looks missing.
+                                    importCsvLauncher.launch(
+                                        arrayOf(
+                                            "text/*",
+                                            "text/csv",
+                                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                            "application/vnd.ms-excel",
+                                            "application/octet-stream",
+                                        ),
+                                    )
+                                },
                                 modifier = Modifier.fillMaxWidth().testTag("import_csv_btn"),
                             ) {
                                 Icon(Icons.Filled.UploadFile, contentDescription = null)
