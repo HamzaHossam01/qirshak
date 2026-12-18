@@ -224,8 +224,6 @@ class MainActivity : AppCompatActivity() {
         val initialOpenRoute = intent?.getStringExtra(NotificationHelper.EXTRA_OPEN_ROUTE)
 
         setContent {
-            androidx.compose.runtime.LaunchedEffect(Unit) {
-            }
             val prefs by mainViewModel.preferences.collectAsStateWithLifecycle()
             val isUnlocked by mainViewModel.isAppUnlocked.collectAsStateWithLifecycle()
 
