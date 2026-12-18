@@ -116,6 +116,8 @@ android {
   }
   androidResources {
     generateLocaleConfig = true
+    // موديلات OCR بتتقرا مباشرة من الـassets، فمش عايزينها مضغوطة.
+    noCompress += listOf("onnx")
   }
   bundle {
     language {
@@ -137,6 +139,8 @@ dependencies {
   // implementation(platform(libs.firebase.bom))
   // implementation(libs.accompanist.permissions)
   implementation(libs.androidx.activity.compose)
+  // ONNX Runtime: بيشغّل موديلات OCR على الجهاز (كشف النص + التعرف العربي).
+  implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
   implementation(libs.androidx.camera.camera2)
   implementation(libs.androidx.camera.core)
   implementation(libs.androidx.camera.lifecycle)
