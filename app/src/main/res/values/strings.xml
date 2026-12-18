@@ -1175,7 +1175,7 @@
     <string name="export_excel_all">تصدير كل العمليات إلى Excel (بنفس أعمدة الاستيراد)</string>
     <string name="export_excel_month">تصدير الشهر المالي الحالي إلى Excel</string>
     <string name="export_pdf_month">تقرير PDF عربي للشهر المالي الحالي</string>
-    <string name="import_csv_btn">استيراد من ملف ⁦CSV⁩ أو ⁦Excel⁩</string>
+    <string name="import_csv_btn">استيراد من ملف أو صورة</string>
     <string name="backup_auto_title">نسخة تلقائية أسبوعية</string>
     <string name="backup_folder_set">مجلد الحفظ محدد</string>
     <string name="backup_folder_pick_hint">اختار مجلد للحفظ التلقائي</string>
