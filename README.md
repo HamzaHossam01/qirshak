@@ -7,6 +7,9 @@
 - **استرجاع لوحده على جهاز جديد.** أول ما تسجل دخول على موبايل مفيهوش بيانات، قرشك بيلاقي النسخة ويرجّعها لوحده. لو فيه بيانات على الموبايل، بيسألك الأول، ومش بيستبدل حاجة قبل ما تاخد نسخة أمان من اللي موجود.
 - **كلمة سر اختيارية.** لو حبيت، تحدد كلمة سر من شاشة «استرجاع من نسخ درايف» فتقفل النسخة بيها، والاسترجاع يسأل عنها. تقدر تغيّرها أو تشيلها في أي وقت، والتطبيق بيرفع نسخة جديدة مقفولة بالوضع الجديد على طول.
 
+- **استيراد من رسايل البنك.** لو صدّرت رسايل البنك من برنامج تاني كملف فيه رسالة في كل سطر، قرشك بيقرا السطر كرسالة بنك ويطلّع منه المبلغ والتاجر والتاريخ والوقت بالكود، وأي سطر مش خصم بيتخطى من غير ما يتحسب خطأ.
+- **استيراد من صورة.** صورة رسالة بنك أو فاتورة بتتقرا على الجهاز نفسه (قراءة نصوص عربي مدمجة، من غير إنترنت ومن غير سيرفر) وبتدخل نفس المعاينة اللي بتطلّع المبلغ والتاجر.
+- **ملف Excel في نفس الشاشة.** اختيار ملف `.xlsx` بقى بيتقرا كجدول حركات، مش كنص.
 ### الجديد في 1.0.1
 - **استيراد من أي تطبيق مصاريف تاني (Excel و CSV).** تختار ملف `.xlsx` أو `.csv`، وقرشك يدوّر على صف العناوين في أي مكان في الملف، ويعرف الأعمدة من معناها (تاريخ، مبلغ، دخل، مصروف، مدين، دائن، فئة، فئة رئيسية، مستفيد، وصف، رصيد، عملة) بأي ترتيب، ويستنتج صيغة التاريخ من الملف، ويشيل الإيموجي من أسماء الفئات ويسيب العربي، ويحوّل العملة والفئة لصيغة قرشك. الرصيد الافتتاحي بيدخل كأول حركة، والرصيد الختامي بيتقارن بالملف، والصفوف الناقصة بتتخطى بسبب مكتوب. كله على الجهاز، من غير نت ومن غير سيرفر، وفيه معاينة كاملة قبل أي حفظ.
 - **أي بنك أو محفظة.** القائمة بقت ١٨ بنك ومحفظة بأسماء حزم متأكدة من صفحاتها الرسمية على جوجل بلاي، وأي حزمة تانية بتتقبل مع تحذير بسيط بدل الرفض. وزرار «تحديث القائمة» بيعرض التطبيقات اللي بعتت إشعارات آخر ٧ أيام (اسم الحزمة والوقت بس) فتضيف بنكك بضغطة.
@@ -23,6 +26,9 @@
 - **Restores by itself on a new phone.** On a phone with no data, after you sign in, Qirshak finds the copy and restores it. If the phone already has data, it asks first, and nothing is replaced before a safety copy of what is there is written aside.
 - **Optional password.** You can set a password from the Drive restore screen to lock the copy with it, and every restore asks for it. You can change or remove it at any time, and the app uploads a freshly locked copy straight away.
 
+- **Import from bank messages.** If you exported your bank's messages as a file with one message per line, Qirshak reads each line as a bank message and pulls out the amount, merchant, date and time by code, and any line that is not a debit is skipped rather than counted as an error.
+- **Import from a photo.** A picture of a bank message or a receipt is read on the device itself (Arabic text recognition built in, no internet and no server) and goes into the same preview that pulls out the amount and the merchant.
+- **Excel in the same screen.** Picking an `.xlsx` file now reads it as a table of transactions, not as text.
 ### What's new in 1.0.1
 - **Import from any other expense app (Excel and CSV).** Pick a `.xlsx` or `.csv` export; Qirshak finds the header row wherever it is, recognises columns by meaning (date, amount, income, expense, debit, credit, category, parent category, payee, description, balance, currency) in any order, works out the date order from the file, strips emoji from category names while keeping the Arabic, and maps the currency and category into Qirshak. The opening balance comes in as the first row, the closing balance is checked against the file, and unreadable rows are skipped with a stated reason. On device, no internet, no server, with a full preview before anything is saved.
 - **Any bank or wallet.** The built-in list is now 18 banks and wallets whose package names were checked against their official Google Play listings, and any other package is accepted with a short warning instead of being rejected. "Refresh the list" shows the apps that posted a notification in the last seven days (package name and time only), so your bank is one tap away.
