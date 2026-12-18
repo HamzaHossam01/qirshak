@@ -87,6 +87,10 @@ object CsvManager {
         writer.flush()
     }
 
+    /** صفوف جدول (من Excel مثلاً) → نص CSV، عشان تدخل نفس مسار المعاينة. */
+    fun rowsToCsv(rows: List<List<String>>): String =
+        rows.joinToString("\n") { row -> row.joinToString(",") { escapeCsv(it) } }
+
     fun previewImport(
         input: InputStream,
         existingTransactions: List<TransactionEntity>,
