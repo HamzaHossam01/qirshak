@@ -1693,6 +1693,7 @@
     <string name="updater_later">Later</string>
     <string name="updater_network_disclosure">Qirshak contacts GitHub to check for updates and downloads an update only when you approve. No expense or account data is sent to GitHub.</string>
     <string name="updater_permission_disclosure">Request to install apps: opens the Android installer for an update you chose to download from GitHub. Android installs it only after you confirm.</string>
+    <string name="onboarding_flag_secure_note">Blocking screenshots of money screens is optional and off by default; you will find it in Settings, Privacy.</string>
     <string name="crash_report_title">The app closed last time</string>
     <string name="crash_report_desc">Something went wrong and the app closed. Your data is safe and saved as it was. You can carry on.</string>
     <string name="crash_report_continue">Continue</string>

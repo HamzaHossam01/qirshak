@@ -1716,6 +1716,7 @@
     <string name="updater_later">بعدين</string>
     <string name="updater_network_disclosure">قرشك بيتصل بجيت هاب عشان يتحقق من التحديثات وينزّل التحديث بس لما توافق. مفيش بيانات مصاريف أو حساب بتتبعت لجيت هاب.</string>
     <string name="updater_permission_disclosure">إذن طلب تثبيت التطبيقات: يفتح شاشة تثبيت أندرويد للتحديث اللي اخترت تنزّله من جيت هاب. التثبيت مش بيتم غير بموافقتك في أندرويد.</string>
+    <string name="onboarding_flag_secure_note">منع تصوير الشاشات اللي فيها فلوس اختياري ومطفّي افتراضيًا، وتلاقيه في الإعدادات ← الخصوصية.</string>
     <string name="crash_report_title">التطبيق اتقفل آخر مرة</string>
     <string name="crash_report_desc">حصل خطأ والتطبيق اتقفل، وبياناتك سليمة ومحفوظة زي ما هي. تقدر تكمّل عادي.</string>
     <string name="crash_report_continue">كمّل</string>

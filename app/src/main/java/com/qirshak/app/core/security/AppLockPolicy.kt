@@ -50,8 +50,12 @@ object AppLockPolicy {
         )
     }
 
+    /**
+     * منع تصوير الشاشات قرار المستخدم: بيشتغل بس لما هو يشغّله من الإعدادات،
+     * ومش بيتفرض لمجرد إنه شغّل قفل البصمة.
+     */
     fun isWindowSecureRequired(
         biometricLockEnabled: Boolean,
         flagSecureEnabled: Boolean,
-    ): Boolean = biometricLockEnabled || flagSecureEnabled
+    ): Boolean = flagSecureEnabled
 }
