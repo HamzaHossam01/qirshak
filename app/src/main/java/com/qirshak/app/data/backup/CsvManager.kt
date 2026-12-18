@@ -129,9 +129,40 @@ object CsvManager {
         val errors = mutableListOf<String>()
         var duplicates = 0
 
-        lines.drop(1).forEachIndexed { idx, line ->
+        // ملف رسايل: عمود واحد فيه نص الرسالة كامل (زي رسايل خصم البنك). بنقراه بالكود اللي
+        // بيقرا رسايل البنك نفسه، والسطور اللي مش حركة (إعلان، OTP) بتتخطى بدل ما تتحسب أخطاء.
+        val messageMode = headerCols.size == 1
+        val dataLines = if (messageMode && parseMessageLine(lines.first()) != null) lines else lines.drop(1)
+
+        dataLines.forEachIndexed { idx, line ->
             val rowNum = idx + 2
-            val cols = parseCsvLine(line)
+            val cols = if (messageMode) listOf(line) else parseCsvLine(line)
+            if (cols.size == 1) {
+                val parsed = parseMessageLine(cols[0])
+                if (parsed != null) {
+                    val candidate = TransactionEntity(
+                        amount = parsed.amountMinor,
+                        currency = parsed.currency,
+                        type = parsed.type,
+                        categoryId = if (parsed.type == TransactionType.INCOME) 19L else 16L,
+                        merchant = parsed.merchant,
+                        note = cols[0].trim(),
+                        timestamp = parsed.timestampMillis,
+                        source = TransactionSource.SMS,
+                        needsReview = parsed.needsReview,
+                        accountId = 1L,
+                    )
+                    val fp = fingerprint(candidate)
+                    if (existingFingerprints.contains(fp)) {
+                        duplicates++
+                    } else {
+                        existingFingerprints.add(fp)
+                        valid.add(candidate)
+                    }
+                }
+                // مش حركة: بيتخطى من غير ما يتحسب خطأ
+                return@forEachIndexed
+            }
             if (cols.size < 8) {
                 errors.add(locCtx?.getString(R.string.csv_err_cols, rowNum) ?: "سطر $rowNum: عدد الأعمدة غير كافٍ.")
                 return@forEachIndexed
@@ -298,4 +329,58 @@ object CsvManager {
         out.add(current.toString())
         return out
     }
+
+    private data class MessageTransaction(
+        val amountMinor: Long,
+        val currency: String,
+        val type: TransactionType,
+        val merchant: String,
+        val timestampMillis: Long,
+        val needsReview: Boolean,
+    )
+
+    private val smsParser = com.qirshak.app.domain.parser.SmsTransactionParser()
+
+    /**
+     * نص رسالة واحدة → حركة، أو null لو مش حركة.
+     *
+     * التاريخ في رسايل البنك بييجي «يوم 03-12 الساعة 13:00» من غير سنة، فبنسنّته على السنة
+     * الحالية، ولو طلع في المستقبل بيبقى من السنة اللي فاتت.
+     */
+    private fun parseMessageLine(raw: String): MessageTransaction? {
+        val text = raw.trim()
+        if (text.length < 8) return null
+        val outcome = runCatching { smsParser.parse(text) }.getOrNull()
+        val parsed = outcome as? com.qirshak.app.domain.parser.SmsParseOutcome.Parsed ?: return null
+        return MessageTransaction(
+            amountMinor = parsed.amountMinor,
+            currency = parsed.currency,
+            type = parsed.type,
+            merchant = parsed.merchant,
+            timestampMillis = messageTimestamp(text),
+            needsReview = parsed.needsReview,
+        )
+    }
+
+    private fun messageTimestamp(text: String): Long {
+        val normalized = com.qirshak.app.core.util.NumberFormatter.normalizeToLatinDigits(text)
+        val dayMonth = Regex("""(\d{1,2})\s*[-/]\s*(\d{1,2})""").find(normalized)
+        val time = Regex("""(\d{1,2}):(\d{2})""").find(normalized)
+        if (dayMonth == null) return System.currentTimeMillis()
+        val first = dayMonth.groupValues[1].toIntOrNull() ?: return System.currentTimeMillis()
+        val second = dayMonth.groupValues[2].toIntOrNull() ?: return System.currentTimeMillis()
+        val day = if (first > 12) first else second
+        val month = if (first > 12) second else first
+        if (month !in 1..12 || day !in 1..31) return System.currentTimeMillis()
+        val hour = time?.groupValues?.get(1)?.toIntOrNull() ?: 0
+        val minute = time?.groupValues?.get(2)?.toIntOrNull() ?: 0
+        val zone = ZoneId.systemDefault()
+        val now = java.time.LocalDate.now(zone)
+        var date = runCatching { java.time.LocalDate.of(now.year, month, day) }.getOrNull() ?: return System.currentTimeMillis()
+        if (date.isAfter(now.plusDays(1))) {
+            date = runCatching { java.time.LocalDate.of(now.year - 1, month, day) }.getOrNull() ?: date
+        }
+        return date.atTime(hour.coerceIn(0, 23), minute.coerceIn(0, 59)).atZone(zone).toInstant().toEpochMilli()
+    }
+
 }
