@@ -2597,6 +2597,8 @@ class MainViewModel(
             val prefs = prefsRepo.getSnapshot()
             // من غير حساب مفيش درايف: منعلّمش إننا اتأكدنا، عشان أول ما يسجل دخول ندور تاني.
             if (prefs.driveBackupEmail.isBlank()) return@launch
+            // اتسأل قبل كدا (وقبل أو رفض): مفيش سؤال تاني لوحده. الشاشة بتفتح لما هو يفتحها.
+            if (prefs.driveRestoreOfferAnswered) return@launch
             driveRestoreOfferChecked = true
             val token = GoogleDriveAuth.accessToken(appContext) ?: return@launch
             val folderId = prefs.driveBackupFolderId.ifBlank { null }
@@ -2614,6 +2616,7 @@ class MainViewModel(
 
             if (lockedWithPassword || !backupManager.localDataIsEmpty()) {
                 // مقفولة بكلمة سر (فمحتاجة سؤال)، أو فيه بيانات هنا: بنسأل، مش بنلمسها.
+                runCatching { prefsRepo.setDriveRestoreOfferAnswered(true) }
                 _driveRestoreOffer.value = DriveRestoreOffer(
                     fileId = newest.id,
                     fileName = newest.name,
@@ -2635,7 +2638,10 @@ class MainViewModel(
             )
             withContext(Dispatchers.Main) {
                 if (result is com.qirshak.app.data.backup.RestoreResult.Success) {
-                    viewModelScope.launch { prefsRepo.setOnboardingCompleted(true) }
+                    viewModelScope.launch {
+                        prefsRepo.setOnboardingCompleted(true)
+                        prefsRepo.setDriveRestoreOfferAnswered(true)
+                    }
                     refreshWidget()
                     _statusMessage.value = locCtx().resources.getQuantityString(
                         R.plurals.vm_backup_restore_ok,
@@ -2699,6 +2705,7 @@ class MainViewModel(
     /** المستخدم قال «سيبها»: العرض بيتشال ومفيش حاجة بتتغير. */
     fun dismissDriveRestoreOffer() {
         _driveRestoreOffer.value = null
+        viewModelScope.launch { runCatching { prefsRepo.setDriveRestoreOfferAnswered(true) } }
     }
 
     /**

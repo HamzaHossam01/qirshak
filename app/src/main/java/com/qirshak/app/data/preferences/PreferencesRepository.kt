@@ -82,6 +82,8 @@ data class UserPreferences(
     val manualGold24PriceEgp: Double? = null,
     val keepReceiptImages: Boolean = true,
     val biometricLockEnabled: Boolean = false,
+    /** اتسأل مرة واحدة على نسخة درايف، فمش بنسأله تاني كل مرة يفتح التطبيق. */
+    val driveRestoreOfferAnswered: Boolean = false,
     val flagSecureEnabled: Boolean = false,
     val isPrivacyMaskEnabled: Boolean = false,
     val dailySummaryEnabled: Boolean = false,
@@ -150,6 +152,7 @@ class PreferencesRepository(private val context: Context) {
         val DRIVE_BACKUP_FOLDER_ID = stringPreferencesKey("drive_backup_folder_id")
         val DRIVE_BACKUP_LAST_AT = longPreferencesKey("drive_backup_last_at")
         val DRIVE_BACKUP_SECRET = stringPreferencesKey("drive_backup_secret")
+        val DRIVE_RESTORE_OFFER_ANSWERED = booleanPreferencesKey("drive_restore_offer_answered")
         val DRIVE_SYNC_ENABLED = booleanPreferencesKey("drive_sync_enabled")
         val DRIVE_SYNC_FILE_ID = stringPreferencesKey("drive_sync_file_id")
         val DRIVE_SYNC_LOCAL_CHANGED_AT = longPreferencesKey("drive_sync_local_changed_at")
@@ -221,6 +224,7 @@ class PreferencesRepository(private val context: Context) {
             manualGold24PriceEgp = manualGold,
             keepReceiptImages = prefs[Keys.KEEP_RECEIPT_IMAGES] ?: true,
             biometricLockEnabled = prefs[Keys.BIOMETRIC_LOCK] ?: false,
+            driveRestoreOfferAnswered = prefs[Keys.DRIVE_RESTORE_OFFER_ANSWERED] ?: false,
             flagSecureEnabled = prefs[Keys.FLAG_SECURE] ?: false,
             isPrivacyMaskEnabled = prefs[Keys.IS_PRIVACY_MASK_ENABLED] ?: false,
             dailySummaryEnabled = prefs[Keys.DAILY_SUMMARY] ?: false,
@@ -314,6 +318,10 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setBiometricLockEnabled(enabled: Boolean) {
         context.dataStore.edit { it[Keys.BIOMETRIC_LOCK] = enabled }
+    }
+
+    suspend fun setDriveRestoreOfferAnswered(answered: Boolean = true) {
+        context.dataStore.edit { it[Keys.DRIVE_RESTORE_OFFER_ANSWERED] = answered }
     }
 
     suspend fun setFlagSecureEnabled(enabled: Boolean) {
