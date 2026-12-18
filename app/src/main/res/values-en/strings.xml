@@ -1694,8 +1694,7 @@
     <string name="updater_network_disclosure">Qirshak contacts GitHub to check for updates and downloads an update only when you approve. No expense or account data is sent to GitHub.</string>
     <string name="updater_permission_disclosure">Request to install apps: opens the Android installer for an update you chose to download from GitHub. Android installs it only after you confirm.</string>
     <string name="crash_report_title">The app closed last time</string>
-    <string name="crash_report_desc">This is what Qirshak recorded before it closed. Copy it and send it, then carry on as usual.</string>
-    <string name="crash_report_copy">Copy the details</string>
+    <string name="crash_report_desc">Something went wrong and the app closed. Your data is safe and saved as it was. You can carry on.</string>
     <string name="crash_report_continue">Continue</string>
     <string name="version_stamp_title">The app started</string>
     <string name="version_stamp_status">This is the build installed on the phone. If you can read this, the app started.</string>

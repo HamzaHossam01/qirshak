@@ -175,7 +175,6 @@ class MainActivity : AppCompatActivity() {
             val report = com.qirshak.app.core.util.CrashGuard.read(this)
             setContent {
                 com.qirshak.app.ui.screens.CrashReportScreen(
-                    report = report,
                     onDismiss = {
                         com.qirshak.app.core.util.CrashGuard.clear(this)
                         recreate()
