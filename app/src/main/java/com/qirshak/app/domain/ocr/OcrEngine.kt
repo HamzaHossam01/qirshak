@@ -70,6 +70,110 @@ class OcrEngine(private val context: Context) : Closeable {
         }
     }
 
+    // ------------------------------------------------------- line by line
+
+    /** سطر واحد في الصورة، من فوق لتحت. */
+    data class Band(val top: Int, val bottom: Int)
+
+    /**
+     * تقسيم الصورة لسطور بالتقسيم الأفقي للحبر.
+     *
+     * الشاشات والفواتير المسطحة أسطرها أفقية، والتقسيم ده بيلقط السطور اللي موديل الكشف
+     * بيسيبها أو بيلزقها في بعض.
+     */
+    fun bands(bitmap: Bitmap): List<Band> {
+        val w = bitmap.width
+        val h = bitmap.height
+        if (w < 8 || h < 8) return emptyList()
+        val pixels = IntArray(w * h)
+        bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+        var sum = 0L
+        for (p in pixels) {
+            sum += ((p shr 16 and 0xFF) + (p shr 8 and 0xFF) + (p and 0xFF)) / 3
+        }
+        val lightBackground = sum / (w * h) > 127
+        val ink = IntArray(h)
+        for (y in 0 until h) {
+            var count = 0
+            val rowStart = y * w
+            for (x in 0 until w) {
+                val p = pixels[rowStart + x]
+                val luma = ((p shr 16 and 0xFF) + (p shr 8 and 0xFF) + (p and 0xFF)) / 3
+                if (if (lightBackground) luma < 160 else luma > 95) count++
+            }
+            ink[y] = count
+        }
+        val threshold = max(3, (w * 0.004f).toInt())
+        val raw = ArrayList<Band>()
+        var start = -1
+        for (y in 0 until h) {
+            if (ink[y] > threshold && start < 0) start = y
+            else if (ink[y] <= threshold && start >= 0) {
+                if (y - start >= 10) raw.add(Band(start, y))
+                start = -1
+            }
+        }
+        if (start >= 0 && h - start >= 10) raw.add(Band(start, h))
+        val merged = ArrayList<Band>()
+        for (band in raw) {
+            val last = merged.lastOrNull()
+            if (last != null && band.top - last.bottom <= 4) {
+                merged[merged.size - 1] = Band(last.top, band.bottom)
+            } else {
+                merged.add(band)
+            }
+        }
+        return merged
+    }
+
+    /** قراءة سطر واحد بموديل التعرف (بعد قصّه من الصورة). */
+    fun readBand(bitmap: Bitmap, band: Band): Pair<String, Float> {
+        val rec = recSession ?: open(REC_ASSET).also { recSession = it }
+        val top = band.top.coerceIn(0, bitmap.height - 1)
+        val bottom = band.bottom.coerceIn(top + 1, bitmap.height)
+        val crop = Bitmap.createBitmap(bitmap, 0, top, bitmap.width, bottom - top)
+        return try {
+            readLine(rec, crop)
+        } finally {
+            if (crop !== bitmap) crop.recycle()
+        }
+    }
+
+    /**
+     * تجميع السطور في رسائل: السطور اللي بينها مسافة كبيرة أو اللي جواها وقت/تاريخ
+     * بتفتح رسالة جديدة، والباقي بيكمّل نفس الرسالة.
+     */
+    fun blocks(lines: List<Line>): List<String> {
+        if (lines.isEmpty()) return emptyList()
+        val sorted = lines.sortedBy { it.top }
+        val out = ArrayList<String>()
+        val current = StringBuilder()
+        var previousBottom = -1
+        for (line in sorted) {
+            val text = line.text.trim()
+            if (text.isEmpty()) continue
+            val gap = if (previousBottom < 0) Int.MAX_VALUE else line.top - previousBottom
+            val lineHeight = max(1, line.bottom - line.top)
+            val startsNew = current.isNotEmpty() && (gap > lineHeight || looksLikeHeader(text))
+            if (startsNew) {
+                out.add(current.toString().trim())
+                current.setLength(0)
+            }
+            if (current.isNotEmpty()) current.append(' ')
+            current.append(text)
+            previousBottom = line.bottom
+        }
+        if (current.isNotEmpty()) out.add(current.toString().trim())
+        return out
+    }
+
+    private fun looksLikeHeader(text: String): Boolean =
+        Regex("""(?i)\b(mon|tue|wed|thu|fri|sat|sun)\b""").containsMatchIn(text) ||
+            Regex("""\b\d{1,2}:\d{2}\s*(am|pm)\b""", RegexOption.IGNORE_CASE).containsMatchIn(text)
+
+    /** عدد الحروف والأرقام المفيدة في سطر، للمقارنة بين محركين. */
+    fun usefulChars(text: String): Int = text.count { it.isLetterOrDigit() }
+
     // ---------------------------------------------------------------- detect
 
     private class Box(val left: Int, val top: Int, val right: Int, val bottom: Int) {

@@ -2358,10 +2358,7 @@ class MainViewModel(
                         val text = if (bitmap == null) {
                             ""
                         } else {
-                            com.qirshak.app.domain.ocr.OcrEngine(appContext).use { engine ->
-                                if (!engine.isAvailable()) "" else
-                                    engine.recognize(bitmap).joinToString("\n") { line -> line.text }
-                            }
+                            readImageText(bitmap)
                         }
                         if (bitmap != null && bitmap !== decoded) bitmap.recycle()
                         java.io.ByteArrayInputStream(text.toByteArray(Charsets.UTF_8))
@@ -2379,6 +2376,68 @@ class MainViewModel(
                 listOf(loc.getString(R.string.vm_stmt_file_open_error)),
             )
         }
+    }
+
+    /**
+     * قراءة صورة: كل سطر بيتقرا بالمحركين (PaddleOCR و Tesseract) وبناخد الأفضل،
+     * وبعدها السطور اللي بتخص نفس الرسالة بتتجمع في نص واحد.
+     */
+    private suspend fun readImageText(bitmap: android.graphics.Bitmap): String =
+        withContext(Dispatchers.IO) {
+            val engine = com.qirshak.app.domain.ocr.OcrEngine(appContext)
+            val tesseract = com.qirshak.app.data.ocr.TesseractArabicReader(appContext)
+            try {
+                if (!engine.isAvailable()) return@withContext ""
+                val bands = engine.bands(bitmap)
+                if (bands.isEmpty()) return@withContext ""
+                val lines = bands.mapNotNull { band ->
+                    val paddle = engine.readBand(bitmap, band)
+                    val crop = android.graphics.Bitmap.createBitmap(
+                        bitmap,
+                        0,
+                        band.top,
+                        bitmap.width,
+                        band.bottom - band.top,
+                    )
+                    val tessText = runCatching { tesseract.read(crop) }.getOrNull().orEmpty()
+                    crop.recycle()
+                    val chosen = pickLineText(paddle.first, paddle.second, tessText, engine)
+                    if (chosen.isBlank()) {
+                        null
+                    } else {
+                        com.qirshak.app.domain.ocr.OcrEngine.Line(
+                            text = chosen,
+                            confidence = paddle.second,
+                            top = band.top,
+                            bottom = band.bottom,
+                            left = 0,
+                            right = bitmap.width,
+                        )
+                    }
+                }
+                engine.blocks(lines).joinToString("\n")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                ""
+            } finally {
+                engine.close()
+            }
+        }
+
+    /** اختيار نص السطر: الأطول فايدة، مع تفضيل Paddle لو ثقته عالية. */
+    private fun pickLineText(
+        paddle: String,
+        paddleConfidence: Float,
+        tesseract: String,
+        engine: com.qirshak.app.domain.ocr.OcrEngine,
+    ): String {
+        val p = paddle.trim()
+        val t = tesseract.trim()
+        if (t.isEmpty()) return p
+        if (p.isEmpty()) return t
+        if (paddleConfidence >= 0.85f) return p
+        return if (engine.usefulChars(t) > engine.usefulChars(p)) t else p
     }
 
     /** الصور الكبيرة بتتصغّر قبل القراءة: أسرع وبلا فرق في النتيجة. */
