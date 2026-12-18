@@ -2,14 +2,19 @@
 
 [![جميع الحقوق محفوظة](https://img.shields.io/badge/license-All%20rights%20reserved-555555)](LICENSE)
 
+### الجديد في 1.0.5
+- **استيراد من رسايل البنك.** لو صدّرت رسايل بنكك كملف فيه رسالة في كل سطر، قرشك بيقرا السطر كرسالة بنك ويطلّع منه المبلغ والتاجر والتاريخ والوقت بالكود. أي سطر مش خصم (عرض، كود تحقق، رصيد) بيتخطى بدل ما يتحسب خطأ.
+- **استيراد من صورة.** صورة رسالة بنك أو فاتورة بتتقرا على الجهاز نفسه: قراءة نصوص عربي مدمجة في التطبيق، من غير إنترنت ومن غير سيرفر ومن غير أي حساب. النص اللي بيتقرا بيدخل نفس معاينة الاستيراد اللي بتطلّع المبلغ والتاجر.
+- **ملف Excel بقى بيتقرا كجدول** من نفس زرار الاستيراد، مش كنص بايظ، وبيشتغل مع ملفات أي تطبيق تاني مش ملفات قرشك بس.
+- **منع تصوير الشاشات بقى اختيارك.** سويتش في الإعدادات ← الخصوصية، مطفّي افتراضيًا، ومش بيتفعّل لوحده لما تشغّل قفل البصمة. وشاشة الترحيب بتقولك مكانه في سطر واحد.
+- **شاشة العطل بقت قصيرة ومطمّنة:** «حصل خطأ والتطبيق اتقفل، وبياناتك سليمة ومحفوظة زي ما هي» وزر واحد للتكملة، من غير أي نص تقني على الشاشة.
+- **تنضيف قبل النشر:** اتشال سجل التشغيل اللي كان بيتكتب على الجهاز (ومنه نسخة في مجلد التنزيلات العام)، وشاشة «بصمة الإصدار» اللي كانت بتظهر أول فتحة بعد كل بناء.
+
 ### الجديد في 1.0.4
 - **النسخة الاحتياطية بقت تفتح على أي موبايل.** النسخة اللي بترفع لوحدها على درايف (ونسخة تانية على الموبايل نفسه) متقفولة بمفتاح جوّه التطبيق، فبتفتح على أي جهاز بعد ما تسجل دخول بنفس حساب جوجل — من غير كلمة سر ومن غير أي حاجة من الجهاز القديم.
 - **استرجاع لوحده على جهاز جديد.** أول ما تسجل دخول على موبايل مفيهوش بيانات، قرشك بيلاقي النسخة ويرجّعها لوحده. لو فيه بيانات على الموبايل، بيسألك الأول، ومش بيستبدل حاجة قبل ما تاخد نسخة أمان من اللي موجود.
 - **كلمة سر اختيارية.** لو حبيت، تحدد كلمة سر من شاشة «استرجاع من نسخ درايف» فتقفل النسخة بيها، والاسترجاع يسأل عنها. تقدر تغيّرها أو تشيلها في أي وقت، والتطبيق بيرفع نسخة جديدة مقفولة بالوضع الجديد على طول.
 
-- **استيراد من رسايل البنك.** لو صدّرت رسايل البنك من برنامج تاني كملف فيه رسالة في كل سطر، قرشك بيقرا السطر كرسالة بنك ويطلّع منه المبلغ والتاجر والتاريخ والوقت بالكود، وأي سطر مش خصم بيتخطى من غير ما يتحسب خطأ.
-- **استيراد من صورة.** صورة رسالة بنك أو فاتورة بتتقرا على الجهاز نفسه (قراءة نصوص عربي مدمجة، من غير إنترنت ومن غير سيرفر) وبتدخل نفس المعاينة اللي بتطلّع المبلغ والتاجر.
-- **ملف Excel في نفس الشاشة.** اختيار ملف `.xlsx` بقى بيتقرا كجدول حركات، مش كنص.
 ### الجديد في 1.0.1
 - **استيراد من أي تطبيق مصاريف تاني (Excel و CSV).** تختار ملف `.xlsx` أو `.csv`، وقرشك يدوّر على صف العناوين في أي مكان في الملف، ويعرف الأعمدة من معناها (تاريخ، مبلغ، دخل، مصروف، مدين، دائن، فئة، فئة رئيسية، مستفيد، وصف، رصيد، عملة) بأي ترتيب، ويستنتج صيغة التاريخ من الملف، ويشيل الإيموجي من أسماء الفئات ويسيب العربي، ويحوّل العملة والفئة لصيغة قرشك. الرصيد الافتتاحي بيدخل كأول حركة، والرصيد الختامي بيتقارن بالملف، والصفوف الناقصة بتتخطى بسبب مكتوب. كله على الجهاز، من غير نت ومن غير سيرفر، وفيه معاينة كاملة قبل أي حفظ.
 - **أي بنك أو محفظة.** القائمة بقت ١٨ بنك ومحفظة بأسماء حزم متأكدة من صفحاتها الرسمية على جوجل بلاي، وأي حزمة تانية بتتقبل مع تحذير بسيط بدل الرفض. وزرار «تحديث القائمة» بيعرض التطبيقات اللي بعتت إشعارات آخر ٧ أيام (اسم الحزمة والوقت بس) فتضيف بنكك بضغطة.
@@ -21,14 +26,19 @@
 - قفل بالبصمة: قفل التطبيق ببصمة الموبايل، مع حجب المحتوى في قائمة التطبيقات المفتوحة.
 - مزامنة اختيارية: تقدر تزامن بياناتك مع Google Drive في الاتجاهين، والأحدث هو اللي يفوز. اختيارية بالكامل ومقفولة افتراضيًا، والتطبيق شغال عادي من غيرها.
 
+### What's new in 1.0.5
+- **Import from bank messages.** Export your bank's messages as a file with one message per line and Qirshak reads each line as a bank message, pulling out the amount, merchant, date and time by code. Any line that is not a debit (an offer, a verification code, a balance) is skipped rather than counted as an error.
+- **Import from a photo.** A picture of a bank message or a receipt is read on the device itself: Arabic text recognition built into the app, with no internet, no server and no account. What it reads goes into the same import preview that pulls out the amount and the merchant.
+- **Excel now reads as a table** from the same import button instead of arriving as text, and it works with other apps' exports, not only Qirshak's own files.
+- **Blocking screenshots is your choice.** A switch in Settings, Privacy, off by default, and it no longer turns itself on when you enable the fingerprint lock. The welcome screen tells you where it is in one line.
+- **A shorter, calmer crash screen:** "Something went wrong and the app closed. Your data is safe and saved as it was." with one button to carry on, and no technical text on screen.
+- **Cleanup before publishing:** the startup log the app used to write on the device (including a copy in the public Downloads folder) is gone, and so is the build-stamp screen that appeared on the first open after every build.
+
 ### What's new in 1.0.4
 - **The backup now opens on any phone.** The copy Qirshak uploads to Drive on its own (and the second copy on the phone) is locked with a key inside the app, so it opens on any device after signing in with the same Google account, with no password and nothing needed from the old phone.
 - **Restores by itself on a new phone.** On a phone with no data, after you sign in, Qirshak finds the copy and restores it. If the phone already has data, it asks first, and nothing is replaced before a safety copy of what is there is written aside.
 - **Optional password.** You can set a password from the Drive restore screen to lock the copy with it, and every restore asks for it. You can change or remove it at any time, and the app uploads a freshly locked copy straight away.
 
-- **Import from bank messages.** If you exported your bank's messages as a file with one message per line, Qirshak reads each line as a bank message and pulls out the amount, merchant, date and time by code, and any line that is not a debit is skipped rather than counted as an error.
-- **Import from a photo.** A picture of a bank message or a receipt is read on the device itself (Arabic text recognition built in, no internet and no server) and goes into the same preview that pulls out the amount and the merchant.
-- **Excel in the same screen.** Picking an `.xlsx` file now reads it as a table of transactions, not as text.
 ### What's new in 1.0.1
 - **Import from any other expense app (Excel and CSV).** Pick a `.xlsx` or `.csv` export; Qirshak finds the header row wherever it is, recognises columns by meaning (date, amount, income, expense, debit, credit, category, parent category, payee, description, balance, currency) in any order, works out the date order from the file, strips emoji from category names while keeping the Arabic, and maps the currency and category into Qirshak. The opening balance comes in as the first row, the closing balance is checked against the file, and unreadable rows are skipped with a stated reason. On device, no internet, no server, with a full preview before anything is saved.
 - **Any bank or wallet.** The built-in list is now 18 banks and wallets whose package names were checked against their official Google Play listings, and any other package is accepted with a short warning instead of being rejected. "Refresh the list" shows the apps that posted a notification in the last seven days (package name and time only), so your bank is one tap away.
