@@ -1152,7 +1152,7 @@
     <string name="export_excel_all">Export every transaction to Excel (same columns as import)</string>
     <string name="export_excel_month">Export the current fiscal month to Excel</string>
     <string name="export_pdf_month">Arabic PDF report for the current fiscal month</string>
-    <string name="import_csv_btn">Import from a CSV or Excel file</string>
+    <string name="import_csv_btn">Import from a file or a photo</string>
     <string name="backup_auto_title">Weekly automatic backup</string>
     <string name="backup_folder_set">Save folder selected</string>
     <string name="backup_folder_pick_hint">Choose a folder for the automatic backup</string>

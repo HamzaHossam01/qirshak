@@ -2338,6 +2338,10 @@ class MainViewModel(
                     val bytes = ins.readBytes()
                     val isZip = bytes.size > 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte() &&
                         bytes[2] == 0x03.toByte() && bytes[3] == 0x04.toByte()
+                    val isImage = bytes.size > 3 && (
+                        (bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte()) ||
+                            (bytes[0] == 0x89.toByte() && bytes[1] == 0x50.toByte())
+                        )
                     val stream = if (isZip) {
                         // ملف Excel: بنقراه كصفوف جدول وبعدها ندخله نفس مسار المعاينة.
                         val sheet = com.qirshak.app.domain.importer.SpreadsheetReader.read(
@@ -2347,6 +2351,20 @@ class MainViewModel(
                         java.io.ByteArrayInputStream(
                             CsvManager.rowsToCsv(sheet.rows).toByteArray(Charsets.UTF_8),
                         )
+                    } else if (isImage) {
+                        // صورة (سكرين شوت رسالة بنك أو فاتورة): بنقراها على الجهاز ونمشي على نفس المسار.
+                        val decoded = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                        val bitmap = decoded?.let { shrinkForOcr(it) }
+                        val text = if (bitmap == null) {
+                            ""
+                        } else {
+                            com.qirshak.app.domain.ocr.OcrEngine(appContext).use { engine ->
+                                if (!engine.isAvailable()) "" else
+                                    engine.recognize(bitmap).joinToString("\n") { line -> line.text }
+                            }
+                        }
+                        if (bitmap != null && bitmap !== decoded) bitmap.recycle()
+                        java.io.ByteArrayInputStream(text.toByteArray(Charsets.UTF_8))
                     } else {
                         java.io.ByteArrayInputStream(bytes)
                     }
@@ -2361,6 +2379,20 @@ class MainViewModel(
                 listOf(loc.getString(R.string.vm_stmt_file_open_error)),
             )
         }
+    }
+
+    /** الصور الكبيرة بتتصغّر قبل القراءة: أسرع وبلا فرق في النتيجة. */
+    private fun shrinkForOcr(source: android.graphics.Bitmap): android.graphics.Bitmap {
+        val maxSide = 2000
+        val longest = maxOf(source.width, source.height)
+        if (longest <= maxSide) return source
+        val ratio = maxSide.toFloat() / longest
+        return android.graphics.Bitmap.createScaledBitmap(
+            source,
+            (source.width * ratio).toInt().coerceAtLeast(1),
+            (source.height * ratio).toInt().coerceAtLeast(1),
+            true,
+        )
     }
 
     fun clearCsvPreview() {
