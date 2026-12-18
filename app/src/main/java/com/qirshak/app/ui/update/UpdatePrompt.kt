@@ -86,7 +86,10 @@ internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
             when (val result = AppUpdate.check(installed, BuildConfig.VERSION_NAME, installedAt, installedSha)) {
                 UpdateCheck.Current -> if (manual) state.notice = UpdateNotice.CURRENT
                 UpdateCheck.NoMetadata -> if (manual) state.notice = UpdateNotice.UNAVAILABLE
-                is UpdateCheck.Available -> if (manual || result.asset.order > state.offeredCode) {
+                is UpdateCheck.Available -> if (manual ||
+                    (result.asset.order > state.offeredCode &&
+                        result.asset.order > AppUpdate.dismissedUpdateCode(app))
+                ) {
                     state.pending = result.asset
                     state.offeredCode = result.asset.order
                     state.notice = UpdateNotice.AVAILABLE
@@ -162,12 +165,20 @@ internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
     }
     LaunchedEffect(owner, state) {
         if (AppUpdate.stagedFile(app).isFile) {
-            try {
-                AppUpdate.recheckStaged(app, installed)
-                state.hasStaged = true
-                state.notice = UpdateNotice.SAVED
-            } catch (e: CancellationException) { throw e }
-            catch (_: Exception) { AppUpdate.stagedFile(app).delete() }
+            val staged = AppUpdate.stagedVersionCode(app)
+            val dismissed = AppUpdate.dismissedUpdateCode(app)
+            if (staged != null && AppUpdate.shouldOfferStaged(staged, installed, dismissed)) {
+                try {
+                    AppUpdate.recheckStaged(app, installed)
+                    state.hasStaged = true
+                    state.notice = UpdateNotice.SAVED
+                } catch (e: CancellationException) { throw e }
+                catch (_: Exception) { AppUpdate.stagedFile(app).delete() }
+            } else {
+                // نفس النسخة المثبتة أو أقدم، أو المستخدم قفله: الملف ملوش لازمة، ومفيش رسالة.
+                runCatching { AppUpdate.stagedFile(app).delete() }
+                state.hasStaged = false
+            }
         }
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             var wasOnline: Boolean? = null
@@ -186,7 +197,11 @@ internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
     state.notice?.let { notice ->
         UpdateNoticeDialog(
             notice = notice,
-            onClose = { state.notice = null },
+            onClose = {
+                val code = state.pending?.order ?: AppUpdate.stagedVersionCode(app) ?: 0L
+                AppUpdate.setDismissedUpdateCode(app, code)
+                state.notice = null
+            },
             onAction = {
                 when (notice) {
                     UpdateNotice.AVAILABLE -> download()

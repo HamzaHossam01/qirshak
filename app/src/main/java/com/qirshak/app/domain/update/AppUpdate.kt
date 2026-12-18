@@ -430,6 +430,34 @@ internal object AppUpdate {
      * Same build counts only when the bytes are not the ones already installed, which is what a
      * fix re-uploaded under the same version looks like.
      */
+    /**
+     * هل نعرض «ثبت التحديث»؟
+     *
+     * لازم يكون أحدث من المثبّت، وميكونش المستخدم شافه وقفله قبل كده — غير كده الرسالة
+     * بترجع كل ما التطبيق يفتح على نفس الملف.
+     */
+    internal fun shouldOfferStaged(stagedCode: Long, installedCode: Long, dismissedCode: Long): Boolean =
+        stagedCode > installedCode && stagedCode > dismissedCode
+
+    /** رقم نسخة الملف اللي مستني التثبيت، من غير ما نفتحه. */
+    @Suppress("DEPRECATION")
+    fun stagedVersionCode(context: Context): Long? = runCatching {
+        val apk = stagedFile(context)
+        if (!apk.isFile) return null
+        val info = context.packageManager.getPackageArchiveInfo(apk.path, 0) ?: return null
+        if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+    }.getOrNull()
+
+    fun dismissedUpdateCode(context: Context): Long =
+        context.getSharedPreferences(UPDATE_PREFS, Context.MODE_PRIVATE)
+            .getLong(KEY_DISMISSED_UPDATE, 0L)
+
+    fun setDismissedUpdateCode(context: Context, code: Long) {
+        if (code <= 0L) return
+        context.getSharedPreferences(UPDATE_PREFS, Context.MODE_PRIVATE)
+            .edit().putLong(KEY_DISMISSED_UPDATE, code).apply()
+    }
+
     internal fun acceptsDownload(downloadedCode: Long, installedCode: Long, sameFile: Boolean): Boolean =
         when {
             downloadedCode < installedCode -> false
@@ -476,6 +504,9 @@ internal object AppUpdate {
             digest.digest().joinToString("") { "%02x".format(it) }
         }.getOrNull()
     }
+
+    private const val UPDATE_PREFS = "qirshak_update"
+    private const val KEY_DISMISSED_UPDATE = "dismissed_update_code"
 
     fun stagedFile(context: Context): File =
         File(File(context.filesDir, "updates").apply { mkdirs() }, "Qirshak.apk")
