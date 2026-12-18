@@ -10,6 +10,8 @@
 - **شاشة العطل بقت قصيرة ومطمّنة:** «حصل خطأ والتطبيق اتقفل، وبياناتك سليمة ومحفوظة زي ما هي» وزر واحد للتكملة، من غير أي نص تقني على الشاشة.
 - **تنضيف قبل النشر:** اتشال سجل التشغيل اللي كان بيتكتب على الجهاز (ومنه نسخة في مجلد التنزيلات العام)، وشاشة «بصمة الإصدار» اللي كانت بتظهر أول فتحة بعد كل بناء.
 
+- **سؤال نسخة الدرايف بقى مرة واحدة.** كان بيسأل «لقينا نسخة على الدرايف» كل ما التطبيق يفتح؛ بقى يسأل مرة واحدة بس، والجواب بيتحفظ، ومش بيرجع يسأل لوحده تاني. شاشة «استرجاع من نسخ درايف» اللي تفتحها بنفسك شغالة زي ما هي.
+
 ### الجديد في 1.0.4
 - **النسخة الاحتياطية بقت تفتح على أي موبايل.** النسخة اللي بترفع لوحدها على درايف (ونسخة تانية على الموبايل نفسه) متقفولة بمفتاح جوّه التطبيق، فبتفتح على أي جهاز بعد ما تسجل دخول بنفس حساب جوجل — من غير كلمة سر ومن غير أي حاجة من الجهاز القديم.
 - **استرجاع لوحده على جهاز جديد.** أول ما تسجل دخول على موبايل مفيهوش بيانات، قرشك بيلاقي النسخة ويرجّعها لوحده. لو فيه بيانات على الموبايل، بيسألك الأول، ومش بيستبدل حاجة قبل ما تاخد نسخة أمان من اللي موجود.
@@ -33,6 +35,8 @@
 - **Blocking screenshots is your choice.** A switch in Settings, Privacy, off by default, and it no longer turns itself on when you enable the fingerprint lock. The welcome screen tells you where it is in one line.
 - **A shorter, calmer crash screen:** "Something went wrong and the app closed. Your data is safe and saved as it was." with one button to carry on, and no technical text on screen.
 - **Cleanup before publishing:** the startup log the app used to write on the device (including a copy in the public Downloads folder) is gone, and so is the build-stamp screen that appeared on the first open after every build.
+
+- **The Drive restore question is asked once.** It used to ask about a copy on Drive on every launch; now it asks once, the answer is saved, and it never asks by itself again. The Drive restore screen you open yourself works as before.
 
 ### What's new in 1.0.4
 - **The backup now opens on any phone.** The copy Qirshak uploads to Drive on its own (and the second copy on the phone) is locked with a key inside the app, so it opens on any device after signing in with the same Google account, with no password and nothing needed from the old phone.
