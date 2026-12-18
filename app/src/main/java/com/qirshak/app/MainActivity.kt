@@ -422,7 +422,7 @@ private fun QirshakAppShell(
         android.preference.PreferenceManager.getDefaultSharedPreferences(appContext)
     }
     var permissionsIntroDone by remember {
-        mutableStateOf(onboardingPrefs.getBoolean("qirshak_permissions_intro_done", false))
+        mutableStateOf(com.qirshak.app.core.util.OnboardingGuards.permissionsIntroDone(appContext))
     }
     val snackbarHostState = remember { SnackbarHostState() }
     var fabExpanded by remember { mutableStateOf(false) }
@@ -624,9 +624,7 @@ private fun QirshakAppShell(
                     composable("permissions") {
                         com.qirshak.app.ui.screens.PermissionsWelcomeScreen(
                             onDone = {
-                                onboardingPrefs.edit()
-                                    .putBoolean("qirshak_permissions_intro_done", true)
-                                    .apply()
+                                com.qirshak.app.core.util.OnboardingGuards.markPermissionsIntroDone(appContext)
                                 permissionsIntroDone = true
                                 navController.navigate("home") {
                                     popUpTo("permissions") { inclusive = true }
