@@ -209,13 +209,7 @@ class MainActivity : AppCompatActivity() {
         mainViewModel.refreshLocale()
         goldViewModel.refreshLocale()
 
-        // The app reached its first frame: leave a marker the next diagnosis can read, and run
-        // the startup work that used to happen in Application.onCreate.
-        runCatching {
-            java.io.File(filesDir, "startup_ok.txt").writeText(
-                "versionCode=" + BuildConfig.VERSION_CODE + " at " + System.currentTimeMillis(),
-            )
-        }
+        // أول ما الشاشة تطلع: الشغل اللي كان بيتعمل في Application.onCreate.
         com.qirshak.app.core.util.StartupTasks.runAfterFirstFrame(this)
 
         val initialSharedSms = extractSharedText(intent)
