@@ -5,7 +5,6 @@ import android.database.sqlite.SQLiteDatabase as PlatformDatabase
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Log
-import com.qirshak.app.core.util.StartupLog
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import java.io.File
 import java.security.KeyStore
@@ -45,13 +44,10 @@ object DatabaseRescue {
             return
         }
         if (isPlaintext(db)) return
-        StartupLog.line("db: existing file is not plain SQLite, looking for a plain copy")
         if (restorePlainBackup(db)) {
-            StartupLog.line("db: restored the plain copy the encryption attempt set aside")
             return
         }
         if (exportEncryptedToPlain(context, db)) {
-            StartupLog.line("db: exported the encrypted database to plain, row counts match")
             return
         }
         keepAside(db)
@@ -74,7 +70,6 @@ object DatabaseRescue {
             db.delete()
             deleteSidecars(db)
             if (candidate.copyTo(db, overwrite = true).length() > 0) {
-                StartupLog.line("db: restored the ledger set aside as " + candidate.name)
                 return true
             }
         }
@@ -105,7 +100,6 @@ object DatabaseRescue {
     private fun exportEncryptedToPlain(context: Context, encrypted: File): Boolean {
         return try {
             if (!loadLibrary(context)) {
-                StartupLog.line("db: sqlcipher native library did not load, cannot read the old file")
                 return false
             }
             val passphrase = storedPassphrase(context) ?: return false
@@ -122,14 +116,12 @@ object DatabaseRescue {
                 runCatching { source.close() }
             }
             if (!isPlaintext(out)) {
-                StartupLog.line("db: the export did not produce a plain file")
                 out.delete()
                 return false
             }
             val expected = countRowsEncrypted(encrypted, passphrase)
             val actual = countRowsPlain(out)
             if (expected < 0 || actual != expected) {
-                StartupLog.line("db: export row count " + actual + " does not match " + expected + ", keeping the old file")
                 out.delete()
                 return false
             }
@@ -148,7 +140,6 @@ object DatabaseRescue {
         } catch (t: Throwable) {
             // A missing native library is an Error, not an Exception: catch both.
             Log.w(TAG, "encrypted database export failed", t)
-            StartupLog.throwable("db export", t)
             false
         }
     }
@@ -158,7 +149,6 @@ object DatabaseRescue {
             val kept = File(db.parentFile, db.name + ".encrypted-" + System.currentTimeMillis())
             if (db.renameTo(kept)) {
                 deleteSidecars(db)
-                StartupLog.line("db: kept the unreadable file as " + kept.name + " and starting a plain one")
             }
         }
     }
