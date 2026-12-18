@@ -171,6 +171,11 @@ fun OnboardingTutorialScreen(
                 )
             }
         }
+        Text(
+            text = stringResource(R.string.onboarding_flag_secure_note),
+            style = DashType.rowSubtitle,
+            color = colors.ink3,
+        )
         DashRule()
         Row(
             modifier = Modifier
