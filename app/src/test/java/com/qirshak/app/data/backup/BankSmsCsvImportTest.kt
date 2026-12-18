@@ -100,4 +100,13 @@ class BankSmsCsvImportTest {
         assertEquals(5_000L, preview.validRows[0].amount)
         assertEquals(0, preview.errors.size)
     }
+
+    @Test
+    fun `excel sheet of messages converts to csv and imports`() {
+        val rows = fixture().lines().filter { it.isNotBlank() }.map { listOf(it) }
+        val csv = CsvManager.rowsToCsv(rows)
+        val preview = import(csv)
+        assertEquals(4, preview.validRows.size)
+        assertEquals(0, preview.errors.size)
+    }
 }

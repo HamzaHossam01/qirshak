@@ -2335,7 +2335,24 @@ class MainViewModel(
             val loc = locCtx()
             val preview = runCatching {
                 appContext.contentResolver.openInputStream(uri)?.use { ins ->
-                    CsvManager.previewImport(ins, transactions.value, categories.value, accounts.value, appContext)
+                    val bytes = ins.readBytes()
+                    val isZip = bytes.size > 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte() &&
+                        bytes[2] == 0x03.toByte() && bytes[3] == 0x04.toByte()
+                    val stream = if (isZip) {
+                        // ملف Excel: بنقراه كصفوف جدول وبعدها ندخله نفس مسار المعاينة.
+                        val sheet = com.qirshak.app.domain.importer.SpreadsheetReader.read(
+                            bytes,
+                            uri.lastPathSegment ?: "import.xlsx",
+                        )
+                        java.io.ByteArrayInputStream(
+                            CsvManager.rowsToCsv(sheet.rows).toByteArray(Charsets.UTF_8),
+                        )
+                    } else {
+                        java.io.ByteArrayInputStream(bytes)
+                    }
+                    stream.use {
+                        CsvManager.previewImport(it, transactions.value, categories.value, accounts.value, appContext)
+                    }
                 }
             }.getOrNull()
             _csvPreview.value = preview ?: CsvImportPreview(
