@@ -3039,7 +3039,11 @@ class MainViewModel(
     }
 
     private suspend fun refreshWidget() {
-        QirshakWidgetUpdater.updateAll(appContext)
+        // تحديث الويدجت مش شرط لنجاح العملية: لو علّق لأي سبب (ويدجت مش مسجل، أو نظام
+        // مش بيرد)، العملية بتكمل بعد ٣ ثواني بدل ما تفضل معلقة.
+        kotlinx.coroutines.withTimeoutOrNull(3_000L) {
+            QirshakWidgetUpdater.updateAll(appContext)
+        }
     }
 
     fun confirmCreditCardBill(bill: com.qirshak.app.data.local.entity.CreditCardBillEntity) {
