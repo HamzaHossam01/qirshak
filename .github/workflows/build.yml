@@ -39,6 +39,13 @@ jobs:
       - name: Assemble release APK
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:assembleRelease)
 
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: qirshak-release-unsigned
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
       - name: Unit tests
         continue-on-error: true
         run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest)
@@ -65,10 +72,3 @@ jobs:
           name: en-shots
           path: app/build/en-shots
           if-no-files-found: ignore
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: qirshak-release-unsigned
-          path: app/build/outputs/apk/release/*.apk
-          if-no-files-found: error

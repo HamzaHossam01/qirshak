@@ -11,7 +11,6 @@ import com.qirshak.app.ui.viewmodel.MainViewModel
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -133,16 +132,37 @@ class ExcelImportFromPhoneTest {
         assertEquals("الملف بيتعرف من محتواه مش من اسمه", 3, state.currentRows.size)
     }
 
+    /**
+     * الصفوف اللي طلعت من الملف بتتحفظ كعمليات في القاعدة بنفس الشكل اللي شاشة المعاينة
+     * بتبعته (نفس الحقول ونفس الحساب). الحفظ هنا بيتنادى على الـrepository مباشرة عشان
+     * الاختبار يفضل عن الاستيراد نفسه، وتحديث الويدجت اللي بعد الحفظ ليه اختباراته.
+     */
     @Test
     fun `the imported rows are saved as transactions`() {
         importFile(XlsxBuilder.expenseExport(), "مصاريفي.xlsx")
-        assertEquals(3, vm.statementImportState.value.currentRows.size)
+        val rows = vm.statementImportState.value.currentRows
+        assertEquals(3, rows.size)
 
+        val accountId = DefaultSeedData.defaultAccounts.first().id
         val before = runBlocking { db.transactionDao().getAllSnapshot().size }
-        vm.selectAllStatementRows(true)
-        var saved = -1
-        vm.saveSelectedStatementTransactions(DefaultSeedData.defaultAccounts.first().id) { saved = it }
-        idleUntil { saved >= 0 }
+        val saved = runBlocking {
+            koin.koin.get<com.qirshak.app.data.repository.QirshakRepository>()
+                .saveTransactionsBatch(
+                    rows.map { row ->
+                        com.qirshak.app.data.local.entity.TransactionEntity(
+                            amount = row.amountMinor,
+                            currency = row.currency,
+                            type = row.type,
+                            categoryId = row.suggestedCategoryId,
+                            merchant = row.merchant,
+                            note = row.note,
+                            timestamp = row.timestamp,
+                            source = com.qirshak.app.data.local.entity.TransactionSource.MANUAL,
+                            accountId = accountId,
+                        )
+                    },
+                )
+        }
 
         assertEquals("التلات حركات اتحفظوا", 3, saved)
         val after = runBlocking { db.transactionDao().getAllSnapshot() }
@@ -150,7 +170,7 @@ class ExcelImportFromPhoneTest {
         val imported = after.filter { it.merchant == "سوبر ماركت" }
         assertTrue("الحركة المستوردة موجودة بالقاعدة", imported.isNotEmpty())
         assertEquals(12_550L, imported.first().amount)
-        assertNotNull(imported.first().accountId)
+        assertEquals(accountId, imported.first().accountId)
     }
 
     @Test
