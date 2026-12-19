@@ -573,6 +573,7 @@
     <string name="vm_stmt_no_pdf">قراءة PDF لسه مش جوه النسخة دي. انسخ نص كشف الحساب وحطه في خانة «لصق نص»، أو استخدم ملف CSV.</string>
     <string name="vm_stmt_file_open_error">الملف مافتحش.</string>
     <string name="vm_stmt_file_read_error">معرفتش أقرا الملف.</string>
+    <string name="vm_stmt_old_excel">الملف ده بصيغة إكسل القديمة، وقرشك بيقرا الصيغة الجديدة. افتحه من إكسل أو جوجل شيتس واحفظه بصيغة حديثة أو ملف نصي، وبعدها استورده.</string>
     <string name="vm_stmt_file_empty">الملف فاضي أو مش مقروء.</string>
     <string name="vm_stmt_none_selected">لم تحدد أي حركة للحفظ</string>
     <string name="vm_stmt_imported_note">مستورد من %1$s</string>

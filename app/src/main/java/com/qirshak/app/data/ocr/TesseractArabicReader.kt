@@ -46,16 +46,20 @@ class TesseractArabicReader(private val context: Context) {
      */
     suspend fun read(bitmap: Bitmap): String? = withContext(Dispatchers.Default) {
         if (!prepareData()) return@withContext null
-        val api = TessBaseAPI()
+        var api: TessBaseAPI? = null
         try {
-            if (!api.init(dataDir.absolutePath, ARABIC_LANGUAGE)) return@withContext null
-            api.setPageSegMode(TessBaseAPI.PageSegMode.PSM_AUTO)
-            api.setImage(bitmap)
-            api.getUTF8Text().orEmpty()
+            // الإنشاء نفسه جوه الحارس: لو المكتبة الأصلية مش موجودة على الجهاز،
+            // الخطأ بيطلع هنا (UnsatisfiedLinkError) وبيتحوّل لـnull بدل ما يقفل التطبيق.
+            val reader = TessBaseAPI()
+            api = reader
+            if (!reader.init(dataDir.absolutePath, ARABIC_LANGUAGE)) return@withContext null
+            reader.setPageSegMode(TessBaseAPI.PageSegMode.PSM_AUTO)
+            reader.setImage(bitmap)
+            reader.getUTF8Text().orEmpty()
         } catch (error: Throwable) {
             null
         } finally {
-            runCatching { api.recycle() }
+            api?.let { created -> runCatching { created.recycle() } }
         }
     }
 

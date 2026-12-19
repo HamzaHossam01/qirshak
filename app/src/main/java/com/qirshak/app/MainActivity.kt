@@ -221,6 +221,16 @@ class MainActivity : AppCompatActivity() {
             val prefs by mainViewModel.preferences.collectAsStateWithLifecycle()
             val isUnlocked by mainViewModel.isAppUnlocked.collectAsStateWithLifecycle()
 
+            // الـcontroller بيتعمل هنا، بره فرع القفل والبايومترك وبره فرع الشاشات الترحيبية،
+            // فالشاشة اللي المستخدم واقف عليها بتفضل زي ما هي لو قفل البصمة اشتغل أو
+            // النشاط اتعاد بناؤه (رجوع من منتقي الملفات مثلًا). قبل كده كان بيتعمل جوّه
+            // QirshakAppShell، فأي مرة الفرع ده يتشال ويرجع، كان بيرجع للرئيسية.
+            val appNavController = rememberNavController()
+            // الوجهة اللي جاية من intent بتتنفذ مرة واحدة بس، وأول فتحة للنشاط بس:
+            // لو النشاط اتعاد بناؤه بنفس الـintent، منسحبهاش من الشاشة اللي هو واقف عليها.
+            val handleInitialIntent = savedInstanceState == null
+            val initialIntentDone = remember { mutableStateOf(false) }
+
             LaunchedEffect(prefs.flagSecureEnabled, prefs.biometricLockEnabled) {
                 if (com.qirshak.app.core.security.AppLockPolicy.isWindowSecureRequired(
                         biometricLockEnabled = prefs.biometricLockEnabled,
@@ -284,6 +294,9 @@ class MainActivity : AppCompatActivity() {
                         val updatePrompt = remember { com.qirshak.app.ui.update.UpdatePrompt() }
                         val checkUpdates = com.qirshak.app.ui.update.BindUpdatePrompt(updatePrompt)
                         QirshakAppShell(
+                            navController = appNavController,
+                            handleInitialIntent = handleInitialIntent,
+                            initialIntentDone = initialIntentDone,
                             onCheckUpdates = checkUpdates,
                             onShowStagedUpdate = if (updatePrompt.hasStaged) ({ updatePrompt.notice = com.qirshak.app.ui.update.UpdateNotice.SAVED }) else null,
                             mainViewModel = mainViewModel,
@@ -407,6 +420,9 @@ private fun BiometricLockGate(
 
 @Composable
 private fun QirshakAppShell(
+    navController: androidx.navigation.NavHostController,
+    handleInitialIntent: Boolean,
+    initialIntentDone: androidx.compose.runtime.MutableState<Boolean>,
     onCheckUpdates: () -> Unit,
     onShowStagedUpdate: (() -> Unit)?,
     mainViewModel: MainViewModel,
@@ -416,7 +432,6 @@ private fun QirshakAppShell(
     initialEditBudgetId: Long,
     initialOpenRoute: String?,
 ) {
-    val navController = rememberNavController()
     val appContext = LocalContext.current.applicationContext
     val onboardingPrefs = remember(appContext) {
         android.preference.PreferenceManager.getDefaultSharedPreferences(appContext)
@@ -506,10 +521,19 @@ private fun QirshakAppShell(
         }
     }
 
+    // الوجهة اللي جاية من intent (مشاركة رسالة أو ويدجت) بتتنفذ مرة واحدة بس لكل نشاط،
+    // مش كل مرة الـshell يترسم تاني، وإلا كانت هتسحب المستخدم من الشاشة اللي هو فيها.
     LaunchedEffect(initialSharedSms, initialEditTxId, initialOpenRoute) {
-        when {
-            !initialSharedSms.isNullOrBlank() -> navController.navigate("paste_sms")
-            initialEditTxId > 0L -> navController.navigate("add_edit/$initialEditTxId")
+        if (!handleInitialIntent || initialIntentDone.value) return@LaunchedEffect
+        val handled = when {
+            !initialSharedSms.isNullOrBlank() -> {
+                navController.navigate("paste_sms")
+                true
+            }
+            initialEditTxId > 0L -> {
+                navController.navigate("add_edit/$initialEditTxId")
+                true
+            }
             !initialOpenRoute.isNullOrBlank() -> {
                 if (initialOpenRoute == "add_manual") {
                     prefillDraft = null
@@ -517,8 +541,11 @@ private fun QirshakAppShell(
                 } else {
                     navController.navigate(initialOpenRoute)
                 }
+                true
             }
+            else -> false
         }
+        if (handled) initialIntentDone.value = true
     }
 
     val topTabs = remember {
