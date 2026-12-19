@@ -78,7 +78,9 @@ import com.qirshak.app.data.ocr.TesseractArabicReader
 import com.qirshak.app.data.preferences.UserPreferences
 import com.qirshak.app.domain.ocr.OcrTextQuality
 import com.qirshak.app.domain.parser.ReceiptParseResult
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 
@@ -113,21 +115,39 @@ fun ReceiptOcrScreen(
         isProcessing = true
         ocrError = null
         parseResult = null
-        val path = if (prefs.keepReceiptImages) saveCompressedReceipt(context, bitmap) else null
-        savedPath = path
+        savedPath = null
 
         // Tesseract ships with Arabic and Latin data, so one engine reads printed
         // receipts in either language, offline. Anything it cannot read is typed
         // by hand on the review screen.
         scope.launch {
-            val text = tesseractReader.read(bitmap)
-            isProcessing = false
-            if (!OcrTextQuality.hasEnoughText(text)) {
+            try {
+                // حفظ الصورة بيحصل بره الـmain thread: الصورة الكبيرة كانت بتتحوّل لـJPEG
+                // على الـmain فالتطبيق كان بيتلخبط أو يقفل.
+                savedPath = if (prefs.keepReceiptImages) {
+                    withContext(Dispatchers.IO) { saveCompressedReceipt(context, bitmap) }
+                } else {
+                    null
+                }
+                val text = tesseractReader.read(bitmap)
+                isProcessing = false
+                if (!OcrTextQuality.hasEnoughText(text)) {
+                    parseResult = null
+                    ocrError = context.getString(R.string.ocr_err_unreadable)
+                } else {
+                    ocrError = null
+                    parseResult = runCatching { onParseOcrText(text.orEmpty()) }.getOrElse {
+                        ocrError = context.getString(R.string.ocr_err_unreadable)
+                        null
+                    }
+                }
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (_: Throwable) {
+                // أي فشل في القراءة بيظهر كرسالة على الشاشة، مش بيقفل التطبيق.
+                isProcessing = false
                 parseResult = null
                 ocrError = context.getString(R.string.ocr_err_unreadable)
-            } else {
-                ocrError = null
-                parseResult = onParseOcrText(text!!)
             }
         }
     }
@@ -246,13 +266,15 @@ fun ReceiptOcrScreen(
                         AndroidView(
                             factory = { ctx ->
                                 PreviewView(ctx).apply {
+                                    // كاميرا الجهاز ممكن تفشل في الإقلاع (جهاز من غير كاميرا،
+                                    // أو كاميرا مشغولة). الفشل ده بيظهر كرسالة، مش كقفل للتطبيق.
                                     val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
                                     cameraProviderFuture.addListener({
-                                        val provider = cameraProviderFuture.get()
-                                        val preview = Preview.Builder().build().also {
-                                            it.setSurfaceProvider(surfaceProvider)
-                                        }
                                         runCatching {
+                                            val provider = cameraProviderFuture.get()
+                                            val preview = Preview.Builder().build().also {
+                                                it.setSurfaceProvider(surfaceProvider)
+                                            }
                                             provider.unbindAll()
                                             provider.bindToLifecycle(
                                                 lifecycleOwner,
@@ -260,6 +282,8 @@ fun ReceiptOcrScreen(
                                                 preview,
                                                 imageCapture,
                                             )
+                                        }.onFailure {
+                                            ocrError = context.getString(R.string.ocr_err_open_failed)
                                         }
                                     }, ContextCompat.getMainExecutor(ctx))
                                 }
@@ -280,7 +304,7 @@ fun ReceiptOcrScreen(
                                 ContextCompat.getMainExecutor(context),
                                 object : ImageCapture.OnImageSavedCallback {
                                     override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
-                                        val bmp = BitmapFactory.decodeFile(tempFile.absolutePath)
+                                        val bmp = decodeScaledFile(tempFile.absolutePath)
                                         if (bmp != null) processBitmap(bmp)
                                         else {
                                             isProcessing = false
@@ -383,22 +407,38 @@ fun ReceiptOcrScreen(
     }
 }
 
-private fun decodeScaledBitmap(context: Context, uri: Uri): Bitmap? {
-    val stream = context.contentResolver.openInputStream(uri) ?: return null
-    val original = BitmapFactory.decodeStream(stream)
-    stream.close()
-    if (original == null) return null
-    val maxDim = 1600
-    val scale = minOf(maxDim.toFloat() / original.width, maxDim.toFloat() / original.height, 1f)
-    return if (scale < 1f) {
-        original.scale(
-            (original.width * scale).toInt(),
-            (original.height * scale).toInt(),
-        )
-    } else {
-        original
-    }
+/**
+ * الصورة بتتصغّر وقت الفك نفسه (inSampleSize) مش بعده. قبل كده كانت بتتفك بحجمها
+ * الكامل (١٢ ميجابكسل = ٤٨ ميجا في الذاكرة) وبعدين تتصغّر، وده اللي كان بيقفل التطبيق
+ * على صور الكاميرا الكبيرة.
+ */
+private const val MAX_IMAGE_SIDE = 2000
+
+private fun sampleSizeFor(width: Int, height: Int): Int {
+    val longest = maxOf(width, height)
+    if (longest <= 0) return 1
+    var sample = 1
+    while (longest / sample > MAX_IMAGE_SIDE) sample *= 2
+    return sample
 }
+
+private fun decodeScaledBitmap(context: Context, uri: Uri): Bitmap? = runCatching {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    val options = BitmapFactory.Options().apply {
+        inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight)
+    }
+    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+}.getOrNull()
+
+private fun decodeScaledFile(path: String): Bitmap? = runCatching {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(path, bounds)
+    val options = BitmapFactory.Options().apply {
+        inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight)
+    }
+    BitmapFactory.decodeFile(path, options)
+}.getOrNull()
 
 private fun saveCompressedReceipt(context: Context, bitmap: Bitmap): String? {
     return runCatching {

@@ -1811,117 +1811,219 @@ class MainViewModel(
             val loc = locCtx()
             val resolvedSource = sourceName ?: loc.getString(R.string.vm_stmt_pasted_source)
             _statementImportState.value = StatementImportUiState(isParsing = true, sourceName = resolvedSource)
-            val existing = repository.getAllTransactionsSnapshot()
-            val categoryRules = repository.getCategoryRulesSnapshot()
-            val result = statementParser.parseStatement(
-                rawContent = content,
-                existingTransactions = existing,
-                categoryRules = categoryRules,
-            )
-            if (result.rows.isEmpty()) {
+            try {
+                val next = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    val existing = repository.getAllTransactionsSnapshot()
+                    val categoryRules = repository.getCategoryRulesSnapshot()
+                    val result = statementParser.parseStatement(
+                        rawContent = content,
+                        existingTransactions = existing,
+                        categoryRules = categoryRules,
+                    )
+                    if (result.rows.isEmpty()) {
+                        StatementImportUiState(
+                            isParsing = false,
+                            sourceName = resolvedSource,
+                            errorMessage = result.errors.firstOrNull() ?: loc.getString(R.string.vm_stmt_none_found),
+                        )
+                    } else {
+                        StatementImportUiState(
+                            isParsing = false,
+                            sourceName = resolvedSource,
+                            parseResult = result,
+                            currentRows = result.rows,
+                        )
+                    }
+                }
+                _statementImportState.value = next
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (_: Throwable) {
                 _statementImportState.value = StatementImportUiState(
                     isParsing = false,
                     sourceName = resolvedSource,
-                    errorMessage = result.errors.firstOrNull() ?: loc.getString(R.string.vm_stmt_none_found),
-                )
-            } else {
-                _statementImportState.value = StatementImportUiState(
-                    isParsing = false,
-                    sourceName = resolvedSource,
-                    parseResult = result,
-                    currentRows = result.rows,
+                    errorMessage = loc.getString(R.string.vm_stmt_none_found),
                 )
             }
         }
     }
 
+    /**
+     * قراءة ملف كشف حساب أو ملف إكسل من تطبيق تاني.
+     *
+     * كل الشغل التقيل — فتح الملف، فك ضغط الإكسل، تحليل الصفوف — بيحصل على IO، وأي خطأ
+     * بيظهر كرسالة على شاشة الاستيراد. قبل كده كان بيحصل على الـmain thread ومن غير حارس،
+     * فأي ملف غريب أو ذاكرة قليلة كانت بتقفل التطبيق وترجّع المستخدم للشاشة الرئيسية.
+     */
     fun parseStatementFile(uri: Uri, sourceName: String) {
         viewModelScope.launch {
             val loc = locCtx()
             _statementImportState.value = StatementImportUiState(isParsing = true, sourceName = sourceName)
-
-            // Excel workbooks and CSV exports from other expense apps go through the
-            // column-recognising importer first. A statement the importer cannot find a
-            // header in falls through to the bank-statement parser below.
-            val lowerName = sourceName.lowercase()
-            val isSpreadsheet = lowerName.endsWith(".xlsx") || lowerName.endsWith(".xlsm") ||
-                lowerName.endsWith(".xls") || lowerName.endsWith(".csv")
-            if (isSpreadsheet && parseSpreadsheetImport(uri, sourceName)) return@launch
-
-            val isPdf = sourceName.endsWith(".pdf", ignoreCase = true)
-            val textContent: String? = if (isPdf) {
-                when (val pdfRes = PdfExtractor.extractText(appContext, uri)) {
-                    is PdfExtractResult.Success -> pdfRes.text
-                    is PdfExtractResult.Error -> {
-                        _statementImportState.value = StatementImportUiState(
-                            isParsing = false,
-                            sourceName = sourceName,
-                            errorMessage = pdfRes.message,
-                        )
-                        return@launch
-                    }
-                    PdfExtractResult.LibraryNotAvailable -> {
-                        _statementImportState.value = StatementImportUiState(
-                            isParsing = false,
-                            sourceName = sourceName,
-                            errorMessage = loc.getString(R.string.vm_stmt_no_pdf),
-                        )
-                        return@launch
-                    }
+            try {
+                kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    readAndImportStatementFile(uri, sourceName, loc)
                 }
-            } else {
-                val streamResult = runCatching {
-                    val stream = appContext.contentResolver.openInputStream(uri)
-                        ?: return@runCatching Result.failure<String>(
-                            IllegalArgumentException(loc.getString(R.string.vm_stmt_file_open_error)),
-                        )
-                    statementParser.readStreamWithEncoding(stream)
-                }.getOrElse { Result.failure(it) }
-
-                if (streamResult.isFailure) {
-                    _statementImportState.value = StatementImportUiState(
-                        isParsing = false,
-                        sourceName = sourceName,
-                        errorMessage = streamResult.exceptionOrNull()?.localizedMessage
-                            ?: loc.getString(R.string.vm_stmt_file_read_error),
-                    )
-                    return@launch
-                }
-                streamResult.getOrNull()
-            }
-
-            if (textContent.isNullOrBlank()) {
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (_: Throwable) {
                 _statementImportState.value = StatementImportUiState(
                     isParsing = false,
                     sourceName = sourceName,
-                    errorMessage = loc.getString(R.string.vm_stmt_file_empty),
-                )
-                return@launch
-            }
-
-            val existing = repository.getAllTransactionsSnapshot()
-            val categoryRules = repository.getCategoryRulesSnapshot()
-            val result = statementParser.parseStatement(
-                rawContent = textContent,
-                existingTransactions = existing,
-                categoryRules = categoryRules,
-            )
-            if (result.rows.isEmpty()) {
-                _statementImportState.value = StatementImportUiState(
-                    isParsing = false,
-                    sourceName = sourceName,
-                    errorMessage = result.errors.firstOrNull() ?: loc.getString(R.string.vm_stmt_none_found),
-                )
-            } else {
-                _statementImportState.value = StatementImportUiState(
-                    isParsing = false,
-                    sourceName = sourceName,
-                    parseResult = result,
-                    currentRows = result.rows,
+                    errorMessage = loc.getString(R.string.vm_stmt_file_read_error),
                 )
             }
         }
     }
+
+    /** نوع الملف بيتحدد من محتواه: ملف إكسل من غير امتداد لازم يتقرا كإكسل برضه. */
+    private suspend fun readAndImportStatementFile(uri: Uri, sourceName: String, loc: Context) {
+        val bytes = runCatching {
+            appContext.contentResolver.openInputStream(uri)?.use { stream ->
+                readAtMost(stream, MAX_IMPORT_BYTES)
+            }
+        }.getOrNull()
+        if (bytes == null || bytes.isEmpty()) {
+            _statementImportState.value = StatementImportUiState(
+                isParsing = false,
+                sourceName = sourceName,
+                errorMessage = loc.getString(R.string.vm_stmt_file_read_error),
+            )
+            return
+        }
+
+        val lowerName = sourceName.lowercase()
+        val zip = isZipArchive(bytes)
+        val namedSpreadsheet = lowerName.endsWith(".xlsx") || lowerName.endsWith(".xlsm") ||
+            lowerName.endsWith(".xls") || lowerName.endsWith(".csv")
+
+        if (isOldExcelFile(bytes)) {
+            _statementImportState.value = StatementImportUiState(
+                isParsing = false,
+                sourceName = sourceName,
+                errorMessage = loc.getString(R.string.vm_stmt_old_excel),
+            )
+            return
+        }
+
+        if (zip || namedSpreadsheet) {
+            if (parseSpreadsheetImport(bytes, sourceName)) return
+            // ملف إكسل اتقرا ومفيهوش جدول مفهوم: مش هنكمّل على قارئ النصوص،
+            // لأن بايتات الـzip هتطلع كلام غير مفهوم.
+            if (zip || lowerName.endsWith(".xlsx") || lowerName.endsWith(".xlsm")) {
+                if (_statementImportState.value.errorMessage == null) {
+                    _statementImportState.value = StatementImportUiState(
+                        isParsing = false,
+                        sourceName = sourceName,
+                        errorMessage = loc.getString(R.string.vm_stmt_none_found),
+                    )
+                }
+                return
+            }
+        }
+
+        val isPdf = isPdfFile(bytes) || lowerName.endsWith(".pdf")
+        val textContent: String? = if (isPdf) {
+            when (val pdfRes = PdfExtractor.extractText(appContext, uri)) {
+                is PdfExtractResult.Success -> pdfRes.text
+                is PdfExtractResult.Error -> {
+                    _statementImportState.value = StatementImportUiState(
+                        isParsing = false,
+                        sourceName = sourceName,
+                        errorMessage = pdfRes.message,
+                    )
+                    return
+                }
+                PdfExtractResult.LibraryNotAvailable -> {
+                    _statementImportState.value = StatementImportUiState(
+                        isParsing = false,
+                        sourceName = sourceName,
+                        errorMessage = loc.getString(R.string.vm_stmt_no_pdf),
+                    )
+                    return
+                }
+            }
+        } else {
+            val streamResult = runCatching {
+                statementParser.readStreamWithEncoding(java.io.ByteArrayInputStream(bytes))
+            }.getOrElse { Result.failure<String>(it) }
+            if (streamResult.isFailure) {
+                _statementImportState.value = StatementImportUiState(
+                    isParsing = false,
+                    sourceName = sourceName,
+                    errorMessage = streamResult.exceptionOrNull()?.localizedMessage
+                        ?: loc.getString(R.string.vm_stmt_file_read_error),
+                )
+                return
+            }
+            streamResult.getOrNull()
+        }
+
+        if (textContent.isNullOrBlank()) {
+            _statementImportState.value = StatementImportUiState(
+                isParsing = false,
+                sourceName = sourceName,
+                errorMessage = loc.getString(R.string.vm_stmt_file_empty),
+            )
+            return
+        }
+
+        val existing = repository.getAllTransactionsSnapshot()
+        val categoryRules = repository.getCategoryRulesSnapshot()
+        val result = statementParser.parseStatement(
+            rawContent = textContent,
+            existingTransactions = existing,
+            categoryRules = categoryRules,
+        )
+        if (result.rows.isEmpty()) {
+            _statementImportState.value = StatementImportUiState(
+                isParsing = false,
+                sourceName = sourceName,
+                errorMessage = result.errors.firstOrNull() ?: loc.getString(R.string.vm_stmt_none_found),
+            )
+        } else {
+            _statementImportState.value = StatementImportUiState(
+                isParsing = false,
+                sourceName = sourceName,
+                parseResult = result,
+                currentRows = result.rows,
+            )
+        }
+    }
+
+    /** بيقرا الملف على أجزاء وبيرفض اللي أكبر من الحد، بدل ما يقرا بايتات من غير سقف. */
+    private fun readAtMost(stream: java.io.InputStream, limit: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(64 * 1024)
+        var total = 0
+        while (true) {
+            val read = stream.read(buffer)
+            if (read < 0) break
+            total += read
+            if (total > limit) throw java.io.IOException("import file is larger than the limit")
+            out.write(buffer, 0, read)
+        }
+        return out.toByteArray()
+    }
+
+    private fun isZipArchive(bytes: ByteArray): Boolean =
+        bytes.size > 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte() &&
+            bytes[2] == 0x03.toByte() && bytes[3] == 0x04.toByte()
+
+    /** ملفات إكسل القديمة (xls) بتبدأ بتوقيع OLE، ومفيش دعم ليها فبنقولها للمستخدم بوضوح. */
+    private fun isOldExcelFile(bytes: ByteArray): Boolean {
+        val signature = byteArrayOf(
+            0xD0.toByte(), 0xCF.toByte(), 0x11, 0xE0.toByte(),
+            0xA1.toByte(), 0xB1.toByte(), 0x1A, 0xE1.toByte(),
+        )
+        if (bytes.size < signature.size) return false
+        return signature.indices.all { bytes[it] == signature[it] }
+    }
+
+    private fun isPdfFile(bytes: ByteArray): Boolean =
+        bytes.size > 4 && bytes[0] == '%'.code.toByte() && bytes[1] == 'P'.code.toByte() &&
+            bytes[2] == 'D'.code.toByte() && bytes[3] == 'F'.code.toByte()
+
+    private val MAX_IMPORT_BYTES: Int = 24 * 1024 * 1024
 
     fun toggleStatementRowSelection(rawIndex: Int) {
         val current = _statementImportState.value.currentRows
@@ -1963,46 +2065,43 @@ class MainViewModel(
         viewModelScope.launch {
             _statementImportState.value = state.copy(isSaving = true)
             val sourceLabel = state.sourceName.ifBlank { loc.getString(R.string.vm_stmt_default_source) }
-            val entities = selected.map { row ->
-                TransactionEntity(
-                    amount = row.amountMinor,
-                    currency = row.currency,
-                    type = row.type,
-                    categoryId = row.suggestedCategoryId,
-                    merchant = row.merchant,
-                    note = row.note.ifBlank { loc.getString(R.string.vm_stmt_imported_note, sourceLabel) },
-                    timestamp = row.timestamp,
-                    source = TransactionSource.MANUAL,
-                    needsReview = row.isDuplicate,
-                    accountId = accountId,
-                )
+            try {
+                val entities = selected.map { row ->
+                    TransactionEntity(
+                        amount = row.amountMinor,
+                        currency = row.currency,
+                        type = row.type,
+                        categoryId = row.suggestedCategoryId,
+                        merchant = row.merchant,
+                        note = row.note.ifBlank { loc.getString(R.string.vm_stmt_imported_note, sourceLabel) },
+                        timestamp = row.timestamp,
+                        source = TransactionSource.MANUAL,
+                        needsReview = row.isDuplicate,
+                        accountId = accountId,
+                    )
+                }
+                val count = repository.saveTransactionsBatch(entities)
+                refreshWidget()
+                _statementImportState.value = StatementImportUiState(successSavedCount = count)
+                _statusMessage.value = loc.resources.getQuantityString(R.plurals.vm_stmt_imported_count, count, count)
+                onDone(count)
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (_: Throwable) {
+                // الحفظ فشل: الشاشة بترجع لحالتها وبتقول للمستخدم، ومش بتقفل التطبيق.
+                _statementImportState.value = state.copy(isSaving = false)
+                _statusMessage.value = loc.getString(R.string.vm_stmt_file_read_error)
             }
-            val count = repository.saveTransactionsBatch(entities)
-            refreshWidget()
-            _statementImportState.value = StatementImportUiState(successSavedCount = count)
-            _statusMessage.value = loc.resources.getQuantityString(R.plurals.vm_stmt_imported_count, count, count)
-            onDone(count)
         }
     }
 
     /**
      * Reads an .xlsx/.csv export, recognises its columns and fills the preview.
-     * Returns false when no header row could be recognised, so the caller can try
-     * the plain bank-statement parser instead.
+     * Returns false only when the workbook had no recognisable table, so a plain CSV
+     * can still fall through to the bank-statement parser.
      */
-    private suspend fun parseSpreadsheetImport(uri: Uri, sourceName: String): Boolean {
+    private suspend fun parseSpreadsheetImport(bytes: ByteArray, sourceName: String): Boolean {
         val loc = locCtx()
-        val bytes = runCatching {
-            appContext.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-        }.getOrNull()
-        if (bytes == null || bytes.isEmpty()) {
-            _statementImportState.value = StatementImportUiState(
-                isParsing = false,
-                sourceName = sourceName,
-                errorMessage = loc.getString(R.string.vm_stmt_file_read_error),
-            )
-            return true
-        }
         val sheet = runCatching { SpreadsheetReader.read(bytes, sourceName) }
             .getOrElse { error ->
                 val message = if (error is SpreadsheetReadException) {
@@ -2017,14 +2116,32 @@ class MainViewModel(
                 )
                 return true
             }
-        val outcome = expenseAppImporter.import(
-            sheet = sheet,
-            categories = categories.value,
-            existingTransactions = repository.getAllTransactionsSnapshot(),
-            defaultCurrency = accounts.value.firstOrNull()?.currency ?: "EGP",
-            isArabic = LocaleController.isArabicConfiguration(loc.resources.configuration),
-        )
-        if (outcome.rows.isEmpty()) return false
+        val outcome = runCatching {
+            expenseAppImporter.import(
+                sheet = sheet,
+                categories = categories.value,
+                existingTransactions = repository.getAllTransactionsSnapshot(),
+                defaultCurrency = accounts.value.firstOrNull()?.currency ?: "EGP",
+                isArabic = LocaleController.isArabicConfiguration(loc.resources.configuration),
+            )
+        }.getOrElse { error ->
+            _statementImportState.value = StatementImportUiState(
+                isParsing = false,
+                sourceName = sourceName,
+                errorMessage = error.localizedMessage ?: loc.getString(R.string.vm_stmt_file_read_error),
+            )
+            return true
+        }
+        if (outcome.rows.isEmpty()) {
+            // مفيش صف مفهوم: الرسالة بتقول السبب (مفيش عناوين، أو كل الصفوف اتخطت).
+            _statementImportState.value = StatementImportUiState(
+                isParsing = false,
+                sourceName = sourceName,
+                errorMessage = outcome.skipped.firstOrNull()?.reason
+                    ?: loc.getString(R.string.vm_stmt_none_found),
+            )
+            return false
+        }
 
         _statementImportState.value = StatementImportUiState(
             isParsing = false,
@@ -2418,10 +2535,12 @@ class MainViewModel(
                 engine.blocks(lines).joinToString("\n")
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (_: Throwable) {
+                // أي فشل في القراءة (موديل ناقص، ذاكرة قليلة، صورة غريبة) بيرجع نص فاضي
+                // والشاشة بتقول للمستخدم، بدل ما يقفل التطبيق.
                 ""
             } finally {
-                engine.close()
+                runCatching { engine.close() }
             }
         }
 
