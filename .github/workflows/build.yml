@@ -102,7 +102,7 @@ jobs:
       # للـsuite كلها (الـretry هو اللي كان بيولّد ٨٤ UnsatisfiedLinkError على SQLite).
       - name: Unit tests
         timeout-minutes: 25
-        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest --tests "com.qirshak.app.NotificationIngestPipelineTest" --tests "com.qirshak.app.NotificationAccessRepositoryTest" --tests "com.qirshak.app.SharedMessageAutoParseTest" --tests "com.qirshak.app.domain.notification.*" --tests "com.qirshak.app.domain.parser.*"
+        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
 
       - name: Upload test reports
         if: always()
