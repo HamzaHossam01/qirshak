@@ -594,6 +594,91 @@ private fun minorToInput(minor: Long): String = when {
 }
 
 @Composable
+private fun ResultCard(plan: EllemmaPlan, prefs: UserPreferences) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.ellemma_even_share) + ": " + money(plan.baseShareMinor, prefs),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = stringResource(R.string.ellemma_collected) + ": " + money(plan.collectedMinor, prefs) +
+                    "  •  " + stringResource(R.string.ellemma_outstanding) + ": " +
+                    money(plan.outstandingMinor, prefs),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+            Text(
+                text = stringResource(R.string.ellemma_shares),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            plan.shares.forEach { share ->
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Text(share.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text(
+                        text = money(share.shareMinor, prefs) +
+                            if (share.paidMinor > 0L) "  (" + stringResource(R.string.ellemma_paid) + " " +
+                            money(share.paidMinor, prefs) + ")" else "",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            if (plan.unpaid.isNotEmpty()) {
+                HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                Text(
+                    text = stringResource(R.string.ellemma_unpaid),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                plan.unpaid.forEach { share ->
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        Text(share.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Text(
+                            text = money(-share.balanceMinor, prefs),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            }
+            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+            Text(
+                text = stringResource(R.string.ellemma_transfers),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (plan.transfers.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.ellemma_all_settled),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            } else {
+                plan.transfers.forEach { transfer ->
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = transfer.fromName + " ← " + transfer.toName,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(money(transfer.amountMinor, prefs), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun shareSummary(title: String, plan: EllemmaPlan, prefs: UserPreferences): String {
     val lines = mutableListOf<String>()
     lines += stringResource(R.string.ellemma_share_summary_title, title)

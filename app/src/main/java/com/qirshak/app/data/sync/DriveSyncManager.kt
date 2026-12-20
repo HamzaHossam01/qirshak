@@ -45,6 +45,29 @@ interface SyncStateStore {
     suspend fun onError(message: String?)
 }
 
+/** التنفيذ الحقيقي: التفضيلات المخزنة على الجهاز. */
+class PreferencesSyncStateStore(
+    private val preferences: PreferencesRepository,
+) : SyncStateStore {
+    override suspend fun isEnabled(): Boolean = preferences.getSnapshot().driveSyncEnabled
+
+    override suspend fun localChangedAtMillis(): Long =
+        preferences.getSnapshot().driveSyncLocalChangedAtMillis
+
+    override suspend fun onSynced(remoteFileId: String, remoteModifiedAtMillis: Long) {
+        preferences.setDriveSyncFileId(remoteFileId)
+        preferences.markDriveSyncLocalChanged(
+            remoteModifiedAtMillis.takeIf { it > 0L } ?: System.currentTimeMillis(),
+        )
+        preferences.setDriveSyncLastAt(System.currentTimeMillis())
+        preferences.setDriveSyncLastError(null)
+    }
+
+    override suspend fun onError(message: String?) {
+        preferences.setDriveSyncLastError(message)
+    }
+}
+
 /**
  * المزامنة التلقائية مع مجلد التطبيق المخفي على درايف.
  * القاعدة: الأحدث يفوز، ومفيش دمج. الملف واحد بس، وبيتحدّث مكانه.

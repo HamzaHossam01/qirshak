@@ -53,6 +53,16 @@ object SmallChangeCalculator {
         DayOfWeek.SUNDAY to "Sunday",
     )
 
+    fun dayOfWeekArabic(dayOfWeek: DayOfWeek): String =
+        ARABIC_WEEKDAYS[dayOfWeek] ?: dayOfWeek.name
+
+    fun dayOfWeekLabel(dayOfWeek: DayOfWeek, isArabic: Boolean = true): String =
+        if (isArabic) {
+            ARABIC_WEEKDAYS[dayOfWeek] ?: dayOfWeek.name
+        } else {
+            ENGLISH_WEEKDAYS[dayOfWeek] ?: dayOfWeek.name
+        }
+
     fun calculate(
         transactions: List<TransactionEntity>,
         thresholdMinor: Long = 2500L, // 25 EGP

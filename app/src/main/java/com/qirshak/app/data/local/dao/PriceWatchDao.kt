@@ -25,6 +25,9 @@ interface PriceWatchDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertWatch(watch: PriceWatchEntity): Long
 
+    @Update
+    suspend fun updateWatch(watch: PriceWatchEntity)
+
     @Delete
     suspend fun deleteWatch(watch: PriceWatchEntity)
 

@@ -33,4 +33,16 @@ object CurrencyConverter {
         ratesMap: Map<String, BigDecimal>,
     ): Long = CurrencyMath.toEgpMinor(amountMinor, currency, ratesMap)
 
+    fun fromEgpMinorDecimal(
+        egpMinor: Long,
+        targetCurrency: String,
+        ratesMap: Map<String, BigDecimal>,
+    ): Long = CurrencyMath.fromEgpMinor(egpMinor, targetCurrency, ratesMap)
+
+    fun convertMinorDecimal(
+        amountMinor: Long,
+        fromCurrency: String,
+        toCurrency: String,
+        ratesMap: Map<String, BigDecimal>,
+    ): Long = CurrencyMath.convertMinor(amountMinor, fromCurrency, toCurrency, ratesMap)
 }

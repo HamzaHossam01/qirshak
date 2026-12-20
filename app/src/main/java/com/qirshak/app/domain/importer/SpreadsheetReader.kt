@@ -407,3 +407,7 @@ internal object CsvRows {
         return cells
     }
 }
+
+/** Shared by the importer and its tests: a calendar day from a timestamp. */
+internal fun dayOf(timestamp: Long): LocalDate =
+    java.time.Instant.ofEpochMilli(timestamp).atZone(ZoneId.systemDefault()).toLocalDate()
