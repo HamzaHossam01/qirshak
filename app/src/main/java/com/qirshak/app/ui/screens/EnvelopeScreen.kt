@@ -1,5 +1,7 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.core.util.DateText
+import com.qirshak.app.core.util.egpText
 import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,8 +53,6 @@ import com.qirshak.app.data.local.entity.EnvelopeEntryEntity
 import com.qirshak.app.data.preferences.UserPreferences
 import com.qirshak.app.domain.envelope.EnvelopeCalculator
 import com.qirshak.app.domain.envelope.EnvelopeEntryRecord
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -302,9 +302,7 @@ private fun AmountDialog(
     )
 }
 
-private fun formatDate(timestamp: Long): String =
-    SimpleDateFormat("d MMM", Locale.getDefault()).format(Date(timestamp))
+private fun formatDate(timestamp: Long): String = DateText.dayMonth(timestamp)
 
 @Composable
-private fun money(amountMinor: Long, prefs: UserPreferences): String =
-    NumberFormatter.formatMinorAmount(amountMinor, "EGP", prefs.useArabicDigits)
+private fun money(amountMinor: Long, prefs: UserPreferences): String = egpText(amountMinor, prefs)

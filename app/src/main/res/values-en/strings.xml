@@ -567,6 +567,7 @@
     <string name="vm_stmt_file_open_error">Could not open file.</string>
     <string name="vm_stmt_file_read_error">Could not read file contents.</string>
     <string name="vm_stmt_old_excel">This is an old Excel format, and Qirshak reads the newer one. Open it in Excel or Google Sheets and save it as a newer workbook or a CSV, then import it.</string>
+    <string name="vm_stmt_image_unreadable">I could not read clear text from that image. Try a sharper or closer photo, or paste the message text in the paste tab.</string>
     <string name="vm_stmt_file_empty">Could not read file contents or file is empty.</string>
     <string name="vm_stmt_none_selected">No transactions selected to save</string>
     <string name="vm_stmt_imported_note">Imported from %1$s</string>

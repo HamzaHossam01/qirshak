@@ -198,6 +198,13 @@ fun StatementImportScreen(
                             ) {
                                 CircularProgressIndicator()
                                 Text(stringResource(R.string.imp_analyzing))
+                                if (state.sourceName.isNotBlank()) {
+                                    Text(
+                                        text = state.sourceName,
+                                        style = DashType.rowSubtitle,
+                                        color = LocalDashColors.current.ink3,
+                                    )
+                                }
                             }
                         }
                     } else {

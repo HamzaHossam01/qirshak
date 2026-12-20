@@ -176,73 +176,6 @@ class QirshakRepository(
 
     suspend fun deleteEnvelope(id: Long) = envelopeDao.deleteEnvelope(id)
 
-    suspend fun deleteEnvelopeEntry(id: Long) = envelopeDao.deleteEntry(id)
-
-    suspend fun deleteItemPrice(id: Long) = itemPriceDao.delete(id)
-
-    suspend fun getTransactionById(id: Long): TransactionEntity? = txDao.getById(id)
-    suspend fun getAllTransactionsSnapshot(): List<TransactionEntity> = txDao.getAllSnapshot()
-
-    /**
-     * Writes a confirmed recurring expense into the ledger on its date. If the person already
-     * entered that charge himself, nothing is added a second time: he is told instead.
-     */
-    suspend fun autoLogDueSubscriptions(todayEpochDay: Long = LocalDate.now().toEpochDay()): Int {
-        var added = 0
-        val zone = java.time.ZoneId.systemDefault()
-        for (sub in subscriptionDao.getConfirmedSubscriptionsSnapshot()) {
-            if (sub.nextExpectedDate > todayEpochDay) continue
-            val chargedOn = sub.nextExpectedDate
-            val atNine = LocalDate.ofEpochDay(chargedOn).atTime(9, 0).atZone(zone).toInstant().toEpochMilli()
-            val minTs = atNine - CROSS_SOURCE_WINDOW_MS
-            val maxTs = atNine + CROSS_SOURCE_WINDOW_MS
-            val alreadyThere = txDao.existsCrossSourceDuplicate(
-                amount = sub.amount,
-                type = TransactionType.EXPENSE.name,
-                minTs = minTs,
-                maxTs = maxTs,
-                source = TransactionSource.SUBSCRIPTION.name,
-            )
-            if (alreadyThere) {
-                NotificationHelper.showSubscriptionAlreadyLoggedNotification(
-                    context = context,
-                    displayName = sub.displayName,
-                    amountMinor = sub.amount,
-                    currency = sub.currency,
-                )
-            } else {
-                val categoryId = sub.categoryId ?: categorizer.suggestCategory(sub.displayName, TransactionType.EXPENSE)
-                val txId = saveTransaction(
-                    TransactionEntity(
-                        amount = sub.amount,
-                        currency = sub.currency,
-                        type = TransactionType.EXPENSE,
-                        categoryId = categoryId,
-                        merchant = sub.displayName,
-                        note = context.getString(R.string.repo_subscription_auto_note),
-                        timestamp = atNine,
-                        source = TransactionSource.SUBSCRIPTION,
-                        confidence = 1f,
-                        accountId = accountDao.getAllSnapshot().firstOrNull()?.id ?: 1L,
-                    ),
-                )
-                subscriptionDao.insertCharge(
-                    SubscriptionChargeEntity(
-                        subscriptionId = sub.id,
-                        transactionId = txId,
-                        amount = sub.amount,
-                        date = chargedOn,
-                    ),
-                )
-                added++
-            }
-            subscriptionDao.updateSubscription(
-                sub.copy(lastChargeDate = chargedOn, nextExpectedDate = nextChargeDay(sub.cadence, chargedOn)),
-            )
-        }
-        return added
-    }
-
     private fun nextChargeDay(cadence: String, fromEpochDay: Long): Long {
         val date = LocalDate.ofEpochDay(fromEpochDay)
         val next = when (cadence.uppercase()) {
@@ -350,18 +283,8 @@ class QirshakRepository(
 
     fun observeCreditCardBills() = creditCardBillDao.observeAll()
 
-    suspend fun getCreditCardBillsSnapshot(): List<CreditCardBillEntity> = creditCardBillDao.getAllSnapshot()
-
-    suspend fun setCreditCardBillStatus(bill: CreditCardBillEntity, status: String) {
-        creditCardBillDao.update(bill.copy(status = status))
-    }
-
     suspend fun setCreditCardBillReminderDays(bill: CreditCardBillEntity, days: Int) {
         creditCardBillDao.update(bill.copy(reminderDaysBefore = days.coerceIn(0, 30)))
-    }
-
-    suspend fun deleteCreditCardBill(bill: CreditCardBillEntity) {
-        creditCardBillDao.delete(bill)
     }
 
     /**
@@ -379,6 +302,7 @@ class QirshakRepository(
         val result = try {
             BillDetector.classify(SmsIn(rawBody, sender, receivedAt))
         } catch (e: Exception) {
+            // نص الرسالة مش متوقع: مفيش فاتورة نستخرجها، وبنرجّع null بدل ما نكسر الاستيراد.
             return null
         }
         if (result.confidence == Confidence.NOT_A_BILL) return null
@@ -694,97 +618,7 @@ class QirshakRepository(
     suspend fun deleteRule(rule: MerchantRuleEntity) = ruleDao.delete(rule)
     suspend fun getRulesSnapshot(): List<MerchantRuleEntity> = ruleDao.getAllSnapshot()
 
-    fun searchCategoryRules(query: String): Flow<List<CategoryRuleEntity>> = categoryRuleDao.search(query)
-    suspend fun getCategoryRulesSnapshot(): List<CategoryRuleEntity> = categoryRuleDao.getAllSnapshot()
-    suspend fun saveCategoryRule(rule: CategoryRuleEntity): Long = categoryRuleDao.insert(rule)
-    suspend fun updateCategoryRule(rule: CategoryRuleEntity) = categoryRuleDao.update(rule)
-    suspend fun deleteCategoryRule(rule: CategoryRuleEntity) = categoryRuleDao.delete(rule)
-    suspend fun deleteCategoryRuleById(id: Long) = categoryRuleDao.deleteById(id)
-
-    suspend fun teachCategoryRule(
-        pattern: String,
-        categoryId: Long,
-    ): CategoryRuleEntity {
-        val clean = pattern.trim()
-        val existing = categoryRuleDao.findByExactPattern(clean)
-        val rule = if (existing != null) {
-            val updated = existing.copy(
-                categoryId = categoryId,
-                hitCount = existing.hitCount + 1,
-            )
-            categoryRuleDao.update(updated)
-            updated
-        } else {
-            val newRule = CategoryRuleEntity(
-                pattern = clean,
-                matchType = "CONTAINS",
-                categoryId = categoryId,
-                createdAt = System.currentTimeMillis(),
-                hitCount = 1,
-            )
-            val id = categoryRuleDao.insert(newRule)
-            newRule.copy(id = id)
-        }
-        if (clean.isNotBlank()) {
-            txDao.updateCategoryForMerchant(clean, categoryId)
-        }
-        // Keep merchantRuleDao in sync for existing callers
-        teachMerchantRule(clean, categoryId)
-        return rule
-    }
-
-    suspend fun teachMerchantRule(
-        merchant: String,
-        categoryId: Long,
-        isRegex: Boolean = false,
-    ): MerchantRuleEntity {
-        val clean = merchant.trim()
-        val existing = ruleDao.findByExactPattern(clean)
-        val rule = if (existing != null) {
-            val updated = existing.copy(
-                categoryId = categoryId,
-                source = com.qirshak.app.data.local.entity.RuleSource.USER,
-                hits = existing.hits + 1,
-                isRegex = isRegex,
-            )
-            ruleDao.update(updated)
-            updated
-        } else {
-            val newRule = MerchantRuleEntity(
-                pattern = clean,
-                categoryId = categoryId,
-                source = com.qirshak.app.data.local.entity.RuleSource.USER,
-                hits = 1,
-                isRegex = isRegex,
-            )
-            val id = ruleDao.insert(newRule)
-            newRule.copy(id = id)
-        }
-        if (clean.isNotBlank()) {
-            txDao.updateCategoryForMerchant(clean, categoryId)
-        }
-        return rule
-    }
-
     suspend fun saveAccount(account: AccountEntity): Long = accountDao.insert(account)
-    suspend fun deleteAccount(account: AccountEntity) = accountDao.delete(account)
-
-    suspend fun saveSmsPattern(pattern: SmsPatternEntity): Long = smsPatternDao.insert(pattern)
-    suspend fun updateSmsPattern(pattern: SmsPatternEntity) = smsPatternDao.update(pattern)
-    suspend fun deleteSmsPattern(pattern: SmsPatternEntity) = smsPatternDao.delete(pattern)
-
-    suspend fun getSavingsGoalsSnapshot(): List<SavingsGoalEntity> = savingsGoalDao.getAllSnapshot()
-
-    suspend fun saveSavingsGoal(goal: SavingsGoalEntity): Long {
-        return db.withTransaction {
-            val existing = savingsGoalDao.getAllSnapshot()
-            val shouldBePrimary = goal.isPrimary || existing.isEmpty()
-            if (shouldBePrimary) {
-                savingsGoalDao.clearPrimaryFlags()
-            }
-            savingsGoalDao.insert(goal.copy(isPrimary = shouldBePrimary))
-        }
-    }
 
     suspend fun setPrimarySavingsGoal(goalId: Long) {
         savingsGoalDao.setPrimaryGoal(goalId)
@@ -1499,47 +1333,6 @@ class QirshakRepository(
     }
 
     // --- Silent Bill Subscriptions (Band 1) ---
-
-    suspend fun getSubscriptionsSnapshot(): List<SubscriptionEntity> =
-        subscriptionDao.getAllSubscriptionsSnapshot()
-
-    suspend fun scanAndSuggestSubscriptions(zoneId: ZoneId = ZoneId.systemDefault()): Int {
-        val txs = txDao.getAllSnapshot()
-        val rates = prefsRepo.getSnapshot().ratesMap()
-        val detected = SubscriptionDetector.detect(txs, zoneId = zoneId, rates = rates)
-        var added = 0
-        for (d in detected) {
-            val existing = subscriptionDao.findByMerchantKey(d.merchantKey)
-            if (existing == null) {
-                val subId = subscriptionDao.insertSubscription(
-                    SubscriptionEntity(
-                        merchantKey = d.merchantKey,
-                        displayName = d.displayName,
-                        amount = d.amountMinor,
-                        cadence = d.cadence.name,
-                        lastChargeDate = d.lastChargeDateEpochDay,
-                        nextExpectedDate = d.nextExpectedDateEpochDay,
-                        confidence = d.confidence,
-                        status = SubscriptionStatus.SUGGESTED.name,
-                    )
-                )
-                val charges = d.transactionIds.mapNotNull { txId ->
-                    val tx = txs.firstOrNull { it.id == txId } ?: return@mapNotNull null
-                    val txDay = Instant.ofEpochMilli(tx.timestamp).atZone(zoneId).toLocalDate().toEpochDay()
-                    val egp = CurrencyConverter.toEgpMinor(tx.amount, tx.currency, rates)
-                    SubscriptionChargeEntity(
-                        subscriptionId = subId,
-                        transactionId = tx.id,
-                        amount = egp,
-                        date = txDay,
-                    )
-                }
-                subscriptionDao.insertCharges(charges)
-                added++
-            }
-        }
-        return added
-    }
 
     suspend fun confirmSubscription(sub: SubscriptionEntity) {
         subscriptionDao.updateSubscription(sub.copy(status = SubscriptionStatus.CONFIRMED.name))

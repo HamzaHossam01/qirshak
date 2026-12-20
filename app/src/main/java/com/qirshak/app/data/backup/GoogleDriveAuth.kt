@@ -56,14 +56,4 @@ object GoogleDriveAuth {
         }.getOrNull()
     }
 
-    /** توكن لسكوب مجلد التطبيق المخفي، للمزامنة التلقائية. */
-    suspend fun appDataToken(context: Context): String? = accessToken(context, APP_DATA_SCOPE)
-
-    /** رسالة عربية للعرض، عشان مفيش إنجليزي ظاهر. */
-    fun statusLabel(context: Context, email: String?): String =
-        if (email.isNullOrBlank()) {
-            context.getString(R.string.drive_backup_not_connected)
-        } else {
-            context.getString(R.string.drive_backup_connected_as, email)
-        }
 }

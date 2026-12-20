@@ -89,6 +89,7 @@ import com.qirshak.app.domain.subscription.SubscriptionTotals
 import kotlinx.coroutines.flow.map
 import com.qirshak.app.domain.forecast.ForecastCalculator
 import com.qirshak.app.domain.forecast.ForecastResult
+import com.qirshak.app.domain.importer.ImportBytes
 import com.qirshak.app.domain.importer.ExpenseAppImporter
 import com.qirshak.app.domain.importer.ImportOutcome
 import com.qirshak.app.domain.importer.SpreadsheetReader
@@ -1921,41 +1922,56 @@ class MainViewModel(
             }
         }
 
-        val isPdf = isPdfFile(bytes) || lowerName.endsWith(".pdf")
-        val textContent: String? = if (isPdf) {
-            when (val pdfRes = PdfExtractor.extractText(appContext, uri)) {
-                is PdfExtractResult.Success -> pdfRes.text
-                is PdfExtractResult.Error -> {
+        val textContent: String? = when {
+            isPdfFile(bytes) || lowerName.endsWith(".pdf") -> {
+                when (val pdfRes = PdfExtractor.extractText(appContext, uri)) {
+                    is PdfExtractResult.Success -> pdfRes.text
+                    is PdfExtractResult.Error -> {
+                        _statementImportState.value = StatementImportUiState(
+                            isParsing = false,
+                            sourceName = sourceName,
+                            errorMessage = pdfRes.message,
+                        )
+                        return
+                    }
+                    PdfExtractResult.LibraryNotAvailable -> {
+                        _statementImportState.value = StatementImportUiState(
+                            isParsing = false,
+                            sourceName = sourceName,
+                            errorMessage = loc.getString(R.string.vm_stmt_no_pdf),
+                        )
+                        return
+                    }
+                }
+            }
+            isImageFile(bytes) -> {
+                // صورة من نفس زرار الاستيراد: بتتقرا على الجهاز وبعدها نفس معاينة الحركات.
+                val text = readImageForImport(bytes)
+                if (text.isNullOrBlank()) {
                     _statementImportState.value = StatementImportUiState(
                         isParsing = false,
                         sourceName = sourceName,
-                        errorMessage = pdfRes.message,
+                        errorMessage = loc.getString(R.string.vm_stmt_image_unreadable),
                     )
                     return
                 }
-                PdfExtractResult.LibraryNotAvailable -> {
+                text
+            }
+            else -> {
+                val streamResult = runCatching {
+                    statementParser.readStreamWithEncoding(java.io.ByteArrayInputStream(bytes))
+                }.getOrElse { Result.failure<String>(it) }
+                if (streamResult.isFailure) {
                     _statementImportState.value = StatementImportUiState(
                         isParsing = false,
                         sourceName = sourceName,
-                        errorMessage = loc.getString(R.string.vm_stmt_no_pdf),
+                        errorMessage = streamResult.exceptionOrNull()?.localizedMessage
+                            ?: loc.getString(R.string.vm_stmt_file_read_error),
                     )
                     return
                 }
+                streamResult.getOrNull()
             }
-        } else {
-            val streamResult = runCatching {
-                statementParser.readStreamWithEncoding(java.io.ByteArrayInputStream(bytes))
-            }.getOrElse { Result.failure<String>(it) }
-            if (streamResult.isFailure) {
-                _statementImportState.value = StatementImportUiState(
-                    isParsing = false,
-                    sourceName = sourceName,
-                    errorMessage = streamResult.exceptionOrNull()?.localizedMessage
-                        ?: loc.getString(R.string.vm_stmt_file_read_error),
-                )
-                return
-            }
-            streamResult.getOrNull()
         }
 
         if (textContent.isNullOrBlank()) {
@@ -1990,6 +2006,27 @@ class MainViewModel(
         }
     }
 
+    /**
+     * صورة (فاتورة أو لقطة رسالة بنك) بتتفك بحجم محدود قبل القراءة، وبتتحوّل نص بنفس
+     * محرك القراءة المحلي. لو الصورة مش مقروءة بترجع null والشاشة بتقول للمستخدم.
+     */
+    private suspend fun readImageForImport(bytes: ByteArray): String? {
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        val sample = ImportBytes.sampleSizeFor(bounds.outWidth, bounds.outHeight, MAX_IMAGE_SIDE)
+        val options = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+        val decoded = runCatching {
+            android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        }.getOrNull() ?: return null
+        return try {
+            readImageText(decoded)
+        } finally {
+            runCatching { decoded.recycle() }
+        }
+    }
+
+    private fun isImageFile(bytes: ByteArray): Boolean = ImportBytes.isImage(bytes)
+
     /** بيقرا الملف على أجزاء وبيرفض اللي أكبر من الحد، بدل ما يقرا بايتات من غير سقف. */
     private fun readAtMost(stream: java.io.InputStream, limit: Int): ByteArray {
         val out = java.io.ByteArrayOutputStream()
@@ -2005,25 +2042,16 @@ class MainViewModel(
         return out.toByteArray()
     }
 
-    private fun isZipArchive(bytes: ByteArray): Boolean =
-        bytes.size > 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte() &&
-            bytes[2] == 0x03.toByte() && bytes[3] == 0x04.toByte()
+    private fun isZipArchive(bytes: ByteArray): Boolean = ImportBytes.isZip(bytes)
 
-    /** ملفات إكسل القديمة (xls) بتبدأ بتوقيع OLE، ومفيش دعم ليها فبنقولها للمستخدم بوضوح. */
-    private fun isOldExcelFile(bytes: ByteArray): Boolean {
-        val signature = byteArrayOf(
-            0xD0.toByte(), 0xCF.toByte(), 0x11, 0xE0.toByte(),
-            0xA1.toByte(), 0xB1.toByte(), 0x1A, 0xE1.toByte(),
-        )
-        if (bytes.size < signature.size) return false
-        return signature.indices.all { bytes[it] == signature[it] }
-    }
+    private fun isOldExcelFile(bytes: ByteArray): Boolean = ImportBytes.isOldExcel(bytes)
 
-    private fun isPdfFile(bytes: ByteArray): Boolean =
-        bytes.size > 4 && bytes[0] == '%'.code.toByte() && bytes[1] == 'P'.code.toByte() &&
-            bytes[2] == 'D'.code.toByte() && bytes[3] == 'F'.code.toByte()
+    private fun isPdfFile(bytes: ByteArray): Boolean = ImportBytes.isPdf(bytes)
 
     private val MAX_IMPORT_BYTES: Int = 24 * 1024 * 1024
+
+    /** أطول ضلع في الصورة اللي بتتحوّل نص: أكبر من كده مفيش فايدة وبيستهلك ذاكرة. */
+    private val MAX_IMAGE_SIDE: Int = 2000
 
     fun toggleStatementRowSelection(rawIndex: Int) {
         val current = _statementImportState.value.currentRows

@@ -297,6 +297,8 @@ internal object AppUpdate {
                             throw UpdateDownloadException(UpdateDownloadFailure.STORAGE, cause = e)
                         }
                     } finally {
+                        // إغلاق مكرر بعد الفلاش: لو فشل مفيش حاجة نعملها، والخطأ الحقيقي
+                        // (لو موجود) بيتحول فوق لـUpdateDownloadException.
                         try { input.close() } catch (_: IOException) { }
                         try { output.close() } catch (_: IOException) { }
                     }

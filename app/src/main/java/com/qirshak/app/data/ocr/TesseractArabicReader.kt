@@ -57,6 +57,8 @@ class TesseractArabicReader(private val context: Context) {
             reader.setImage(bitmap)
             reader.getUTF8Text().orEmpty()
         } catch (error: Throwable) {
+            // أي فشل في المحرك الأصلي (مكتبة ناقصة أو ملف لغة تالف) بيرجع null،
+            // والمستدعي بيقول للمستخدم إن الصورة مش مقروءة بدل ما التطبيق يقفل.
             null
         } finally {
             api?.let { created -> runCatching { created.recycle() } }

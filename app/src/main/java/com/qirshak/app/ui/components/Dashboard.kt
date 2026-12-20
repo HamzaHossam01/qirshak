@@ -581,45 +581,6 @@ fun UpcomingBlock(
 
 data class DashBill(val label: String, val value: String)
 
-/** Bill strip: 4 equal cells, 1dp gaps over hair, rules top and bottom. */
-@Composable
-fun BillStrip(items: List<DashBill>, modifier: Modifier = Modifier) {
-    val c = LocalDashColors.current
-    Column(modifier.fillMaxWidth()) {
-        DashRule()
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min)
-                .background(c.hair)
-                .padding(top = 1.dp, bottom = 1.dp),
-        ) {
-            items.forEachIndexed { index, item ->
-                if (index > 0) {
-                    Spacer(Modifier.width(1.dp))
-                }
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .background(c.bg)
-                        .padding(start = 12.dp, end = 12.dp, top = 9.dp, bottom = 10.dp)
-                ) {
-                    Text(text = item.label, style = DashType.billLabel, color = c.ink3, maxLines = 1)
-                    Text(
-                        text = item.value,
-                        style = DashType.billValue,
-                        color = c.ink,
-                        maxLines = 1,
-                        modifier = Modifier.padding(top = 2.dp),
-                    )
-                }
-            }
-        }
-        DashRule()
-    }
-}
-
 /** Report category row: wrapping label column, proportional bar, amount + percentage. */
 @Composable
 fun DashCategoryRow(

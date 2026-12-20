@@ -104,7 +104,7 @@ object NotificationHelper {
         try {
             NotificationManagerCompat.from(context).notify(notifId, notification)
         } catch (_: SecurityException) {
-            // Permission revoked concurrently
+            // الإذن اتسحب في نفس اللحظة: مفيش إشعار يطلع، والتطبيق بيكمل عادي.
         }
     }
 

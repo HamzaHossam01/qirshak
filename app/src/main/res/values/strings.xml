@@ -574,6 +574,7 @@
     <string name="vm_stmt_file_open_error">الملف مافتحش.</string>
     <string name="vm_stmt_file_read_error">معرفتش أقرا الملف.</string>
     <string name="vm_stmt_old_excel">الملف ده بصيغة إكسل القديمة، وقرشك بيقرا الصيغة الجديدة. افتحه من إكسل أو جوجل شيتس واحفظه بصيغة حديثة أو ملف نصي، وبعدها استورده.</string>
+    <string name="vm_stmt_image_unreadable">مقدرتش أقرا نص واضح من الصورة. جرّب صورة أوضح أو أقرب، أو الصق نص الرسالة في خانة «لصق نص».</string>
     <string name="vm_stmt_file_empty">الملف فاضي أو مش مقروء.</string>
     <string name="vm_stmt_none_selected">لم تحدد أي حركة للحفظ</string>
     <string name="vm_stmt_imported_note">مستورد من %1$s</string>
