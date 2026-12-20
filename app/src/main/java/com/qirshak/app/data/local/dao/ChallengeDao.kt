@@ -50,9 +50,6 @@ interface ChallengeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertDays(days: List<ChallengeDayEntity>)
 
-    @Query("DELETE FROM challenge_day WHERE challengeId = :challengeId")
-    suspend fun deleteDaysForChallenge(challengeId: Long)
-
     @Query("SELECT * FROM achievement ORDER BY unlockedAt ASC, id ASC")
     fun observeAllAchievements(): Flow<List<AchievementEntity>>
 

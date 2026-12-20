@@ -46,30 +46,6 @@ class OcrEngine(private val context: Context) : Closeable {
         true
     }.getOrDefault(false)
 
-    /** بيرجّع الأسطر اللي فيها نص، من فوق لتحت. */
-    fun recognize(bitmap: Bitmap): List<Line> {
-        val det = detSession ?: open(DET_ASSET).also { detSession = it }
-        val rec = recSession ?: open(REC_ASSET).also { recSession = it }
-
-        val map = detect(det, bitmap)
-        val boxes = boxesFromMask(map, bitmap.width, bitmap.height)
-        if (boxes.isEmpty()) return emptyList()
-
-        return boxes.mapNotNull { box ->
-            val crop = crop(bitmap, box)
-            val (text, conf) = readLine(rec, crop)
-            if (text.isBlank()) return@mapNotNull null
-            Line(
-                text = OcrTextOrder.toLogical(text),
-                confidence = conf,
-                top = box.top,
-                bottom = box.bottom,
-                left = box.left,
-                right = box.right,
-            )
-        }
-    }
-
     // ------------------------------------------------------- line by line
 
     /** سطر واحد في الصورة، من فوق لتحت. */
