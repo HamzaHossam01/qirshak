@@ -46,9 +46,13 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
+      # الاختبارات هي الحكم: لو فشلت، الـrun يفشل. مفيش continue-on-error هنا.
+      # ومفيش retry للـsuite كلها: إعادة تشغيلها في نفس الجلسة بعد فشل بتخلي ربط
+      # SQLite الأصلي بتاع Robolectric يفشل في ٨٤ تيست بقاعدة بيانات
+      # (UnsatisfiedLinkError: SQLiteConnection.nativeBinding)، وده بيغطي على الفشل
+      # الحقيقي. لو احتجنا إعادة محاولة يوم من الأيام، تتعمل job منفصل ومكتوب فيه ليه.
       - name: Unit tests
-        continue-on-error: true
-        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest)
+        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
 
       - name: Upload test reports
         if: always()
@@ -61,9 +65,8 @@ jobs:
 
       - name: English screenshots (site)
         if: always()
-        continue-on-error: true
         timeout-minutes: 8
-        run: ./gradlew --no-daemon -PwithShots :app:testDebugUnitTest --tests "com.qirshak.app.shots.Shot01HomeTest" --tests "com.qirshak.app.shots.Shot02AddExpenseTest" --tests "com.qirshak.app.shots.Shot03StatsTest" --tests "com.qirshak.app.shots.Shot04SubscriptionsTest" --tests "com.qirshak.app.shots.Shot05SettingsTest" || (echo "retrying shots after a transient failure" && sleep 20 && ./gradlew --no-daemon -PwithShots :app:testDebugUnitTest --tests "com.qirshak.app.shots.Shot01HomeTest" --tests "com.qirshak.app.shots.Shot02AddExpenseTest" --tests "com.qirshak.app.shots.Shot03StatsTest" --tests "com.qirshak.app.shots.Shot04SubscriptionsTest" --tests "com.qirshak.app.shots.Shot05SettingsTest")
+        run: ./gradlew --no-daemon -PwithShots :app:testDebugUnitTest --tests "com.qirshak.app.shots.Shot01HomeTest" --tests "com.qirshak.app.shots.Shot02AddExpenseTest" --tests "com.qirshak.app.shots.Shot03StatsTest" --tests "com.qirshak.app.shots.Shot04SubscriptionsTest" --tests "com.qirshak.app.shots.Shot05SettingsTest"
 
       - name: Upload English screenshots
         if: always()

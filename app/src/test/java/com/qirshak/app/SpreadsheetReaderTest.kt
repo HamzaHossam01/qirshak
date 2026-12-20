@@ -60,7 +60,7 @@ class SpreadsheetReaderTest {
                 "xl/styles.xml",
                 """<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs></styleSheet>""",
             )
-            // 46000 = 2025-12-05 في تقويم Excel (الستايل ١ تاريخ)
+            // 46000 في تقويم Excel (بداية من 1899-12-30) = 2025-12-09 (الستايل ١ تاريخ)
             put(
                 "xl/worksheets/sheet1.xml",
                 """<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>
@@ -89,8 +89,11 @@ class SpreadsheetReaderTest {
         val sheet = SpreadsheetReader.read(excelStyleWorkbook(), "statement.xlsx")
         assertTrue(sheet.isExcel)
         assertEquals(listOf("التاريخ", "المبلغ", "الوصف", "الفئة"), sheet.rows[0])
-        // التاريخ كان رقم بستايل تاريخ، لازم يتحول لتاريخ مقروء
-        assertEquals("2025-12-05", sheet.rows[1][0])
+        // التاريخ كان رقم بستايل تاريخ، لازم يتحول لتاريخ مقروء.
+        // التوقع القديم كان 2025-12-05 وده غلط في التيست نفسه: 46000 يوم من 1899-12-30
+        // = 2025-12-09، و2025-12-05 هو 45996. الكود كان صح والتيست هو اللي كان مكتوب
+        // بالغلط، فالتوقع اتصلح على الرقم الصح ومش اتوسّع.
+        assertEquals("2025-12-09", sheet.rows[1][0])
         assertEquals("1234.5", sheet.rows[1][1])
         assertEquals("بقالة", sheet.rows[1][2])
     }

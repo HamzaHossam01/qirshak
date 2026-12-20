@@ -101,12 +101,19 @@ object CsvManager {
         val locCtx = context?.let { LocaleController.localizedContext(it) }
         val text = input.bufferedReader(Charsets.UTF_8).readText().removePrefix("\uFEFF")
         val lines = text.lines().filter { it.isNotBlank() }
-        if (lines.size <= 1) {
+        if (lines.isEmpty()) {
             val msg = locCtx?.getString(R.string.csv_err_empty) ?: "الملف فاضي أو مفيهوش صفوف بيانات."
             return CsvImportPreview(emptyList(), 0, listOf(msg))
         }
 
         val headerCols = parseCsvLine(lines.first()).map { it.trim() }
+        // ملف عمود واحد = سطر لكل رسالة. ممكن يكون فيه سطر واحد بس (رسالة واحدة)،
+        // وده مش ملف فاضي: بيتقرا كرسالة، ولو مش حركة بيتخطى من غير ما يتحسب خطأ.
+        val singleLineMessageFile = lines.size == 1 && headerCols.size == 1
+        if (lines.size == 1 && !singleLineMessageFile) {
+            val msg = locCtx?.getString(R.string.csv_err_empty) ?: "الملف فاضي أو مفيهوش صفوف بيانات."
+            return CsvImportPreview(emptyList(), 0, listOf(msg))
+        }
         val isLegacyFormat = headerCols.firstOrNull()?.equals("id", ignoreCase = true) == true ||
             lines.first().trim().equals(LEGACY_HEADER, ignoreCase = true)
 

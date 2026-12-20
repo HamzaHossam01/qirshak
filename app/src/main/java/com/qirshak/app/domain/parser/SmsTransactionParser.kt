@@ -76,6 +76,12 @@ class SmsTransactionParser {
         """(?i)(?:balance|avail\.?\s*bal|الرصيد(?:\s*المتاح)?|رصيدك(?:\s*الحالي)?|رصيد\s+\S+(?:\s+\S+)?)\s*[:\-]?\s*(?:EGP|LE|USD|SAR|AED|EUR)?\s*([0-9٠-٩]+(?:[.,٫٬][0-9٠-٩]{1,3})*(?:[.,٫٬][0-9٠-٩]{1,2})?)\s*(?:EGP|جنيه|ج\.م|USD|SAR|AED|EUR)?"""
     )
 
+    private val merchantAfterAtRegex = Regex(
+        """(?i)(?:\bعند\b|\bat\b|لدى)\s+([A-Za-z\u0600-\u06FF0-9\s&'\-_/.]{2,40}?)(?=\s+(?:on|at|date|bal|avail|card|بتاريخ|الرصيد|في|بمبلغ|يوم|\d{2}/\d{2})|[.,;\n]|$)"""
+    )
+
+    private val cardPhrases = listOf("بطاقة", "كارت", "card", "رقم الكارت", "ائتمان")
+
     private val merchantAtRegex = Regex(
         """(?i)(?:\bat\b|\bfrom\b|\bto\b|\bin\b|لدى|من|عند|إلى|الى|بـ)\s+([A-Za-z\u0600-\u06FF0-9\s&'\-_/.]{2,40}?)(?=\s+(?:on|at|date|bal|avail|card|بتاريخ|الرصيد|في|بمبلغ|يوم|\d{2}/\d{2})|[.,;\n]|$)"""
     )
@@ -277,15 +283,24 @@ class SmsTransactionParser {
             ?.let { NumberFormatter.parseAmountToMinor(it) }
 
     private fun extractMerchant(body: String, sender: String): String {
-        val match = merchantAtRegex.find(body)
-        val candidate = match?.groupValues?.getOrNull(1)
-            ?.replace(Regex("""[*#]+"""), "")
-            ?.trim()
-            .orEmpty()
-        if (candidate.length >= 2 && !balanceKeywords.any { candidate.lowercase().contains(it) }) {
-            return candidate.take(50)
+        // «عند/at» بتسبق اسم المتجر مباشرة، و«من/from» ممكن تسبق «بطاقة الائتمان»،
+        // فبنجرّب صيغة المتجر الأول عشان مانرجّعش اسم الكارت كأنه متجر.
+        val afterAt = merchantAfterAtRegex.find(body)?.groupValues?.getOrNull(1)
+        val fallback = merchantAtRegex.find(body)?.groupValues?.getOrNull(1)
+        for (raw in listOf(afterAt, fallback)) {
+            val candidate = raw
+                ?.replace(Regex("""[*#]+"""), "")
+                ?.trim()
+                .orEmpty()
+            if (candidate.length >= 2 && isUsableMerchant(candidate)) return candidate.take(50)
         }
         return sender.trim().take(40)
+    }
+
+    private fun isUsableMerchant(candidate: String): Boolean {
+        val lower = candidate.lowercase()
+        if (balanceKeywords.any { lower.contains(it) }) return false
+        return cardPhrases.none { lower.contains(it) }
     }
 
     companion object {
