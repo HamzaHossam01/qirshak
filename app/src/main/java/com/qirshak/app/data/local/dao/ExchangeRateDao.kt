@@ -16,9 +16,6 @@ interface ExchangeRateDao {
     @Query("SELECT * FROM exchange_rate_cache ORDER BY code ASC")
     suspend fun getAllSnapshot(): List<ExchangeRateCacheEntity>
 
-    @Query("SELECT * FROM exchange_rate_cache WHERE code = :code LIMIT 1")
-    suspend fun getByCode(code: String): ExchangeRateCacheEntity?
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(items: List<ExchangeRateCacheEntity>)
 

@@ -1,5 +1,7 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.core.util.DateText
+import com.qirshak.app.core.util.egpText
 import com.qirshak.app.ui.components.DashTopAppBar
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -67,8 +69,6 @@ import com.qirshak.app.domain.unitprice.ReceiptLineItem
 import com.qirshak.app.data.ocr.TesseractArabicReader
 import com.qirshak.app.domain.unitprice.ReceiptLineItemParser
 import com.qirshak.app.domain.unitprice.UnitPriceCalculator
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
 
@@ -413,12 +413,10 @@ private fun changeLabel(comparison: PriceComparison, prefs: UserPreferences): St
     )
 }
 
-private fun formatDate(timestamp: Long): String =
-    SimpleDateFormat("d MMM yyyy", Locale.getDefault()).format(Date(timestamp))
+private fun formatDate(timestamp: Long): String = DateText.dayMonthYear(timestamp)
 
 @Composable
-private fun money(amountMinor: Long, prefs: UserPreferences): String =
-    NumberFormatter.formatMinorAmount(amountMinor, "EGP", prefs.useArabicDigits)
+private fun money(amountMinor: Long, prefs: UserPreferences): String = egpText(amountMinor, prefs)
 
 private fun formatQuantity(value: Double): String =
     if (value == value.toLong().toDouble()) value.toLong().toString() else String.format(Locale.US, "%.2f", value)
@@ -448,5 +446,7 @@ private fun decodeReceiptBitmap(context: android.content.Context, uri: Uri): Bit
         }
     }
 } catch (e: Exception) {
+    // صورة تالفة أو مش مدعومة: الشاشة بتكمل من غير صورة بدل ما تقفل،
+    // والمستخدم بيكتب السعر والكمية بإيده.
     null
 }

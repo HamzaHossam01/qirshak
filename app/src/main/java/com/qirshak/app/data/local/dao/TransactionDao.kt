@@ -15,9 +15,6 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions ORDER BY timestamp DESC")
     fun observeAll(): Flow<List<TransactionEntity>>
 
-    @Query("SELECT * FROM transactions WHERE timestamp BETWEEN :startMillis AND :endMillis ORDER BY timestamp DESC")
-    fun observeBetween(startMillis: Long, endMillis: Long): Flow<List<TransactionEntity>>
-
     @Query("SELECT * FROM transactions WHERE needsReview = 1 ORDER BY timestamp DESC")
     fun observeNeedsReview(): Flow<List<TransactionEntity>>
 

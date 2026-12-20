@@ -22,32 +22,4 @@ interface EllemmaDao {
     @Query("SELECT * FROM ellemma_session WHERE id = :id")
     suspend fun getSession(id: Long): EllemmaSessionEntity?
 
-    @Query("SELECT * FROM ellemma_person WHERE sessionId = :sessionId ORDER BY position ASC")
-    suspend fun getPeople(sessionId: Long): List<EllemmaPersonEntity>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertSession(session: EllemmaSessionEntity): Long
-
-    @Update
-    suspend fun updateSession(session: EllemmaSessionEntity)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertPeople(people: List<EllemmaPersonEntity>)
-
-    @Query("DELETE FROM ellemma_person WHERE sessionId = :sessionId")
-    suspend fun deletePeople(sessionId: Long)
-
-    @Query("DELETE FROM ellemma_session WHERE id = :id")
-    suspend fun deleteSession(id: Long)
-
-    @Transaction
-    suspend fun saveWithPeople(session: EllemmaSessionEntity, people: List<EllemmaPersonEntity>): Long {
-        val id = if (session.id == 0L) insertSession(session) else {
-            updateSession(session)
-            session.id
-        }
-        deletePeople(id)
-        insertPeople(people.mapIndexed { index, person -> person.copy(sessionId = id, position = index) })
-        return id
-    }
 }

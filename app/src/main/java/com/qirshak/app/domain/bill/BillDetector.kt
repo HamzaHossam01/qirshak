@@ -349,6 +349,8 @@ private fun buildDate(y: Int, m: Int, d: Int): LocalDate? =
     try {
         LocalDate.of(y, m, d)
     } catch (e: Exception) {
+        // تاريخ مش موجود في التقويم (زي 30 فبراير) جاي من رسالة بنك: بنتجاهله
+        // بدل ما نرمي استثناء ونضيّع الرسالة كلها.
         null
     }
 

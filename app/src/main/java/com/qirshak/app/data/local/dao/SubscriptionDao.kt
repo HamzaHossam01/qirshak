@@ -38,13 +38,7 @@ interface SubscriptionDao {
     suspend fun deleteSubscription(sub: SubscriptionEntity)
 
     @Query("SELECT * FROM subscription_charge WHERE subscriptionId = :subId ORDER BY date DESC, id DESC")
-    fun observeChargesForSubscription(subId: Long): Flow<List<SubscriptionChargeEntity>>
-
-    @Query("SELECT * FROM subscription_charge WHERE subscriptionId = :subId ORDER BY date DESC, id DESC")
     suspend fun getChargesForSubscriptionSnapshot(subId: Long): List<SubscriptionChargeEntity>
-
-    @Query("SELECT * FROM subscription_charge ORDER BY date DESC")
-    suspend fun getAllChargesSnapshot(): List<SubscriptionChargeEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCharge(charge: SubscriptionChargeEntity): Long

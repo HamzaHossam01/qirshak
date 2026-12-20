@@ -29,9 +29,6 @@ interface JameyaDao {
     @Query("SELECT * FROM jameya_member WHERE jameyaId = :jameyaId ORDER BY turnIndex ASC")
     fun observeMembers(jameyaId: Long): Flow<List<JameyaMemberEntity>>
 
-    @Query("SELECT * FROM jameya_member WHERE jameyaId = :jameyaId ORDER BY turnIndex ASC")
-    suspend fun getMembersSnapshot(jameyaId: Long): List<JameyaMemberEntity>
-
     @Query("SELECT * FROM jameya_round ORDER BY jameyaId ASC, roundNumber ASC")
     fun observeAllRounds(): Flow<List<JameyaRoundEntity>>
 

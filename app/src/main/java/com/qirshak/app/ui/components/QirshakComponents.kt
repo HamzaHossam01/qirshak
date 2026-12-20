@@ -91,27 +91,6 @@ import com.qirshak.app.ui.theme.QirshakGreenDeep
 import androidx.compose.ui.res.stringResource
 
 object CategoryIconMapper {
-    fun iconFor(key: String): ImageVector = when (key) {
-        "restaurant" -> Icons.Filled.Restaurant
-        "shopping_cart" -> Icons.Filled.ShoppingCart
-        "directions_car" -> Icons.Filled.DirectionsCar
-        "local_gas_station" -> Icons.Filled.LocalGasStation
-        "receipt_long" -> Icons.AutoMirrored.Filled.ReceiptLong
-        "wifi" -> Icons.Filled.Wifi
-        "home" -> Icons.Filled.Home
-        "medical_services" -> Icons.Filled.MedicalServices
-        "school" -> Icons.Filled.School
-        "movie" -> Icons.Filled.Movie
-        "checkroom" -> Icons.Filled.Checkroom
-        "volunteer_activism" -> Icons.Filled.VolunteerActivism
-        "calendar_month" -> Icons.Filled.CalendarMonth
-        "swap_horiz" -> Icons.Filled.SwapHoriz
-        "atm" -> Icons.Filled.Atm
-        "payments" -> Icons.Filled.Payments
-        "call_received" -> Icons.AutoMirrored.Filled.CallReceived
-        "savings" -> Icons.Filled.Savings
-        else -> Icons.Filled.Category
-    }
 
     fun colorFor(hex: String, fallback: Color = QirshakGreenDeep): Color =
         runCatching { Color(hex.toColorInt()) }
