@@ -56,7 +56,10 @@ class RealWorldExcelImportTest {
         assertEquals("العملة من الملف", "EGP", outcome.currency)
         assertTrue("كلها مصاريف", outcome.rows.all { it.amountMinor > 0 })
         assertEquals("مبلغ أول حركة", 72000L, outcome.rows.first().amountMinor)
-        assertEquals("وصف أول حركة", "بند تجريبي ١", outcome.rows.first().note.ifBlank { outcome.rows.first().merchant })
+        // الصف الأول في الملف مفيهوش «مستفيد»، فالتطبيق بيحط الوصف مكان اسم المتجر،
+        // والملاحظة بتبقى مسار الفئة. التوقع القديم كان بيدوّر على الوصف جوه الملاحظة
+        // وده مش اللي التطبيق بيعمله (والوصف مش ضايع: هو اسم المتجر).
+        assertEquals("وصف أول حركة", "بند تجريبي ١", outcome.rows.first().merchant)
         assertTrue(
             "صف التذييل لازم يتخطى بسباب",
             outcome.skipped.first().reason.isNotBlank(),
