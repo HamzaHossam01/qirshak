@@ -380,8 +380,16 @@ object CsvManager {
         if (dayMonth == null) return System.currentTimeMillis()
         val first = dayMonth.groupValues[1].toIntOrNull() ?: return System.currentTimeMillis()
         val second = dayMonth.groupValues[2].toIntOrNull() ?: return System.currentTimeMillis()
-        val day = if (first > 12) first else second
-        val month = if (first > 12) second else first
+        // رسايل البنك المصري بتكتب اليوم-الشهر (03-12 = ٣ ديسمبر). لو الرقم الأول أكبر من ١٢
+        // يبقى أكيد يوم، ولو التاني أكبر من ١٢ يبقى أكيد شهر. لو الاتنين ≤ ١٢ بنمشي على
+        // عُرف البنوك هنا: الأول يوم.
+        val day: Int
+        val month: Int
+        when {
+            first > 12 -> { day = first; month = second }
+            second > 12 -> { day = second; month = first }
+            else -> { day = first; month = second }
+        }
         if (month !in 1..12 || day !in 1..31) return System.currentTimeMillis()
         val hour = time?.groupValues?.get(1)?.toIntOrNull() ?: 0
         val minute = time?.groupValues?.get(2)?.toIntOrNull() ?: 0
