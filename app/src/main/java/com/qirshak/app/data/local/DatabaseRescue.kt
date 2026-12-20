@@ -85,7 +85,10 @@ object DatabaseRescue {
 
     private fun restorePlainBackup(db: File): Boolean {
         val backup = File(db.parentFile, db.name + ".plain.bak")
-        if (!backup.isFile || !isPlaintext(backup)) return false
+        // النسخة الاحتياطية لازم تتفتح فعلاً قبل ما نحطها مكان الملف الحالي: نسخة قديمة
+        // اتنسخت قبل ما البيانات تتكتب على القرص بتتفتح فاضية، ولو حطّيناها بنخسّر المستخدم
+        // كل حركاته بدل ما ندوّر على مسار استرجاع تاني.
+        if (!backup.isFile || !isPlaintext(backup) || !opens(backup)) return false
         deleteSidecars(db)
         if (!db.delete()) return false
         if (!backup.renameTo(db)) return false
