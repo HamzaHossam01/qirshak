@@ -124,9 +124,12 @@ object XlsxWriter {
         zip.flush()
     }
 
+    /**
+     * أقصر شكل دقيق للرقم: 125.5 تتكتب 125.5 مش 125.50، عشان الملف اللي بنكتبه
+     * لما يترجع للقراءة يرجع بنفس القيمة اللي اتكتبت (والقيمة الرقمية نفسها في Excel).
+     */
     private fun formatNumber(value: Double): String =
-        if (value == value.toLong().toDouble()) value.toLong().toString()
-        else String.format(java.util.Locale.US, "%.2f", value)
+        java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString()
 
     internal fun columnName(index: Int): String {
         var n = index + 1

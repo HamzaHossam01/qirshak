@@ -408,7 +408,10 @@ class ExpenseAppImporter(
         }
         if (searchText.isNotBlank()) {
             val suggested = smartCategorizer.suggestFromDictionary(searchText, type)
-            if (suggested > 0L) return suggested
+            // قاموس التصنيف بيرجّع أرقام الفئات الافتراضية بتاعة التطبيق. لو الفئة دي
+            // مش موجودة في قايمة الفئات اللي جاية من قاعدة البيانات، منرجّعش رقم
+            // مش موجود — بنرجع الفئة الافتراضية بدل ما نكتب حركة على فئة وهمية.
+            if (suggested > 0L && categoryIndex.containsValue(suggested)) return suggested
         }
         return DEFAULT_CATEGORY_ID
     }

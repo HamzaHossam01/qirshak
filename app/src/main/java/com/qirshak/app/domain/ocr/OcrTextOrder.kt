@@ -4,52 +4,45 @@ package com.qirshak.app.domain.ocr
  * ترتيب النص اللي بيطلع من موديل OCR.
  *
  * الموديل بيمشي على الصورة من الشمال لليمين، فبيطلع الكلام العربي بترتيب بصري:
- * «مقر نامتئالا ةقاطب» بدل «بطاقة الائتمان رقم». الدالة دي بترجّعه لترتيبه المنطقي،
- * من غير ما تبوّظ الأرقام والكلام اللاتيني اللي جوه السطر.
+ * «مقر نامتئالا ةقاطب» بدل «بطاقة الائتمان رقم». الدالة دي بترجّعه لترتيبه المنطقي:
+ * بتقلب ترتيب الكلمات، وبعدين بتقلب حروف الكلمة العربية بس، عشان الأرقام
+ * والكلام اللاتيني يفضلوا زي ما هما.
+ *
+ * سطر مفيهوش ولا حرف عربي (إنجليزي أو أرقام بس) بيرجع زي ما هو، لأن ترتيبه أصلاً صح.
  */
 object OcrTextOrder {
 
     fun toLogical(visual: String): String {
         if (visual.isEmpty()) return visual
-        val chars = visual.toCharArray()
-        // 1) اقلب السطر كله
-        chars.reverse()
-        // 2) اقلب كل مقطع لاتيني/أرقام تاني، لأنه كان مظبوط أصلاً
+        if (!containsArabic(visual)) return visual
+
+        val parts = ArrayList<String>()
         var i = 0
-        while (i < chars.size) {
-            if (isLtr(chars[i])) {
-                var j = i
-                while (j < chars.size && isLtr(chars[j])) j++
-                reverseRange(chars, i, j - 1)
-                i = j
+        while (i < visual.length) {
+            var j = i
+            if (visual[i] == ' ' || visual[i] == '\t') {
+                while (j < visual.length && (visual[j] == ' ' || visual[j] == '\t')) j++
             } else {
-                i++
+                while (j < visual.length && visual[j] != ' ' && visual[j] != '\t') j++
+            }
+            parts.add(visual.substring(i, j))
+            i = j
+        }
+
+        val logical = StringBuilder(visual.length)
+        for (part in parts.asReversed()) {
+            logical.append(if (containsArabic(part)) part.reversed() else part)
+        }
+        return logical.toString()
+    }
+
+    /** حرف عربي أصلي أو بشكل من الأشكال التقديمية اللي بيطلع بيها الـOCR. */
+    private fun containsArabic(text: String): Boolean {
+        for (ch in text) {
+            if (ch in '\u0600'..'\u06FF' || ch in '\uFB50'..'\uFDFF' || ch in '\uFE70'..'\uFEFF') {
+                return true
             }
         }
-        return String(chars)
-    }
-
-    private fun reverseRange(chars: CharArray, from: Int, to: Int) {
-        var a = from
-        var b = to
-        while (a < b) {
-            val t = chars[a]
-            chars[a] = chars[b]
-            chars[b] = t
-            a++
-            b--
-        }
-    }
-
-    private fun isLtr(ch: Char): Boolean {
-        if (ch.isDigit()) return true
-        return when (Character.getDirectionality(ch)) {
-            Character.DIRECTIONALITY_LEFT_TO_RIGHT,
-            Character.DIRECTIONALITY_EUROPEAN_NUMBER,
-            Character.DIRECTIONALITY_EUROPEAN_NUMBER_SEPARATOR,
-            Character.DIRECTIONALITY_EUROPEAN_NUMBER_TERMINATOR,
-            -> true
-            else -> ch in 'a'..'z' || ch in 'A'..'Z'
-        }
+        return false
     }
 }

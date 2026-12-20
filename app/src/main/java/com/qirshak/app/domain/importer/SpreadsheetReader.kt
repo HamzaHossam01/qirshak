@@ -250,6 +250,12 @@ object SpreadsheetReader {
         for (i in 0 until rowNodes.length) {
             if (rows.size >= MAX_ROWS) break
             val rowElement = rowNodes.item(i) as? Element ?: continue
+            // الملفات الحقيقية بتسيب صفوف فاضية (عناوين فوق الجدول). بنحافظ على رقم الصف
+            // الحقيقي بصفوف فاضية، عشان رقم صف العناوين اللي بنقوله للمستخدم يبقى صح.
+            val declaredRow = rowElement.getAttribute("r").toIntOrNull()
+            if (declaredRow != null) {
+                while (rows.size < declaredRow - 1 && rows.size < MAX_ROWS) rows.add(emptyList())
+            }
             val cells = ArrayList<String>()
             var cursor = 0
             val children = rowElement.getElementsByTagName("c")
