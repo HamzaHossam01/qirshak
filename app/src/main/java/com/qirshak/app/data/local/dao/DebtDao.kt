@@ -16,6 +16,9 @@ interface DebtDao {
     @Query("SELECT * FROM debt ORDER BY CASE WHEN status = 'OPEN' THEN 0 ELSE 1 END, createdAt DESC")
     fun observeAllDebts(): Flow<List<DebtEntity>>
 
+    @Query("SELECT * FROM debt ORDER BY createdAt DESC")
+    suspend fun getAllDebtsSnapshot(): List<DebtEntity>
+
     @Query("SELECT * FROM debt WHERE id = :debtId LIMIT 1")
     suspend fun getDebtById(debtId: Long): DebtEntity?
 
@@ -45,6 +48,9 @@ interface DebtDao {
 
     @Delete
     suspend fun deletePayment(payment: DebtPaymentEntity)
+
+    @Query("DELETE FROM debt_payment WHERE transactionId = :txId")
+    suspend fun clearByTransactionId(txId: Long)
 
     @Query("DELETE FROM debt_payment")
     suspend fun deleteAllPayments()

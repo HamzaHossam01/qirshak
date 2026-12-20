@@ -598,6 +598,10 @@ class PreferencesRepository(private val context: Context) {
         context.dataStore.edit { it[Keys.DRIVE_BACKUP_LAST_AT] = millis }
     }
 
+    suspend fun setDriveSyncEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.DRIVE_SYNC_ENABLED] = enabled }
+    }
+
     suspend fun setDriveSyncFileId(fileId: String?) {
         context.dataStore.edit { it[Keys.DRIVE_SYNC_FILE_ID] = fileId.orEmpty() }
     }

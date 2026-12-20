@@ -39,6 +39,26 @@ class ExchangeRateRepository(
         buildRatesMap(entities)
     }
 
+    suspend fun getRatesToEgpSnapshot(): Map<String, BigDecimal> =
+        buildRatesMap(exchangeRateDao.getAllSnapshot())
+
+    suspend fun refreshIfStale(
+        maxAgeMillis: Long = STALE_REFRESH_THRESHOLD_MS,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): ExchangeRateSyncResult {
+        val current = exchangeRateDao.getAllSnapshot()
+        val latestFetch = current.maxOfOrNull { it.fetchedAt } ?: 0L
+        if (current.isNotEmpty() && nowMillis - latestFetch < maxAgeMillis) {
+            return ExchangeRateSyncResult.Success(
+                updatedCount = current.size,
+                source = current.first().source,
+                rateDate = current.first().rateDate,
+                fetchedAt = latestFetch,
+            )
+        }
+        return syncNow(nowMillis)
+    }
+
     suspend fun syncNow(nowMillis: Long = System.currentTimeMillis()): ExchangeRateSyncResult =
         withContext(Dispatchers.IO) {
             val (firstResult, secondResult) = coroutineScope {

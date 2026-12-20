@@ -144,6 +144,20 @@ object WeeklySummaryGenerator {
         "Fresh start: you spent {amount} over {days} days ({comparison}). Most went to {category} at {merchant}.",
     )
 
+    fun dayOfWeekLabelAr(day: DayOfWeek): String = arabicDays[day] ?: "الجمعة"
+
+    fun dayOfWeekLabel(day: DayOfWeek, isArabic: Boolean = true): String =
+        if (isArabic) (arabicDays[day] ?: "الجمعة") else (englishDays[day] ?: "Friday")
+
+    fun weekWindowForDate(
+        referenceDate: LocalDate,
+        weekStartDay: DayOfWeek,
+    ): Pair<LocalDate, LocalDate> {
+        val start = referenceDate.with(TemporalAdjusters.previousOrSame(weekStartDay))
+        val end = start.plusDays(6)
+        return start to end
+    }
+
     fun formatDateRangeAr(
         start: LocalDate,
         end: LocalDate,

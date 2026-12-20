@@ -313,6 +313,78 @@ internal fun ForecastCard(
     }
 }
 
+@Composable
+internal fun HomeWeeklySummaryCard(
+    summary: WeeklySummaryResult,
+    useArabicDigits: Boolean,
+    isPrivacyMaskEnabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("home_weekly_summary_card")
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f)),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Insights,
+                        contentDescription = stringResource(R.string.title_weekly_summary),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = stringResource(R.string.title_weekly_summary),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                Text(
+                    text = if (isPrivacyMaskEnabled) {
+                        "••••"
+                    } else {
+                        NumberFormatter.formatMinorAmount(
+                            summary.totalExpenseMinor,
+                            "EGP",
+                            useArabicDigits,
+                        )
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Text(
+                text = if (isPrivacyMaskEnabled) {
+                    stringResource(R.string.home_week_privacy_hidden)
+                } else {
+                    summary.narrative
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(R.string.home_week_tap_details),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
 /**
  * بطاقة واحدة في آخر الملخص: ملخص الأسبوع + حالة حد النهاردة.
  * (حمزة: «قاعدة اليوم وملخص الأسبوع يتدمجوا في بطاقة واحدة بعنوان ملخص الأسبوع».)
@@ -432,6 +504,75 @@ internal fun HomeWeekCard(
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun HomeDailyRuleCard(
+    result: DailyRuleResult,
+    useArabicDigits: Boolean,
+    isPrivacyMaskEnabled: Boolean,
+    onClick: () -> Unit,
+) {
+    // The hero above already carries today's allowance, what was spent and what is left.
+    // This row adds only what the hero does not say: the state of the day rule and the days left.
+    val dash = LocalDashColors.current
+    val stateLine = when {
+        isPrivacyMaskEnabled -> stringResource(R.string.home_daily_privacy_hidden)
+        result.status == DailyRuleStatus.NO_BUDGET -> stringResource(R.string.home_daily_no_budget)
+        result.status == DailyRuleStatus.DEPLETED -> stringResource(R.string.home_daily_depleted)
+        result.status == DailyRuleStatus.OVERSPENT_TODAY -> stringResource(R.string.home_daily_overspent)
+        else -> stringResource(R.string.home_daily_within)
+    }
+    val stateColor = if (
+        result.status == DailyRuleStatus.DEPLETED || result.status == DailyRuleStatus.OVERSPENT_TODAY
+    ) {
+        LocalQirshakColors.current.expense
+    } else {
+        dash.ink3
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("home_daily_rule_card")
+            .clickable(onClick = onClick),
+    ) {
+        DashRule()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(44.dp)
+                .padding(start = 20.dp, end = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.title_daily_rule),
+                style = DashType.rowTitle,
+                color = dash.ink,
+                maxLines = 1,
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stateLine,
+                style = DashType.rowSubtitle,
+                color = stateColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (result.status != DailyRuleStatus.NO_BUDGET && !isPrivacyMaskEnabled) {
+                Text(
+                    text = stringResource(
+                            R.string.home_days_left,
+                            NumberFormatter.formatInt(result.daysRemaining, useArabicDigits),
+                        ),
+                    style = DashType.rowSubtitle,
+                    color = dash.ink3,
+                    maxLines = 1,
+                )
+            }
+        }
+        DashRule()
     }
 }
 

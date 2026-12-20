@@ -34,6 +34,22 @@ object AppLockPolicy {
         else -> DeviceLockCapability.DEVICE_CREDENTIAL_FALLBACK
     }
 
+    fun resolveFromContext(context: Context): DeviceLockCapability {
+        val authenticators = BiometricManager.Authenticators.BIOMETRIC_WEAK or
+            BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        val biometricStatus = runCatching {
+            BiometricManager.from(context).canAuthenticate(authenticators)
+        }.getOrDefault(BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE)
+
+        val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+        val isDeviceSecure = runCatching { keyguard?.isDeviceSecure == true }.getOrDefault(false)
+
+        return resolveDeviceLockCapability(
+            biometricStatus = biometricStatus,
+            isDeviceSecure = isDeviceSecure,
+        )
+    }
+
     /**
      * منع تصوير الشاشات قرار المستخدم: بيشتغل بس لما هو يشغّله من الإعدادات،
      * ومش بيتفرض لمجرد إنه شغّل قفل البصمة.
