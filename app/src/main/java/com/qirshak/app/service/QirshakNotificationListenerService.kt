@@ -12,6 +12,7 @@ import com.qirshak.app.data.preferences.PreferencesRepository
 import com.qirshak.app.data.repository.QirshakRepository
 import com.qirshak.app.data.repository.SmsSaveResult
 import com.qirshak.app.domain.notification.BankAppWhitelist
+import com.qirshak.app.domain.notification.NotificationIngestGuard
 import com.qirshak.app.domain.notification.NotificationWhitelistFilter
 import com.qirshak.app.domain.notification.RecentNotificationApps
 import com.qirshak.app.widget.QirshakWidgetUpdater
@@ -51,6 +52,10 @@ object NotificationAccessHelper {
         val pm = context.packageManager
         return packages
             .filter { it != context.packageName }
+            // The list is how a person finds their bank. The operating system, messaging apps and
+            // the store are not banks: offering them is how a system notification got enabled and
+            // every number in it became an expense.
+            .filterNot { NotificationWhitelistFilter.isBlockedPackage(it) }
             .distinct()
             .sorted()
             .map { pkg ->
@@ -144,6 +149,13 @@ class QirshakNotificationListenerService : NotificationListenerService(), KoinCo
         if (combinedBody.isBlank()) return
 
         val postedAt = sbn.postTime.takeIf { it > 0L } ?: System.currentTimeMillis()
+
+        // One notification, one fingerprint. A bank app posts the same notification again when it
+        // updates it or when it wakes up, and the listener is handed the same notification again
+        // after it reconnects; the repeat must not become a second expense or a second alert.
+        val fingerprint = NotificationIngestGuard.fingerprint(pkg, title, combinedBody, postedAt)
+        if (NotificationIngestGuard.seenOrRecord(applicationContext, fingerprint)) return
+
         serviceScope.launch {
             val result = repository.parseAndSaveNotification(
                 rawBody = combinedBody,
@@ -151,8 +163,17 @@ class QirshakNotificationListenerService : NotificationListenerService(), KoinCo
                 timestampMillis = postedAt,
                 notifyUser = true,
             )
-            if (result is SmsSaveResult.Saved) {
-                QirshakWidgetUpdater.updateAll(applicationContext)
+            when (result) {
+                is SmsSaveResult.Saved -> QirshakWidgetUpdater.updateAll(applicationContext)
+                // Not understood as a money movement: kept in the in-app log, never filed and
+                // never posted back as an expense.
+                is SmsSaveResult.Ignored -> NotificationIngestGuard.recordDropped(
+                    context = applicationContext,
+                    packageName = pkg,
+                    reason = result.reason.name,
+                    text = combinedBody,
+                )
+                is SmsSaveResult.Duplicate -> Unit
             }
         }
     }

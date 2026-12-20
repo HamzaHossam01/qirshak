@@ -495,6 +495,7 @@
 
     <!-- ViewModel & Repository Messages -->
     <string name="vm_notif_pkg_added">App added to whitelist</string>
+    <string name="vm_notif_pkg_rejected">Not added: this is a system or non-bank app</string>
     <string name="vm_notif_pkg_removed">App removed from whitelist</string>
     <string name="vm_rule_auto_saved">Auto-rule saved for "%1$s"</string>
     <string name="vm_rule_learned">Learned category rule for "%1$s"</string>
@@ -1382,6 +1383,7 @@
     <string name="notif_add_pkg_title">Add another bank or wallet package</string>
     <string name="notif_pkg_label">Package name (for example com.bank.egypt)</string>
     <string name="notif_added_known">Added and enabled: %1$s</string>
+    <string name="notif_pkg_blocked">This is a system or non-bank app, so it will not be added. Add a bank or wallet app only.</string>
     <string name="notif_added_unknown">Added and enabled: %1$s. This package is not on our known list, so its notifications are not guaranteed to contain the amount - try one transaction and check.</string>
     <string name="notif_pkg_invalid">That is not a package name. It needs dots between letters, like com.bank.egypt</string>
     <string name="notif_recent_apps_hint">Do not know the package name? This list shows the apps that posted notifications in the last 7 days (package name only, no content).</string>

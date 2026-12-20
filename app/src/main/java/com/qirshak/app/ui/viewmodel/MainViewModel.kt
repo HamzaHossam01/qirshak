@@ -877,8 +877,10 @@ class MainViewModel(
 
     fun addCustomNotificationPackage(packageName: String) {
         viewModelScope.launch {
-            prefsRepo.addCustomNotificationPackage(packageName)
-            _statusMessage.value = locCtx().getString(R.string.vm_notif_pkg_added)
+            val added = prefsRepo.addCustomNotificationPackage(packageName)
+            _statusMessage.value = locCtx().getString(
+                if (added) R.string.vm_notif_pkg_added else R.string.vm_notif_pkg_rejected,
+            )
         }
     }
 

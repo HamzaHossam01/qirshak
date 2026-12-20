@@ -39,6 +39,26 @@ interface TransactionDao {
     @Query("SELECT EXISTS(SELECT 1 FROM transactions WHERE amount = :amount AND type = :type AND timestamp BETWEEN :minTs AND :maxTs AND source != :source)")
     suspend fun existsCrossSourceDuplicate(amount: Long, type: String, minTs: Long, maxTs: Long, source: String): Boolean
 
+    /**
+     * The same notification delivered again, a few minutes apart, from the same app: same amount,
+     * same direction, and either the same text or the same merchant. A bank app re-posts a
+     * notification when it updates it, so the same purchase arrived as a second expense before.
+     */
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM transactions WHERE source = :source AND amount = :amount " +
+            "AND type = :type AND timestamp BETWEEN :minTs AND :maxTs " +
+            "AND (rawText = :rawText OR LOWER(merchant) = LOWER(:merchant)))",
+    )
+    suspend fun existsRepeatedNotification(
+        amount: Long,
+        type: String,
+        merchant: String,
+        rawText: String,
+        minTs: Long,
+        maxTs: Long,
+        source: String,
+    ): Boolean
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: TransactionEntity): Long
 

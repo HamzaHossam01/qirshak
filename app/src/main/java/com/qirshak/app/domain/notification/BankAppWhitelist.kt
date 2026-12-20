@@ -51,15 +51,83 @@ object BankAppWhitelist {
 object NotificationWhitelistFilter {
 
     /**
-     * Strict whitelist gate: returns true ONLY when [packageName] is non-blank
-     * and explicitly present in [enabledPackages]. Must be called BEFORE reading
-     * any notification extras/content.
+     * Packages that are never a bank, whatever the list says.
+     *
+     * The "apps that posted a notification" picker used to offer every app on the phone, so a
+     * system package could be added by mistake and then every notification it posted — a count, a
+     * version number, a download progress — was read as an expense. These can never be enabled,
+     * and they are refused before any notification text is read.
+     */
+    private val blockedPrefixes = listOf(
+        "android.",
+        "com.android.",
+        "com.google.android.gms",
+        "com.google.android.gsf",
+        "com.google.android.packageinstaller",
+        "com.google.android.permissioncontroller",
+        "com.google.android.modulemetadata",
+        "com.samsung.android.app.",
+        "com.sec.android.app.",
+        "com.miui.",
+        "com.xiaomi.",
+        "com.oneplus.",
+        "com.oppo.",
+        "com.vivo.",
+        "com.huawei.android.",
+        "com.transsion.",
+    )
+
+    private val blockedExact = setOf(
+        "android",
+        "com.whatsapp",
+        "com.whatsapp.w4b",
+        "org.telegram.messenger",
+        "com.instagram.android",
+        "com.facebook.katana",
+        "com.facebook.orca",
+        "com.twitter.android",
+        "com.zhiliaoapp.musically",
+        "com.snapchat.android",
+        "com.linkedin.android",
+        "com.microsoft.teams",
+        "com.Slack",
+        "com.discord",
+        "com.spotify.music",
+        "com.netflix.mediaclient",
+        "com.google.android.gm",
+        "com.google.android.youtube",
+        "com.google.android.apps.photos",
+        "com.google.android.apps.maps",
+        "com.google.android.apps.messaging",
+        "com.google.android.dialer",
+        "com.android.chrome",
+        "com.android.vending",
+    )
+
+    /** True for the operating system and for apps that never send a bank transaction. */
+    fun isBlockedPackage(packageName: String?): Boolean {
+        val clean = packageName?.trim().orEmpty()
+        if (clean.isEmpty()) return true
+        if (blockedExact.any { it.equals(clean, ignoreCase = true) }) return true
+        val lower = clean.lowercase()
+        return blockedPrefixes.any { lower.startsWith(it) }
+    }
+
+    /**
+     * Strict whitelist gate: returns true ONLY when [packageName] is non-blank, is not a system or
+     * non-financial package, and is explicitly present in [enabledPackages]. Must be called BEFORE
+     * reading any notification extras/content.
      */
     fun shouldProcess(packageName: String?, enabledPackages: Set<String>): Boolean {
         if (packageName.isNullOrBlank()) return false
+        if (isBlockedPackage(packageName)) return false
         val normalized = packageName.trim()
         return enabledPackages.any { it.equals(normalized, ignoreCase = false) }
     }
+
+    /** Drops blocked packages from a stored list, so a bad entry can never be used again. */
+    fun sanitize(packages: Set<String>): Set<String> =
+        packages.map { it.trim() }.filter { it.isNotEmpty() && !isBlockedPackage(it) }.toSet()
 
     fun isValidPackageName(candidate: String): Boolean {
         val clean = candidate.trim()

@@ -257,6 +257,9 @@ class QirshakRepository(
     private companion object {
         /** Eighteen hours either side: a purchase and its message or screenshot land together. */
         const val CROSS_SOURCE_WINDOW_MS = 18L * 60 * 60 * 1000
+
+        /** A notification repeated within this window is the same notification, not a new one. */
+        const val NOTIFICATION_REPEAT_WINDOW_MS = 15L * 60 * 1000
     }
 
     suspend fun saveTransaction(tx: TransactionEntity): Long {
@@ -465,6 +468,22 @@ class QirshakRepository(
             is SmsParseOutcome.Ignored -> return SmsSaveResult.Ignored(outcome.reason)
             is SmsParseOutcome.Parsed -> {
                 if (txDao.existsBySmsHash(outcome.smsHash)) {
+                    return SmsSaveResult.Duplicate
+                }
+                // The same notification, posted again minutes later (an update, a re-post when the
+                // bank app wakes up), is the same purchase: it is not filed twice and no second
+                // notification goes back to the person.
+                if (source == TransactionSource.NOTIFICATION &&
+                    txDao.existsRepeatedNotification(
+                        amount = outcome.amountMinor,
+                        type = outcome.type.name,
+                        merchant = outcome.merchant,
+                        rawText = rawBody.take(500),
+                        minTs = timestampMillis - NOTIFICATION_REPEAT_WINDOW_MS,
+                        maxTs = timestampMillis + NOTIFICATION_REPEAT_WINDOW_MS,
+                        source = source.name,
+                    )
+                ) {
                     return SmsSaveResult.Duplicate
                 }
                 // The same purchase can arrive twice from two places: once by bank message and

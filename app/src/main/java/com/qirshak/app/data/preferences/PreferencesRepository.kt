@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.qirshak.app.domain.notification.BankAppWhitelist
+import com.qirshak.app.domain.notification.NotificationWhitelistFilter
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -188,7 +189,11 @@ class PreferencesRepository(private val context: Context) {
         val whitelisted = when {
             whitelistedRaw == null -> BankAppWhitelist.defaultPackageSet()
             whitelistedRaw == NONE_SENTINEL || whitelistedRaw.isBlank() -> emptySet()
-            else -> whitelistedRaw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+            // A system or non-financial package that was added before this rule existed is dropped
+            // here, so a stored list can never feed the listener something it must not read.
+            else -> NotificationWhitelistFilter.sanitize(
+                whitelistedRaw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet(),
+            )
         }
         val customRaw = prefs[Keys.CUSTOM_PACKAGES]
         val customPackages = if (customRaw.isNullOrBlank()) {
@@ -384,7 +389,9 @@ class PreferencesRepository(private val context: Context) {
     suspend fun mergeVerifiedBankDefaults() {
         val snapshot = getSnapshot()
         if (snapshot.verifiedBanksMerged) return
-        val merged = snapshot.whitelistedNotificationPackages + BankAppWhitelist.defaultPackageSet()
+        val merged = NotificationWhitelistFilter.sanitize(
+            snapshot.whitelistedNotificationPackages + BankAppWhitelist.defaultPackageSet(),
+        )
         context.dataStore.edit {
             it[Keys.WHITELISTED_PACKAGES] = merged.joinToString(",")
             it[Keys.VERIFIED_BANKS_MERGED] = true
@@ -404,7 +411,7 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun setWhitelistedNotificationPackages(packages: Set<String>) {
-        val clean = packages.map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        val clean = NotificationWhitelistFilter.sanitize(packages)
         context.dataStore.edit {
             it[Keys.WHITELISTED_PACKAGES] = if (clean.isEmpty()) NONE_SENTINEL else clean.joinToString(",")
         }
@@ -413,14 +420,18 @@ class PreferencesRepository(private val context: Context) {
     suspend fun toggleWhitelistedNotificationPackage(packageName: String, enabled: Boolean) {
         val clean = packageName.trim()
         if (clean.isEmpty()) return
+        // The operating system and non-financial apps are never a source of bank transactions.
+        if (enabled && NotificationWhitelistFilter.isBlockedPackage(clean)) return
         val current = getSnapshot().whitelistedNotificationPackages.toMutableSet()
         if (enabled) current.add(clean) else current.remove(clean)
         setWhitelistedNotificationPackages(current)
     }
 
-    suspend fun addCustomNotificationPackage(packageName: String) {
+    /** Returns false when the package is one the app must never read. */
+    suspend fun addCustomNotificationPackage(packageName: String): Boolean {
         val clean = packageName.trim()
-        if (clean.isEmpty()) return
+        if (clean.isEmpty()) return false
+        if (NotificationWhitelistFilter.isBlockedPackage(clean)) return false
         val snapshot = getSnapshot()
         val updatedCustom = (snapshot.customNotificationPackages + clean).filter {
             BankAppWhitelist.findByPackage(it) == null
@@ -430,6 +441,7 @@ class PreferencesRepository(private val context: Context) {
             it[Keys.CUSTOM_PACKAGES] = updatedCustom.joinToString(",")
             it[Keys.WHITELISTED_PACKAGES] = if (updatedWhitelisted.isEmpty()) NONE_SENTINEL else updatedWhitelisted.joinToString(",")
         }
+        return true
     }
 
     suspend fun removeCustomNotificationPackage(packageName: String) {

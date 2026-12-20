@@ -393,7 +393,9 @@ fun NotificationAccessScreen(
                                 Button(
                                     onClick = {
                                         val clean = customPackageInput.trim()
-                                        if (NotificationWhitelistFilter.isValidPackageName(clean)) {
+                                        if (NotificationWhitelistFilter.isBlockedPackage(clean)) {
+                                            customInputError = context.getString(R.string.notif_pkg_blocked)
+                                        } else if (NotificationWhitelistFilter.isValidPackageName(clean)) {
                                             val known = BankAppWhitelist.findByPackage(clean) != null
                                             onAddCustomPackage(clean)
                                             customPackageInput = ""

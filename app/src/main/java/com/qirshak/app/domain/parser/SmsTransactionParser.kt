@@ -80,6 +80,12 @@ class SmsTransactionParser {
 
     private val merchantMarkers = listOf(" عند ", " لدى ", " at ")
 
+    private val referenceWords = listOf(
+        "مرجع", "المرجع", "رقم العمليه", "رقم العملية", "عمليه رقم", "عملية رقم",
+        "رقم الفاتورة", "فاتورة رقم", "reference", "ref no", "ref:", "ref#",
+        "transaction", "txn", "invoice no", "auth code",
+    )
+
     private val merchantStopWords = setOf(
         "يوم", "في", "بتاريخ", "على", "الساعة", "المتاح", "الرصيد", "رصيدك", "للمزيد", "اتصل",
         "on", "at", "date", "card", "bal", "avail", "available", "balance",
@@ -161,8 +167,12 @@ class SmsTransactionParser {
         val (amountMinor, currency) = amountResult
         if (amountMinor <= 0L) return SmsParseOutcome.Ignored(IgnoreReason.NO_AMOUNT)
 
-        // Check if message has at least a transaction cue or sender cue
-        if (!hasDebit && !hasCredit && sender.isBlank()) {
+        // A transaction needs a money cue inside the text itself: a currency written with the
+        // amount, or a debit/credit verb. The sender is not a cue. A notification always carries
+        // an app name, so trusting the sender turned any number in any notification — a count of
+        // updates, a version, a download percentage — into an expense of that many pounds.
+        val hasCurrencyCue = currencyRegex.containsMatchIn(body) || currencyBeforeAmountRegex.containsMatchIn(body)
+        if (!hasDebit && !hasCredit && !hasCurrencyCue) {
             return SmsParseOutcome.Ignored(IgnoreReason.PROMO_OR_NO_TRANSACTION)
         }
 
@@ -226,13 +236,15 @@ class SmsTransactionParser {
                 return minor to normalizeCurrencyToken(curStr)
             }
         }
-        // Fallback: any standalone number not part of a card mask or balance or date
+        // Fallback: a standalone number, never one that belongs to a reference or a date. A
+        // transaction reference is often longer than the amount and used to be read as one.
         val standalone = Regex("""\b([0-9]+(?:[.,][0-9]{1,2})?)\b""")
         for (match in standalone.findAll(normalizedBody)) {
             val range = match.range
             if (balanceRange != null && range.first >= balanceRange.first - 2 && range.last <= balanceRange.last + 2) {
                 continue
             }
+            if (followsReferenceWord(normalizedBody, range.first)) continue
             val valStr = match.groupValues[1]
             if (valStr.length == 4 && valStr.toIntOrNull() in 1900..2100) continue
             val minor = NumberFormatter.parseAmountToMinor(valStr)
@@ -241,6 +253,13 @@ class SmsTransactionParser {
             }
         }
         return null
+    }
+
+    /** The number that follows «رقم العملية / مرجع / reference» is an id, never the amount. */
+    private fun followsReferenceWord(normalizedBody: String, index: Int): Boolean {
+        if (index <= 0) return false
+        val window = normalizedBody.substring(maxOf(0, index - 28), index).lowercase()
+        return referenceWords.any { window.contains(it) }
     }
 
     private fun isOverlappingBalance(normalized: String, rawNum: String, balanceRange: IntRange?): Boolean {
