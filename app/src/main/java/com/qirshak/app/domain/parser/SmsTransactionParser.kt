@@ -129,7 +129,10 @@ class SmsTransactionParser {
         }
         for (pattern in matchingCustom) {
             val regex = runCatching { Regex(pattern.regex) }.getOrNull() ?: continue
-            val match = regex.find(body)
+            // الأرقام العربية بفواصلها (١٬٢٥٠٫٥٠) بتتحول لأرقام لاتينية قبل المطابقة، لأن
+            // نمط المستخدم بيكتب الفاصلة العادية. لو النمط نفسه مكتوب بأرقام عربية، بنجرّبه
+            // على النص زي ما هو.
+            val match = regex.find(normalizedBody) ?: regex.find(body)
             if (match != null && match.groupValues.size >= 2) {
                 val amtStr = match.groupValues[1]
                 val amountMinor = NumberFormatter.parseAmountToMinor(amtStr)
