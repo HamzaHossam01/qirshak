@@ -52,6 +52,7 @@ jobs:
       # (UnsatisfiedLinkError: SQLiteConnection.nativeBinding)، وده بيغطي على الفشل
       # الحقيقي. لو احتجنا إعادة محاولة يوم من الأيام، تتعمل job منفصل ومكتوب فيه ليه.
       - name: Unit tests
+        timeout-minutes: 25
         run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
 
       - name: Upload test reports
