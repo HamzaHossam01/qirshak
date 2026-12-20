@@ -49,9 +49,6 @@ interface DebtDao {
     @Delete
     suspend fun deletePayment(payment: DebtPaymentEntity)
 
-    @Query("DELETE FROM debt_payment WHERE transactionId = :txId")
-    suspend fun clearByTransactionId(txId: Long)
-
     @Query("DELETE FROM debt_payment")
     suspend fun deleteAllPayments()
 

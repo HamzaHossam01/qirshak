@@ -360,10 +360,6 @@ class QirshakRepository(
         creditCardBillDao.update(bill.copy(reminderDaysBefore = days.coerceIn(0, 30)))
     }
 
-    suspend fun deleteCreditCardBill(bill: CreditCardBillEntity) {
-        creditCardBillDao.delete(bill)
-    }
-
     /**
      * Runs the bill detector over one bank message and stores the obligation it found.
      * Returns the stored bill, or null when the message is not a credit-card statement.
