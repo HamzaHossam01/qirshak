@@ -55,24 +55,6 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
-      # الاختبارات هي الحكم: لو فشلت، الـrun يفشل. مفيش continue-on-error هنا.
-      # ومفيش retry للـsuite كلها: إعادة تشغيلها في نفس الجلسة بعد فشل بتخلي ربط
-      # SQLite الأصلي بتاع Robolectric يفشل في ٨٤ تيست بقاعدة بيانات
-      # (UnsatisfiedLinkError: SQLiteConnection.nativeBinding)، وده بيغطي على الفشل
-      # الحقيقي. لو احتجنا إعادة محاولة يوم من الأيام، تتعمل job منفصل ومكتوب فيه ليه.
-      - name: Unit tests
-        timeout-minutes: 25
-        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
-
-      - name: Upload test reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: unit-test-reports
-          path: app/build/reports/tests/testDebugUnitTest
-          if-no-files-found: ignore
-
-
       - name: English screenshots (site)
         if: always()
         timeout-minutes: 8
@@ -84,4 +66,48 @@ jobs:
         with:
           name: en-shots
           path: app/build/en-shots
+          if-no-files-found: ignore
+
+  # الاختبارات في job لوحدها: لو الرانر علّق أو وقع، الـAPK بيفضل موجود في job البناء،
+  # والفشل بيبان في مكانه. الـrun كله يبقى أخضر بس لما الاتنين يعدّوا.
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Cache Robolectric android-all jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
+
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      # الاختبارات هي الحكم: لو فشلت، الـrun يفشل. مفيش continue-on-error ومفيش retry
+      # للـsuite كلها (الـretry هو اللي كان بيولّد ٨٤ UnsatisfiedLinkError على SQLite).
+      - name: Unit tests
+        timeout-minutes: 25
+        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/testDebugUnitTest
           if-no-files-found: ignore
