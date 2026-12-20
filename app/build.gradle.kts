@@ -217,4 +217,11 @@ tasks.withType<Test>().configureEach {
   if (!project.hasProperty("withShots")) {
     filter { excludeTestsMatching("com.qirshak.app.shots.*") }
   }
+  // A failing test must say what it expected and what it got, and a run must stop at the first
+  // failure instead of sitting on the runner until the step times out.
+  testLogging {
+    events("started", "failed")
+    exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+  }
+  failFast = true
 }
