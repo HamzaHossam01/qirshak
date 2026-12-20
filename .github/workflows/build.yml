@@ -28,6 +28,15 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
+      # Robolectric بينزّل jar بتاع أندرويد عند أول تشغيل للاختبارات. لو النزول ده اتأخر
+      # أو اتقطع، خطوة الاختبارات بتقعد معلّقة من غير أي لوج. الكاش بيشيل النزول من الطريق.
+      - name: Cache Robolectric android-all jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
+
       - name: Install SDK packages
         run: |
           yes | sdkmanager --licenses > /dev/null || true
