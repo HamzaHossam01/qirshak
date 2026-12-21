@@ -60,6 +60,7 @@ import com.qirshak.app.domain.jameya.JameyaStatus
 import com.qirshak.app.domain.notification.BankAppWhitelist
 import com.qirshak.app.domain.notification.NotificationWhitelistFilter
 import com.qirshak.app.domain.parser.IgnoreReason
+import com.qirshak.app.domain.notification.NotificationRepeatDetector
 import com.qirshak.app.domain.parser.SmartCategorizer
 import com.qirshak.app.domain.bill.BillDetector
 import com.qirshak.app.domain.bill.BillSmsPolicy
@@ -470,21 +471,44 @@ class QirshakRepository(
                 if (txDao.existsBySmsHash(outcome.smsHash)) {
                     return SmsSaveResult.Duplicate
                 }
+                val accounts = accountDao.getAllSnapshot()
+                val matchedAccount = outcome.cardLast4?.let { last4 ->
+                    accounts.firstOrNull { it.last4 == last4 }
+                } ?: bankName?.let { bank ->
+                    accounts.firstOrNull { it.name.contains(bank, ignoreCase = true) }
+                } ?: accounts.firstOrNull { it.id == 2L || it.name.contains("بنك") } ?: accounts.firstOrNull()
+
                 // The same notification, posted again minutes later (an update, a re-post when the
                 // bank app wakes up), is the same purchase: it is not filed twice and no second
-                // notification goes back to the person.
-                if (source == TransactionSource.NOTIFICATION &&
-                    txDao.existsRepeatedNotification(
-                        amount = outcome.amountMinor,
+                // notification goes back to the person. A second purchase at the same shop for the
+                // same price is not that: the reference or the text tells the two apart.
+                if (source == TransactionSource.NOTIFICATION) {
+                    val incoming = NotificationRepeatDetector.Notification(
+                        accountId = matchedAccount?.id ?: 1L,
+                        amountMinor = outcome.amountMinor,
                         type = outcome.type.name,
                         merchant = outcome.merchant,
                         rawText = rawBody.take(500),
+                    )
+                    val alreadyFiled = txDao.notificationCandidates(
+                        amount = outcome.amountMinor,
+                        type = outcome.type.name,
                         minTs = timestampMillis - NOTIFICATION_REPEAT_WINDOW_MS,
                         maxTs = timestampMillis + NOTIFICATION_REPEAT_WINDOW_MS,
                         source = source.name,
-                    )
-                ) {
-                    return SmsSaveResult.Duplicate
+                    ).any { filed ->
+                        NotificationRepeatDetector.isSameNotification(
+                            filed = NotificationRepeatDetector.Notification(
+                                accountId = filed.accountId,
+                                amountMinor = filed.amount,
+                                type = filed.type.name,
+                                merchant = filed.merchant,
+                                rawText = filed.rawText,
+                            ),
+                            incoming = incoming,
+                        )
+                    }
+                    if (alreadyFiled) return SmsSaveResult.Duplicate
                 }
                 // The same purchase can arrive twice from two places: once by bank message and
                 // once from a screenshot or a photo. Same amount, same type, within eighteen
@@ -507,12 +531,6 @@ class QirshakRepository(
                     return SmsSaveResult.Duplicate
                 }
                 val categoryId = categorizer.suggestCategory(outcome.merchant, outcome.type)
-                val accounts = accountDao.getAllSnapshot()
-                val matchedAccount = outcome.cardLast4?.let { last4 ->
-                    accounts.firstOrNull { it.last4 == last4 }
-                } ?: bankName?.let { bank ->
-                    accounts.firstOrNull { it.name.contains(bank, ignoreCase = true) }
-                } ?: accounts.firstOrNull { it.id == 2L || it.name.contains("بنك") } ?: accounts.firstOrNull()
 
                 val locCtx = LocaleController.localizedContext(context)
                 val entity = TransactionEntity(

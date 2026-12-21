@@ -40,24 +40,22 @@ interface TransactionDao {
     suspend fun existsCrossSourceDuplicate(amount: Long, type: String, minTs: Long, maxTs: Long, source: String): Boolean
 
     /**
-     * The same notification delivered again, a few minutes apart, from the same app: same amount,
-     * same direction, and either the same text or the same merchant. A bank app re-posts a
-     * notification when it updates it, so the same purchase arrived as a second expense before.
+     * The notifications already filed with this amount and direction inside the window. Whether one
+     * of them is the same notification, or a second real purchase, is decided by
+     * [com.qirshak.app.domain.notification.NotificationRepeatDetector]: the amount, the merchant and
+     * the app are not enough to tell a re-post from a second purchase at the same shop.
      */
     @Query(
-        "SELECT EXISTS(SELECT 1 FROM transactions WHERE source = :source AND amount = :amount " +
-            "AND type = :type AND timestamp BETWEEN :minTs AND :maxTs " +
-            "AND (rawText = :rawText OR LOWER(merchant) = LOWER(:merchant)))",
+        "SELECT * FROM transactions WHERE source = :source AND amount = :amount " +
+            "AND type = :type AND timestamp BETWEEN :minTs AND :maxTs",
     )
-    suspend fun existsRepeatedNotification(
+    suspend fun notificationCandidates(
         amount: Long,
         type: String,
-        merchant: String,
-        rawText: String,
         minTs: Long,
         maxTs: Long,
         source: String,
-    ): Boolean
+    ): List<TransactionEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: TransactionEntity): Long

@@ -158,6 +158,82 @@ class NotificationIngestPipelineTest {
     }
 
     @Test
+    fun `two real purchases at the same shop for the same amount are both filed`() = runBlocking {
+        val first = repository.parseAndSaveNotification(
+            "CIB - تم خصم 180 جنيه لدى Talabat، رقم العملية 445566778",
+            cib,
+            t0,
+            notifyUser = false,
+        )
+        val second = repository.parseAndSaveNotification(
+            "CIB - تم خصم 180 جنيه لدى Talabat، رقم العملية 445566779",
+            cib,
+            t0 + 4 * 60_000L,
+            notifyUser = false,
+        )
+
+        assertTrue(first is SmsSaveResult.Saved)
+        assertTrue(second is SmsSaveResult.Saved)
+        assertEquals(2, repository.transactionsFlow.first().size)
+    }
+
+    @Test
+    fun `two real purchases minutes apart with no reference are both filed`() = runBlocking {
+        repository.parseAndSaveNotification(
+            "CIB - تم خصم 180 جنيه لدى Talabat الساعة 14:10",
+            cib,
+            t0,
+            notifyUser = false,
+        )
+        repository.parseAndSaveNotification(
+            "CIB - تم خصم 180 جنيه لدى Talabat الساعة 14:25",
+            cib,
+            t0 + 6 * 60_000L,
+            notifyUser = false,
+        )
+
+        assertEquals(2, repository.transactionsFlow.first().size)
+    }
+
+    @Test
+    fun `the same text with another reference is a second transaction`() = runBlocking {
+        repository.parseAndSaveNotification(
+            "CIB - تم خصم 180 جنيه لدى Talabat رقم العملية 445566778",
+            cib,
+            t0,
+            notifyUser = false,
+        )
+        repository.parseAndSaveNotification(
+            "CIB - تم خصم 180 جنيه لدى Talabat رقم العملية 445566779",
+            cib,
+            t0 + 3 * 60_000L,
+            notifyUser = false,
+        )
+
+        assertEquals(2, repository.transactionsFlow.first().size)
+    }
+
+    @Test
+    fun `an update that adds the balance to the same notification stays one transaction`() = runBlocking {
+        val first = repository.parseAndSaveNotification(
+            "CIB - تم خصم 180 جنيه لدى Talabat",
+            cib,
+            t0,
+            notifyUser = false,
+        )
+        val updated = repository.parseAndSaveNotification(
+            "CIB - تم خصم 180 جنيه لدى Talabat. الرصيد المتاح 4820 جنيه",
+            cib,
+            t0 + 5 * 60_000L,
+            notifyUser = false,
+        )
+
+        assertTrue(first is SmsSaveResult.Saved)
+        assertEquals(SmsSaveResult.Duplicate, updated)
+        assertEquals(1, repository.transactionsFlow.first().size)
+    }
+
+    @Test
     fun `two different purchases in a row are both filed`() = runBlocking {
         repository.parseAndSaveNotification("CIB - تم خصم 180 جنيه لدى Talabat", cib, t0, notifyUser = false)
         repository.parseAndSaveNotification("CIB - تم خصم 240 جنيه لدى Talabat", cib, t0 + 60_000L, notifyUser = false)
