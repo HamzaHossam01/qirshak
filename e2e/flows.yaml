@@ -1,0 +1,273 @@
+# قرشك — سيناريوهات الإيموليتر.
+#
+# ملف واحد مقروء، و e2e/run-on-emulator.sh بيقسّمه لملف لكل سيناريو عند سطر
+# تعليق بيبدأ بـ @flow بعده اسم السيناريو، فكل سيناريو بياخد PASS/FAIL لوحده وله لقطاته.
+#
+# القواعد:
+#  - السيناريو بيدوس على العنصر ويتأكد من نتيجته، مش بيمشي على الشاشات بس.
+#  - الاختيار بالـtestTag (id) لأنه ثابت في العربي والإنجليزي، والنص للقراءة بس.
+#  - أي عنصر مش مضمون وجوده (شاشة أول مرة، اختياري) بيتكتب optional: true.
+#  - 01 هو اللي بيعمل clearState وبيخلص الأونبوردنج؛ الباقي بيفتح التطبيق زي ما هو.
+
+# @flow 01_onboarding
+appId: com.qirshak.app
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd
+- takeScreenshot: 01_tutorial
+- assertVisible:
+    id: "tutorial_next_btn"
+- tapOn:
+    id: "tutorial_skip_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 02_restore
+- assertVisible:
+    id: "onboarding_start_fresh_btn"
+- tapOn:
+    id: "onboarding_start_fresh_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 03_permissions
+- assertVisible: "A few permissions before we start"
+- assertVisible: "Bank notifications"
+- assertVisible: "Exact alarms"
+- tapOn: "Skip"
+- waitForAnimationToEnd
+- takeScreenshot: 04_home
+- assertVisible: "Left today"
+- assertVisible: "Spent this month"
+
+# @flow 02_tabs
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_expenses"
+- waitForAnimationToEnd
+- takeScreenshot: 10_expenses
+- tapOn:
+    id: "nav_budgets"
+- waitForAnimationToEnd
+- takeScreenshot: 11_budgets
+- tapOn:
+    id: "nav_installments"
+- waitForAnimationToEnd
+- takeScreenshot: 12_installments
+- tapOn:
+    id: "nav_more"
+- waitForAnimationToEnd
+- takeScreenshot: 13_more
+- tapOn:
+    id: "nav_home"
+- waitForAnimationToEnd
+- assertVisible: "Left today"
+
+# @flow 03_add_expense
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "main_add_fab"
+- waitForAnimationToEnd
+- takeScreenshot: 20_fab_sheet
+- tapOn: "Add a transaction"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "tx_amount_input"
+- tapOn:
+    id: "tx_amount_input"
+- inputText: "250"
+- tapOn:
+    id: "tx_merchant_input"
+- inputText: "Carrefour"
+- hideKeyboard
+- takeScreenshot: 21_add_form
+- tapOn:
+    id: "save_tx_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 22_home_after_save
+- assertVisible: "Carrefour"
+
+# @flow 04_expenses_search
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_expenses"
+- waitForAnimationToEnd
+- assertVisible: "Carrefour"
+- takeScreenshot: 30_expenses_list
+- tapOn:
+    id: "expenses_search_input"
+- inputText: "Carrefour"
+- hideKeyboard
+- waitForAnimationToEnd
+- takeScreenshot: 31_expenses_search
+
+# @flow 05_budgets
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_budgets"
+- waitForAnimationToEnd
+- takeScreenshot: 40_budgets_empty
+- tapOn:
+    id: "add_budget_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 41_budget_dialog
+- tapOn:
+    id: "budget_limit_input"
+- inputText: "3000"
+- tapOn:
+    id: "confirm_save_budget_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 42_budget_saved
+
+# @flow 06_installments
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_installments"
+- waitForAnimationToEnd
+- takeScreenshot: 50_installments_empty
+- tapOn:
+    id: "add_installment_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 51_installment_dialog
+- tapOn:
+    id: "inst_title_input"
+- inputText: "Phone"
+- tapOn:
+    id: "inst_amount_input"
+- inputText: "1500"
+- tapOn:
+    id: "confirm_save_inst_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 52_installment_saved
+
+# @flow 07_more_rows
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_more"
+- waitForAnimationToEnd
+- takeScreenshot: 60_more_top
+- tapOn: "Statistics and charts"
+- waitForAnimationToEnd
+- takeScreenshot: 61_stats
+- back
+- waitForAnimationToEnd
+- tapOn: "Gold prices and my savings"
+- waitForAnimationToEnd
+- takeScreenshot: 62_gold
+- back
+- waitForAnimationToEnd
+- tapOn: "Smart categorisation rules"
+- waitForAnimationToEnd
+- takeScreenshot: 63_rules
+- back
+- waitForAnimationToEnd
+- tapOn: "About Qirshak"
+- waitForAnimationToEnd
+- takeScreenshot: 64_about
+- back
+- waitForAnimationToEnd
+- takeScreenshot: 65_more_after
+
+# @flow 08_settings
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_more"
+- waitForAnimationToEnd
+- tapOn: "Settings"
+- waitForAnimationToEnd
+- takeScreenshot: 70_settings_top
+- tapOn:
+    id: "theme_mode_dark"
+- waitForAnimationToEnd
+- takeScreenshot: 71_settings_dark
+- tapOn:
+    id: "theme_mode_light"
+- waitForAnimationToEnd
+- tapOn:
+    id: "switch_arabic_digits"
+- waitForAnimationToEnd
+- takeScreenshot: 72_settings_digits
+- tapOn:
+    id: "switch_arabic_digits"
+- waitForAnimationToEnd
+- tapOn:
+    id: "settings_language_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 73_language
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "settings_back_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 74_more_after_settings
+
+# @flow 09_privacy
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_more"
+- waitForAnimationToEnd
+- tapOn: "Privacy and security"
+- waitForAnimationToEnd
+- takeScreenshot: 80_privacy
+- tapOn:
+    id: "switch_flag_secure"
+- waitForAnimationToEnd
+- takeScreenshot: 81_privacy_secure_on
+- tapOn:
+    id: "switch_flag_secure"
+- waitForAnimationToEnd
+- tapOn:
+    id: "delete_all_data_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 82_delete_dialog
+- tapOn: "Cancel"
+- waitForAnimationToEnd
+- tapOn:
+    id: "privacy_back_btn"
+- waitForAnimationToEnd
+
+# @flow 10_language_roundtrip
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_more"
+- waitForAnimationToEnd
+- tapOn: "Settings"
+- waitForAnimationToEnd
+- tapOn:
+    id: "settings_language_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 90_language_screen
+- tapOn: "العربية"
+- waitForAnimationToEnd
+- takeScreenshot: 91_arabic_settings
+- assertVisible: "الإعدادات"
+- tapOn:
+    id: "settings_language_btn"
+- waitForAnimationToEnd
+- tapOn: "English"
+- waitForAnimationToEnd
+- takeScreenshot: 92_back_to_english
