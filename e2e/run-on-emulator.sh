@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Runs inside reactivecircus/android-emulator-runner, on the booted emulator.
+# The action executes the `script:` block line by line, each line in its own
+# shell, so shell variables do NOT survive between lines. Everything therefore
+# lives here, in one real script.
+set -x
+
+PKG=com.qirshak.app
+mkdir -p shots
+rm -rf e2e/generated
+mkdir -p e2e/generated
+
+ls -l apk
+APK=$(ls apk/*.apk | head -1)
+echo "installing $APK"
+
+adb shell settings put global verifier_verify_adb_installs 0 || true
+adb install -r -t "$APK"
+adb shell pm list packages | grep -i qirshak || true
+adb shell dumpsys package "$PKG" | grep -i versionName || true
+
+# Pre-grant the runtime permissions the welcome screen asks for, so a system
+# dialog does not sit in front of the first screen and hide a real failure.
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
+adb shell pm grant "$PKG" android.permission.READ_CALENDAR || true
+adb shell pm grant "$PKG" android.permission.WRITE_CALENDAR || true
+adb shell appops set "$PKG" SCHEDULE_EXACT_ALARM allow || true
+adb shell settings put global window_animation_scale 0 || true
+adb shell settings put global transition_animation_scale 0 || true
+adb shell settings put global animator_duration_scale 0 || true
+
+# Split the single readable suite file into one flow per "# @flow <name>" block.
+if [ -f e2e/flows.yaml ]; then
+  awk '/^# @flow /{name=$3; f="e2e/generated/" name ".yaml"; next} {if (f!="") print >> f}' e2e/flows.yaml
+fi
+ls -l e2e/generated
+
+echo "flow,status,note" > shots/summary.csv
+for f in e2e/generated/*.yaml; do
+  [ -e "$f" ] || continue
+  n=$(basename "$f" .yaml)
+  mkdir -p "shots/$n"
+  EXTRA=""
+  if maestro test --help 2>&1 | grep -q -- "--test-output-dir"; then
+    EXTRA="--test-output-dir shots/$n"
+  fi
+  if maestro test "$f" $EXTRA; then
+    echo "$n,PASS," >> shots/summary.csv
+  else
+    echo "$n,FAIL,see shots/$n and maestro.log" >> shots/summary.csv
+  fi
+  # A screenshot and the accessibility tree after every flow: a state that the
+  # flow itself did not capture still survives in the artifact.
+  adb exec-out screencap -p > "shots/${n}-final.png" || true
+  adb shell uiautomator dump "/sdcard/ui_${n}.xml" >/dev/null 2>&1 || true
+  adb pull "/sdcard/ui_${n}.xml" "shots/${n}-ui.xml" >/dev/null 2>&1 || true
+  # A crash dialog in front of the app is a failure of the flow, not a pass.
+  if adb shell dumpsys window windows 2>/dev/null | grep -qi "Application Error\|is not responding"; then
+    echo "$n,FAIL,crash or ANR dialog on screen" >> shots/summary.csv
+    adb exec-out screencap -p > "shots/${n}-crash.png" || true
+  fi
+done
+
+echo "===== SUMMARY ====="
+cat shots/summary.csv
+adb logcat -d > shots/logcat.txt || true
+ls -la shots
