@@ -111,3 +111,79 @@ jobs:
           name: unit-test-reports
           path: app/build/reports/tests/testDebugUnitTest
           if-no-files-found: ignore
+
+  # الإيموليتر: نفس كود الـrelease بيتفتح على جهاز أندرويد وهمي، وكل سيناريو في
+  # e2e/flows.yaml بيدوس الزراير ويتأكد من النتيجة ويتصوّر. الـjob ده هو اللي
+  # بيقول «التطبيق شغال» بدل ما المستخدم يبقى هو المختبر.
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      # مفتاح الريليز مش في الريبو ومش هيدخل الريبو. نسخة الاختبار دي بتتوقّع
+      # بمفتاح الديبج وبتضيف x86_64 (الإيموليتر)، والباقي هو نفس كود الـrelease.
+      - name: Debug keystore for the emulator build
+        run: |
+          keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Build the APK the emulator installs
+        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease -Pqirshak.e2eSigning=true -Pqirshak.e2eAbi=true
+
+      - name: Stage the APK
+        run: |
+          mkdir -p apk
+          cp app/build/outputs/apk/release/*.apk apk/
+          ls -l apk
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm || true
+
+      - name: Install Maestro
+        run: |
+          set -euo pipefail
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          "$HOME/.maestro/bin/maestro" --version
+
+      - name: Boot the emulator, install the APK, drive every screen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none
+          script: bash e2e/run-on-emulator.sh
+
+      - name: Upload screenshots, UI dumps and the pass/fail table
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: shots
+          if-no-files-found: warn
