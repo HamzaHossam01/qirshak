@@ -67,6 +67,12 @@ android {
       if (keystorePresent) {
         signingConfig = releaseSigning
       }
+      // CI never sees the release key. The e2e build (-Pqirshak.e2eSigning=true) signs the
+      // same release variant with the debug key so the emulator can install it. This never
+      // runs for a real build: the flag is only passed by the emulator job.
+      if ((project.findProperty("qirshak.e2eSigning") as String?)?.toBoolean() == true) {
+        signingConfig = signingConfigs.getByName("debugConfig")
+      }
     }
     debug {
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
@@ -87,7 +93,10 @@ android {
       // arm64-v8a للهواتف الجديدة، armeabi-v7a للقديمة، x86_64 للمحاكيات وأجهزة الكروم.
       // x86_64 كان للماكينات الوهمية بس: شيلناه لأنه كان بيضيف ~19 ميجا للـAPK
       // ومحدش من مستخدمي التطبيق محتاجه.
-      abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+      // The CI emulator is x86_64. That ABI is added only for the e2e build
+      // (-Pqirshak.e2eAbi=true), so the APK people download keeps the two arm ABIs.
+      val e2eAbi = (project.findProperty("qirshak.e2eAbi") as String?)?.toBoolean() == true
+      abiFilters += if (e2eAbi) listOf("arm64-v8a", "armeabi-v7a", "x86_64") else listOf("arm64-v8a", "armeabi-v7a")
     }
   }
   compileOptions {
