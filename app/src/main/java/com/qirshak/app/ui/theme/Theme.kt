@@ -2,6 +2,8 @@ package com.qirshak.app.ui.theme
 
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -12,7 +14,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -160,6 +166,10 @@ fun qirshakShapes(): Shapes = Shapes(
     extraLarge = RoundedCornerShape(12.dp),
 )
 
+// The UI tests drive the app by its test tags. Android only exposes a tag to the
+// accessibility tree (and so to adb, uiautomator and Maestro) when the tree is told
+// to treat tags as resource ids; without this every tag is invisible from outside.
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun QirshakTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -237,7 +247,14 @@ fun QirshakTheme(
             colorScheme = colorScheme,
             typography = qirshakTypography(isArabic = isArabic),
             shapes = qirshakShapes(),
-            content = content,
-        )
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .semantics { testTagsAsResourceId = true },
+            ) {
+                content()
+            }
+        }
     }
 }
