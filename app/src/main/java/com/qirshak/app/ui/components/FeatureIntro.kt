@@ -203,7 +203,7 @@ fun FeatureIntroDialog(
             FeatureIntroStore.markSeen(context, featureKey)
             visible = false
         },
-        modifier = modifier.testTag("feature_intro_$featureKey"),
+        modifier = modifier.testTag("feature_intro_$featureKey").dialogTestTags(),
         title = {
             Text(
                 text = if (isArabic) intro.arabicTitle else intro.englishTitle,
