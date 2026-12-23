@@ -94,6 +94,26 @@ jobs:
             -in "$RUNNER_TEMP/ks.enc" \
             -out "$RUNNER_TEMP/qirshak-upload.jks" \
             -pass pass:"$KEYSTORE_PASSPHRASE"
+          # المفتاح بيتفتح بكلمتين: واحدة للمخزن وواحدة للمفتاح. قبل ما نضيّع ٤ دقايق
+          # في التجميع ونفشل في الآخر، بنتأكد إن الكلمتين بتفتحوا فعلاً — وبنقول
+          # أي واحدة نجحت بأي واحدة، من غير ما نطبع أي كلمة سر.
+          KS="$RUNNER_TEMP/qirshak-upload.jks"
+          STORE_OK=false; KEY_AS_STORE=false; KEY_OK=false
+          if keytool -list -keystore "$KS" -storepass "$STORE_PASSWORD" >/dev/null 2>&1; then STORE_OK=true; fi
+          if keytool -list -keystore "$KS" -storepass "$KEY_PASSWORD" >/dev/null 2>&1; then KEY_AS_STORE=true; fi
+          if keytool -certreq -alias upload -keystore "$KS" -storepass "$STORE_PASSWORD" -keypass "$KEY_PASSWORD" -file /dev/null >/dev/null 2>&1; then KEY_OK=true; fi
+          echo "opens with QIRSHAK_STORE_PASSWORD:     $STORE_OK"
+          echo "opens with QIRSHAK_KEY_PASSWORD:       $KEY_AS_STORE"
+          echo "alias 'upload' key opens with QIRSHAK_KEY_PASSWORD: $KEY_OK"
+          keytool -list -keystore "$KS" -storepass "$STORE_PASSWORD" 2>/dev/null | sed -n 's/^\(upload[^,]*\).*/alias present: \1/p' || true
+          if [ "$STORE_OK" != true ]; then
+            echo "::error::QIRSHAK_STORE_PASSWORD does not open the keystore (the lines above say which password does)"
+            exit 1
+          fi
+          if [ "$KEY_OK" != true ]; then
+            echo "::error::QIRSHAK_KEY_PASSWORD does not open the private key of alias 'upload'"
+            exit 1
+          fi
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - name: Assemble release APK
