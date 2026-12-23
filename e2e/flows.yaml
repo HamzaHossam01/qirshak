@@ -339,13 +339,19 @@ appId: com.qirshak.app
 - tapOn:
     text: "Got it"
     optional: true
+- assertVisible:
+    id: "privacy_back_btn"
 - takeScreenshot: 80_privacy
+- scrollUntilVisible:
+    element:
+      id: "switch_flag_secure"
+    direction: DOWN
 - tapOn:
-    text: "Block screenshots (FLAG_SECURE)"
+    id: "switch_flag_secure"
 - waitForAnimationToEnd
 - takeScreenshot: 81_privacy_screenshots_blocked
 - tapOn:
-    text: "Block screenshots (FLAG_SECURE)"
+    id: "switch_flag_secure"
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element:
@@ -355,6 +361,8 @@ appId: com.qirshak.app
     id: "delete_all_data_btn"
 - waitForAnimationToEnd
 - takeScreenshot: 82_delete_dialog
+- assertVisible:
+    id: "confirm_delete_all_btn"
 - tapOn: "Cancel"
 - waitForAnimationToEnd
 - tapOn:
