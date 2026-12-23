@@ -25,9 +25,45 @@ adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
 adb shell pm grant "$PKG" android.permission.READ_CALENDAR || true
 adb shell pm grant "$PKG" android.permission.WRITE_CALENDAR || true
 adb shell appops set "$PKG" SCHEDULE_EXACT_ALARM allow || true
+
 adb shell settings put global window_animation_scale 0 || true
 adb shell settings put global transition_animation_scale 0 || true
 adb shell settings put global animator_duration_scale 0 || true
+
+# The emulator's own launcher is slow to start on a shared runner and throws
+# "Pixel Launcher isn't responding" in front of the app. That dialog is not the
+# app's problem, and it hid every flow on the first run: switch the system error
+# dialogs off, and still dismiss one if it appears.
+adb shell settings put global hide_error_dialogs 1 || true
+dismiss_dialogs() {
+  adb shell uiautomator dump /sdcard/ui_dialog.xml >/dev/null 2>&1 || return 0
+  adb shell cat /sdcard/ui_dialog.xml > /tmp/ui_dialog.xml 2>/dev/null || return 0
+  python3 - /tmp/ui_dialog.xml <<'PY' || true
+import re, subprocess, sys
+try:
+    xml = open(sys.argv[1], encoding="utf-8", errors="ignore").read()
+except OSError:
+    sys.exit(0)
+if "responding" not in xml and "has stopped" not in xml:
+    sys.exit(0)
+for label in ("Wait", "Close app", "OK"):
+    m = re.search(r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(label), xml)
+    if m:
+        x = (int(m.group(1)) + int(m.group(3))) // 2
+        y = (int(m.group(2)) + int(m.group(4))) // 2
+        subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)], check=False)
+        print("dismissed a system dialog:", label)
+        break
+PY
+}
+
+# Let the device settle after boot before the first flow.
+for i in $(seq 1 30); do
+  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+  sleep 2
+done
+sleep 10
+dismiss_dialogs
 
 # Split the single readable suite file into one flow per "# @flow <name>" block.
 if [ -f e2e/flows.yaml ]; then
@@ -40,6 +76,7 @@ for f in e2e/generated/*.yaml; do
   [ -e "$f" ] || continue
   n=$(basename "$f" .yaml)
   mkdir -p "shots/$n"
+  dismiss_dialogs
   EXTRA=""
   if maestro test --help 2>&1 | grep -q -- "--test-output-dir"; then
     EXTRA="--test-output-dir shots/$n"
