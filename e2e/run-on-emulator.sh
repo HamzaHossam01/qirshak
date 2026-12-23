@@ -90,10 +90,18 @@ for f in e2e/generated/*.yaml; do
   if maestro test --help 2>&1 | grep -q -- "--test-output-dir"; then
     EXTRA="--test-output-dir shots/$n"
   fi
-  if maestro test "$f" $EXTRA; then
+  # اللوج الكامل لكل فلو على ملف، عشان لما مايسترو يموت من غير ما يطبع أي حاجة
+  # (زي ما حصل في 08_settings في رن ٢٥٠) يبقى فيه أثر نقراه في الـartifact.
+  if maestro test "$f" $EXTRA > "shots/${n}-maestro.log" 2>&1; then
     echo "$n,PASS," >> shots/summary.csv
   else
-    echo "$n,FAIL,see shots/$n and maestro.log" >> shots/summary.csv
+    echo "$n,FAIL,see shots/${n}-maestro.log" >> shots/summary.csv
+    echo "--- maestro output for $n (tail) ---"
+    tail -n 40 "shots/${n}-maestro.log" || true
+    echo "--- memory ---"
+    free -m || true
+    echo "--- kernel messages (tail) ---"
+    adb shell dmesg 2>/dev/null | tail -n 15 || true
   fi
   # A screenshot and the accessibility tree after every flow: a state that the
   # flow itself did not capture still survives in the artifact.
