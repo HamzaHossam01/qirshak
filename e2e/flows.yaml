@@ -74,7 +74,7 @@ appId: com.qirshak.app
     id: "nav_home"
 - waitForAnimationToEnd
 - takeScreenshot: 09_home_english
-- assertVisible: "Today's Spend"
+- assertVisible: "Spent this month"
 
 # @flow 02_tabs
 appId: com.qirshak.app
@@ -112,7 +112,7 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_home"
 - waitForAnimationToEnd
-- assertVisible: "Today's Spend"
+- assertVisible: "Spent this month"
 
 # @flow 03_add_expense
 appId: com.qirshak.app
@@ -341,11 +341,11 @@ appId: com.qirshak.app
     optional: true
 - takeScreenshot: 80_privacy
 - tapOn:
-    id: "switch_flag_secure"
+    text: "Block screenshots (FLAG_SECURE)"
 - waitForAnimationToEnd
 - takeScreenshot: 81_privacy_screenshots_blocked
 - tapOn:
-    id: "switch_flag_secure"
+    text: "Block screenshots (FLAG_SECURE)"
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element:
