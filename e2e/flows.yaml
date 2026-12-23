@@ -52,10 +52,6 @@ appId: com.qirshak.app
     element:
       id: "more_settings"
     direction: DOWN
-- scrollUntilVisible:
-    element:
-      id: "more_settings"
-    direction: DOWN
 - tapOn:
     id: "more_settings"
 - waitForAnimationToEnd
@@ -273,10 +269,6 @@ appId: com.qirshak.app
     element:
       id: "more_about"
     direction: DOWN
-- scrollUntilVisible:
-    element:
-      id: "more_about"
-    direction: DOWN
 - tapOn:
     id: "more_about"
 - waitForAnimationToEnd
@@ -294,10 +286,6 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_more"
 - waitForAnimationToEnd
-- scrollUntilVisible:
-    element:
-      id: "more_settings"
-    direction: DOWN
 - scrollUntilVisible:
     element:
       id: "more_settings"
@@ -345,10 +333,6 @@ appId: com.qirshak.app
     element:
       id: "more_privacy"
     direction: DOWN
-- scrollUntilVisible:
-    element:
-      id: "more_privacy"
-    direction: DOWN
 - tapOn:
     id: "more_privacy"
 - waitForAnimationToEnd
@@ -389,10 +373,6 @@ appId: com.qirshak.app
     element:
       id: "more_settings"
     direction: DOWN
-- scrollUntilVisible:
-    element:
-      id: "more_settings"
-    direction: DOWN
 - tapOn:
     id: "more_settings"
 - waitForAnimationToEnd
@@ -402,12 +382,9 @@ appId: com.qirshak.app
 - tapOn:
     id: "lang_option_arabic"
 - waitForAnimationToEnd
-- takeScreenshot: 90_arabic_settings
+- takeScreenshot: 90_arabic_language_screen
 - assertVisible:
-    id: "settings_language_btn"
-- tapOn:
-    id: "settings_language_btn"
-- waitForAnimationToEnd
+    id: "lang_option_english"
 - tapOn:
     id: "lang_option_english"
 - waitForAnimationToEnd
@@ -498,10 +475,6 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_more"
 - waitForAnimationToEnd
-- scrollUntilVisible:
-    element:
-      id: "more_debts"
-    direction: DOWN
 - scrollUntilVisible:
     element:
       id: "more_debts"
@@ -605,10 +578,6 @@ appId: com.qirshak.app
     element:
       id: "more_challenges"
     direction: DOWN
-- scrollUntilVisible:
-    element:
-      id: "more_challenges"
-    direction: DOWN
 - tapOn:
     id: "more_challenges"
 - waitForAnimationToEnd
@@ -677,10 +646,6 @@ appId: com.qirshak.app
     element:
       id: "more_backup"
     direction: DOWN
-- scrollUntilVisible:
-    element:
-      id: "more_backup"
-    direction: DOWN
 - tapOn:
     id: "more_backup"
 - waitForAnimationToEnd
@@ -691,10 +656,6 @@ appId: com.qirshak.app
 - tapOn:
     id: "backup_back_btn"
 - waitForAnimationToEnd
-- scrollUntilVisible:
-    element:
-      id: "more_about"
-    direction: DOWN
 - scrollUntilVisible:
     element:
       id: "more_about"
