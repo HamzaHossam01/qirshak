@@ -20,6 +20,10 @@ on:
         description: "Build the release APK only (skip the unit suite and the emulator)"
         type: boolean
         default: false
+      publish_release:
+        description: "Replace the APK assets on the v1.0.5 release and update its notes (needs a signed build)"
+        type: boolean
+        default: false
   push:
     branches: [ "release/**", "ci/**" ]
 
@@ -29,6 +33,8 @@ permissions:
 jobs:
   build:
     if: ${{ !inputs.tests_only }}
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -143,6 +149,23 @@ jobs:
           name: qirshak-release-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      # النشر بيحصل من نفس الرن اللي بنى الـAPK واتأكد من بصمته: الملف اللي بينزل
+      # على الريليز هو نفسه اللي عدّى الفحوصات فوق، مفيش نسخة بتتعمل على جنب.
+      - name: Publish the signed APK to the v1.0.5 release
+        if: ${{ inputs.publish_release && steps.keystore.outputs.signed == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          cp "$APK" /tmp/Qirshak-1.0.5.apk
+          cp "$APK" /tmp/Qirshak.apk
+          ( cd /tmp && sha256sum Qirshak.apk > Qirshak.apk.sha256 )
+          cat /tmp/Qirshak.apk.sha256
+          gh release upload v1.0.5 /tmp/Qirshak-1.0.5.apk /tmp/Qirshak.apk /tmp/Qirshak.apk.sha256 \
+            --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit v1.0.5 --repo "$GITHUB_REPOSITORY" --notes-file docs/RELEASE-1.0.5-body.md
 
       - name: English screenshots (site)
         if: always() && !inputs.build_only
