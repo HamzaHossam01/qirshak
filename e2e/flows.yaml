@@ -7,6 +7,8 @@
 #  - السيناريو بيدوس على العنصر ويتأكد من نتيجته، مش بيمشي على الشاشات بس.
 #  - الاختيار بالـtestTag (id) لأنه ثابت في العربي والإنجليزي، والنص للقراءة بس.
 #  - أي عنصر مش مضمون وجوده (شاشة أول مرة، اختياري) بيتكتب optional: true.
+#  - التطبيق بيشرح كل ميزة أول مرة في dialog (feature_intro_*)؛
+#    helpers/dismiss_intro.yaml بيقفله، و05 بيتأكد إنه ظهر فعلًا وبيتداس زراره.
 #  - 01 هو اللي بيعمل clearState وبيخلص الأونبوردنج وبيحوّل التطبيق لإنجليزي،
 #    عشان نص باقي السيناريوهات يبقى إنجليزي وواضح؛ و10 بيرجّعه عربي ويرجع إنجليزي.
 
@@ -46,17 +48,22 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_more"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_settings"
+    direction: DOWN
 - tapOn:
     id: "more_settings"
 - waitForAnimationToEnd
+- takeScreenshot: 06_settings_arabic
 - tapOn:
     id: "settings_language_btn"
 - waitForAnimationToEnd
-- takeScreenshot: 06_language_screen
+- takeScreenshot: 07_language_screen
 - tapOn:
     id: "lang_option_english"
 - waitForAnimationToEnd
-- takeScreenshot: 07_settings_english
+- takeScreenshot: 08_settings_english
 - tapOn:
     id: "language_back_btn"
 - waitForAnimationToEnd
@@ -66,7 +73,7 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_home"
 - waitForAnimationToEnd
-- takeScreenshot: 08_home_english
+- takeScreenshot: 09_home_english
 - assertVisible: "Left today"
 
 # @flow 02_tabs
@@ -81,10 +88,12 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_budgets"
 - waitForAnimationToEnd
+- runFlow: helpers/dismiss_intro.yaml
 - takeScreenshot: 11_budgets
 - tapOn:
     id: "nav_installments"
 - waitForAnimationToEnd
+- runFlow: helpers/dismiss_intro.yaml
 - takeScreenshot: 12_installments
 - tapOn:
     id: "nav_more"
@@ -119,6 +128,10 @@ appId: com.qirshak.app
 - inputText: "Carrefour"
 - hideKeyboard
 - takeScreenshot: 21_add_form
+- scrollUntilVisible:
+    element:
+      id: "save_tx_btn"
+    direction: DOWN
 - tapOn:
     id: "save_tx_btn"
 - waitForAnimationToEnd
@@ -151,18 +164,24 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_budgets"
 - waitForAnimationToEnd
-- takeScreenshot: 40_budgets_empty
+- takeScreenshot: 40_budget_intro
+- tapOn:
+    id: "feature_intro_ok_budgets"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 41_budgets_screen
 - tapOn:
     id: "add_budget_btn"
 - waitForAnimationToEnd
-- takeScreenshot: 41_budget_dialog
+- takeScreenshot: 42_budget_dialog
 - tapOn:
     id: "budget_limit_input"
 - inputText: "3000"
+- hideKeyboard
 - tapOn:
     id: "confirm_save_budget_btn"
 - waitForAnimationToEnd
-- takeScreenshot: 42_budget_saved
+- takeScreenshot: 43_budget_saved
 
 # @flow 06_installments
 appId: com.qirshak.app
@@ -172,21 +191,31 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_installments"
 - waitForAnimationToEnd
-- takeScreenshot: 50_installments_empty
+- takeScreenshot: 50_installment_intro
+- tapOn:
+    id: "feature_intro_ok_installments"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 51_installments_screen
 - tapOn:
     id: "add_installment_btn"
 - waitForAnimationToEnd
-- takeScreenshot: 51_installment_dialog
+- takeScreenshot: 52_installment_dialog
 - tapOn:
     id: "inst_title_input"
 - inputText: "Phone"
 - tapOn:
     id: "inst_amount_input"
 - inputText: "1500"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "confirm_save_inst_btn"
+    direction: DOWN
 - tapOn:
     id: "confirm_save_inst_btn"
 - waitForAnimationToEnd
-- takeScreenshot: 52_installment_saved
+- takeScreenshot: 53_installment_saved
 - assertVisible: "Phone"
 
 # @flow 07_more_rows
@@ -237,6 +266,10 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_more"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_settings"
+    direction: DOWN
 - tapOn:
     id: "more_settings"
 - waitForAnimationToEnd
@@ -276,9 +309,14 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_more"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_privacy"
+    direction: DOWN
 - tapOn:
     id: "more_privacy"
 - waitForAnimationToEnd
+- runFlow: helpers/dismiss_intro.yaml
 - takeScreenshot: 80_privacy
 - tapOn:
     id: "switch_flag_secure"
@@ -309,6 +347,10 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_more"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_settings"
+    direction: DOWN
 - tapOn:
     id: "more_settings"
 - waitForAnimationToEnd
@@ -358,6 +400,10 @@ appId: com.qirshak.app
     id: "savings_target_input"
 - inputText: "20000"
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "confirm_save_goal_btn"
+    direction: DOWN
 - tapOn:
     id: "confirm_save_goal_btn"
 - waitForAnimationToEnd
@@ -414,13 +460,25 @@ appId: com.qirshak.app
     id: "debts_add_btn"
 - waitForAnimationToEnd
 - takeScreenshot: 121_debt_dialog
+- scrollUntilVisible:
+    element:
+      id: "add_debt_name_input"
+    direction: DOWN
 - tapOn:
     id: "add_debt_name_input"
 - inputText: "Ahmed"
+- scrollUntilVisible:
+    element:
+      id: "add_debt_amount_input"
+    direction: DOWN
 - tapOn:
     id: "add_debt_amount_input"
 - inputText: "500"
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "save_debt_confirm_btn"
+    direction: DOWN
 - tapOn:
     id: "save_debt_confirm_btn"
 - waitForAnimationToEnd
@@ -446,6 +504,10 @@ appId: com.qirshak.app
 - inputText: "CIB: Purchase EGP 250.00 at CARREFOUR on 20-12 14:30"
 - hideKeyboard
 - takeScreenshot: 131_paste_typed
+- scrollUntilVisible:
+    element:
+      id: "sms_parse_save_btn"
+    direction: DOWN
 - tapOn:
     id: "sms_parse_save_btn"
 - waitForAnimationToEnd
@@ -465,7 +527,12 @@ appId: com.qirshak.app
 - tapOn:
     id: "more_statement_import"
 - waitForAnimationToEnd
-- takeScreenshot: 140_import_screen
+- takeScreenshot: 140_import_intro
+- tapOn:
+    id: "feature_intro_ok_import"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 141_import_screen
 - tapOn:
     id: "tab_import_paste"
 - waitForAnimationToEnd
@@ -473,11 +540,15 @@ appId: com.qirshak.app
     id: "statement_paste_input"
 - inputText: "20/12/2026 CARREFOUR 250.00"
 - hideKeyboard
-- takeScreenshot: 141_import_typed
+- takeScreenshot: 142_import_typed
+- scrollUntilVisible:
+    element:
+      id: "parse_statement_btn"
+    direction: DOWN
 - tapOn:
     id: "parse_statement_btn"
 - waitForAnimationToEnd
-- takeScreenshot: 142_import_preview
+- takeScreenshot: 143_import_preview
 - tapOn:
     id: "statement_import_back_btn"
 - waitForAnimationToEnd
@@ -550,9 +621,14 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_more"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_backup"
+    direction: DOWN
 - tapOn:
     id: "more_backup"
 - waitForAnimationToEnd
+- runFlow: helpers/dismiss_intro.yaml
 - takeScreenshot: 170_backup
 - tapOn:
     id: "backup_back_btn"
