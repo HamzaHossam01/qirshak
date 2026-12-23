@@ -5,6 +5,17 @@ name: Build APK
 # keystore, which never leaves the vault.
 on:
   workflow_dispatch:
+    inputs:
+      # الافتراضي هو البناء الكامل. الاختيارات دي عشان أي تحقيق في اختبار واحد
+      # يبقى رن دقايق، مش رن إيموليتر ٢٥ دقيقة.
+      tests_only:
+        description: "Skip the emulator and build jobs; run the unit suite only"
+        type: boolean
+        default: false
+      test_filter:
+        description: "Optional --tests filter (a class or method), empty = whole suite"
+        type: string
+        default: ""
   push:
     branches: [ "release/**", "ci/**" ]
 
@@ -13,6 +24,7 @@ permissions:
 
 jobs:
   build:
+    if: ${{ !inputs.tests_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -152,7 +164,14 @@ jobs:
       # للـsuite كلها (الـretry هو اللي كان بيولّد ٨٤ UnsatisfiedLinkError على SQLite).
       - name: Unit tests
         timeout-minutes: 25
-        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
+        env:
+          TEST_FILTER: ${{ inputs.test_filter }}
+        run: |
+          if [ -n "${TEST_FILTER:-}" ]; then
+            ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest --tests "$TEST_FILTER"
+          else
+            ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
+          fi
 
       - name: Upload test reports
         if: always()
@@ -166,6 +185,7 @@ jobs:
   # e2e/flows.yaml بيدوس الزراير ويتأكد من النتيجة ويتصوّر. الـjob ده هو اللي
   # بيقول «التطبيق شغال» بدل ما المستخدم يبقى هو المختبر.
   emulator:
+    if: ${{ !inputs.tests_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 80
     env:
