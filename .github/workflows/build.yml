@@ -45,21 +45,23 @@ jobs:
       - name: Lint
         run: ./gradlew --no-daemon --stacktrace :app:lintDebug || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:lintDebug)
 
-      # المفتاح مش في الريبو مقروء: هنا نسخة مشفّرة بس، وكلمة سر فكّها في secrets.
-      # لو الـsecret مش موجود (fork أو ريبو تاني) الخطوة بتعدي والـAPK بيفضل غير موقّع،
-      # عشان الـworkflow يفضل شغال لأي حد.
+      # المفتاح نفسه مش في الريبو بأي شكل: نسخة مشفّرة في secret، وكلمة سر فكّها في
+      # secret تاني. الريبو عام، فمفيش أي حاجة تتقدر تتكسر أوفلاين قاعدة فيه.
+      # لو الـsecrets مش موجودة (fork أو ريبو تاني) الخطوة بتعدي والـAPK يفضل غير
+      # موقّع، عشان الـworkflow يفضل شغال لأي حد.
       - name: Decode the release keystore
         id: keystore
         env:
+          KEYSTORE_B64: ${{ secrets.QIRSHAK_KEYSTORE_B64 }}
           KEYSTORE_PASSPHRASE: ${{ secrets.KEYSTORE_PASSPHRASE }}
         run: |
           set -euo pipefail
-          if [ -z "${KEYSTORE_PASSPHRASE:-}" ]; then
-            echo "No signing passphrase here: the release APK stays unsigned."
+          if [ -z "${KEYSTORE_B64:-}" ] || [ -z "${KEYSTORE_PASSPHRASE:-}" ]; then
+            echo "No signing material here: the release APK stays unsigned."
             echo "signed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          base64 -d qirshak-upload.jks.enc.b64 > "$RUNNER_TEMP/ks.enc"
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/ks.enc"
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
             -in "$RUNNER_TEMP/ks.enc" \
             -out "$RUNNER_TEMP/qirshak-upload.jks" \
