@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.dialogTestTags
 import com.qirshak.app.ui.components.DashTopAppBar
 import android.content.Intent
 import androidx.core.net.toUri
@@ -437,6 +438,7 @@ fun DebtsScreen(
 
     deleteTarget?.let { target ->
         AlertDialog(
+            modifier = Modifier.dialogTestTags(),
             onDismissRequest = { deleteTarget = null },
             title = { Text(stringResource(R.string.debts_delete_title)) },
             text = { Text(stringResource(R.string.debts_delete_body, target.personName)) },
@@ -707,6 +709,8 @@ private fun AddDebtDialog(
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
+
+        modifier = Modifier.dialogTestTags(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.action_add_debt)) },
         text = {
@@ -862,6 +866,8 @@ private fun RecordDebtPaymentDialog(
     }
 
     AlertDialog(
+
+        modifier = Modifier.dialogTestTags(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.debts_payment_title, summary.debt.personName)) },
         text = {
@@ -954,6 +960,8 @@ private fun DebtReminderDialog(
     }
 
     AlertDialog(
+
+        modifier = Modifier.dialogTestTags(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.debts_reminder_title, summary.debt.personName)) },
         text = {
