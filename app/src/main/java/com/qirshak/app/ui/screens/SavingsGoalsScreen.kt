@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.dialogTestTags
 import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -374,6 +375,8 @@ fun SavingsGoalsScreen(
         var isPrimary by remember { mutableStateOf(goals.isEmpty()) }
 
         AlertDialog(
+
+            modifier = Modifier.dialogTestTags(),
             onDismissRequest = { showAddDialog = false },
             title = { Text(stringResource(R.string.action_add_savings_goal)) },
             text = {
@@ -459,6 +462,7 @@ fun SavingsGoalsScreen(
     contributeTarget?.let { goal ->
         var amountStr by remember { mutableStateOf("") }
         AlertDialog(
+            modifier = Modifier.dialogTestTags(),
             onDismissRequest = { contributeTarget = null },
             title = { Text(stringResource(R.string.sg_deposit_title, goal.title)) },
             text = {
