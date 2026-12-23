@@ -1,6 +1,7 @@
 package com.qirshak.app.ui.screens
 
 import com.qirshak.app.ui.components.DashTopAppBar
+import com.qirshak.app.ui.components.dialogTestTags
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -202,6 +203,9 @@ fun PrivacyScreen(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
+            // نافذة الحذف شجرة وصول منفصلة، فالـids جواها مش بتظهر للأدوات
+            // (ولا لقارئ الشاشة) غير لما النافذة نفسها تعلن testTagsAsResourceId.
+            modifier = Modifier.dialogTestTags(),
             title = { Text(stringResource(R.string.privacy_delete_all)) },
             text = { Text(stringResource(R.string.privacy_delete_confirm)) },
             confirmButton = {
