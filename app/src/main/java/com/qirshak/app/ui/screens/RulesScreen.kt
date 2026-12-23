@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.dialogTestTags
 import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -226,6 +227,8 @@ fun RulesScreen(
         var validationError by remember { mutableStateOf<String?>(null) }
 
         AlertDialog(
+
+            modifier = Modifier.dialogTestTags(),
             onDismissRequest = { showAddDialog = false },
             title = { Text(stringResource(R.string.rules_new_title)) },
             text = {
@@ -307,6 +310,8 @@ fun RulesScreen(
         var validationError by remember(rule) { mutableStateOf<String?>(null) }
 
         AlertDialog(
+
+            modifier = Modifier.dialogTestTags(),
             onDismissRequest = { editingRule = null },
             title = { Text(stringResource(R.string.rules_edit_title)) },
             text = {
@@ -389,6 +394,7 @@ fun RulesScreen(
     if (deletingRule != null) {
         val rule = deletingRule!!
         AlertDialog(
+            modifier = Modifier.dialogTestTags(),
             onDismissRequest = { deletingRule = null },
             title = { Text(stringResource(R.string.rules_delete_title)) },
             text = {
