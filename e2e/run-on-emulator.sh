@@ -69,7 +69,16 @@ dismiss_dialogs
 if [ -f e2e/flows.yaml ]; then
   awk '/^# @flow /{name=$3; f="e2e/generated/" name ".yaml"; next} {if (f!="") print >> f}' e2e/flows.yaml
 fi
-ls -l e2e/generated
+# Shared steps live in generated/helpers/ so the run loop never treats them as flows.
+mkdir -p e2e/generated/helpers
+cat > e2e/generated/helpers/dismiss_intro.yaml <<'HELPER'
+# The app explains each feature once, in a dialog. This closes it when it is there
+# and does nothing when it is not.
+- tapOn:
+    id: "feature_intro_ok_.*"
+    optional: true
+HELPER
+ls -l e2e/generated e2e/generated/helpers
 
 echo "flow,status,note" > shots/summary.csv
 for f in e2e/generated/*.yaml; do
@@ -102,3 +111,9 @@ echo "===== SUMMARY ====="
 cat shots/summary.csv
 adb logcat -d > shots/logcat.txt || true
 ls -la shots
+
+# The flows are the gate: a red flow makes the job red, exactly like a red unit test.
+if grep -q ',FAIL,' shots/summary.csv; then
+  echo "at least one flow failed; see shots/summary.csv and the per-flow logs"
+  exit 1
+fi
