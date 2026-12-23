@@ -12,6 +12,15 @@ import kotlin.math.roundToLong
 
 object NumberFormatter {
 
+    /**
+     * لغة الواجهة الحالية. LocaleController بيظبط الـLocale مع كل Context (وعشان كده
+     * اسم الشهر والتاريخ بيتبعوا لغة التطبيق)، والكود اللي مالوش Context بياخد اللغة
+     * من هنا بدل ما يفترض العربي. قبل كده كل نداء ماكانش بيحدد اللغة كان بيرسم
+     * «ج.م» جوه واجهة إنجليزية.
+     */
+    fun defaultIsArabicLocale(): Boolean =
+        Locale.getDefault().language.startsWith("ar")
+
     private val arabicIndicDigits = charArrayOf('٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩')
 
     fun toDisplayDigits(input: String, useArabicDigits: Boolean): String {
@@ -50,7 +59,7 @@ object NumberFormatter {
         currencyCode: String = "EGP",
         useArabicDigits: Boolean = true,
         includeSymbol: Boolean = true,
-        isArabicLocale: Boolean = true,
+        isArabicLocale: Boolean = defaultIsArabicLocale(),
         decimals: Int = -1,
     ): String {
         val resolvedDecimals = if (decimals >= 0) decimals else CurrencyCatalog.decimalsFor(currencyCode)
@@ -71,7 +80,7 @@ object NumberFormatter {
         currencyCode: String = "EGP",
         useArabicDigits: Boolean = true,
         includeSymbol: Boolean = true,
-        isArabicLocale: Boolean = true,
+        isArabicLocale: Boolean = defaultIsArabicLocale(),
         decimals: Int = -1,
     ): String {
         val resolvedDecimals = if (decimals >= 0) decimals else CurrencyCatalog.decimalsFor(currencyCode)
@@ -104,7 +113,7 @@ object NumberFormatter {
         currencyCode: String = "EGP",
         useArabicDigits: Boolean = true,
         includeSymbol: Boolean = true,
-        isArabicLocale: Boolean = true,
+        isArabicLocale: Boolean = defaultIsArabicLocale(),
     ): String {
         val safeAmount = if (amountMajor.isFinite()) BigDecimal.valueOf(amountMajor) else BigDecimal.ZERO
         return formatBigDecimalAmount(
@@ -116,14 +125,14 @@ object NumberFormatter {
         )
     }
 
-    fun formatInt(value: Int, useArabicDigits: Boolean = true, isArabicLocale: Boolean = true): String =
+    fun formatInt(value: Int, useArabicDigits: Boolean = true, isArabicLocale: Boolean = defaultIsArabicLocale()): String =
         toDisplayDigits(value.toString(), useArabicDigits && isArabicLocale)
 
     fun formatDouble(
         value: Double,
         decimals: Int = 1,
         useArabicDigits: Boolean = true,
-        isArabicLocale: Boolean = true,
+        isArabicLocale: Boolean = defaultIsArabicLocale(),
     ): String {
         val pattern = if (decimals <= 0) "#,##0" else "#,##0." + "#".repeat(decimals)
         val symbols = DecimalFormatSymbols(Locale.US).apply {
@@ -137,7 +146,7 @@ object NumberFormatter {
     fun formatPercent(
         value: Double,
         useArabicDigits: Boolean = true,
-        isArabicLocale: Boolean = true,
+        isArabicLocale: Boolean = defaultIsArabicLocale(),
     ): String {
         val rounded = value.roundToLong().toInt()
         val pctSuffix = if (isArabicLocale) "٪" else "%"
@@ -148,7 +157,7 @@ object NumberFormatter {
         amountMinor: Long,
         currencyCode: String = "EGP",
         useArabicDigits: Boolean = true,
-        isArabicLocale: Boolean = true,
+        isArabicLocale: Boolean = defaultIsArabicLocale(),
     ): String {
         val effectiveArabicDigits = useArabicDigits && isArabicLocale
         val safeDecimals = CurrencyCatalog.decimalsFor(currencyCode).coerceIn(0, 4)
@@ -180,10 +189,10 @@ object NumberFormatter {
         return "$localized $unit"
     }
 
-    fun currencySymbol(code: String, isArabicLocale: Boolean = true): String =
+    fun currencySymbol(code: String, isArabicLocale: Boolean = defaultIsArabicLocale()): String =
         CurrencyCatalog.symbolFor(code, isArabicLocale)
 
-    fun currencyLabel(code: String, isArabicLocale: Boolean = true): String =
+    fun currencyLabel(code: String, isArabicLocale: Boolean = defaultIsArabicLocale()): String =
         CurrencyCatalog.fullLabel(code, isArabicLocale)
 
     fun parseAmountToMinor(raw: String, currencyCode: String): Long? =
