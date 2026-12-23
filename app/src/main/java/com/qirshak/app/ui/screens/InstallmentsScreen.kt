@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.dialogTestTags
 import com.qirshak.app.ui.components.FeatureIntroDialog
 import com.qirshak.app.ui.components.FeatureIntros
 import androidx.compose.animation.AnimatedVisibility
@@ -196,6 +197,8 @@ fun InstallmentsScreen(
         var remindStr by remember { mutableStateOf("3") }
 
         AlertDialog(
+
+            modifier = Modifier.dialogTestTags(),
             onDismissRequest = { showAddDialog = false },
             title = { Text(stringResource(R.string.add_installment)) },
             text = {
