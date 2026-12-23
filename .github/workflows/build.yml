@@ -182,10 +182,12 @@ jobs:
           fi
           OUT=$("$APKSIGNER" verify --print-certs "$APK" 2>&1 || true)
           printf '%s\n' "$OUT" | head -20
-          GOT=$(printf '%s\n' "$OUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
+          # apksigner بيطبع السطر بأشكال مختلفة حسب الإصدار: «Signer #1 certificate
+          # SHA-256 digest:» أو «V2 Signer: certificate SHA-256 digest:». بناخد أي واحد.
+          GOT=$(printf '%s\n' "$OUT" | sed -n 's/^.*certificate SHA-256 digest: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
           echo "certificate sha256: ${GOT:-<none>}"
           if [ -z "$GOT" ]; then
-            echo "::error::apksigner found no signing certificate in the APK"
+            echo "::error::apksigner printed no SHA-256 certificate digest"
             exit 1
           fi
           if [ "$GOT" != "$EXPECTED" ]; then
