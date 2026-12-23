@@ -45,13 +45,55 @@ jobs:
       - name: Lint
         run: ./gradlew --no-daemon --stacktrace :app:lintDebug || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:lintDebug)
 
+      # المفتاح مش في الريبو مقروء: هنا نسخة مشفّرة بس، وكلمة سر فكّها في secrets.
+      # لو الـsecret مش موجود (fork أو ريبو تاني) الخطوة بتعدي والـAPK بيفضل غير موقّع،
+      # عشان الـworkflow يفضل شغال لأي حد.
+      - name: Decode the release keystore
+        id: keystore
+        env:
+          KEYSTORE_PASSPHRASE: ${{ secrets.KEYSTORE_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_PASSPHRASE:-}" ]; then
+            echo "No signing passphrase here: the release APK stays unsigned."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base64 -d qirshak-upload.jks.enc.b64 > "$RUNNER_TEMP/ks.enc"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+            -in "$RUNNER_TEMP/ks.enc" \
+            -out "$RUNNER_TEMP/qirshak-upload.jks" \
+            -pass pass:"$KEYSTORE_PASSPHRASE"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
       - name: Assemble release APK
+        env:
+          QIRSHAK_STORE_FILE: ${{ runner.temp }}/qirshak-upload.jks
+          QIRSHAK_STORE_PASSWORD: ${{ secrets.QIRSHAK_STORE_PASSWORD }}
+          QIRSHAK_KEY_PASSWORD: ${{ secrets.QIRSHAK_KEY_PASSWORD }}
+          QIRSHAK_KEY_ALIAS: upload
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:assembleRelease)
+
+      # الهوية اللي التطبيق اتوزّع بيها لازم تفضل هي هي: مفتاح مختلف = محدش يقدر يحدّث
+      # من النسخة اللي على موبايله. الخطوة دي بتفشل لو البصمة اختلفت.
+      - name: The APK must carry the same certificate as the published release
+        if: steps.keystore.outputs.signed == 'true'
+        run: |
+          set -euo pipefail
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | tail -1)
+          EXPECTED="c399aad09db2cc42f28a1d031b7beda953dfc3cf6db29b4d5ba4319eea052fa6"
+          GOT=$("$APKSIGNER" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr -d ':' | tr 'A-F' 'a-f' | head -1)
+          echo "certificate sha256: $GOT"
+          if [ "$GOT" != "$EXPECTED" ]; then
+            echo "::error::the APK is signed with a different key than the published v1.0.5"
+            exit 1
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: qirshak-release-unsigned
+          name: qirshak-release-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
