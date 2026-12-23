@@ -58,6 +58,10 @@ object LocaleController {
      */
     fun localizedBaseContext(context: Context): Context {
         val locale = Locale.forLanguageTag(effectiveLanguageTag(context))
+        // الشاشة بتلفّ الـContext باللغة المختارة، لكن حاجات كتير في الكود بتسأل
+        // Locale.getDefault() (اسم الشهر، تنسيق التواريخ) — ودي لغة الجهاز مش لغة
+        // التطبيق. النتيجة كانت «ديسمبر • Week 4» في واجهة إنجليزية. بنوحّد الاتنين.
+        Locale.setDefault(locale)
         val config = Configuration(context.resources.configuration)
         config.setLocale(locale)
         config.setLayoutDirection(locale)
