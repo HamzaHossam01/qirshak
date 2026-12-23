@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.dialogTestTags
 import com.qirshak.app.ui.components.FeatureIntroDialog
 import com.qirshak.app.ui.components.FeatureIntros
 import androidx.compose.foundation.clickable
@@ -255,6 +256,8 @@ fun BudgetsScreen(
         var rollover by remember(target) { mutableStateOf(target?.rolloverEnabled ?: false) }
 
         AlertDialog(
+
+            modifier = Modifier.dialogTestTags(),
             onDismissRequest = { showAddEditDialog = false },
             title = {
                 Text(if (target != null) stringResource(R.string.title_edit_budget) else stringResource(R.string.add_budget))
