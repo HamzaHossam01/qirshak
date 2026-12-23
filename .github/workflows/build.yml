@@ -94,34 +94,34 @@ jobs:
             -in "$RUNNER_TEMP/ks.enc" \
             -out "$RUNNER_TEMP/qirshak-upload.jks" \
             -pass pass:"$KEYSTORE_PASSPHRASE"
-          # المفتاح بيتفتح بكلمتين: واحدة للمخزن وواحدة للمفتاح. قبل ما نضيّع ٤ دقايق
-          # في التجميع ونفشل في الآخر، بنتأكد إن الكلمتين بتفتحوا فعلاً — وبنقول
-          # أي واحدة نجحت بأي واحدة، من غير ما نطبع أي كلمة سر.
+          # المفتاح بيتفتح بكلمتين: واحدة للمخزن وواحدة للمفتاح. بنتأكد من الاتنين
+          # بـkeytool قبل التجميع، وبنجرب الترتيب الصح. لو الترتيبين شغالين بنستخدم
+          # اللي بأسماء الأسرار زي ما هي؛ لو الاتنين متعاكسين بس، بنستخدمهم معكوسين
+          # وبنسجّل warning واضح — عشان مايفضلش سر غلط يكسّر التوقيع في صمت.
           KS="$RUNNER_TEMP/qirshak-upload.jks"
-          STORE_OK=false; KEY_AS_STORE=false; KEY_OK=false
-          if keytool -list -keystore "$KS" -storepass "$STORE_PASSWORD" >/dev/null 2>&1; then STORE_OK=true; fi
-          if keytool -list -keystore "$KS" -storepass "$KEY_PASSWORD" >/dev/null 2>&1; then KEY_AS_STORE=true; fi
-          if keytool -certreq -alias upload -keystore "$KS" -storepass "$STORE_PASSWORD" -keypass "$KEY_PASSWORD" -file /dev/null >/dev/null 2>&1; then KEY_OK=true; fi
-          echo "opens with QIRSHAK_STORE_PASSWORD:     $STORE_OK"
-          echo "opens with QIRSHAK_KEY_PASSWORD:       $KEY_AS_STORE"
-          echo "alias 'upload' key opens with QIRSHAK_KEY_PASSWORD: $KEY_OK"
-          keytool -list -keystore "$KS" -storepass "$STORE_PASSWORD" 2>/dev/null | sed -n 's/^\(upload[^,]*\).*/alias present: \1/p' || true
-          if [ "$STORE_OK" != true ]; then
-            echo "::error::QIRSHAK_STORE_PASSWORD does not open the keystore (the lines above say which password does)"
+          pair_ok() {
+            keytool -list -keystore "$KS" -storepass "$1" >/dev/null 2>&1 || return 1
+            keytool -certreq -alias upload -keystore "$KS" -storepass "$1" -keypass "$2" -file /dev/null >/dev/null 2>&1 || return 1
+            return 0
+          }
+          if pair_ok "$STORE_PASSWORD" "$KEY_PASSWORD"; then
+            echo "the two secrets open the keystore as named"
+          elif pair_ok "$KEY_PASSWORD" "$STORE_PASSWORD"; then
+            echo "::warning::QIRSHAK_STORE_PASSWORD and QIRSHAK_KEY_PASSWORD hold each other's value; signing with them swapped"
+            SWAP="$STORE_PASSWORD"; STORE_PASSWORD="$KEY_PASSWORD"; KEY_PASSWORD="$SWAP"
+          else
+            echo "::error::neither pairing of QIRSHAK_STORE_PASSWORD and QIRSHAK_KEY_PASSWORD opens the keystore"
             exit 1
           fi
-          if [ "$KEY_OK" != true ]; then
-            echo "::error::QIRSHAK_KEY_PASSWORD does not open the private key of alias 'upload'"
-            exit 1
-          fi
+          echo "QIRSHAK_STORE_FILE=$KS" >> "$GITHUB_ENV"
+          echo "QIRSHAK_STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "QIRSHAK_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+          echo "QIRSHAK_KEY_ALIAS=upload" >> "$GITHUB_ENV"
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
+      # القيم بتيجي من خطوة فكّ المفتاح (QIRSHAK_STORE_FILE وكلمتي السر) بعد ما
+      # اتأكدت إنها بتفتح المخزن فعلاً.
       - name: Assemble release APK
-        env:
-          QIRSHAK_STORE_FILE: ${{ runner.temp }}/qirshak-upload.jks
-          QIRSHAK_STORE_PASSWORD: ${{ secrets.QIRSHAK_STORE_PASSWORD }}
-          QIRSHAK_KEY_PASSWORD: ${{ secrets.QIRSHAK_KEY_PASSWORD }}
-          QIRSHAK_KEY_ALIAS: upload
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:assembleRelease)
 
       # الهوية اللي التطبيق اتوزّع بيها لازم تفضل هي هي: مفتاح مختلف = محدش يقدر يحدّث
