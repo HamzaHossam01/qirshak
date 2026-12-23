@@ -230,6 +230,10 @@ tasks.withType<Test>().configureEach {
   // that mount and one dies with FileSystemAlreadyExistsException before a single test runs
   // (it took the whole suite down on 23 Dec). One fork removes the race.
   maxParallelForks = 1
+  // كل كلاس اختبار في JVM جديد: Robolectric بيفتح jars الخطوط والـICU لكل sandbox،
+  // ومع عشرات الكلاسات في نفس الـJVM كان بيوصل لحالة معلّقة (الرن اللي قعد ٢٥ دقيقة
+  // على SharedMessageAutoParseTest). الـfork بيمنع التراكم ده ويتكلف ثواني لكل كلاس.
+  forkEvery = 1
   // A failing test must say what it expected and what it got, and a run must stop at the first
   // failure instead of sitting on the runner until the step times out.
   testLogging {
