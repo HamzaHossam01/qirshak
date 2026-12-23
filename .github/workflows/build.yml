@@ -166,20 +166,26 @@ jobs:
         if: steps.keystore.outputs.signed == 'true'
         run: |
           set -euo pipefail
-          # لو الـvariant طلّع أكتر من ملف، بنختار الموقّع مش اللي اسمه -unsigned.
           ls -l app/build/outputs/apk/release/ || true
           APK=$(ls app/build/outputs/apk/release/*.apk | grep -v -- "-unsigned" | head -1 || true)
           if [ -z "$APK" ]; then APK=$(ls app/build/outputs/apk/release/*.apk | head -1); fi
           echo "using $APK"
           EXPECTED="c399aad09db2cc42f28a1d031b7beda953dfc3cf6db29b4d5ba4319eea052fa6"
-          # keytool بيقرا الشهادة من جوه الـAPK نفسه وبيطبع بصمة SHA256، وهو موجود مع
-          # الـJDK على الرانر. لو مش لاقي شهادة خالص، معناها إن الملف مش موقّع.
-          CERTS=$(keytool -printcert -jarfile "$APK" 2>&1 || true)
-          printf '%s\n' "$CERTS" | head -20
-          GOT=$(printf '%s\n' "$CERTS" | sed -n 's/^[[:space:]]*SHA256: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
+          # AGP بيوقّع بـv2/v3 بس (من غير JAR signature)، فـkeytool -jarfile بيقول
+          # «Not a signed jar file» حتى وهو موقّع. الأداة الصح هي apksigner.
+          APKSIGNER=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -maxdepth 2 -name apksigner -type f 2>/dev/null | sort | tail -1 || true)
+          if [ -z "$APKSIGNER" ]; then APKSIGNER=$(command -v apksigner || true); fi
+          echo "apksigner: ${APKSIGNER:-<not found>}"
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner was not found in the SDK, so the signature cannot be checked"
+            exit 1
+          fi
+          OUT=$("$APKSIGNER" verify --print-certs "$APK" 2>&1 || true)
+          printf '%s\n' "$OUT" | head -20
+          GOT=$(printf '%s\n' "$OUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
           echo "certificate sha256: ${GOT:-<none>}"
           if [ -z "$GOT" ]; then
-            echo "::error::the APK carries no signing certificate at all"
+            echo "::error::apksigner found no signing certificate in the APK"
             exit 1
           fi
           if [ "$GOT" != "$EXPECTED" ]; then
