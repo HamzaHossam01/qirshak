@@ -168,6 +168,7 @@ fun PermissionsWelcomeScreen(
                 style = com.qirshak.app.ui.theme.DashType.sectionAction,
                 color = dash.accent,
                 modifier = Modifier
+                    .testTag("perm_skip_btn")
                     .clickable { onDone() }
                     .padding(horizontal = 8.dp, vertical = 4.dp),
             )
@@ -297,6 +298,7 @@ fun PermissionsWelcomeScreen(
         DashRule()
 
         DashPrimaryButton(
+            modifier = Modifier.testTag("perm_continue_btn"),
             text = if (allowedCount == steps.size) {
                 stringResource(R.string.perm_done)
             } else {
@@ -325,6 +327,7 @@ fun PermissionsWelcomeScreen(
                 style = com.qirshak.app.ui.theme.DashType.sectionAction,
                 color = dash.ink3,
                 modifier = Modifier
+                    .testTag("perm_enter_btn")
                     .clickable { onDone() }
                     .padding(8.dp),
             )
