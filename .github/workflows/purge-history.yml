@@ -1,0 +1,75 @@
+name: Purge keystore blob from history
+
+# مرة واحدة: بيشيل qirshak-upload.jks.enc.b64 من تاريخ main كله.
+# المفتاح الحقيقي في الـrepo secret، والملف المشفّر ده مش محتاجينه في التاريخ.
+# قبل ما يعمل push بيتأكد إن شجرة main ما اتغيرتش خالص (نفس الملفات بالحرف)،
+# وإن مفيش أي أوبجكت شكله مفتاح فضل في التاريخ.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Audit keystore-ish paths in the whole history
+        run: |
+          set -euo pipefail
+          echo "== commits touching a keystore-ish path =="
+          git log --all --oneline -- '*jks*' '*keystore*' '*.b64' | head -40 || true
+          echo "== objects with a keystore-ish name =="
+          git rev-list --all --objects | grep -Ei '\.jks|\.keystore|\.b64' | head -40 || true
+
+      - name: Install git-filter-repo
+        run: pip install git-filter-repo
+
+      - name: Record the head and its tree before rewriting
+        run: |
+          set -euo pipefail
+          echo "OLD_HEAD=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "OLD_TREE=$(git rev-parse HEAD^{tree})" >> "$GITHUB_ENV"
+          echo "old head: $(git rev-parse HEAD)"
+
+      - name: Rewrite history without the blob
+        run: |
+          set -euo pipefail
+          git filter-repo --force --invert-paths --path qirshak-upload.jks.enc.b64
+
+      - name: Verify the blob is gone and main's tree is unchanged
+        run: |
+          set -euo pipefail
+          NEW_HEAD=$(git rev-parse HEAD)
+          NEW_TREE=$(git rev-parse HEAD^{tree})
+          echo "new head: $NEW_HEAD"
+          echo "new tree: $NEW_TREE"
+          if [ "$NEW_TREE" != "$OLD_TREE" ]; then
+            echo "::error::main's tree changed; refusing to push"
+            exit 1
+          fi
+          if git rev-list --all --objects | grep -Eiq '\.jks|\.keystore|\.b64'; then
+            echo "::error::a keystore-ish object is still in history"
+            git rev-list --all --objects | grep -Ei '\.jks|\.keystore|\.b64' | head -10
+            exit 1
+          fi
+          if git log --all --oneline -- qirshak-upload.jks.enc.b64 | grep -q .; then
+            echo "::error::the blob is still reachable in history"
+            exit 1
+          fi
+          echo "NEW_HEAD=$NEW_HEAD" >> "$GITHUB_ENV"
+
+      - name: Force-push main
+        run: |
+          set -euo pipefail
+          URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "$URL"
+          git push --force origin HEAD:main
+          echo "main was $OLD_HEAD and is now $NEW_HEAD"
