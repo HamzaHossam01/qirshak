@@ -157,7 +157,7 @@ object NumberFormatter {
         amountMinor: Long,
         currencyCode: String = "EGP",
         useArabicDigits: Boolean = true,
-        isArabicLocale: Boolean = defaultIsArabicLocale(),
+        isArabicLocale: Boolean = true,
     ): String {
         val effectiveArabicDigits = useArabicDigits && isArabicLocale
         val safeDecimals = CurrencyCatalog.decimalsFor(currencyCode).coerceIn(0, 4)
