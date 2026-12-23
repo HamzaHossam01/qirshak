@@ -131,7 +131,7 @@ jobs:
       # القيم بتيجي من خطوة فكّ المفتاح (QIRSHAK_STORE_FILE وكلمتي السر) بعد ما
       # اتأكدت إنها بتفتح المخزن فعلاً.
       - name: Assemble release APK
-        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --stacktrace :app:assembleRelease)
+        run: ./gradlew --no-daemon --no-configuration-cache --stacktrace :app:assembleRelease || (echo "retrying after a transient dependency failure" && sleep 20 && ./gradlew --no-daemon --no-configuration-cache --stacktrace :app:assembleRelease)
 
       # الهوية اللي التطبيق اتوزّع بيها لازم تفضل هي هي: مفتاح مختلف = محدش يقدر يحدّث
       # من النسخة اللي على موبايله. الخطوة دي بتفشل لو البصمة اختلفت.
