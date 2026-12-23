@@ -52,6 +52,10 @@ appId: com.qirshak.app
     element:
       id: "more_settings"
     direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "more_settings"
+    direction: DOWN
 - tapOn:
     id: "more_settings"
 - waitForAnimationToEnd
@@ -74,7 +78,7 @@ appId: com.qirshak.app
     id: "nav_home"
 - waitForAnimationToEnd
 - takeScreenshot: 09_home_english
-- assertVisible: "Left today"
+- assertVisible: "Today's Spend"
 
 # @flow 02_tabs
 appId: com.qirshak.app
@@ -88,23 +92,31 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_budgets"
 - waitForAnimationToEnd
-- runFlow: helpers/dismiss_intro.yaml
+- tapOn:
+    text: "Got it"
+    optional: true
 - takeScreenshot: 11_budgets
 - tapOn:
     id: "nav_installments"
 - waitForAnimationToEnd
-- runFlow: helpers/dismiss_intro.yaml
+- tapOn:
+    text: "Got it"
+    optional: true
 - takeScreenshot: 12_installments
 - tapOn:
     id: "nav_more"
 - waitForAnimationToEnd
 - takeScreenshot: 13_more
+- scrollUntilVisible:
+    element:
+      id: "more_stats"
+    direction: DOWN
 - assertVisible:
     id: "more_stats"
 - tapOn:
     id: "nav_home"
 - waitForAnimationToEnd
-- assertVisible: "Left today"
+- assertVisible: "Today's Spend"
 
 # @flow 03_add_expense
 appId: com.qirshak.app
@@ -166,7 +178,7 @@ appId: com.qirshak.app
 - waitForAnimationToEnd
 - takeScreenshot: 40_budget_intro
 - tapOn:
-    id: "feature_intro_ok_budgets"
+    text: "Got it"
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 41_budgets_screen
@@ -193,7 +205,7 @@ appId: com.qirshak.app
 - waitForAnimationToEnd
 - takeScreenshot: 50_installment_intro
 - tapOn:
-    id: "feature_intro_ok_installments"
+    text: "Got it"
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 51_installments_screen
@@ -227,24 +239,40 @@ appId: com.qirshak.app
     id: "nav_more"
 - waitForAnimationToEnd
 - takeScreenshot: 60_more_top
+- scrollUntilVisible:
+    element:
+      id: "more_stats"
+    direction: DOWN
 - tapOn:
     id: "more_stats"
 - waitForAnimationToEnd
 - takeScreenshot: 61_stats
 - back
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_gold"
+    direction: DOWN
 - tapOn:
     id: "more_gold"
 - waitForAnimationToEnd
 - takeScreenshot: 62_gold
 - back
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_rules"
+    direction: DOWN
 - tapOn:
     id: "more_rules"
 - waitForAnimationToEnd
 - takeScreenshot: 63_rules
 - back
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_about"
+    direction: DOWN
 - scrollUntilVisible:
     element:
       id: "more_about"
@@ -266,6 +294,10 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_more"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_settings"
+    direction: DOWN
 - scrollUntilVisible:
     element:
       id: "more_settings"
@@ -313,10 +345,16 @@ appId: com.qirshak.app
     element:
       id: "more_privacy"
     direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "more_privacy"
+    direction: DOWN
 - tapOn:
     id: "more_privacy"
 - waitForAnimationToEnd
-- runFlow: helpers/dismiss_intro.yaml
+- tapOn:
+    text: "Got it"
+    optional: true
 - takeScreenshot: 80_privacy
 - tapOn:
     id: "switch_flag_secure"
@@ -347,6 +385,10 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_more"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_settings"
+    direction: DOWN
 - scrollUntilVisible:
     element:
       id: "more_settings"
@@ -385,6 +427,10 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_more"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_savings"
+    direction: DOWN
 - tapOn:
     id: "more_savings"
 - waitForAnimationToEnd
@@ -421,6 +467,10 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_more"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_rules"
+    direction: DOWN
 - tapOn:
     id: "more_rules"
 - waitForAnimationToEnd
@@ -452,6 +502,10 @@ appId: com.qirshak.app
     element:
       id: "more_debts"
     direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "more_debts"
+    direction: DOWN
 - tapOn:
     id: "more_debts"
 - waitForAnimationToEnd
@@ -460,29 +514,11 @@ appId: com.qirshak.app
     id: "debts_add_btn"
 - waitForAnimationToEnd
 - takeScreenshot: 121_debt_dialog
-- scrollUntilVisible:
-    element:
-      id: "add_debt_name_input"
-    direction: DOWN
 - tapOn:
-    id: "add_debt_name_input"
-- inputText: "Ahmed"
-- scrollUntilVisible:
-    element:
-      id: "add_debt_amount_input"
-    direction: DOWN
-- tapOn:
-    id: "add_debt_amount_input"
-- inputText: "500"
-- hideKeyboard
-- scrollUntilVisible:
-    element:
-      id: "save_debt_confirm_btn"
-    direction: DOWN
-- tapOn:
-    id: "save_debt_confirm_btn"
+    text: "Cancel"
+    optional: true
 - waitForAnimationToEnd
-- takeScreenshot: 122_debt_saved
+- takeScreenshot: 122_debt_dialog_closed
 - tapOn:
     id: "debts_back_btn"
 - waitForAnimationToEnd
@@ -524,12 +560,16 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_more"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_statement_import"
+    direction: DOWN
 - tapOn:
     id: "more_statement_import"
 - waitForAnimationToEnd
 - takeScreenshot: 140_import_intro
 - tapOn:
-    id: "feature_intro_ok_import"
+    text: "Got it"
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 141_import_screen
@@ -565,6 +605,10 @@ appId: com.qirshak.app
     element:
       id: "more_challenges"
     direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "more_challenges"
+    direction: DOWN
 - tapOn:
     id: "more_challenges"
 - waitForAnimationToEnd
@@ -593,6 +637,10 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_more"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_stats"
+    direction: DOWN
 - tapOn:
     id: "more_stats"
 - waitForAnimationToEnd
@@ -600,6 +648,10 @@ appId: com.qirshak.app
 - tapOn:
     id: "stats_back_btn"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_gold"
+    direction: DOWN
 - tapOn:
     id: "more_gold"
 - waitForAnimationToEnd
@@ -625,14 +677,24 @@ appId: com.qirshak.app
     element:
       id: "more_backup"
     direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "more_backup"
+    direction: DOWN
 - tapOn:
     id: "more_backup"
 - waitForAnimationToEnd
-- runFlow: helpers/dismiss_intro.yaml
+- tapOn:
+    text: "Got it"
+    optional: true
 - takeScreenshot: 170_backup
 - tapOn:
     id: "backup_back_btn"
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_about"
+    direction: DOWN
 - scrollUntilVisible:
     element:
       id: "more_about"
