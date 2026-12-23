@@ -163,12 +163,19 @@ jobs:
         run: |
           set -euo pipefail
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | tail -1)
           EXPECTED="c399aad09db2cc42f28a1d031b7beda953dfc3cf6db29b4d5ba4319eea052fa6"
-          GOT=$("$APKSIGNER" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr -d ':' | tr 'A-F' 'a-f' | head -1)
-          echo "certificate sha256: $GOT"
+          # keytool بيقرا الشهادة من جوه الـAPK نفسه وبيطبع بصمة SHA256، وهو موجود مع
+          # الـJDK على الرانر. لو مش لاقي شهادة خالص، معناها إن الملف مش موقّع.
+          CERTS=$(keytool -printcert -jarfile "$APK" 2>&1 || true)
+          printf '%s\n' "$CERTS" | head -20
+          GOT=$(printf '%s\n' "$CERTS" | sed -n 's/^[[:space:]]*SHA256: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
+          echo "certificate sha256: ${GOT:-<none>}"
+          if [ -z "$GOT" ]; then
+            echo "::error::the APK carries no signing certificate at all"
+            exit 1
+          fi
           if [ "$GOT" != "$EXPECTED" ]; then
-            echo "::error::the APK is signed with a different key than the published v1.0.5"
+            echo "::error::the APK is signed with a different key than the published v1.0.5 (expected $EXPECTED)"
             exit 1
           fi
 
