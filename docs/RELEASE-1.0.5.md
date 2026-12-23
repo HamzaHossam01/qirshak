@@ -57,3 +57,15 @@
 - **The same amount on two different cards is two purchases**, not one.
 - **The older protection is unchanged:** one notification is filed once, system apps have no way in, the text has to say money moved, and a transaction reference is not an amount.
 - **No stored row was changed or deleted:** the ledger stays as it is, and the new check applies to the notifications that arrive after the update.
+
+## إصلاح في نفس النسخة (versionCode 63)
+
+- **اسم الشهر والتواريخ بقوا بلغة التطبيق، مش بلغة الجهاز.** لو التطبيق إنجليزي والموبايل عربي، الشاشة الرئيسية كانت تكتب «ديسمبر • Week 4»؛ ولو العكس، التاريخ كان يطلع إنجليزي جوه واجهة عربية. السبب إن تنسيق التواريخ كان بياخد لغة الجهاز مش اللغة اللي انت اخترتها من التطبيق. بقى اسم الشهر والتاريخ والوقت في كل الشاشات على لغة التطبيق.
+- **حقول وأزرار النوافذ بقت ظاهرة لأدوات الوصول.** نوافذ إضافة ميزانية أو تقسيط أو هدف توفير أو قاعدة تصنيف أو دين كانت عناصرها مش ظاهرة في شجرة الوصول، فقارئ الشاشة ما كانش بيشوف الحقول. بقت ظاهرة ومسمّاة، وده اللي خلّى اختبار الإيموليتر يقدر يدوس عليها كمان.
+- **اختبار على جهاز أندرويد قبل أي نشر.** كل بناء بقى يشغّل التطبيق نفسه على إيموليتر أندرويد ويمشي سيناريوهات مكتوبة على الشاشات والزراير، ويصوّر النتيجة. ده مش ميزة جوه التطبيق، لكنه اللي بيمنع نسخة معطوبة توصلك.
+
+## Fix in the same release (versionCode 63)
+
+- **Month names and dates now follow the app's language, not the phone's.** With the app in English on an Arabic phone, the home screen said "ديسمبر • Week 4"; the other way round, an English date appeared inside an Arabic screen. Date formatting read the device locale instead of the language you picked inside the app. Month names, dates and times now follow the app.
+- **Dialog fields and buttons are now visible to accessibility tools.** The fields in the add-budget, instalment, savings-goal, rule and debt dialogs were missing from the accessibility tree, so a screen reader could not see them. They are exposed and labelled now, which is also what lets the emulator suite tap them.
+- **The app is driven on an Android device before anything ships.** Every build now installs the app on an Android emulator and runs written scenarios across its screens and buttons, and records the result. That is not a feature inside the app; it is what stops a broken build from reaching you.
