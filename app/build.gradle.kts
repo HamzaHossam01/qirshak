@@ -226,6 +226,10 @@ tasks.withType<Test>().configureEach {
   if (!project.hasProperty("withShots")) {
     filter { excludeTestsMatching("com.qirshak.app.shots.*") }
   }
+  // Robolectric mounts the android-all jar once per test JVM; two JVMs starting together race on
+  // that mount and one dies with FileSystemAlreadyExistsException before a single test runs
+  // (it took the whole suite down on 23 Dec). One fork removes the race.
+  maxParallelForks = 1
   // A failing test must say what it expected and what it got, and a run must stop at the first
   // failure instead of sitting on the runner until the step times out.
   testLogging {
