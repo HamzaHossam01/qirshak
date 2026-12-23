@@ -54,9 +54,15 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.QIRSHAK_KEYSTORE_B64 }}
           KEYSTORE_PASSPHRASE: ${{ secrets.KEYSTORE_PASSPHRASE }}
+          STORE_PASSWORD: ${{ secrets.QIRSHAK_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.QIRSHAK_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ -z "${KEYSTORE_B64:-}" ] || [ -z "${KEYSTORE_PASSPHRASE:-}" ]; then
+          # A keystore without its two passwords cannot sign anything, so the run only
+          # claims "signed" when all three secrets are present. A fork with none of them
+          # gets an unsigned APK and a green build instead of a failed signature check.
+          if [ -z "${KEYSTORE_B64:-}" ] || [ -z "${KEYSTORE_PASSPHRASE:-}" ] \
+             || [ -z "${STORE_PASSWORD:-}" ] || [ -z "${KEY_PASSWORD:-}" ]; then
             echo "No signing material here: the release APK stays unsigned."
             echo "signed=false" >> "$GITHUB_OUTPUT"
             exit 0
