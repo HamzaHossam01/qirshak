@@ -52,10 +52,15 @@ appId: com.qirshak.app
     element:
       id: "more_settings"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_settings"
 - waitForAnimationToEnd
 - takeScreenshot: 06_settings_arabic
+# الشاشة لازم تكون فتحت فعلًا قبل ما نلمس أي حاجة جوّاها: لو اللمسة ضاعت،
+# الفشل يبان هنا بسطر واضح بدل ما يتسلسل لباقي السيناريوهات.
+- assertVisible:
+    id: "settings_language_btn"
 - tapOn:
     id: "settings_language_btn"
 - waitForAnimationToEnd
@@ -91,12 +96,18 @@ appId: com.qirshak.app
 - tapOn:
     text: "Got it"
     optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - takeScreenshot: 11_budgets
 - tapOn:
     id: "nav_installments"
 - waitForAnimationToEnd
 - tapOn:
     text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
     optional: true
 - takeScreenshot: 12_installments
 - tapOn:
@@ -176,6 +187,9 @@ appId: com.qirshak.app
 - tapOn:
     text: "Got it"
     optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 41_budgets_screen
 - tapOn:
@@ -202,6 +216,9 @@ appId: com.qirshak.app
 - takeScreenshot: 50_installment_intro
 - tapOn:
     text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 51_installments_screen
@@ -333,11 +350,15 @@ appId: com.qirshak.app
     element:
       id: "more_privacy"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_privacy"
 - waitForAnimationToEnd
 - tapOn:
     text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
     optional: true
 - assertVisible:
     id: "privacy_back_btn"
@@ -357,6 +378,9 @@ appId: com.qirshak.app
     element:
       id: "delete_all_data_btn"
     direction: DOWN
+    centerElement: true
+- assertVisible:
+    id: "delete_all_data_btn"
 - tapOn:
     id: "delete_all_data_btn"
 - waitForAnimationToEnd
@@ -552,6 +576,9 @@ appId: com.qirshak.app
 - tapOn:
     text: "Got it"
     optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 141_import_screen
 - tapOn:
@@ -659,6 +686,9 @@ appId: com.qirshak.app
 - waitForAnimationToEnd
 - tapOn:
     text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
     optional: true
 - takeScreenshot: 170_backup
 - tapOn:
