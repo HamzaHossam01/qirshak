@@ -77,6 +77,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.qirshak.app.R
+import com.qirshak.app.ui.components.dialogTestTags
 import com.qirshak.app.core.util.FiscalDateUtils
 import com.qirshak.app.core.util.NumberFormatter
 import com.qirshak.app.data.local.entity.AccountEntity
@@ -520,6 +521,9 @@ fun AddEditTransactionScreen(
 
     if (showDeleteConfirm && existingTx != null && onDelete != null) {
         AlertDialog(
+            // النافذة نافذة لوحدها: من غير السطر ده الـtestTag جوّاها مش بيوصل لشجرة
+            // إمكانية الوصول، والاختبار ما بيشوفش زرار التأكيد.
+            modifier = Modifier.dialogTestTags(),
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text(stringResource(R.string.add_edit_delete_title)) },
             text = { Text(stringResource(R.string.add_edit_delete_confirm)) },
