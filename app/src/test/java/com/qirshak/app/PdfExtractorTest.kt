@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.qirshak.app.core.util.PdfExtractResult
 import com.qirshak.app.core.util.PdfExtractor
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPage
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
@@ -26,6 +27,9 @@ import java.io.ByteArrayOutputStream
 class PdfExtractorTest {
 
     private fun pdfWithText(vararg lines: String): ByteArray {
+        // The font metrics PDFBox needs live in the library's own assets, so they are loaded
+        // the same way the app loads them before anything touches a standard font.
+        PDFBoxResourceLoader.init(ApplicationProvider.getApplicationContext<Application>())
         val out = ByteArrayOutputStream()
         PDDocument().use { document ->
             val page = PDPage()
