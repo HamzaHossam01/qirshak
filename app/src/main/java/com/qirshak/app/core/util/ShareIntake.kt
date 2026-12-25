@@ -16,7 +16,7 @@ import java.util.Locale
  * الملفات بتتنسخ لمخزن التطبيق المؤقت قبل ما الشاشة تفتح: إذن القراءة اللي التطبيق التاني
  * بيديه لينا بيخلص مع النشاط، والنسخة دي بتفضل متاحة لو الشاشة اتعادت.
  */
-sealed class SharedIntake {
+sealed interface SharedIntake {
     data class Text(val text: String) : SharedIntake
     data class Image(val file: File) : SharedIntake
     data class Pdf(val file: File) : SharedIntake
