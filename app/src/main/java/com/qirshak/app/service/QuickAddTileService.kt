@@ -1,5 +1,6 @@
 package com.qirshak.app.service
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -40,6 +41,9 @@ class QuickAddTileService : TileService() {
         }
     }
 
+    // النسخة القديمة من النداء لازمة للأجهزة قبل أندرويد 14، والنسخة اللي بتاخد PendingIntent
+    // مش موجودة قبلها. الفحص بيفهم الحاجز ده، وبنقول له صراحة إن القديم مقصود.
+    @SuppressLint("StartActivityAndCollapseDeprecated")
     private fun startTileActivity(intent: Intent) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             val pending = PendingIntent.getActivity(
