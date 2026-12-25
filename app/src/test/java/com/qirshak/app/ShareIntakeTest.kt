@@ -103,6 +103,23 @@ class ShareIntakeTest {
     }
 
     @Test
+    fun `sharing the maximum number of pictures keeps every one of them on disk`() {
+        File(context.cacheDir, "share_intake").deleteRecursively()
+        val uris = (1..ShareIntake.MAX_SHARED_IMAGES).map { index ->
+            Uri.fromFile(tempFile("shot$index.png", ByteArray(128) { index.toByte() }))
+        }
+        val intent = Intent(Intent.ACTION_SEND_MULTIPLE).setType("image/png")
+            .putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+
+        val intake = ShareIntake.read(context, intent)
+
+        assertTrue("صور", intake is SharedIntake.Images)
+        val files = (intake as SharedIntake.Images).files
+        assertEquals(ShareIntake.MAX_SHARED_IMAGES, files.size)
+        assertTrue("كل صورة لسه موجودة على الجهاز", files.all { it.exists() && it.length() > 0 })
+    }
+
+    @Test
     fun `an octet stream that is not a pdf is refused instead of being parsed as one`() {
         val source = tempFile("archive.zip", byteArrayOf(1, 2, 3, 4))
         val intent = sendIntent("application/octet-stream")

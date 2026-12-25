@@ -33,10 +33,16 @@ object ShareIntake {
     const val MAX_SHARED_FILE_BYTES = 24L * 1024L * 1024L
 
     private const val DIR_NAME = "share_intake"
-    private const val KEEP_FILES = 4
 
     /** سقف الصور في مشاركة واحدة: أكتر من كده مش مشاركة، وقراءة كل صورة بتاخد وقت. */
     const val MAX_SHARED_IMAGES = 6
+
+    /**
+     * عدد النسخ اللي بتفضل في المخزن المؤقت. لازم يبقى أكبر من MAX_SHARED_IMAGES: التنضيف
+     * بيحصل بعد كل نسخة، فلو الحد أقل من عدد صور المشاركة الواحدة كان بيمسح أول صور
+     * المشاركة قبل ما الشاشة تقراها.
+     */
+    private const val KEEP_FILES = MAX_SHARED_IMAGES + 4
 
     fun read(context: Context, intent: Intent?): SharedIntake? {
         if (intent == null) return null

@@ -468,6 +468,7 @@ private fun QirshakAppShell(
     val smsPatterns by mainViewModel.smsPatterns.collectAsStateWithLifecycle()
     val savingsGoals by mainViewModel.savingsGoals.collectAsStateWithLifecycle()
     val statusMessage by mainViewModel.statusMessage.collectAsStateWithLifecycle()
+    val pendingDeleteUndo by mainViewModel.pendingDeleteUndo.collectAsStateWithLifecycle()
     val ellemmaSessions by mainViewModel.ellemmaSessions.collectAsStateWithLifecycle()
     val allEllemmaPeople by mainViewModel.allEllemmaPeople.collectAsStateWithLifecycle()
     val duplicateSuspects by mainViewModel.duplicateSuspects.collectAsStateWithLifecycle()
@@ -526,6 +527,23 @@ private fun QirshakAppShell(
         statusMessage?.let {
             snackbarHostState.showSnackbar(it)
             mainViewModel.clearStatusMessage()
+        }
+    }
+
+    // حذف حركة: الرسالة نفسها فيها «تراجع»، فالحذف بالغلط ما يبقاش نهائي. لو المستخدم
+    // سابها تعدّي، الحذف بيفضل زي ما هو ومفيش حاجة بتتعلق في الذاكرة.
+    LaunchedEffect(pendingDeleteUndo?.id) {
+        pendingDeleteUndo ?: return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = appContext.getString(R.string.vm_tx_deleted),
+            actionLabel = appContext.getString(R.string.undo_action),
+            withDismissAction = false,
+            duration = androidx.compose.material3.SnackbarDuration.Long,
+        )
+        if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+            mainViewModel.undoDeleteTransaction()
+        } else {
+            mainViewModel.dismissDeleteUndo()
         }
     }
 

@@ -111,3 +111,9 @@
 - **Bank statement PDFs now read inside Qirshak.** From the same import button: pick the PDF and Qirshak pulls the page text out on your phone and puts it into the same transaction preview you edit before saving. A file locked with a password, or a scan with no text layer, says why and what to do instead (a picture, or paste the text) rather than staying silent.
 - **Send anything to Qirshak from any app.** Share from WhatsApp, the gallery or a file manager: a bank message goes to the paste screen, a picture goes to picture reading, and a statement PDF goes straight into the import. You can also open a statement from Downloads and choose Qirshak.
 - **Shortcuts from the app icon.** Long-press the Qirshak icon: new expense, log by voice, scan a receipt, transactions. Every shortcut opens the same screen the app has, never a second copy of it.
+
+## بناء 65: تراجع بعد الحذف
+- **مسحت حركة بالغلط؟** الرسالة اللي بتظهر تحت بقت فيها زرار «تراجع»، وبيرجّع الحركة بنفس رقمها وكل بياناتها في مكانها الأصلي. لو سبتها تعدّي، الحذف بيفضل زي ما هو.
+
+## Build 65: undo a delete
+- **Deleted a transaction by mistake?** The message at the bottom now carries an Undo button that puts it back with the same id and all its data, in its original place. Leave the message alone and the delete stands.

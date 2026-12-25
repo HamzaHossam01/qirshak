@@ -727,6 +727,13 @@ class MainViewModel(
     private val _statusMessage = MutableStateFlow<String?>(null)
     val statusMessage: StateFlow<String?> = _statusMessage.asStateFlow()
 
+    /**
+     * آخر حركة اتمسحت، عشان شاشة الرسالة تعرض «تراجع» وتقدر ترجّعها. الحركة بتتفضّى
+     * أول ما المستخدم يتراجع أو الرسالة تختفي، فمفيش حاجة قديمة بتفضل معلّقة.
+     */
+    private val _pendingDeleteUndo = MutableStateFlow<TransactionEntity?>(null)
+    val pendingDeleteUndo: StateFlow<TransactionEntity?> = _pendingDeleteUndo.asStateFlow()
+
     private val _csvPreview = MutableStateFlow<CsvImportPreview?>(null)
     val csvPreview: StateFlow<CsvImportPreview?> = _csvPreview.asStateFlow()
 
@@ -1023,8 +1030,25 @@ class MainViewModel(
         viewModelScope.launch {
             repository.deleteTransaction(tx)
             refreshWidget()
-            _statusMessage.value = locCtx().getString(R.string.vm_tx_deleted)
+            // الرسالة بقت هي نفسها زرار التراجع، مش رسالة حذف لوحدها.
+            _pendingDeleteUndo.value = tx
         }
+    }
+
+    /** «تراجع»: الحركة بترجع بنفس رقمها وبياناتها. */
+    fun undoDeleteTransaction() {
+        val tx = _pendingDeleteUndo.value ?: return
+        _pendingDeleteUndo.value = null
+        viewModelScope.launch {
+            repository.restoreTransaction(tx)
+            refreshWidget()
+            _statusMessage.value = locCtx().getString(R.string.vm_tx_restored)
+        }
+    }
+
+    /** المستخدم ساب الرسالة تعدّي: الحذف بيتم زي ما هو. */
+    fun dismissDeleteUndo() {
+        _pendingDeleteUndo.value = null
     }
 
     fun approveReviewedTransaction(tx: TransactionEntity, newCategoryId: Long? = null) {

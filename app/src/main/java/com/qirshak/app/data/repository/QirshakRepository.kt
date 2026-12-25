@@ -334,6 +334,15 @@ class QirshakRepository(
         deleteTransaction(tx)
     }
 
+    /**
+     * بترجّع حركة اتمسحت بالغلط بنفس رقمها وكل بياناتها (زرار «تراجع» في الرسالة).
+     * نفس الرقم معناه إنها بتاخد مكانها الأصلي في القايمة والملخصات، مش حركة جديدة.
+     */
+    suspend fun restoreTransaction(tx: TransactionEntity) {
+        txDao.insert(tx)
+        evaluateAllChallenges(notifyUser = false)
+    }
+
     suspend fun deleteTransaction(tx: TransactionEntity) {
         txDao.delete(tx)
         subscriptionDao.deleteChargeByTransactionId(tx.id)
