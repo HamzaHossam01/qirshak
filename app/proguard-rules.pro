@@ -50,3 +50,8 @@
     public static int v(...);
     public static int i(...);
 }
+
+# PDFBox has an optional JPEG2000 decoder (com.gemalto.jp2) that is not shipped with it.
+# Qirshak only reads text out of statement PDFs and never decodes JPX images, so the class
+# is never loaded: R8 is told not to fail the build for the missing reference.
+-dontwarn com.gemalto.jp2.**
