@@ -117,3 +117,9 @@
 
 ## Build 65: undo a delete
 - **Deleted a transaction by mistake?** The message at the bottom now carries an Undo button that puts it back with the same id and all its data, in its original place. Leave the message alone and the delete stands.
+
+## بناء 66: بلاطة الإعدادات السريع
+- **ضغطة واحدة من شريط الإعدادات السريع** تفتح شاشة «مصروف جديد» على طول، من غير ما تدور على الأيقونة.
+
+## Build 66: quick settings tile
+- **One tap in the quick settings shade** opens the new-expense screen directly, without hunting for the icon.

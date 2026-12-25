@@ -6,6 +6,7 @@
 - **كشف حساب PDF بقى بيتقرا جوه قرشك.** من نفس زرار الاستيراد: تختار ملف الـPDF، وقرشك يطلّع نص الصفحات على جهازك ويحطه في نفس معاينة الحركات. الملف المقفول بكلمة سر أو المصوّر بيقولك السبب والبديل.
 - **ابعت أي حاجة لقرشك من أي تطبيق.** مشاركة رسالة بنك بتروح لشاشة اللصق، صورة بتروح لقراءة الصورة، وكشف حساب PDF بيدخل الاستيراد على طول.
 - **اختصارات من أيقونة التطبيق.** ضغطة مطوّلة: مصروف جديد، بالصوت، تصوير فاتورة، الحركات.
+- **بلاطة في شريط الإعدادات السريع.** ضغطة واحدة من أي مكان تفتح «مصروف جديد» على طول.
 - **تراجع بعد الحذف.** لو مسحت حركة بالغلط، الرسالة اللي تحت فيها زرار «تراجع» وترجّع الحركة بنفس رقمها وبياناتها.
 - **استيراد من رسايل البنك.** لو صدّرت رسايل بنكك كملف فيه رسالة في كل سطر، قرشك بيقرا السطر كرسالة بنك ويطلّع منه المبلغ والتاجر والتاريخ والوقت بالكود. أي سطر مش خصم (عرض، كود تحقق، رصيد) بيتخطى بدل ما يتحسب خطأ.
 - **استيراد من صورة.** صورة رسالة بنك أو فاتورة بتتقرا على الجهاز نفسه: قراءة نصوص عربي مدمجة في التطبيق، من غير إنترنت ومن غير سيرفر ومن غير أي حساب. النص اللي بيتقرا بيدخل نفس معاينة الاستيراد اللي بتطلّع المبلغ والتاجر.
@@ -36,6 +37,7 @@
 - **Bank statement PDFs are read inside Qirshak.** From the same import button: pick the PDF and Qirshak pulls the page text out on your phone into the same transaction preview. A password-locked file, or a scan with no text layer, says why and what to do instead.
 - **Send anything to Qirshak from any app.** Sharing a bank message opens the paste screen, a picture opens picture reading, and a statement PDF goes straight into the import.
 - **Shortcuts from the app icon.** Long-press: new expense, by voice, scan a receipt, transactions.
+- **A tile in the quick settings shade.** One tap from anywhere opens a new expense.
 - **Undo after deleting.** If you delete a transaction by mistake, the message at the bottom carries an Undo button that puts it back with the same id and the same data.
 - **Import from bank messages.** Export your bank's messages as a file with one message per line and Qirshak reads each line as a bank message, pulling out the amount, merchant, date and time by code. Any line that is not a debit (an offer, a verification code, a balance) is skipped rather than counted as an error.
 - **Import from a photo.** A picture of a bank message or a receipt is read on the device itself: Arabic text recognition built into the app, with no internet, no server and no account. What it reads goes into the same import preview that pulls out the amount and the merchant.

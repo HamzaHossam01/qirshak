@@ -149,6 +149,18 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- بلاطة في شريط الإعدادات السريع تفتح شاشة «مصروف جديد» على طول -->
+        <service
+            android:name=".service.QuickAddTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_quick_add"
+            android:label="@string/tile_quick_add_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".receiver.NotificationActionReceiver"
             android:exported="false" />

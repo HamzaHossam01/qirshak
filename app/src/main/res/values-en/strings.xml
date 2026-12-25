@@ -1755,4 +1755,5 @@
     <string name="screenshot_partly_unreadable">%1$d picture(s) could not be read. What was read is below; if a transaction is missing, try a clearer picture.</string>
     <string name="undo_action">Undo</string>
     <string name="vm_tx_restored">Transaction restored</string>
+    <string name="tile_quick_add_label">New expense</string>
 </resources>

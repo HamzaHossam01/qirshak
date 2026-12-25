@@ -1778,4 +1778,5 @@
     <string name="screenshot_partly_unreadable">%1$d صورة مش مقروءة. اللي اتقرا تحت، ولو ناقص حركة جرّب صورة أوضح.</string>
     <string name="undo_action">تراجع</string>
     <string name="vm_tx_restored">رجعت العملية زي ما كانت</string>
+    <string name="tile_quick_add_label">مصروف جديد</string>
 </resources>

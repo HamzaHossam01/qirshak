@@ -524,7 +524,7 @@ fun AddEditTransactionScreen(
             title = { Text(stringResource(R.string.add_edit_delete_title)) },
             text = { Text(stringResource(R.string.add_edit_delete_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(modifier = Modifier.testTag("confirm_delete_tx_btn"), onClick = {
                     showDeleteConfirm = false
                     onDelete(existingTx)
                     onBack()

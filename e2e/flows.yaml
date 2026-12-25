@@ -709,3 +709,36 @@ appId: com.qirshak.app
 - takeScreenshot: 172_about_after_click
 - back
 - waitForAnimationToEnd
+
+# @flow 19_undo_delete
+appId: com.qirshak.app
+---
+# حذف حركة بالغلط ثم «تراجع»: الحركة لازم ترجع بنفسها في القايمة.
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_expenses"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      text: "Carrefour"
+    direction: DOWN
+- tapOn: "Carrefour"
+- waitForAnimationToEnd
+- tapOn:
+    id: "delete_tx_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 90_delete_dialog
+- tapOn:
+    id: "confirm_delete_tx_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 91_after_delete
+- assertVisible: "Undo"
+- tapOn: "Undo"
+- waitForAnimationToEnd
+- takeScreenshot: 92_after_undo
+- scrollUntilVisible:
+    element:
+      text: "Carrefour"
+    direction: DOWN
+- assertVisible: "Carrefour"
