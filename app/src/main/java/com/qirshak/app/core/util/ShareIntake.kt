@@ -19,6 +19,8 @@ import java.util.Locale
 sealed interface SharedIntake {
     data class Text(val text: String) : SharedIntake
     data class Image(val file: File) : SharedIntake
+    /** أكتر من صورة في مشاركة واحدة: سكرين شوتات رسايل ورا بعضها. */
+    data class Images(val files: List<File>) : SharedIntake
     data class Pdf(val file: File) : SharedIntake
 }
 
@@ -32,6 +34,9 @@ object ShareIntake {
 
     private const val DIR_NAME = "share_intake"
     private const val KEEP_FILES = 4
+
+    /** سقف الصور في مشاركة واحدة: أكتر من كده مش مشاركة، وقراءة كل صورة بتاخد وقت. */
+    const val MAX_SHARED_IMAGES = 6
 
     fun read(context: Context, intent: Intent?): SharedIntake? {
         if (intent == null) return null
@@ -48,6 +53,20 @@ object ShareIntake {
                 suggestedName = viewed.lastPathSegment,
             ) ?: return null
             return SharedIntake.Pdf(file)
+        }
+        if (intent.action == Intent.ACTION_SEND_MULTIPLE) {
+            val type = intent.type?.lowercase(Locale.US).orEmpty()
+            if (!type.startsWith("image/")) return null
+            val uris = sharedStreamUris(intent)
+            if (uris.isEmpty()) return null
+            val files = uris.take(MAX_SHARED_IMAGES).mapNotNull { uri ->
+                copySharedFile(context, uri, type)
+            }
+            return when {
+                files.isEmpty() -> null
+                files.size == 1 -> SharedIntake.Image(files.first())
+                else -> SharedIntake.Images(files)
+            }
         }
         if (intent.action != Intent.ACTION_SEND) return null
         val type = intent.type?.lowercase(Locale.US).orEmpty()
@@ -85,6 +104,12 @@ object ShareIntake {
     @Suppress("DEPRECATION")
     fun sharedStreamUri(intent: Intent): Uri? =
         intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
+
+    @Suppress("DEPRECATION")
+    fun sharedStreamUris(intent: Intent): List<Uri> =
+        intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+            ?.filterNotNull()
+            .orEmpty()
 
     fun copySharedFile(
         context: Context,

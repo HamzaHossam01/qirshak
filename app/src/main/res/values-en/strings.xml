@@ -1751,4 +1751,6 @@
     <string name="pdf_locked">This file is locked with a password. Download an unlocked copy from the bank (or remove the protection) and import it again.</string>
     <string name="pdf_empty">This file has no pages.</string>
     <string name="pdf_no_text">This file is images, not text, so there is nothing to read from it. Turn it into a picture and use Import from a picture, or paste the statement text.</string>
+    <string name="screenshot_reading_multi">Reading picture %1$d of %2$d…</string>
+    <string name="screenshot_partly_unreadable">%1$d picture(s) could not be read. What was read is below; if a transaction is missing, try a clearer picture.</string>
 </resources>

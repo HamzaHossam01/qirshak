@@ -85,6 +85,24 @@ class ShareIntakeTest {
     }
 
     @Test
+    fun `several shared pictures are all copied into the same import`() {
+        val first = tempFile("first.png", ByteArray(64) { 1 })
+        val second = tempFile("second.png", ByteArray(32) { 2 })
+        val intent = Intent(Intent.ACTION_SEND_MULTIPLE).setType("image/png")
+            .putParcelableArrayListExtra(
+                Intent.EXTRA_STREAM,
+                arrayListOf(Uri.fromFile(first), Uri.fromFile(second)),
+            )
+
+        val intake = ShareIntake.read(context, intent)
+
+        assertTrue("صور", intake is SharedIntake.Images)
+        val files = (intake as SharedIntake.Images).files
+        assertEquals("الاتنين", 2, files.size)
+        assertTrue(files.all { it.exists() && it.length() > 0 })
+    }
+
+    @Test
     fun `an octet stream that is not a pdf is refused instead of being parsed as one`() {
         val source = tempFile("archive.zip", byteArrayOf(1, 2, 3, 4))
         val intent = sendIntent("application/octet-stream")

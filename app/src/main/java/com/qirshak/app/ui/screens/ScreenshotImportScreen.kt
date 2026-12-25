@@ -64,8 +64,8 @@ private data class PreviewRow(val block: ScreenshotBlock, val outcome: SmsParseO
 fun ScreenshotImportScreen(
     onSaveBlocks: (List<ScreenshotBlock>, (saved: Int, duplicates: Int, ignored: Int) -> Unit) -> Unit,
     onBack: () -> Unit,
-    initialImagePath: String? = null,
-    onInitialImageConsumed: () -> Unit = {},
+    initialImagePaths: List<String> = emptyList(),
+    onInitialImagesConsumed: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -73,14 +73,15 @@ fun ScreenshotImportScreen(
     val parser = remember { SmsTransactionParser() }
 
     var reading by remember { mutableStateOf(false) }
+    var readingLabel by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     var rows by remember { mutableStateOf<List<PreviewRow>?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
 
     // قراءة صورة واحدة: نفس الطريق سواء اختارها المستخدم من المعرض أو جت من «مشاركة»
     // في تطبيق تاني، عشان النتيجة تبقى واحدة في الحالتين.
-    fun readImage(bitmap: Bitmap?) {
-        if (bitmap == null) {
+    fun readImages(bitmaps: List<Bitmap>) {
+        if (bitmaps.isEmpty()) {
             message = context.getString(R.string.ocr_err_open_failed)
             return
         }
@@ -88,29 +89,45 @@ fun ScreenshotImportScreen(
         rows = null
         message = null
         scope.launch {
-            val text = runCatching { reader.read(bitmap) }.getOrNull()
+            val blocks = mutableListOf<ScreenshotBlock>()
+            var unreadable = 0
+            bitmaps.forEachIndexed { index, bitmap ->
+                readingLabel = if (bitmaps.size > 1) {
+                    context.getString(R.string.screenshot_reading_multi, index + 1, bitmaps.size)
+                } else {
+                    null
+                }
+                val text = runCatching { reader.read(bitmap) }.getOrNull()
+                if (text == null || !OcrTextQuality.hasEnoughText(text)) {
+                    unreadable++
+                    return@forEachIndexed
+                }
+                blocks += ScreenshotTransactionsSplitter.split(text)
+            }
             reading = false
-            if (text == null || !OcrTextQuality.hasEnoughText(text)) {
+            readingLabel = null
+            if (blocks.isEmpty()) {
                 message = context.getString(R.string.screenshot_none)
                 return@launch
             }
-            val blocks = ScreenshotTransactionsSplitter.split(text)
             rows = blocks.map { block ->
                 PreviewRow(block, parser.parse(block.text, block.bankName.orEmpty()))
             }
-            if (blocks.isEmpty()) message = context.getString(R.string.screenshot_none)
+            if (unreadable > 0) {
+                message = context.getString(R.string.screenshot_partly_unreadable, unreadable)
+            }
         }
     }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        readImage(decodeScaledBitmapForImport(context, uri))
+        readImages(listOfNotNull(decodeScaledBitmapForImport(context, uri)))
     }
 
-    LaunchedEffect(initialImagePath) {
-        val path = initialImagePath ?: return@LaunchedEffect
-        onInitialImageConsumed()
-        readImage(decodeScaledBitmapForImport(java.io.File(path)))
+    LaunchedEffect(initialImagePaths) {
+        if (initialImagePaths.isEmpty()) return@LaunchedEffect
+        onInitialImagesConsumed()
+        readImages(initialImagePaths.mapNotNull { decodeScaledBitmapForImport(java.io.File(it)) })
     }
 
     Scaffold(
@@ -148,7 +165,7 @@ fun ScreenshotImportScreen(
             if (reading) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CircularProgressIndicator(modifier = Modifier.padding(4.dp))
-                    Text(stringResource(R.string.screenshot_reading), style = DashType.rowSubtitle)
+                    Text(readingLabel ?: stringResource(R.string.screenshot_reading), style = DashType.rowSubtitle)
                 }
             }
             message?.let {

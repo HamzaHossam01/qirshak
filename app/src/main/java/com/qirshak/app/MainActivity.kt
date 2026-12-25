@@ -218,7 +218,11 @@ class MainActivity : AppCompatActivity() {
         // مرة واحدة قبل ما الواجهة تتبني، عشان الشاشة تلاقيه حتى لو النشاط اتعاد بناؤه.
         val sharedIntake = ShareIntake.read(this, intent)
         val initialSharedSms = (sharedIntake as? SharedIntake.Text)?.text
-        val initialSharedImagePath = (sharedIntake as? SharedIntake.Image)?.file?.absolutePath
+        val initialSharedImagePaths = when (sharedIntake) {
+            is SharedIntake.Image -> listOf(sharedIntake.file.absolutePath)
+            is SharedIntake.Images -> sharedIntake.files.map { it.absolutePath }
+            else -> emptyList()
+        }
         val initialSharedPdfPath = (sharedIntake as? SharedIntake.Pdf)?.file?.absolutePath
         val initialEditTxId = intent?.getLongExtra(NotificationHelper.EXTRA_EDIT_TX_ID, -1L) ?: -1L
         val initialEditBudgetId = intent?.getLongExtra(NotificationHelper.EXTRA_EDIT_BUDGET_ID, -1L) ?: -1L
@@ -309,7 +313,7 @@ class MainActivity : AppCompatActivity() {
                             mainViewModel = mainViewModel,
                             goldViewModel = goldViewModel,
                             initialSharedSms = initialSharedSms,
-                            initialSharedImagePath = initialSharedImagePath,
+                            initialSharedImagePaths = initialSharedImagePaths,
                             initialSharedPdfPath = initialSharedPdfPath,
                             initialEditTxId = initialEditTxId,
                             initialEditBudgetId = initialEditBudgetId,
@@ -425,7 +429,7 @@ private fun QirshakAppShell(
     mainViewModel: MainViewModel,
     goldViewModel: GoldViewModel,
     initialSharedSms: String?,
-    initialSharedImagePath: String?,
+    initialSharedImagePaths: List<String>,
     initialSharedPdfPath: String?,
     initialEditTxId: Long,
     initialEditBudgetId: Long,
@@ -443,8 +447,8 @@ private fun QirshakAppShell(
     var prefillDraft by remember { mutableStateOf<PrefillDraft?>(null) }
     // الصورة اللي جت من «مشاركة»: بتفتح شاشة قراءة الصورة ومعاها الملف، وبتتفضّى بعد
     // ما الشاشة تقراها عشان الرجوع للشاشة تاني ميعيدش القراءة لوحده.
-    var sharedImageForImport by remember(initialSharedImagePath) {
-        mutableStateOf(initialSharedImagePath)
+    var sharedImagesForImport by remember(initialSharedImagePaths) {
+        mutableStateOf(initialSharedImagePaths)
     }
     var pendingEditBudgetId by remember(initialEditBudgetId) {
         mutableStateOf(initialEditBudgetId.takeIf { it > 0L })
@@ -527,10 +531,10 @@ private fun QirshakAppShell(
 
     // الوجهة اللي جاية من intent (مشاركة رسالة أو ويدجت) بتتنفذ مرة واحدة بس لكل نشاط،
     // مش كل مرة الـshell يترسم تاني، وإلا كانت هتسحب المستخدم من الشاشة اللي هو فيها.
-    LaunchedEffect(initialSharedSms, initialSharedImagePath, initialSharedPdfPath, initialEditTxId, initialOpenRoute) {
+    LaunchedEffect(initialSharedSms, initialSharedImagePaths, initialSharedPdfPath, initialEditTxId, initialOpenRoute) {
         if (!handleInitialIntent || initialIntentDone.value) return@LaunchedEffect
         val handled = when {
-            !initialSharedImagePath.isNullOrBlank() -> {
+            initialSharedImagePaths.isNotEmpty() -> {
                 navController.navigate("screenshot_import")
                 true
             }
@@ -855,8 +859,8 @@ private fun QirshakAppShell(
                         ScreenshotImportScreen(
                             onSaveBlocks = mainViewModel::importScreenshotBlocks,
                             onBack = { navController.popBackStack() },
-                            initialImagePath = sharedImageForImport,
-                            onInitialImageConsumed = { sharedImageForImport = null },
+                            initialImagePaths = sharedImagesForImport,
+                            onInitialImagesConsumed = { sharedImagesForImport = emptyList() },
                         )
                     }
 

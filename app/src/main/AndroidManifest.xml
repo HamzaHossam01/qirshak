@@ -58,6 +58,14 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
 
+            <!-- Several screenshots at once: every picture is read and the transactions
+                 are merged into one preview. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+
             <!-- Share a bank statement PDF: the text is extracted on the device and goes
                  through the same import preview. -->
             <intent-filter>

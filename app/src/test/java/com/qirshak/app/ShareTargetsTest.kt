@@ -38,6 +38,12 @@ class ShareTargetsTest {
     }
 
     @Test
+    fun `several shared pictures open in Qirshak`() {
+        val intent = Intent(Intent.ACTION_SEND_MULTIPLE).setType("image/png")
+        assertTrue("أكتر من صورة", qirshakOfferedFor(intent))
+    }
+
+    @Test
     fun `a shared statement pdf opens in Qirshak`() {
         assertTrue("PDF", qirshakOfferedFor(Intent(Intent.ACTION_SEND).setType("application/pdf")))
     }
