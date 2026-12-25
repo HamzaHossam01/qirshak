@@ -24,6 +24,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,6 +64,8 @@ private data class PreviewRow(val block: ScreenshotBlock, val outcome: SmsParseO
 fun ScreenshotImportScreen(
     onSaveBlocks: (List<ScreenshotBlock>, (saved: Int, duplicates: Int, ignored: Int) -> Unit) -> Unit,
     onBack: () -> Unit,
+    initialImagePath: String? = null,
+    onInitialImageConsumed: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -74,12 +77,12 @@ fun ScreenshotImportScreen(
     var rows by remember { mutableStateOf<List<PreviewRow>?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        val bitmap = decodeScaledBitmapForImport(context, uri)
+    // قراءة صورة واحدة: نفس الطريق سواء اختارها المستخدم من المعرض أو جت من «مشاركة»
+    // في تطبيق تاني، عشان النتيجة تبقى واحدة في الحالتين.
+    fun readImage(bitmap: Bitmap?) {
         if (bitmap == null) {
             message = context.getString(R.string.ocr_err_open_failed)
-            return@rememberLauncherForActivityResult
+            return
         }
         reading = true
         rows = null
@@ -97,6 +100,17 @@ fun ScreenshotImportScreen(
             }
             if (blocks.isEmpty()) message = context.getString(R.string.screenshot_none)
         }
+    }
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        readImage(decodeScaledBitmapForImport(context, uri))
+    }
+
+    LaunchedEffect(initialImagePath) {
+        val path = initialImagePath ?: return@LaunchedEffect
+        onInitialImageConsumed()
+        readImage(decodeScaledBitmapForImport(java.io.File(path)))
     }
 
     Scaffold(
@@ -191,6 +205,17 @@ fun ScreenshotImportScreen(
         }
     }
 }
+
+private fun decodeScaledBitmapForImport(file: java.io.File): Bitmap? = runCatching {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    file.inputStream().use { BitmapFactory.decodeStream(it, null, bounds) }
+    var sample = 1
+    val longest = maxOf(bounds.outWidth, bounds.outHeight)
+    while (longest / sample > 2600) sample *= 2
+    file.inputStream().use { stream ->
+        BitmapFactory.decodeStream(stream, null, BitmapFactory.Options().apply { inSampleSize = sample })
+    }
+}.getOrNull()
 
 private fun decodeScaledBitmapForImport(context: Context, uri: Uri): Bitmap? = runCatching {
     context.contentResolver.openInputStream(uri)?.use { stream ->

@@ -1759,4 +1759,19 @@
     <string name="dr2_upload_now">ارفع نسخة دلوقتي</string>
     <string name="dr2_last_upload">آخر نسخة اترفعت: %1$s</string>
     <string name="dr2_no_upload_yet">لسه مفيش نسخة اترفعت من التطبيق ده.</string>
+
+    <!-- اختصارات أيقونة التطبيق (ضغط مطوّل) -->
+    <string name="shortcut_add_short">مصروف</string>
+    <string name="shortcut_add_long">سجّل مصروف جديد</string>
+    <string name="shortcut_voice_short">بالصوت</string>
+    <string name="shortcut_voice_long">سجّل مصروف بصوتك</string>
+    <string name="shortcut_receipt_short">فاتورة</string>
+    <string name="shortcut_receipt_long">صوّر فاتورة واقراها</string>
+    <string name="shortcut_expenses_short">الحركات</string>
+    <string name="shortcut_expenses_long">كل الحركات والبحث</string>
+
+    <!-- كشف حساب PDF -->
+    <string name="pdf_locked">الملف مقفول بكلمة سر. نزّل نسخة مفتوحة من البنك (أو شيل الحماية من الملف) واستوردها تاني.</string>
+    <string name="pdf_empty">الملف مفيهوش صفحات.</string>
+    <string name="pdf_no_text">الملف ده صور مش نص، فمفيش كلام يتقرا منه. حوّله لصورة واستوردها من «استيراد صورة»، أو انسخ نص الكشف والصقه.</string>
 </resources>

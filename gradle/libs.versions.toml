@@ -51,6 +51,7 @@ tesseractAndroid = "4.7.0"
 sqlcipher = "4.6.1"
 coreSplashscreen = "1.0.1"
 appcompat = "1.7.0"
+pdfboxAndroid = "2.0.27.0"
 
 
 [libraries]
@@ -120,6 +121,7 @@ tesseract-android = { group = "com.github.adaptech-cz.tesseract4android", name =
 sqlcipher-android = { group = "net.zetetic", name = "sqlcipher-android", version.ref = "sqlcipher" }
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+pdfbox-android = { group = "com.tom-roush", name = "pdfbox-android", version.ref = "pdfboxAndroid" }
 
 
 [plugins]

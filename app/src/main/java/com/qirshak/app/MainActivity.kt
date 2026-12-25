@@ -77,6 +77,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.qirshak.app.core.util.NotificationHelper
+import com.qirshak.app.core.util.ShareIntake
+import com.qirshak.app.core.util.SharedIntake
 import com.qirshak.app.data.local.entity.TransactionEntity
 import com.qirshak.app.data.local.entity.TransactionItemEntity
 import com.qirshak.app.domain.receipt.TransactionItemInput
@@ -212,7 +214,12 @@ class MainActivity : AppCompatActivity() {
         // أول ما الشاشة تطلع: الشغل اللي كان بيتعمل في Application.onCreate.
         com.qirshak.app.core.util.StartupTasks.runAfterFirstFrame(this)
 
-        val initialSharedSms = extractSharedText(intent)
+        // مشاركة من تطبيق تاني: نص رسالة، أو صورة، أو كشف حساب PDF. الملف بيتنسخ هنا
+        // مرة واحدة قبل ما الواجهة تتبني، عشان الشاشة تلاقيه حتى لو النشاط اتعاد بناؤه.
+        val sharedIntake = ShareIntake.read(this, intent)
+        val initialSharedSms = (sharedIntake as? SharedIntake.Text)?.text
+        val initialSharedImagePath = (sharedIntake as? SharedIntake.Image)?.file?.absolutePath
+        val initialSharedPdfPath = (sharedIntake as? SharedIntake.Pdf)?.file?.absolutePath
         val initialEditTxId = intent?.getLongExtra(NotificationHelper.EXTRA_EDIT_TX_ID, -1L) ?: -1L
         val initialEditBudgetId = intent?.getLongExtra(NotificationHelper.EXTRA_EDIT_BUDGET_ID, -1L) ?: -1L
         val initialOpenRoute = intent?.getStringExtra(NotificationHelper.EXTRA_OPEN_ROUTE)
@@ -302,6 +309,8 @@ class MainActivity : AppCompatActivity() {
                             mainViewModel = mainViewModel,
                             goldViewModel = goldViewModel,
                             initialSharedSms = initialSharedSms,
+                            initialSharedImagePath = initialSharedImagePath,
+                            initialSharedPdfPath = initialSharedPdfPath,
                             initialEditTxId = initialEditTxId,
                             initialEditBudgetId = initialEditBudgetId,
                             initialOpenRoute = initialOpenRoute,
@@ -329,18 +338,6 @@ class MainActivity : AppCompatActivity() {
             mainViewModel.lockApp()
         }
         mainViewModel.evaluateChallenges(notify = false)
-    }
-
-    private fun extractSharedText(intent: Intent?): String? {
-        if (intent?.action == Intent.ACTION_SEND && intent.type == "text/plain") {
-            // Shared text comes from another app, so it is bounded before it reaches the parser.
-            return intent.getStringExtra(Intent.EXTRA_TEXT)?.take(MAX_SHARED_TEXT_CHARS)
-        }
-        return null
-    }
-
-    private companion object {
-        const val MAX_SHARED_TEXT_CHARS = 4_000
     }
 
     private fun launchBiometricPrompt(onSuccess: () -> Unit) {
@@ -428,6 +425,8 @@ private fun QirshakAppShell(
     mainViewModel: MainViewModel,
     goldViewModel: GoldViewModel,
     initialSharedSms: String?,
+    initialSharedImagePath: String?,
+    initialSharedPdfPath: String?,
     initialEditTxId: Long,
     initialEditBudgetId: Long,
     initialOpenRoute: String?,
@@ -442,6 +441,11 @@ private fun QirshakAppShell(
     val snackbarHostState = remember { SnackbarHostState() }
     var fabExpanded by remember { mutableStateOf(false) }
     var prefillDraft by remember { mutableStateOf<PrefillDraft?>(null) }
+    // الصورة اللي جت من «مشاركة»: بتفتح شاشة قراءة الصورة ومعاها الملف، وبتتفضّى بعد
+    // ما الشاشة تقراها عشان الرجوع للشاشة تاني ميعيدش القراءة لوحده.
+    var sharedImageForImport by remember(initialSharedImagePath) {
+        mutableStateOf(initialSharedImagePath)
+    }
     var pendingEditBudgetId by remember(initialEditBudgetId) {
         mutableStateOf(initialEditBudgetId.takeIf { it > 0L })
     }
@@ -523,9 +527,22 @@ private fun QirshakAppShell(
 
     // الوجهة اللي جاية من intent (مشاركة رسالة أو ويدجت) بتتنفذ مرة واحدة بس لكل نشاط،
     // مش كل مرة الـshell يترسم تاني، وإلا كانت هتسحب المستخدم من الشاشة اللي هو فيها.
-    LaunchedEffect(initialSharedSms, initialEditTxId, initialOpenRoute) {
+    LaunchedEffect(initialSharedSms, initialSharedImagePath, initialSharedPdfPath, initialEditTxId, initialOpenRoute) {
         if (!handleInitialIntent || initialIntentDone.value) return@LaunchedEffect
         val handled = when {
+            !initialSharedImagePath.isNullOrBlank() -> {
+                navController.navigate("screenshot_import")
+                true
+            }
+            !initialSharedPdfPath.isNullOrBlank() -> {
+                // كشف حساب PDF مشارك: نفس مسار الاستيراد العادي، بقراءة النص على الجهاز.
+                val file = java.io.File(initialSharedPdfPath)
+                if (file.exists()) {
+                    mainViewModel.parseStatementFile(android.net.Uri.fromFile(file), file.name)
+                }
+                navController.navigate("statement_import")
+                true
+            }
             !initialSharedSms.isNullOrBlank() -> {
                 navController.navigate("paste_sms")
                 true
@@ -838,6 +855,8 @@ private fun QirshakAppShell(
                         ScreenshotImportScreen(
                             onSaveBlocks = mainViewModel::importScreenshotBlocks,
                             onBack = { navController.popBackStack() },
+                            initialImagePath = sharedImageForImport,
+                            onInitialImageConsumed = { sharedImageForImport = null },
                         )
                     }
 

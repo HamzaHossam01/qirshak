@@ -1,4 +1,4 @@
-**النسخة المرفقة: versionCode 63** — نفس 1.0.5، بتحديث فوقها. · **Attached build: versionCode 63**, still 1.0.5 with the update on top.
+**النسخة المرفقة: versionCode 64** — نفس 1.0.5، بتحديث فوقها. · **Attached build: versionCode 64**, still 1.0.5 with the update on top.
 
 ## الجديد في 1.0.5
 - **استيراد من رسايل البنك.** لو صدّرت رسايل بنكك كملف فيه رسالة في كل سطر، قرشك بيقرا السطر كرسالة بنك ويطلّع منه المبلغ والتاجر والتاريخ والوقت بالكود. أي سطر مش خصم (عرض، كود تحقق، رصيد) بيتخطى بدل ما يتحسب خطأ.
@@ -99,3 +99,15 @@
 - **Dialog fields and buttons are now visible to accessibility tools.** The fields in the add-budget, instalment, savings-goal, rule and debt dialogs were missing from the accessibility tree, so a screen reader could not see them. They are exposed and labelled now, which is also what lets the emulator suite tap them.
 - **The app is driven on an Android device before anything ships.** Every build now installs the app on an Android emulator and runs written scenarios across its screens and buttons, and records the result. That is not a feature inside the app; it is what stops a broken build from reaching you.
 
+
+## كشف الحساب والمشاركة والاختصارات (versionCode 64)
+
+- **كشف حساب PDF بقى بيتقرا جوه قرشك.** من نفس زرار الاستيراد: تختار ملف الـPDF، وقرشك يطلّع نص الصفحات على جهازك ويحطه في نفس معاينة الحركات اللي بتعدّلها قبل الحفظ. لو الملف مقفول بكلمة سر أو صور مش نص، بيقولك السبب والبديل (صورة أو لصق النص) بدل ما يفضل ساكت.
+- **ابعت أي حاجة لقرشك من أي تطبيق.** من زرار «مشاركة» في واتساب أو المعرض أو مدير الملفات: رسالة بنك بتروح لشاشة اللصق، صورة بتروح لقراءة الصورة، وكشف حساب PDF بيدخل الاستيراد على طول. وكمان تقدر تفتح كشف حساب من التنزيلات وتختار قرشك.
+- **اختصارات من أيقونة التطبيق.** ضغطة مطوّلة على أيقونة قرشك: مصروف جديد، تسجيل بالصوت، تصوير فاتورة، والحركات. كل اختصار بيفتح نفس الشاشة اللي في التطبيق، مفيش نسخة تانية منها.
+
+## Statement PDF, sharing and shortcuts (versionCode 64)
+
+- **Bank statement PDFs now read inside Qirshak.** From the same import button: pick the PDF and Qirshak pulls the page text out on your phone and puts it into the same transaction preview you edit before saving. A file locked with a password, or a scan with no text layer, says why and what to do instead (a picture, or paste the text) rather than staying silent.
+- **Send anything to Qirshak from any app.** Share from WhatsApp, the gallery or a file manager: a bank message goes to the paste screen, a picture goes to picture reading, and a statement PDF goes straight into the import. You can also open a statement from Downloads and choose Qirshak.
+- **Shortcuts from the app icon.** Long-press the Qirshak icon: new expense, log by voice, scan a receipt, transactions. Every shortcut opens the same screen the app has, never a second copy of it.

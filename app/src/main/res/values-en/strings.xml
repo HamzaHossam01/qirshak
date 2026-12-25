@@ -1736,4 +1736,19 @@
     <string name="dr2_upload_now">Back up now</string>
     <string name="dr2_last_upload">Last copy uploaded: %1$s</string>
     <string name="dr2_no_upload_yet">No copy has been uploaded from this app yet.</string>
+
+    <!-- Launcher shortcuts (long-press the app icon) -->
+    <string name="shortcut_add_short">Expense</string>
+    <string name="shortcut_add_long">Add a new expense</string>
+    <string name="shortcut_voice_short">By voice</string>
+    <string name="shortcut_voice_long">Log an expense by voice</string>
+    <string name="shortcut_receipt_short">Receipt</string>
+    <string name="shortcut_receipt_long">Scan a receipt</string>
+    <string name="shortcut_expenses_short">Transactions</string>
+    <string name="shortcut_expenses_long">All transactions and search</string>
+
+    <!-- Bank statement PDF -->
+    <string name="pdf_locked">This file is locked with a password. Download an unlocked copy from the bank (or remove the protection) and import it again.</string>
+    <string name="pdf_empty">This file has no pages.</string>
+    <string name="pdf_no_text">This file is images, not text, so there is nothing to read from it. Turn it into a picture and use Import from a picture, or paste the statement text.</string>
 </resources>

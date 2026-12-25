@@ -15,7 +15,7 @@ android {
     applicationId = "com.qirshak.app"
     minSdk = 26
     targetSdk = 36
-    versionCode = 63
+    versionCode = 64
     versionName = "1.0.5"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -203,6 +203,8 @@ dependencies {
   implementation(libs.koin.androidx.workmanager)
   // implementation(libs.vosk.android)
   implementation(libs.tesseract.android)
+  // PDF text extraction for bank statements: pure Java, no native code, no network.
+  implementation(libs.pdfbox.android)
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)

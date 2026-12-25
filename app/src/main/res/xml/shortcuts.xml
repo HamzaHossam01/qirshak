@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  اختصارات الضغط المطوّل على أيقونة التطبيق: أسرع طريق لأكتر أربع حاجات بتتعمل كل يوم.
+  كل اختصار بيفتح نفس المسار اللي في التطبيق (extra_open_route) — مفيش شاشة جديدة ومفيش
+  كود مختلف، عشان الاختصار ما يبقاش نسخة تانية من الشاشة تفرق عنها بعدين.
+-->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="add_expense"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_add_short"
+        android:shortcutLongLabel="@string/shortcut_add_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.qirshak.app"
+            android:targetClass="com.qirshak.app.MainActivity">
+            <extra
+                android:name="extra_open_route"
+                android:value="add_manual" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="voice_expense"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_voice_short"
+        android:shortcutLongLabel="@string/shortcut_voice_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.qirshak.app"
+            android:targetClass="com.qirshak.app.MainActivity">
+            <extra
+                android:name="extra_open_route"
+                android:value="voice" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="receipt_scan"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_receipt_short"
+        android:shortcutLongLabel="@string/shortcut_receipt_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.qirshak.app"
+            android:targetClass="com.qirshak.app.MainActivity">
+            <extra
+                android:name="extra_open_route"
+                android:value="receipt" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="transactions"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_expenses_short"
+        android:shortcutLongLabel="@string/shortcut_expenses_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.qirshak.app"
+            android:targetClass="com.qirshak.app.MainActivity">
+            <extra
+                android:name="extra_open_route"
+                android:value="expenses" />
+        </intent>
+    </shortcut>
+</shortcuts>
