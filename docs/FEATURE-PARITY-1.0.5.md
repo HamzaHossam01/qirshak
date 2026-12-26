@@ -7,8 +7,8 @@ This file exists to prove one thing: **no feature was dropped**. Every feature b
 and its test, and most have an Android-emulator scenario. The counts are from the last green build.
 
 - اختبارات الوحدة والشاشات: 108 كلاس / 1,074 اختبار، 0 فشل (تقارير JUnit في البناء).
-- سيناريوهات المحاكي: 21 سيناريو، كلهم ناجحين (24 بعد إضافة جمعية/الاشتراكات/الملخص الأسبوعي).
-- Unit/screen tests: 108 classes / 1,074 tests, 0 failures. Emulator scenarios: 21/21 green.
+- سيناريوهات المحاكي: 28 سيناريو، كلهم ناجحين على آخر بناء.
+- Unit/screen tests: 108 classes / 1,074 tests, 0 failures. Emulator scenarios: 28/28 green.
 
 ## 1) تسجيل الحركات / Logging transactions
 | الميزة | الكود | الإثبات |
@@ -97,4 +97,5 @@ and its test, and most have an Android-emulator scenario. The counts are from th
 01_onboarding · 02_tabs · 03_add_expense · 04_expenses_search · 05_budgets · 06_installments ·
 07_more_rows · 08_settings · 09_privacy · 10_language_roundtrip · 11_goals · 12_rules · 13_debts ·
 14_sms_paste · 15_statement_import · 16_challenges · 17_stats_gold · 18_backup_about ·
-19_undo_delete · 20_before_buy · 21_envelopes · 22_jameya · 23_silent_bills · 24_weekly_summary
+19_undo_delete · 20_before_buy · 21_envelopes · 22_jameya · 23_silent_bills · 24_weekly_summary ·
+25_more_smoke (opens and closes every row of «المزيد») · 26_month_report · 27_price_watch · 28_expenses_filters
