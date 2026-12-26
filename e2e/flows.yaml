@@ -1241,6 +1241,9 @@ appId: com.qirshak.app
     id: "more_ellemma"
 - waitForAnimationToEnd
 - takeScreenshot: 2514_ellemma
+# اللمة قسم على مستويين: قايمة اللمّات وبعدها شاشة التقسيم، فالرجوع بيقفل الاتنين.
+- back
+- waitForAnimationToEnd
 - back
 - waitForAnimationToEnd
 - assertVisible:
