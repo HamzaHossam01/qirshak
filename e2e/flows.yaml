@@ -875,3 +875,115 @@ appId: com.qirshak.app
 - waitForAnimationToEnd
 - assertVisible:
     id: "envelope_add_money_btn"
+
+# @flow 22_jameya
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_more"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_jameya"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "more_jameya"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "jameya_back_btn"
+- takeScreenshot: 220_jameya_list
+- tapOn:
+    id: "add_jameya_top_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 221_jameya_dialog
+- tapOn:
+    id: "jameya_name_input"
+- inputText: "Friends"
+- hideKeyboard
+- tapOn:
+    id: "jameya_amount_input"
+- inputText: "500"
+- hideKeyboard
+- takeScreenshot: 222_jameya_filled
+- scrollUntilVisible:
+    element:
+      id: "confirm_save_jameya_btn"
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 100
+- tapOn:
+    id: "confirm_save_jameya_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 223_jameya_saved
+- assertNotVisible:
+    id: "confirm_save_jameya_btn"
+- assertVisible:
+    id: "jameya_back_btn"
+
+# @flow 23_silent_bills
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_more"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_silent_bill"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "more_silent_bill"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "silent_bill_screen"
+- takeScreenshot: 230_silent_bills
+- tapOn:
+    id: "silent_bill_scan_btn"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 231_silent_bills_scan
+- assertVisible:
+    id: "silent_bill_screen"
+- back
+- waitForAnimationToEnd
+- assertVisible:
+    id: "nav_more"
+
+# @flow 24_weekly_summary
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_more"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_weekly_summary"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "more_weekly_summary"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "weekly_summary_back_btn"
+- takeScreenshot: 240_weekly_summary
+- tapOn:
+    id: "weekly_prev_btn"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "weekly_next_btn"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 241_weekly_week_changed
+- tapOn:
+    id: "weekly_summary_back_btn"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "nav_more"
