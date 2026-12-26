@@ -65,6 +65,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import com.qirshak.app.ui.components.dialogTestTags
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -840,6 +841,7 @@ private fun CreateJameyaDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.dialogTestTags(),
         title = { Text(stringResource(R.string.jameya_create_title)) },
         text = {
             Column(
@@ -1033,6 +1035,7 @@ private fun EditMembersDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.dialogTestTags(),
         title = { Text(stringResource(R.string.jameya_edit_members_title)) },
         text = {
             Column(
