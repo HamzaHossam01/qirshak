@@ -131,3 +131,10 @@
 ## Build 67: nothing is deleted without a question
 - **Deleting now asks first in envelopes, gold holdings, savings goals and budgets.** One tap on the bin used to wipe the envelope, the gold purchase, the goal or the budget, with no question and no way back; now a confirmation names the item (Delete "Travel"?) with a cancel button, and nothing goes until you agree.
 - **Envelopes and the before-you-buy screen are now driven on a real Android device** with the rest of the screens on every build: a new envelope is created, money is added to it, and the delete confirmation is checked before anything is removed.
+
+## بناء 68: الحذف بيسأل في كل مكان
+- **حذف دفعة من سجل الدين، أو قراءة سعر، أو سعر صنف، بقى بيسأل الأول** بنفس التأكيد اللي في الظروف والذهب والأهداف والميزانيات: بيقولك بتحذف إيه، وبيقبل الإلغاء.
+
+## Build 68: deleting asks everywhere
+- **Deleting a payment from a debt record, a price reading, or an item's price now asks first**, with the same confirmation the envelopes, gold, goals and budgets use: it names what is going, and you can cancel.
+

@@ -79,6 +79,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import com.qirshak.app.ui.components.ConfirmDeleteDialog
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -478,6 +479,7 @@ private fun DebtItemCard(
     val qirshakColors = LocalQirshakColors.current
     val isSettled = summary.status == DebtStatus.SETTLED
     var showPayments by remember { mutableStateOf(false) }
+    var paymentDeleteTarget by remember { mutableStateOf<DebtPaymentEntity?>(null) }
 
     Column(
         modifier = Modifier
@@ -666,7 +668,10 @@ private fun DebtItemCard(
                                 maxLines = 1,
                             )
                         }
-                        IconButton(onClick = { onDeletePayment(p) }) {
+                        IconButton(
+                            onClick = { paymentDeleteTarget = p },
+                            modifier = Modifier.testTag("debt_payment_delete_btn"),
+                        ) {
                             Icon(
                                 Icons.Filled.Delete,
                                 contentDescription = stringResource(R.string.debts_delete_payment_cd),
@@ -679,6 +684,19 @@ private fun DebtItemCard(
             }
         }
         Spacer(Modifier.height(10.dp))
+    }
+
+    paymentDeleteTarget?.let { target ->
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.confirm_delete_named_title, debt.personName),
+            message = stringResource(R.string.confirm_delete_message),
+            confirmTag = "debt_payment_delete_confirm_btn",
+            onConfirm = {
+                onDeletePayment(target)
+                paymentDeleteTarget = null
+            },
+            onDismiss = { paymentDeleteTarget = null },
+        )
     }
 }
 

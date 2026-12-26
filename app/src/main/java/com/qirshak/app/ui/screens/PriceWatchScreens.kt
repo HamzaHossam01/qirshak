@@ -66,6 +66,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import com.qirshak.app.ui.components.ConfirmDeleteDialog
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -425,6 +426,7 @@ fun PriceWatchDetailScreen(
     var showBackfillDialog by remember { mutableStateOf(false) }
     var backfillCandidates by remember { mutableStateOf<List<TransactionEntity>>(emptyList()) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var pointDeleteTarget by remember { mutableStateOf<PricePointEntity?>(null) }
 
     LaunchedEffect(showBackfillDialog, watch) {
         if (showBackfillDialog && watch != null) {
@@ -709,7 +711,10 @@ fun PriceWatchDetailScreen(
                                                 color = LocalDashColors.current.ink3,
                                             )
                                         }
-                                        IconButton(onClick = { onDeletePoint(pt) }) {
+                                        IconButton(
+                                            onClick = { pointDeleteTarget = pt },
+                                            modifier = Modifier.testTag("pw_point_delete_btn"),
+                                        ) {
                                             Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.price_delete_reading), tint = LocalQirshakColors.current.expense)
                                         }
                                     }
@@ -857,6 +862,20 @@ fun PriceWatchDetailScreen(
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) { Text(stringResource(R.string.action_cancel)) }
             },
+        )
+    }
+
+    pointDeleteTarget?.let { target ->
+        ConfirmDeleteDialog(
+            title = watch?.name?.let { stringResource(R.string.confirm_delete_named_title, it) }
+                ?: stringResource(R.string.confirm_delete_title),
+            message = stringResource(R.string.confirm_delete_message),
+            confirmTag = "pw_point_delete_confirm_btn",
+            onConfirm = {
+                onDeletePoint(target)
+                pointDeleteTarget = null
+            },
+            onDismiss = { pointDeleteTarget = null },
         )
     }
 }

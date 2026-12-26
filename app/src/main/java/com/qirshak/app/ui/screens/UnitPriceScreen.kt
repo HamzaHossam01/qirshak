@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import com.qirshak.app.ui.components.ConfirmDeleteDialog
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -94,6 +95,7 @@ fun UnitPriceScreen(
     var receiptItems by remember { mutableStateOf<List<ReceiptLineItem>>(emptyList()) }
     var receiptError by remember { mutableStateOf<String?>(null) }
     var showReceiptDialog by remember { mutableStateOf(false) }
+    var deleteTarget by remember { mutableStateOf<ItemPriceEntity?>(null) }
 
     fun prefillFrom(item: ReceiptLineItem) {
         name = item.name.orEmpty()
@@ -326,7 +328,10 @@ fun UnitPriceScreen(
                                     )
                                 }
                                 Spacer(Modifier.weight(1f))
-                                IconButton(onClick = { onDelete(newest.id) }) {
+                                IconButton(
+                                    onClick = { deleteTarget = newest },
+                                    modifier = Modifier.testTag("unit_price_delete_btn"),
+                                ) {
                                     Icon(Icons.Filled.Delete, contentDescription = null)
                                 }
                             }
@@ -337,6 +342,7 @@ fun UnitPriceScreen(
             Spacer(Modifier.height(24.dp))
         }
     }
+
 
     if (showReceiptDialog) {
         AlertDialog(
@@ -379,6 +385,19 @@ fun UnitPriceScreen(
                     Text(stringResource(R.string.cancel))
                 }
             },
+        )
+    }
+
+    deleteTarget?.let { target ->
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.confirm_delete_named_title, target.displayName),
+            message = stringResource(R.string.confirm_delete_message),
+            confirmTag = "unit_price_delete_confirm_btn",
+            onConfirm = {
+                onDelete(target.id)
+                deleteTarget = null
+            },
+            onDismiss = { deleteTarget = null },
         )
     }
 }
