@@ -1479,3 +1479,40 @@ appId: com.qirshak.app
 - waitForAnimationToEnd
 - assertVisible:
     id: "nav_more"
+
+# @flow 26_month_report
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_more"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_month_report"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "more_month_report"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "month_report_screen"
+- takeScreenshot: 260_month_report
+- tapOn:
+    id: "month_report_prev_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 261_month_report_prev
+- scrollUntilVisible:
+    element:
+      id: "month_report_share_btn"
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 100
+- assertVisible:
+    id: "month_report_share_btn"
+- takeScreenshot: 262_month_report_share
+- back
+- waitForAnimationToEnd
+- assertVisible:
+    id: "nav_more"

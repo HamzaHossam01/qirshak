@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -185,13 +186,17 @@ fun MonthlyReportScreen(
         modifier = modifier
             .fillMaxSize()
             .background(dash.bg)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .testTag("month_report_screen"),
     ) {
         DashHeader(
             wordmark = stringResource(R.string.month_report_title),
             date = monthTitle,
         ) {
-            IconButton(onClick = { monthOffset -= 1 }) {
+            IconButton(
+                onClick = { monthOffset -= 1 },
+                modifier = Modifier.testTag("month_report_prev_btn"),
+            ) {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = stringResource(R.string.month_report_prev),
@@ -201,6 +206,7 @@ fun MonthlyReportScreen(
             IconButton(
                 onClick = { if (monthOffset < 0) monthOffset += 1 },
                 enabled = monthOffset < 0,
+                modifier = Modifier.testTag("month_report_next_btn"),
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowLeft,
@@ -270,6 +276,7 @@ fun MonthlyReportScreen(
         DashPrimaryButton(
             text = stringResource(R.string.dash_share_report),
             onClick = { shareReport() },
+            modifier = Modifier.testTag("month_report_share_btn"),
         )
         Spacer(Modifier.height(24.dp))
     }
