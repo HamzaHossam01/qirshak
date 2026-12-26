@@ -26,6 +26,9 @@
     <string name="cancel">إلغاء</string>
     <string name="edit">تعديل</string>
     <string name="delete">حذف</string>
+    <string name="confirm_delete_title">تحذف العنصر ده؟</string>
+    <string name="confirm_delete_named_title">تحذف «%1$s»؟</string>
+    <string name="confirm_delete_message">الخطوة دي مالهاش رجوع.</string>
     <string name="confirm">تأكيد</string>
     <string name="apply">تطبيق</string>
     <string name="search_hint">ابحث بالتاجر أو الملاحظة أو المبلغ…</string>

@@ -124,10 +124,10 @@
 ## Build 66: quick settings tile
 - **One tap in the quick settings shade** opens the new-expense screen directly, without hunting for the icon.
 
-## بناء 67: حذف الظرف بيتأكد الأول
-- **زرار الحذف في شاشة الظروف بقى بيسألك قبل ما يمسح.** كان ضغطة واحدة على السلة بتمسح الظرف وكل حركاته على طول من غير سؤال ومن غير رجوع؛ دلوقتي بيطلع تأكيد باسم الظرف، وتقدر تلغي.
+## بناء 67: مفيش حذف من غير سؤال
+- **الحذف بقى بيسأل الأول في الظروف ومدخرات الذهب وأهداف الادخار والميزانيات.** كان ضغطة واحدة على السلة بتمسح الظرف أو المدخرة أو الهدف أو الميزانية على طول، من غير سؤال ومن غير رجوع؛ دلوقتي بيطلع تأكيد باسم العنصر وزرار إلغاء، ومفيش حاجة بتتمسح غير لما توافق.
 - **الظروف وشاشة «قبل ما تشتري» بقوا بيتجربوا على جهاز أندرويد فعلي** مع باقي الشاشات في كل بناء: بتتعمل ظروف جديدة، تتحط فيها فلوس، ويتأكد إن التأكيد بيظهر قبل الحذف.
 
-## Build 67: deleting an envelope asks first
-- **The bin in the envelopes screen now asks before it deletes.** One tap used to wipe the envelope and every entry in it, with no question and no way back; now a confirmation names the envelope, and you can cancel.
+## Build 67: nothing is deleted without a question
+- **Deleting now asks first in envelopes, gold holdings, savings goals and budgets.** One tap on the bin used to wipe the envelope, the gold purchase, the goal or the budget, with no question and no way back; now a confirmation names the item (Delete "Travel"?) with a cancel button, and nothing goes until you agree.
 - **Envelopes and the before-you-buy screen are now driven on a real Android device** with the rest of the screens on every build: a new envelope is created, money is added to it, and the delete confirmation is checked before anything is removed.

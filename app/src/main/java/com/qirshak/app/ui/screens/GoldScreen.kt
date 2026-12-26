@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.ConfirmDeleteDialog
 import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -92,6 +93,7 @@ fun GoldScreen(
     }
 
     var showAddHolding by remember { mutableStateOf(false) }
+    var deleteTarget by remember { mutableStateOf<GoldHoldingEntity?>(null) }
     var premiumInput by remember(state.premiumPercent) {
         mutableStateOf(
             if (state.premiumPercent == 0.0) "0" else state.premiumPercent.toString()
@@ -388,7 +390,10 @@ fun GoldScreen(
                                     )
                                 }
                             }
-                            IconButton(onClick = { onDeleteHolding(holding) }) {
+                            IconButton(
+                                onClick = { deleteTarget = holding },
+                                modifier = Modifier.testTag("gold_delete_btn"),
+                            ) {
                                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))
                             }
                         }
@@ -458,7 +463,24 @@ fun GoldScreen(
             },
         )
     }
+
+    deleteTarget?.let { target ->
+        ConfirmDeleteDialog(
+            title = stringResource(
+                R.string.confirm_delete_named_title,
+                "${target.karat}K · ${NumberFormatter.formatDouble(target.grams, 2, state.useArabicDigits)} g",
+            ),
+            message = stringResource(R.string.confirm_delete_message),
+            confirmTag = "gold_delete_confirm_btn",
+            onConfirm = {
+                onDeleteHolding(target)
+                deleteTarget = null
+            },
+            onDismiss = { deleteTarget = null },
+        )
+    }
 }
+
 
 @Composable
 private fun GoldKaratBox(

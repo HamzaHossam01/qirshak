@@ -1,6 +1,7 @@
 package com.qirshak.app.ui.screens
 
 import com.qirshak.app.ui.components.dialogTestTags
+import com.qirshak.app.ui.components.ConfirmDeleteDialog
 import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -100,6 +101,7 @@ fun SavingsGoalsScreen(
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
     var contributeTarget by remember { mutableStateOf<SavingsGoalEntity?>(null) }
+    var deleteTarget by remember { mutableStateOf<SavingsGoalEntity?>(null) }
     val qirshakColors = LocalQirshakColors.current
 
     fun maskOrAmount(minor: Long): String =
@@ -288,7 +290,10 @@ fun SavingsGoalsScreen(
                                                         tint = if (goal.isPrimary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                                     )
                                                 }
-                                                IconButton(onClick = { onDeleteGoal(goal) }) {
+                                                IconButton(
+                                                    onClick = { deleteTarget = goal },
+                                                    modifier = Modifier.testTag("goal_delete_btn"),
+                                                ) {
                                                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.sg_delete_cd))
                                                 }
                                             }
@@ -490,6 +495,19 @@ fun SavingsGoalsScreen(
             dismissButton = {
                 TextButton(onClick = { contributeTarget = null }) { Text(stringResource(R.string.cancel)) }
             },
+        )
+    }
+
+    deleteTarget?.let { target ->
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.confirm_delete_named_title, target.title),
+            message = stringResource(R.string.confirm_delete_message),
+            confirmTag = "goal_delete_confirm_btn",
+            onConfirm = {
+                onDeleteGoal(target)
+                deleteTarget = null
+            },
+            onDismiss = { deleteTarget = null },
         )
     }
 }

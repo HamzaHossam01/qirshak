@@ -26,6 +26,9 @@
     <string name="cancel">Cancel</string>
     <string name="edit">Edit</string>
     <string name="delete">Delete</string>
+    <string name="confirm_delete_title">Delete this item?</string>
+    <string name="confirm_delete_named_title">Delete &quot;%1$s&quot;?</string>
+    <string name="confirm_delete_message">This cannot be undone.</string>
     <string name="confirm">Confirm</string>
     <string name="apply">Apply</string>
     <string name="search_hint">Search by merchant, note, or amount…</string>

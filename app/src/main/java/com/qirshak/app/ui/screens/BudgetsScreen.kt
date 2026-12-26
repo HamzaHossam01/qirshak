@@ -1,6 +1,7 @@
 package com.qirshak.app.ui.screens
 
 import com.qirshak.app.ui.components.dialogTestTags
+import com.qirshak.app.ui.components.ConfirmDeleteDialog
 import com.qirshak.app.ui.components.FeatureIntroDialog
 import com.qirshak.app.ui.components.FeatureIntros
 import androidx.compose.foundation.clickable
@@ -84,6 +85,7 @@ fun BudgetsScreen(
     FeatureIntroDialog(FeatureIntros.BUDGETS)
     var editingBudget by remember { mutableStateOf<BudgetEntity?>(null) }
     var showAddEditDialog by remember { mutableStateOf(false) }
+    var deleteTarget by remember { mutableStateOf<BudgetEntity?>(null) }
     val qirshakColors = LocalQirshakColors.current
     val requestNotificationPermission = rememberNotificationPermissionRequester()
 
@@ -194,7 +196,10 @@ fun BudgetsScreen(
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
-                                    IconButton(onClick = { onDeleteBudget(item.budget) }) {
+                                    IconButton(
+                                        onClick = { deleteTarget = item.budget },
+                                        modifier = Modifier.testTag("budget_delete_btn"),
+                                    ) {
                                         Icon(
                                             Icons.Filled.Delete,
                                             contentDescription = stringResource(R.string.bud_delete_cd),
@@ -315,6 +320,24 @@ fun BudgetsScreen(
             dismissButton = {
                 TextButton(onClick = { showAddEditDialog = false }) { Text(stringResource(R.string.cancel)) }
             },
+        )
+    }
+
+    deleteTarget?.let { target ->
+        val categoryName = categories.firstOrNull { it.id == target.categoryId }?.name
+        ConfirmDeleteDialog(
+            title = if (categoryName.isNullOrBlank()) {
+                stringResource(R.string.confirm_delete_title)
+            } else {
+                stringResource(R.string.confirm_delete_named_title, categoryName)
+            },
+            message = stringResource(R.string.confirm_delete_message),
+            confirmTag = "budget_delete_confirm_btn",
+            onConfirm = {
+                onDeleteBudget(target)
+                deleteTarget = null
+            },
+            onDismiss = { deleteTarget = null },
         )
     }
 }
