@@ -6,9 +6,9 @@
 This file exists to prove one thing: **no feature was dropped**. Every feature below has its code
 and its test, and most have an Android-emulator scenario. The counts are from the last green build.
 
-- اختبارات الوحدة والشاشات: 109 كلاس / 1,081 اختبار، 0 فشل (تقارير JUnit في البناء).
+- اختبارات الوحدة والشاشات: 109 كلاس / 1,088 اختبار، 0 فشل (تقارير JUnit في البناء).
 - سيناريوهات المحاكي: 29 سيناريو، كلهم ناجحين على آخر بناء.
-- Unit/screen tests: 109 classes / 1,081 tests, 0 failures. Emulator scenarios: 29/29 green.
+- Unit/screen tests: 109 classes / 1,088 tests, 0 failures. Emulator scenarios: 29/29 green.
 
 ## 1) تسجيل الحركات / Logging transactions
 | الميزة | الكود | الإثبات |
