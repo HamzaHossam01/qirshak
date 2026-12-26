@@ -8,6 +8,7 @@
 - **اختصارات من أيقونة التطبيق.** ضغطة مطوّلة: مصروف جديد، بالصوت، تصوير فاتورة، الحركات.
 - **بلاطة في شريط الإعدادات السريع.** ضغطة واحدة من أي مكان تفتح «مصروف جديد» على طول.
 - **تراجع بعد الحذف.** لو مسحت حركة بالغلط، الرسالة اللي تحت فيها زرار «تراجع» وترجّع الحركة بنفس رقمها وبياناتها.
+- **مفيش حذف من غير سؤال.** الظروف، مدخرات الذهب، أهداف الادخار، الميزانيات، دفعات الدين، وقراءات الأسعار: كلها بقى بيطلع لها تأكيد باسم الحاجة اللي بتتحذف وزرار إلغاء، ومفيش حاجة بتتمسح غير لما توافق.
 - **استيراد من رسايل البنك.** لو صدّرت رسايل بنكك كملف فيه رسالة في كل سطر، قرشك بيقرا السطر كرسالة بنك ويطلّع منه المبلغ والتاجر والتاريخ والوقت بالكود. أي سطر مش خصم (عرض، كود تحقق، رصيد) بيتخطى بدل ما يتحسب خطأ.
 - **استيراد من صورة.** صورة رسالة بنك أو فاتورة بتتقرا على الجهاز نفسه: قراءة نصوص عربي مدمجة في التطبيق، من غير إنترنت ومن غير سيرفر ومن غير أي حساب. النص اللي بيتقرا بيدخل نفس معاينة الاستيراد اللي بتطلّع المبلغ والتاجر.
 - **ملف Excel بقى بيتقرا كجدول** من نفس زرار الاستيراد، مش كنص بايظ، وبيشتغل مع ملفات أي تطبيق تاني مش ملفات قرشك بس.
@@ -39,6 +40,7 @@
 - **Shortcuts from the app icon.** Long-press: new expense, by voice, scan a receipt, transactions.
 - **A tile in the quick settings shade.** One tap from anywhere opens a new expense.
 - **Undo after deleting.** If you delete a transaction by mistake, the message at the bottom carries an Undo button that puts it back with the same id and the same data.
+- **Nothing is deleted without a question.** Envelopes, gold holdings, savings goals, budgets, debt payments and price readings now ask first: a confirmation names what is going, with a cancel button, and nothing is removed until you agree.
 - **Import from bank messages.** Export your bank's messages as a file with one message per line and Qirshak reads each line as a bank message, pulling out the amount, merchant, date and time by code. Any line that is not a debit (an offer, a verification code, a balance) is skipped rather than counted as an error.
 - **Import from a photo.** A picture of a bank message or a receipt is read on the device itself: Arabic text recognition built into the app, with no internet, no server and no account. What it reads goes into the same import preview that pulls out the amount and the merchant.
 - **Excel now reads as a table** from the same import button instead of arriving as text, and it works with other apps' exports, not only Qirshak's own files.
