@@ -607,7 +607,7 @@ appId: com.qirshak.app
 - waitForAnimationToEnd
 - tapOn:
     id: "statement_paste_input"
-- inputText: "20/12/2026 CARREFOUR 250.00"
+- inputText: "20/12/2026 METRO MARKET 175.50"
 - hideKeyboard
 - takeScreenshot: 142_import_typed
 - scrollUntilVisible:
@@ -619,9 +619,22 @@ appId: com.qirshak.app
     id: "parse_statement_btn"
 - waitForAnimationToEnd
 - takeScreenshot: 143_import_preview
+# الحفظ نفسه: الاستيراد لازم يقفل الشاشة والحركة تبقى في الدفتر.
 - tapOn:
-    id: "statement_import_back_btn"
+    id: "save_imported_btn"
 - waitForAnimationToEnd
+- takeScreenshot: 144_import_saved
+- assertNotVisible:
+    id: "save_imported_btn"
+- tapOn:
+    id: "nav_expenses"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      text: "METRO"
+    direction: DOWN
+    centerElement: true
+- assertVisible: "METRO"
 
 # @flow 16_challenges
 appId: com.qirshak.app
