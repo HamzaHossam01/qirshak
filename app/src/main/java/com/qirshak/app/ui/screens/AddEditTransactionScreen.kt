@@ -213,7 +213,9 @@ fun AddEditTransactionScreen(
                     .fillMaxSize()
                     .widthIn(max = 640.dp)
                     .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
+                    // مساحة زيادة تحت: زرار الحفظ آخر حاجة في الشاشة، وكان بيلزق في
+                    // حرف الشاشة التحتاني فالضغطة عليه بتبقى صعبة.
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {

@@ -118,6 +118,7 @@ appId: com.qirshak.app
     element:
       id: "more_stats"
     direction: DOWN
+    centerElement: true
 - assertVisible:
     id: "more_stats"
 - tapOn:
@@ -151,10 +152,16 @@ appId: com.qirshak.app
     element:
       id: "save_tx_btn"
     direction: DOWN
+    centerElement: true
+    visibilityPercentage: 100
 - tapOn:
     id: "save_tx_btn"
 - waitForAnimationToEnd
 - takeScreenshot: 22_home_after_save
+# الحفظ لازم يقفل الشاشة: الزرار اللي تحت ممكن يبقى نصه تحت حرف الشاشة، والضغط
+# عليه وهو مقصوص بيضيع من غير ما يقول، فالسيناريو بيتأكد إن الشاشة اتقفلت.
+- assertNotVisible:
+    id: "save_tx_btn"
 - assertVisible: "Carrefour"
 
 # @flow 04_expenses_search
@@ -237,6 +244,7 @@ appId: com.qirshak.app
     element:
       id: "confirm_save_inst_btn"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "confirm_save_inst_btn"
 - waitForAnimationToEnd
@@ -256,6 +264,7 @@ appId: com.qirshak.app
     element:
       id: "more_stats"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_stats"
 - waitForAnimationToEnd
@@ -266,6 +275,7 @@ appId: com.qirshak.app
     element:
       id: "more_gold"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_gold"
 - waitForAnimationToEnd
@@ -276,6 +286,7 @@ appId: com.qirshak.app
     element:
       id: "more_rules"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_rules"
 - waitForAnimationToEnd
@@ -286,6 +297,7 @@ appId: com.qirshak.app
     element:
       id: "more_about"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_about"
 - waitForAnimationToEnd
@@ -307,6 +319,7 @@ appId: com.qirshak.app
     element:
       id: "more_settings"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_settings"
 - waitForAnimationToEnd
@@ -367,6 +380,7 @@ appId: com.qirshak.app
     element:
       id: "switch_flag_secure"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "switch_flag_secure"
 - waitForAnimationToEnd
@@ -405,6 +419,7 @@ appId: com.qirshak.app
     element:
       id: "more_settings"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_settings"
 - waitForAnimationToEnd
@@ -440,6 +455,7 @@ appId: com.qirshak.app
     element:
       id: "more_savings"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_savings"
 - waitForAnimationToEnd
@@ -459,6 +475,7 @@ appId: com.qirshak.app
     element:
       id: "confirm_save_goal_btn"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "confirm_save_goal_btn"
 - waitForAnimationToEnd
@@ -480,6 +497,7 @@ appId: com.qirshak.app
     element:
       id: "more_rules"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_rules"
 - waitForAnimationToEnd
@@ -511,6 +529,7 @@ appId: com.qirshak.app
     element:
       id: "more_debts"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_debts"
 - waitForAnimationToEnd
@@ -549,6 +568,7 @@ appId: com.qirshak.app
     element:
       id: "sms_parse_save_btn"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "sms_parse_save_btn"
 - waitForAnimationToEnd
@@ -569,6 +589,7 @@ appId: com.qirshak.app
     element:
       id: "more_statement_import"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_statement_import"
 - waitForAnimationToEnd
@@ -593,6 +614,7 @@ appId: com.qirshak.app
     element:
       id: "parse_statement_btn"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "parse_statement_btn"
 - waitForAnimationToEnd
@@ -613,6 +635,7 @@ appId: com.qirshak.app
     element:
       id: "more_challenges"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_challenges"
 - waitForAnimationToEnd
@@ -645,6 +668,7 @@ appId: com.qirshak.app
     element:
       id: "more_stats"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_stats"
 - waitForAnimationToEnd
@@ -656,6 +680,7 @@ appId: com.qirshak.app
     element:
       id: "more_gold"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_gold"
 - waitForAnimationToEnd
@@ -681,6 +706,7 @@ appId: com.qirshak.app
     element:
       id: "more_backup"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_backup"
 - waitForAnimationToEnd
@@ -698,6 +724,7 @@ appId: com.qirshak.app
     element:
       id: "more_about"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_about"
 - waitForAnimationToEnd
@@ -719,10 +746,13 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_expenses"
 - waitForAnimationToEnd
+- assertVisible:
+    id: "expenses_search_input"
 - scrollUntilVisible:
     element:
       text: "Carrefour"
     direction: DOWN
+    centerElement: true
 - tapOn: "Carrefour"
 - waitForAnimationToEnd
 - tapOn:
@@ -741,6 +771,7 @@ appId: com.qirshak.app
     element:
       text: "Carrefour"
     direction: DOWN
+    centerElement: true
 - assertVisible: "Carrefour"
 
 # @flow 20_before_buy
@@ -755,6 +786,7 @@ appId: com.qirshak.app
     element:
       id: "more_before_buy"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_before_buy"
 - waitForAnimationToEnd
@@ -773,6 +805,7 @@ appId: com.qirshak.app
     element:
       id: "before_buy_item_input"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "before_buy_item_input"
 - inputText: "Headphones"
@@ -798,6 +831,7 @@ appId: com.qirshak.app
     element:
       id: "more_envelopes"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "more_envelopes"
 - waitForAnimationToEnd
