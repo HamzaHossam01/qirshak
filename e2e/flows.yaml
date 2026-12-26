@@ -992,7 +992,8 @@ appId: com.qirshak.app
 appId: com.qirshak.app
 ---
 # كل صف في «المزيد» بيتفتح ويتقفل: أي شاشة بتقع أو بتعلّق السيناريو بيفشل عندها باسمها.
-# Every row in More is opened and closed; a screen that crashes fails the flow at its own step.
+# Screens that show their one-time feature guide on first open get its button pressed
+# (optionally) before they are closed. Every row in More is opened and closed.
 - launchApp
 - waitForAnimationToEnd
 - tapOn:
@@ -1005,6 +1006,13 @@ appId: com.qirshak.app
     centerElement: true
 - tapOn:
     id: "more_stats"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 2501_stats
 - back
@@ -1024,6 +1032,13 @@ appId: com.qirshak.app
 - tapOn:
     id: "more_rules"
 - waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 2502_rules
 - back
 - waitForAnimationToEnd
@@ -1041,6 +1056,13 @@ appId: com.qirshak.app
     centerElement: true
 - tapOn:
     id: "more_debts"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 2503_debts
 - back
@@ -1060,6 +1082,13 @@ appId: com.qirshak.app
 - tapOn:
     id: "more_envelopes"
 - waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 2504_envelopes
 - back
 - waitForAnimationToEnd
@@ -1077,6 +1106,13 @@ appId: com.qirshak.app
     centerElement: true
 - tapOn:
     id: "more_jameya"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 2505_jameya
 - back
@@ -1096,6 +1132,13 @@ appId: com.qirshak.app
 - tapOn:
     id: "more_savings"
 - waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 2506_savings
 - back
 - waitForAnimationToEnd
@@ -1113,6 +1156,13 @@ appId: com.qirshak.app
     centerElement: true
 - tapOn:
     id: "more_gold"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 2507_gold
 - back
@@ -1132,6 +1182,13 @@ appId: com.qirshak.app
 - tapOn:
     id: "more_exchange_rates"
 - waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 2508_exchange_rates
 - back
 - waitForAnimationToEnd
@@ -1149,6 +1206,13 @@ appId: com.qirshak.app
     centerElement: true
 - tapOn:
     id: "more_price_watch"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 2509_price_watch
 - back
@@ -1168,6 +1232,13 @@ appId: com.qirshak.app
 - tapOn:
     id: "more_unit_price"
 - waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 2510_unit_price
 - back
 - waitForAnimationToEnd
@@ -1185,6 +1256,13 @@ appId: com.qirshak.app
     centerElement: true
 - tapOn:
     id: "more_before_buy"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 2511_before_buy
 - back
@@ -1204,6 +1282,13 @@ appId: com.qirshak.app
 - tapOn:
     id: "more_daily_rule"
 - waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 2512_daily_rule
 - back
 - waitForAnimationToEnd
@@ -1221,6 +1306,13 @@ appId: com.qirshak.app
     centerElement: true
 - tapOn:
     id: "more_challenges"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 2513_challenges
 - back
@@ -1240,10 +1332,17 @@ appId: com.qirshak.app
 - tapOn:
     id: "more_ellemma"
 - waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 2514_ellemma
-# اللمة قسم على مستويين: قايمة اللمّات وبعدها شاشة التقسيم، فالرجوع بيقفل الاتنين.
 - back
 - waitForAnimationToEnd
+# اللمة قسم على مستويين، فالرجوع بيقفل الاتنين.
 - back
 - waitForAnimationToEnd
 - assertVisible:
@@ -1260,6 +1359,13 @@ appId: com.qirshak.app
     centerElement: true
 - tapOn:
     id: "more_small_change"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 2515_small_change
 - back
@@ -1279,6 +1385,13 @@ appId: com.qirshak.app
 - tapOn:
     id: "more_silent_bill"
 - waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 2516_silent_bill
 - back
 - waitForAnimationToEnd
@@ -1296,6 +1409,13 @@ appId: com.qirshak.app
     centerElement: true
 - tapOn:
     id: "more_weekly_summary"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 2517_weekly_summary
 - back
@@ -1315,6 +1435,13 @@ appId: com.qirshak.app
 - tapOn:
     id: "more_month_report"
 - waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 2518_month_report
 - back
 - waitForAnimationToEnd
@@ -1332,6 +1459,13 @@ appId: com.qirshak.app
     centerElement: true
 - tapOn:
     id: "more_statement_import"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 2519_statement_import
 - back
@@ -1351,6 +1485,13 @@ appId: com.qirshak.app
 - tapOn:
     id: "more_review"
 - waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 2520_review
 - back
 - waitForAnimationToEnd
@@ -1368,6 +1509,13 @@ appId: com.qirshak.app
     centerElement: true
 - tapOn:
     id: "more_backup"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 2521_backup
 - back
@@ -1387,6 +1535,13 @@ appId: com.qirshak.app
 - tapOn:
     id: "more_drive_restore"
 - waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 2522_drive_restore
 - back
 - waitForAnimationToEnd
@@ -1404,6 +1559,13 @@ appId: com.qirshak.app
     centerElement: true
 - tapOn:
     id: "more_privacy"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 2523_privacy
 - back
@@ -1423,6 +1585,13 @@ appId: com.qirshak.app
 - tapOn:
     id: "more_notif_access"
 - waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 2524_notif_access
 - back
 - waitForAnimationToEnd
@@ -1440,6 +1609,13 @@ appId: com.qirshak.app
     centerElement: true
 - tapOn:
     id: "more_about"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 2525_about
 - back
@@ -1459,6 +1635,13 @@ appId: com.qirshak.app
 - tapOn:
     id: "more_feature_intros"
 - waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 2526_feature_intros
 - back
 - waitForAnimationToEnd
@@ -1476,6 +1659,13 @@ appId: com.qirshak.app
     centerElement: true
 - tapOn:
     id: "more_settings"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 2527_settings
 - back
