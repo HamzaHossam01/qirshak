@@ -138,3 +138,9 @@
 ## Build 68: deleting asks everywhere
 - **Deleting a payment from a debt record, a price reading, or an item's price now asks first**, with the same confirmation the envelopes, gold, goals and budgets use: it names what is going, and you can cancel.
 
+## بناء 69: التقرير الشهري على جهاز حقيقي
+- **شاشة التقرير الشهري بقت جزء من الاختبار على جهاز أندرويد**: بتتفتح، بتتراجع شهر لورا، وبيتأكد إن زرار المشاركة موجود. مفيش تغيير في الشكل.
+
+## Build 69: the monthly report on a real device
+- **The monthly report screen is now part of the on-device test**: it opens, steps one month back, and the share button is checked. No visual change.
+
