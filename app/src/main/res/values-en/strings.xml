@@ -781,6 +781,7 @@
     <string name="envelope_amount">Amount</string>
     <string name="envelope_saved">Saved</string>
     <string name="envelope_empty">No envelopes yet. Create one for any money that is not yours.</string>
+    <string name="envelope_delete_confirm">Delete the envelope "%1$s" and every entry in it? This cannot be undone.</string>
     <string name="envelope_deposited">In</string>
     <string name="envelope_spent">Spent</string>
     <string name="envelope_save">Save</string>

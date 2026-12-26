@@ -3,6 +3,7 @@ package com.qirshak.app.ui.screens
 import com.qirshak.app.core.util.DateText
 import com.qirshak.app.core.util.egpText
 import com.qirshak.app.ui.components.DashTopAppBar
+import com.qirshak.app.ui.components.dialogTestTags
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -69,6 +71,7 @@ fun EnvelopeScreen(
 ) {
     var showCreate by remember { mutableStateOf(false) }
     var entryTarget by remember { mutableStateOf<Pair<EnvelopeEntity, Boolean>?>(null) }
+    var deleteTarget by remember { mutableStateOf<EnvelopeEntity?>(null) }
 
     val byEnvelope = remember(entries) { entries.groupBy { it.envelopeId } }
     val total = remember(envelopes, entries) {
@@ -97,7 +100,8 @@ fun EnvelopeScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .testTag("envelope_screen"),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
@@ -127,7 +131,7 @@ fun EnvelopeScreen(
                     )
                 }
             }
-            Button(onClick = { showCreate = true }, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = { showCreate = true }, modifier = Modifier.fillMaxWidth().testTag("envelope_new_btn")) {
                 Icon(Icons.Filled.Add, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.envelope_new))
@@ -170,7 +174,10 @@ fun EnvelopeScreen(
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                 )
-                                IconButton(onClick = { onDelete(envelope.id) }) {
+                                IconButton(
+                                    onClick = { deleteTarget = envelope },
+                                    modifier = Modifier.testTag("envelope_delete_btn"),
+                                ) {
                                     Icon(Icons.Filled.Delete, contentDescription = null)
                                 }
                             }
@@ -185,10 +192,16 @@ fun EnvelopeScreen(
                                 Text(envelope.note, style = MaterialTheme.typography.bodySmall)
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = { entryTarget = envelope to false }) {
+                                OutlinedButton(
+                                    onClick = { entryTarget = envelope to false },
+                                    modifier = Modifier.testTag("envelope_add_money_btn"),
+                                ) {
                                     Text(stringResource(R.string.envelope_add_money))
                                 }
-                                OutlinedButton(onClick = { entryTarget = envelope to true }) {
+                                OutlinedButton(
+                                    onClick = { entryTarget = envelope to true },
+                                    modifier = Modifier.testTag("envelope_spend_btn"),
+                                ) {
                                     Text(stringResource(R.string.envelope_spend))
                                 }
                             }
@@ -217,6 +230,32 @@ fun EnvelopeScreen(
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+
+    deleteTarget?.let { target ->
+        AlertDialog(
+            // النافذة نافذة لوحدها، والوسم مش بيوصل لشجرة إمكانية الوصول من غير السطر ده.
+            modifier = Modifier.dialogTestTags(),
+            onDismissRequest = { deleteTarget = null },
+            title = { Text(stringResource(R.string.delete)) },
+            text = { Text(stringResource(R.string.envelope_delete_confirm, target.name)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDelete(target.id)
+                        deleteTarget = null
+                    },
+                    modifier = Modifier.testTag("envelope_delete_confirm_btn"),
+                ) {
+                    Text(stringResource(R.string.delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteTarget = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
     }
 
     if (showCreate) {
@@ -258,6 +297,7 @@ private fun AmountDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.dialogTestTags(),
         title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -267,7 +307,7 @@ private fun AmountDialog(
                         onValueChange = { name = it },
                         label = { Text(stringResource(R.string.envelope_name)) },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().testTag("envelope_name_input"),
                     )
                 } else {
                     OutlinedTextField(
@@ -276,7 +316,7 @@ private fun AmountDialog(
                         label = { Text(stringResource(R.string.envelope_amount)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().testTag("envelope_amount_input"),
                     )
                 }
                 OutlinedTextField(
@@ -284,7 +324,7 @@ private fun AmountDialog(
                     onValueChange = { note = it },
                     label = { Text(stringResource(R.string.envelope_note)) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag("envelope_note_input"),
                 )
             }
         },
@@ -292,6 +332,7 @@ private fun AmountDialog(
             TextButton(
                 onClick = { onConfirm(name, amountMinor, note) },
                 enabled = if (nameField) name.isNotBlank() else amountMinor > 0L,
+                modifier = Modifier.testTag("envelope_save_btn"),
             ) {
                 Text(stringResource(R.string.envelope_save))
             }

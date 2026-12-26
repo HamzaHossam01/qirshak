@@ -123,3 +123,11 @@
 
 ## Build 66: quick settings tile
 - **One tap in the quick settings shade** opens the new-expense screen directly, without hunting for the icon.
+
+## بناء 67: حذف الظرف بيتأكد الأول
+- **زرار الحذف في شاشة الظروف بقى بيسألك قبل ما يمسح.** كان ضغطة واحدة على السلة بتمسح الظرف وكل حركاته على طول من غير سؤال ومن غير رجوع؛ دلوقتي بيطلع تأكيد باسم الظرف، وتقدر تلغي.
+- **الظروف وشاشة «قبل ما تشتري» بقوا بيتجربوا على جهاز أندرويد فعلي** مع باقي الشاشات في كل بناء: بتتعمل ظروف جديدة، تتحط فيها فلوس، ويتأكد إن التأكيد بيظهر قبل الحذف.
+
+## Build 67: deleting an envelope asks first
+- **The bin in the envelopes screen now asks before it deletes.** One tap used to wipe the envelope and every entry in it, with no question and no way back; now a confirmation names the envelope, and you can cancel.
+- **Envelopes and the before-you-buy screen are now driven on a real Android device** with the rest of the screens on every build: a new envelope is created, money is added to it, and the delete confirmation is checked before anything is removed.

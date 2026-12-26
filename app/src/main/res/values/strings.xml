@@ -804,6 +804,7 @@
     <string name="envelope_amount">المبلغ</string>
     <string name="envelope_saved">اتحفظ</string>
     <string name="envelope_empty">لسه مفيش ظروف. اعمل ظرف لأي فلوس مش بتاعتك.</string>
+    <string name="envelope_delete_confirm">تحذف ظرف «%1$s» وكل حركاته؟ الخطوة دي مالهاش رجوع.</string>
     <string name="envelope_deposited">دخل</string>
     <string name="envelope_spent">اتصرف</string>
     <string name="envelope_save">احفظ</string>

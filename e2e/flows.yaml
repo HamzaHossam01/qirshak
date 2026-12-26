@@ -742,3 +742,102 @@ appId: com.qirshak.app
       text: "Carrefour"
     direction: DOWN
 - assertVisible: "Carrefour"
+
+# @flow 20_before_buy
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_more"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_before_buy"
+    direction: DOWN
+- tapOn:
+    id: "more_before_buy"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "before_buy_screen"
+- takeScreenshot: 200_before_buy_empty
+- tapOn:
+    id: "before_buy_price_input"
+- inputText: "1200"
+- hideKeyboard
+- waitForAnimationToEnd
+- takeScreenshot: 201_before_buy_verdict
+- assertVisible:
+    id: "before_buy_verdict_card"
+- scrollUntilVisible:
+    element:
+      id: "before_buy_item_input"
+    direction: DOWN
+- tapOn:
+    id: "before_buy_item_input"
+- inputText: "Headphones"
+- hideKeyboard
+- waitForAnimationToEnd
+- takeScreenshot: 202_before_buy_item
+- tapOn:
+    id: "before_buy_back_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 203_before_buy_back
+- assertVisible:
+    id: "nav_more"
+
+# @flow 21_envelopes
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_more"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_envelopes"
+    direction: DOWN
+- tapOn:
+    id: "more_envelopes"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "envelope_screen"
+- takeScreenshot: 210_envelopes
+- tapOn:
+    id: "envelope_new_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 211_envelope_dialog
+- tapOn:
+    id: "envelope_name_input"
+- inputText: "Travel"
+- hideKeyboard
+- tapOn:
+    id: "envelope_save_btn"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "envelope_add_money_btn"
+- takeScreenshot: 212_envelope_created
+- tapOn:
+    id: "envelope_add_money_btn"
+- waitForAnimationToEnd
+- tapOn:
+    id: "envelope_amount_input"
+- inputText: "1500"
+- hideKeyboard
+- tapOn:
+    id: "envelope_save_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 213_envelope_funded
+- assertVisible:
+    id: "envelope_spend_btn"
+- tapOn:
+    id: "envelope_delete_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 214_envelope_delete_confirm
+- assertVisible:
+    id: "envelope_delete_confirm_btn"
+- tapOn: "Cancel"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "envelope_add_money_btn"
