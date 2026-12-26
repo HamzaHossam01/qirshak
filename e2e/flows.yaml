@@ -629,12 +629,9 @@ appId: com.qirshak.app
 - tapOn:
     id: "nav_expenses"
 - waitForAnimationToEnd
-- scrollUntilVisible:
-    element:
-      text: "METRO"
-    direction: DOWN
-    centerElement: true
-- assertVisible: "METRO"
+# الدفتر قصير هنا (حركتين)، فالتمرير مش هيلاقي حاجة يوسّطها: التأكيد على الظهور بس.
+- assertVisible: "METRO MARKET"
+- takeScreenshot: 145_imported_row_in_ledger
 
 # @flow 16_challenges
 appId: com.qirshak.app
