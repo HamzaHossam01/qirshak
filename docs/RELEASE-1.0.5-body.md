@@ -144,3 +144,9 @@
 ## Build 69: the monthly report on a real device
 - **The monthly report screen is now part of the on-device test**: it opens, steps one month back, and the share button is checked. No visual change.
 
+## بناء 70: متابعة الأسعار على جهاز حقيقي
+- **متابعة الأسعار بقت جزء من الاختبار على جهاز أندرويد**: بيتعمل صنف جديد، بتتضاف له قراءة سعر، وبيتأكد إن الشاشة رجعت سليمة. وكمان حقول النافذتين بقيت متاحة لقارئ الشاشة.
+
+## Build 70: price watch on a real device
+- **The price-watch feature is now part of the on-device test**: a new item is created, a price reading is added, and the screen is checked. The fields in its two dialogs are now exposed to screen readers too.
+

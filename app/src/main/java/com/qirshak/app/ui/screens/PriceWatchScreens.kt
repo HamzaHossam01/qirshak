@@ -67,6 +67,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import com.qirshak.app.ui.components.ConfirmDeleteDialog
+import com.qirshak.app.ui.components.dialogTestTags
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -341,6 +342,8 @@ private fun CreatePriceWatchDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        // النافذة نافذة لوحدها: من غير السطر ده الوسوم جوّاها مش بتوصل لشجرة إمكانية الوصول.
+        modifier = Modifier.dialogTestTags(),
         title = { Text(stringResource(R.string.price_watch_title)) },
         text = {
             Column(
@@ -734,6 +737,7 @@ fun PriceWatchDetailScreen(
 
         AlertDialog(
             onDismissRequest = { showAddPointDialog = false },
+            modifier = Modifier.dialogTestTags(),
             title = { Text(stringResource(R.string.price_add_price_title, watch.name)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

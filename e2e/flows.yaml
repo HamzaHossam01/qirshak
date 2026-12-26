@@ -1719,3 +1719,68 @@ appId: com.qirshak.app
 - waitForAnimationToEnd
 - assertVisible:
     id: "nav_more"
+
+# @flow 27_price_watch
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_more"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "more_price_watch"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "more_price_watch"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "price_watch_back_btn"
+- takeScreenshot: 270_price_watch_list
+- tapOn:
+    id: "price_watch_empty_add_btn"
+    optional: true
+- tapOn:
+    id: "price_watch_add_btn"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "pw_name_input"
+- inputText: "Rice"
+- hideKeyboard
+- takeScreenshot: 271_price_watch_new
+- tapOn:
+    id: "pw_save_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 272_price_watch_saved
+- assertVisible: "Rice"
+- tapOn: "Rice"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "pw_add_point_btn"
+- tapOn:
+    id: "pw_add_point_btn"
+- waitForAnimationToEnd
+- tapOn:
+    id: "pw_point_amount_input"
+- inputText: "50"
+- hideKeyboard
+- takeScreenshot: 273_price_watch_point
+- tapOn:
+    id: "pw_point_save_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 274_price_watch_point_saved
+- assertVisible:
+    id: "pw_add_point_btn"
+- tapOn:
+    id: "pw_detail_back_btn"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "price_watch_back_btn"
+- tapOn:
+    id: "price_watch_back_btn"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "nav_more"
