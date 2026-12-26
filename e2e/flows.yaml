@@ -1822,3 +1822,50 @@ appId: com.qirshak.app
 - waitForAnimationToEnd
 - takeScreenshot: 283_filters_back_to_all
 - assertVisible: "Carrefour"
+
+# @flow 29_duplicate_tx
+appId: com.qirshak.app
+---
+# «كرّر»: بتفتح نفس الحركة كحركة جديدة بتاريخ النهارده، من غير ما تلمس الأصل.
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_expenses"
+- waitForAnimationToEnd
+# إجمالي اللي ظاهر فوق القايمة
+- assertVisible:
+    id: "expenses_totals"
+- takeScreenshot: 290_expenses_totals
+- scrollUntilVisible:
+    element:
+      text: "Carrefour"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Carrefour"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "duplicate_tx_btn"
+- tapOn:
+    id: "duplicate_tx_btn"
+- waitForAnimationToEnd
+# شاشة حركة جديدة، والمبلغ والتاجر متعبّيين من الأصل
+- assertVisible:
+    id: "tx_amount_input"
+- assertVisible: "Carrefour"
+- takeScreenshot: 291_duplicate_prefilled
+- scrollUntilVisible:
+    element:
+      id: "save_tx_btn"
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 100
+- tapOn:
+    id: "save_tx_btn"
+- waitForAnimationToEnd
+# الحفظ قفل الشاشة، ورجعنا للقايمة (مش لشاشة تعديل الحركة الأصلية)
+- assertNotVisible:
+    id: "save_tx_btn"
+- assertVisible:
+    id: "expenses_search_input"
+- takeScreenshot: 292_after_duplicate
+- assertVisible: "Carrefour"

@@ -1,5 +1,6 @@
 package com.qirshak.app.ui.screens
 
+import java.math.BigDecimal
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,8 @@ import com.qirshak.app.core.util.NumberFormatter
 import com.qirshak.app.data.local.entity.AccountEntity
 import com.qirshak.app.data.local.entity.CategoryEntity
 import com.qirshak.app.data.local.entity.TransactionEntity
+import com.qirshak.app.domain.currency.CurrencyMath
+import com.qirshak.app.domain.ledger.LedgerTotalsCalculator
 import com.qirshak.app.data.local.entity.TransactionSource
 import com.qirshak.app.data.local.entity.TransactionType
 import com.qirshak.app.data.preferences.UserPreferences
@@ -49,8 +52,16 @@ import com.qirshak.app.ui.components.DashHeader
 import com.qirshak.app.ui.components.DashSearchField
 import com.qirshak.app.ui.theme.DashType
 import com.qirshak.app.ui.theme.LocalDashColors
+import com.qirshak.app.ui.theme.LocalQirshakColors
 import com.qirshak.app.ui.components.EmptyStateCard
 import com.qirshak.app.ui.components.TransactionItemCard
+
+/** مبلغ بالجنيه من الأصغر وحدة (قرش) للنص اللي بيتعرض، بأرقام غربية زي باقي الفلوس. */
+private fun egpText(amountMinor: Long, prefs: UserPreferences): String =
+    NumberFormatter.formatMinorAmount(
+        amountMinor = amountMinor,
+        useArabicDigits = prefs.useArabicDigits,
+    )
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -61,6 +72,7 @@ fun ExpensesScreen(
     prefs: UserPreferences,
     onOpenTransaction: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    ratesToEgp: Map<String, BigDecimal> = CurrencyMath.DEFAULT_RATES_TO_EGP,
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf<TransactionType?>(null) }
@@ -91,6 +103,11 @@ fun ExpensesScreen(
         }
     }
 
+    // إجمالي اللي ظاهر بس: البحث والفلتر بيغيّروا الأرقام دي زي ما بيغيّروا القايمة.
+    val totals = remember(filtered, ratesToEgp) {
+        LedgerTotalsCalculator.totals(filtered, ratesToEgp)
+    }
+
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier
@@ -101,6 +118,56 @@ fun ExpensesScreen(
                 wordmark = stringResource(R.string.nav_expenses),
                 date = stringResource(R.string.dash_count_of, NumberFormatter.formatInt(filtered.size, prefs.useArabicDigits)),
             )
+            if (!totals.isEmpty) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 2.dp)
+                        .testTag("expenses_totals"),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (totals.expenseMinor != 0L) {
+                        Text(
+                            text = stringResource(
+                                R.string.expenses_totals_out,
+                                egpText(totals.expenseMinor, prefs),
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = LocalQirshakColors.current.expense,
+                        )
+                    }
+                    if (totals.incomeMinor != 0L) {
+                        Text(
+                            text = stringResource(
+                                R.string.expenses_totals_in,
+                                egpText(totals.incomeMinor, prefs),
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = LocalQirshakColors.current.income,
+                        )
+                    }
+                    Text(
+                        text = stringResource(
+                            R.string.expenses_totals_net,
+                            egpText(totals.netMinor, prefs),
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = LocalDashColors.current.ink2,
+                    )
+                    if (totals.convertedFromOtherCurrencies) {
+                        Text(
+                            text = stringResource(R.string.expenses_totals_converted),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = LocalDashColors.current.ink3,
+                        )
+                    }
+                }
+            }
+
             Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
                 DashSearchField(
                     value = searchQuery,

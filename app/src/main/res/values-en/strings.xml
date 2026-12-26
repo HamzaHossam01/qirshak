@@ -26,6 +26,12 @@
     <string name="cancel">Cancel</string>
     <string name="edit">Edit</string>
     <string name="delete">Delete</string>
+    <string name="expenses_totals_out">Out %1$s</string>
+    <string name="add_edit_duplicate">Duplicate</string>
+    <string name="settings_account_net">Net movement %1$s</string>
+    <string name="expenses_totals_in">In %1$s</string>
+    <string name="expenses_totals_net">Net %1$s</string>
+    <string name="expenses_totals_converted">(converted to EGP)</string>
     <string name="confirm_delete_title">Delete this item?</string>
     <string name="confirm_delete_named_title">Delete &quot;%1$s&quot;?</string>
     <string name="confirm_delete_message">This cannot be undone.</string>

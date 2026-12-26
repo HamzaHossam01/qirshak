@@ -81,6 +81,7 @@ import com.qirshak.app.core.util.ShareIntake
 import com.qirshak.app.core.util.SharedIntake
 import com.qirshak.app.data.local.entity.TransactionEntity
 import com.qirshak.app.data.local.entity.TransactionItemEntity
+import com.qirshak.app.domain.ledger.LedgerTotalsCalculator
 import com.qirshak.app.domain.receipt.TransactionItemInput
 import com.qirshak.app.data.local.entity.TransactionSource
 import com.qirshak.app.data.local.entity.TransactionType
@@ -154,6 +155,9 @@ private data class PrefillDraft(
     val source: TransactionSource = TransactionSource.MANUAL,
     val rawText: String? = null,
     val receiptPath: String? = null,
+    val accountId: Long? = null,
+    val note: String = "",
+    val currency: String = "EGP",
 )
 
 class MainActivity : AppCompatActivity() {
@@ -461,6 +465,7 @@ private fun QirshakAppShell(
     val needsReviewCount by mainViewModel.needsReviewCount.collectAsStateWithLifecycle()
     val categories by mainViewModel.categories.collectAsStateWithLifecycle()
     val accounts by mainViewModel.accounts.collectAsStateWithLifecycle()
+    val fxRates by mainViewModel.fxBigDecimalRates.collectAsStateWithLifecycle()
     val budgetProgress by mainViewModel.budgetProgressList.collectAsStateWithLifecycle()
     val budgets by mainViewModel.budgets.collectAsStateWithLifecycle()
     val installments by mainViewModel.installments.collectAsStateWithLifecycle()
@@ -751,6 +756,7 @@ private fun QirshakAppShell(
                                 prefillDraft = null
                                 navController.navigate("add_edit/$id")
                             },
+                            ratesToEgp = fxRates,
                         )
                     }
 
@@ -838,6 +844,9 @@ private fun QirshakAppShell(
                             initialSource = draft?.source ?: TransactionSource.MANUAL,
                             initialRawText = draft?.rawText,
                             initialReceiptPath = draft?.receiptPath,
+                            initialAccountId = draft?.accountId,
+                            initialNote = draft?.note.orEmpty(),
+                            initialCurrency = draft?.currency,
                             existingItems = loadedItems.map { item ->
                                 TransactionItemInput(
                                     name = item.name,
@@ -853,6 +862,32 @@ private fun QirshakAppShell(
                             onTeachRule = mainViewModel::teachMerchantRule,
                             onSave = mainViewModel::saveTransaction,
                             onDelete = mainViewModel::deleteTransaction,
+                            onDuplicate = { tx ->
+                                // نفس بيانات الحركة، بتاريخ النهارده، وبدون معرّف: حركة جديدة مش تعديل.
+                                // العملة بتتنقل زي ما هي، والمبلغ بيتقري بعدد خانات عملتها.
+                                prefillDraft = PrefillDraft(
+                                    amountMajor = java.math.BigDecimal.valueOf(tx.amount)
+                                        .movePointLeft(
+                                            com.qirshak.app.domain.currency.CurrencyCatalog
+                                                .decimalsFor(tx.currency),
+                                        )
+                                        .stripTrailingZeros()
+                                        .toPlainString(),
+                                    merchant = tx.merchant,
+                                    type = tx.type,
+                                    categoryId = tx.categoryId,
+                                    timestamp = System.currentTimeMillis(),
+                                    source = TransactionSource.MANUAL,
+                                    receiptPath = null,
+                                    accountId = tx.accountId,
+                                    note = tx.note,
+                                    currency = tx.currency,
+                                )
+                                navController.navigate("add_edit/-1") {
+                                    // شاشة الحركة الأصلية تتقفل، عشان الرجوع يرجع للقايمة مش للتعديل.
+                                    popUpTo("add_edit/{txId}") { inclusive = true }
+                                }
+                            },
                             onBack = { navController.popBackStack() },
                         )
                     }
@@ -1083,6 +1118,9 @@ private fun QirshakAppShell(
                             onShowStagedUpdate = onShowStagedUpdate,
                             prefs = prefs,
                             accounts = accounts,
+                            accountNetMinor = remember(transactions, fxRates) {
+                                LedgerTotalsCalculator.netByAccount(transactions, fxRates)
+                            },
                             smsPatterns = smsPatterns,
                             onSetThemeMode = mainViewModel::setThemeMode,
                             onSetAppIcon = mainViewModel::setAppIcon,

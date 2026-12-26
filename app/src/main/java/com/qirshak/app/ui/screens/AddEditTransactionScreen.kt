@@ -37,6 +37,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -108,6 +109,9 @@ fun AddEditTransactionScreen(
     initialSource: TransactionSource = TransactionSource.MANUAL,
     initialRawText: String? = null,
     initialReceiptPath: String? = null,
+    initialAccountId: Long? = null,
+    initialNote: String = "",
+    initialCurrency: String? = null,
     existingItems: List<TransactionItemInput> = emptyList(),
     categories: List<CategoryEntity>,
     accounts: List<AccountEntity>,
@@ -131,6 +135,7 @@ fun AddEditTransactionScreen(
         previousCategoryId: Long?,
     ) -> Unit,
     onDelete: ((TransactionEntity) -> Unit)?,
+    onDuplicate: ((TransactionEntity) -> Unit)? = null,
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -141,16 +146,23 @@ fun AddEditTransactionScreen(
                 ?: initialAmountMajor
         )
     }
-    var currency by remember(existingTx) { mutableStateOf(existingTx?.currency ?: "EGP") }
+    var currency by remember(existingTx) {
+        mutableStateOf(existingTx?.currency ?: initialCurrency ?: "EGP")
+    }
     var categoryId by remember(existingTx) {
         mutableLongStateOf(existingTx?.categoryId ?: initialCategoryId)
     }
     var categoryManuallyPicked by remember(existingTx) { mutableStateOf(existingTx != null) }
     var merchant by remember(existingTx) { mutableStateOf(existingTx?.merchant ?: initialMerchant) }
-    var note by remember(existingTx) { mutableStateOf(existingTx?.note ?: "") }
+    var note by remember(existingTx) { mutableStateOf(existingTx?.note ?: initialNote) }
     var timestamp by remember(existingTx) { mutableLongStateOf(existingTx?.timestamp ?: initialTimestamp) }
     var accountId by remember(existingTx) {
-        mutableLongStateOf(existingTx?.accountId ?: accounts.firstOrNull()?.id ?: 1L)
+        mutableLongStateOf(
+            existingTx?.accountId
+                ?: initialAccountId
+                ?: accounts.firstOrNull()?.id
+                ?: 1L,
+        )
     }
     var showDatePicker by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
@@ -186,6 +198,19 @@ fun AddEditTransactionScreen(
                     }
                 },
                 actions = {
+                    // «كرّر»: نفس الحركة بتتفتح كحركة جديدة بتاريخ النهارده، بدل ما تعيد كتابتها.
+                    if (existingTx != null && onDuplicate != null) {
+                        IconButton(
+                            onClick = { onDuplicate(existingTx) },
+                            modifier = Modifier.testTag("duplicate_tx_btn"),
+                        ) {
+                            Icon(
+                                Icons.Filled.ContentCopy,
+                                contentDescription = stringResource(R.string.add_edit_duplicate),
+                                tint = LocalQirshakColors.current.income,
+                            )
+                        }
+                    }
                     if (existingTx != null && onDelete != null) {
                         IconButton(
                             onClick = { showDeleteConfirm = true },

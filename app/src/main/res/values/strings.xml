@@ -26,6 +26,12 @@
     <string name="cancel">إلغاء</string>
     <string name="edit">تعديل</string>
     <string name="delete">حذف</string>
+    <string name="expenses_totals_out">خارج %1$s</string>
+    <string name="add_edit_duplicate">كرّر الحركة</string>
+    <string name="settings_account_net">صافي الحركة %1$s</string>
+    <string name="expenses_totals_in">داخل %1$s</string>
+    <string name="expenses_totals_net">الصافي %1$s</string>
+    <string name="expenses_totals_converted">(محوّل للجنيه)</string>
     <string name="confirm_delete_title">تحذف العنصر ده؟</string>
     <string name="confirm_delete_named_title">تحذف «%1$s»؟</string>
     <string name="confirm_delete_message">الخطوة دي مالهاش رجوع.</string>

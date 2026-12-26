@@ -392,6 +392,7 @@ private fun MoreMenuCard(
 fun SettingsScreen(
     prefs: UserPreferences,
     accounts: List<AccountEntity>,
+    accountNetMinor: Map<Long, Long> = emptyMap(),
     smsPatterns: List<SmsPatternEntity>,
     onSetThemeMode: (ThemeMode) -> Unit,
     onSetAppIcon: (AppIconChoice) -> Unit,
@@ -816,14 +817,35 @@ fun SettingsScreen(
                         ) {
                             Text(stringResource(R.string.settings_accounts_title), style = DashType.rowTitle, fontWeight = FontWeight.Bold)
                             accounts.forEach { acc ->
-                                Text(
-                                    text = if (!acc.last4.isNullOrBlank()) {
-                                        stringResource(R.string.settings_account_last4, acc.name.trimEnd(), acc.last4)
-                                    } else {
-                                        "• ${acc.name}"
-                                    },
-                                    style = DashType.rowTitle,
-                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = if (!acc.last4.isNullOrBlank()) {
+                                            stringResource(R.string.settings_account_last4, acc.name.trimEnd(), acc.last4)
+                                        } else {
+                                            "• ${acc.name}"
+                                        },
+                                        style = DashType.rowTitle,
+                                    )
+                                    // صافي الحركة على الحساب، بالجنيه، زي ما هو محسوب في الدفتر.
+                                    accountNetMinor[acc.id]?.let { net ->
+                                        Text(
+                                            text = stringResource(
+                                                R.string.settings_account_net,
+                                                NumberFormatter.formatMinorAmount(
+                                                    amountMinor = net,
+                                                    useArabicDigits = prefs.useArabicDigits,
+                                                ),
+                                            ),
+                                            style = DashType.rowSubtitle,
+                                            color = LocalDashColors.current.ink3,
+                                            modifier = Modifier.testTag("account_net_${acc.id}"),
+                                        )
+                                    }
+                                }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedTextField(
