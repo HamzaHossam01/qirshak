@@ -42,24 +42,34 @@ object FeatureIntroStore {
     private const val PREFS = "qirshak_feature_intros"
     private const val KEY = "seen"
 
+    /**
+     * اللي اتقفل في نفس التشغيل. الحفظ على القرص بيكتب بشكل غير متزامن، فلو الشاشة
+     * اتعملت من جديد في نفس اللحظة كانت الشرح بيرجع تاني وياخد ضغطة زيادة من المستخدم.
+     */
+    private val seenThisRun = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
     fun seenKeys(context: Context): Set<String> =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getStringSet(KEY, emptySet())
             ?.toSet()
             .orEmpty()
 
-    fun isSeen(context: Context, key: String): Boolean = seenKeys(context).contains(key)
+    fun isSeen(context: Context, key: String): Boolean =
+        seenThisRun.contains(key) || seenKeys(context).contains(key)
 
     fun markSeen(context: Context, key: String) {
+        seenThisRun.add(key)
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val current = prefs.getStringSet(KEY, emptySet()).orEmpty().toMutableSet()
         current.add(key)
-        prefs.edit().putStringSet(KEY, current).apply()
+        // commit وليس apply: القفل لازم يبان للحفظ قبل أي إعادة رسم للشاشة.
+        prefs.edit().putStringSet(KEY, current).commit()
     }
 
     /** Brings every explanation back, for the "شرح المميزات" row in settings. */
     fun resetAll(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        seenThisRun.clear()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().commit()
     }
 }
 
@@ -218,25 +228,10 @@ fun FeatureIntroDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (isArabic) {
-                    // Arabic first with the English underneath, as asked for the guides.
-                    intro.arabicBody.forEach { line ->
-                        Text(text = "• $line", style = DashType.rowTitle, color = colors.ink)
-                    }
-                    Text(
-                        text = intro.englishTitle,
-                        style = DashType.rowTitle,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.ink3,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
-                    intro.englishBody.forEach { line ->
-                        Text(text = "- $line", style = DashType.rowSubtitle, color = colors.ink3)
-                    }
-                } else {
-                    intro.englishBody.forEach { line ->
-                        Text(text = "• $line", style = DashType.rowTitle, color = colors.ink)
-                    }
+                // لغة واحدة بس: لغة الواجهة. قبل كده كان بيعرض العربي وبعده نفس الكلام
+                // بالإنجليزي، فكان بيبان كأنه مكرر أو ترجمة مش مطلوبة.
+                (if (isArabic) intro.arabicBody else intro.englishBody).forEach { line ->
+                    Text(text = "• $line", style = DashType.rowTitle, color = colors.ink)
                 }
                 Text(
                     text = stringResource(R.string.feature_intro_footer),

@@ -1,5 +1,9 @@
 package com.qirshak.app.ui.screens
 
+import com.qirshak.app.ui.components.dialogTestTags
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.activity.compose.BackHandler
 import com.qirshak.app.ui.theme.LocalDashColors
 
 import com.qirshak.app.ui.theme.DashType
@@ -109,6 +113,10 @@ fun SmsPasteScreen(
     }
 
     var smsText by remember(initialSmsText) { mutableStateOf(initialSmsText) }
+    // نفس قاعدة شاشة الحركة: نص مكتوب ما يضيعش بالرجوع من غير سؤال.
+    var savedOrLeft by remember { mutableStateOf(false) }
+    var showDiscardConfirm by remember { mutableStateOf(false) }
+    val hasTypedInput = !savedOrLeft && smsText.isNotBlank()
     var sender by remember { mutableStateOf("") }
     var lastResultText by remember { mutableStateOf<String?>(null) }
     var lastSavedTxId by remember { mutableStateOf<Long?>(null) }
@@ -150,7 +158,36 @@ fun SmsPasteScreen(
         if (autoParse && !autoParseDone && smsText.isNotBlank()) {
             autoParseDone = true
             parseAndSave()
+            // النص جه من «مشاركة» واتحفظ على طول، فمفيش كتابة معلّقة تسأل عليها.
+            savedOrLeft = true
         }
+    }
+
+    BackHandler(enabled = hasTypedInput) { showDiscardConfirm = true }
+
+    if (showDiscardConfirm) {
+        AlertDialog(
+            modifier = Modifier.dialogTestTags(),
+            onDismissRequest = { showDiscardConfirm = false },
+            title = { Text(stringResource(R.string.add_edit_discard_title)) },
+            text = { Text(stringResource(R.string.add_edit_discard_body)) },
+            confirmButton = {
+                TextButton(
+                    modifier = Modifier.testTag("confirm_discard_sms_btn"),
+                    onClick = {
+                        showDiscardConfirm = false
+                        savedOrLeft = true
+                        onBack()
+                    },
+                ) { Text(stringResource(R.string.add_edit_discard_leave)) }
+            },
+            dismissButton = {
+                TextButton(
+                    modifier = Modifier.testTag("keep_editing_sms_btn"),
+                    onClick = { showDiscardConfirm = false },
+                ) { Text(stringResource(R.string.add_edit_discard_stay)) }
+            },
+        )
     }
 
     Scaffold(
@@ -158,7 +195,10 @@ fun SmsPasteScreen(
             DashTopAppBar(
                 title = { Text(stringResource(R.string.sms_paste_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.testTag("sms_back_btn")) {
+                    IconButton(
+                        onClick = { if (hasTypedInput) showDiscardConfirm = true else onBack() },
+                        modifier = Modifier.testTag("sms_back_btn"),
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
@@ -281,7 +321,10 @@ fun SmsPasteScreen(
                 )
 
                 OutlinedButton(
-                    onClick = parseAndSave,
+                    onClick = {
+                        parseAndSave()
+                        savedOrLeft = true
+                    },
                     enabled = smsText.isNotBlank(),
                     modifier = Modifier
                         .fillMaxWidth()

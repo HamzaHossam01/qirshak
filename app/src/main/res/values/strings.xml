@@ -28,6 +28,10 @@
     <string name="delete">حذف</string>
     <string name="expenses_totals_out">خارج %1$s</string>
     <string name="add_edit_duplicate">كرّر الحركة</string>
+    <string name="add_edit_discard_title">تسيب اللي كتبته؟</string>
+    <string name="add_edit_discard_body">الحركة دي لسه ما اتحفظتش. لو خرجت دلوقتي، المبلغ والبيانات اللي كتبتها بتضيع.</string>
+    <string name="add_edit_discard_leave">سيبه واخرج</string>
+    <string name="add_edit_discard_stay">أكمل</string>
     <string name="settings_account_net">صافي الحركة %1$s</string>
     <string name="expenses_totals_in">داخل %1$s</string>
     <string name="expenses_totals_net">الصافي %1$s</string>

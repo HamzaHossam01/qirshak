@@ -1913,3 +1913,40 @@ appId: com.qirshak.app
 - waitForAnimationToEnd
 - assertVisible:
     id: "add_budget_btn"
+
+# @flow 31_discard_guard
+appId: com.qirshak.app
+---
+# نموذج فيه رقم مكتوب ما يتقفلش بالرجوع من غير سؤال، والرقم بيفضل لو اخترت تكمل.
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "main_add_fab"
+- waitForAnimationToEnd
+- tapOn:
+    id: "fab_manual"
+- waitForAnimationToEnd
+- tapOn:
+    id: "tx_amount_input"
+- inputText: "250"
+- hideKeyboard
+- back
+- waitForAnimationToEnd
+- assertVisible:
+    id: "confirm_discard_tx_btn"
+- takeScreenshot: 310_discard_ask
+- tapOn:
+    id: "keep_editing_tx_btn"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "tx_amount_input"
+- assertVisible: "250"
+- takeScreenshot: 311_still_here
+# الرجوع تاني، والمرة دي بنخرج فعلًا
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: "confirm_discard_tx_btn"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "main_add_fab"

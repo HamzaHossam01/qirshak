@@ -28,6 +28,10 @@
     <string name="delete">Delete</string>
     <string name="expenses_totals_out">Out %1$s</string>
     <string name="add_edit_duplicate">Duplicate</string>
+    <string name="add_edit_discard_title">Leave without saving?</string>
+    <string name="add_edit_discard_body">This transaction has not been saved yet. Leaving now throws away the amount and the details you typed.</string>
+    <string name="add_edit_discard_leave">Leave</string>
+    <string name="add_edit_discard_stay">Keep editing</string>
     <string name="settings_account_net">Net movement %1$s</string>
     <string name="expenses_totals_in">In %1$s</string>
     <string name="expenses_totals_net">Net %1$s</string>

@@ -12,6 +12,7 @@ import com.qirshak.app.ui.components.DashTopAppBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -166,6 +167,12 @@ fun AddEditTransactionScreen(
     }
     var showDatePicker by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    // الحركة الجديدة اللي فيها كلام مكتوب ما تتقفلش بالرجوع من غير سؤال: رقم اتكتب
+    // بالغلط وضاع كان أسوأ من سؤال واحد زايد.
+    var savedOrLeft by remember { mutableStateOf(false) }
+    var showDiscardConfirm by remember { mutableStateOf(false) }
+    val hasTypedInput = !savedOrLeft && existingTx == null &&
+        (amountText.isNotBlank() || merchant.isNotBlank() || note.isNotBlank())
     var itemDrafts by remember(existingTx) {
         mutableStateOf(ReceiptItemsCalculator.toDrafts(existingItems))
     }
@@ -183,6 +190,8 @@ fun AddEditTransactionScreen(
         }
     }
 
+    BackHandler(enabled = hasTypedInput) { showDiscardConfirm = true }
+
     Scaffold(
         topBar = {
             DashTopAppBar(
@@ -193,7 +202,10 @@ fun AddEditTransactionScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.testTag("add_edit_back_btn")) {
+                    IconButton(
+                        onClick = { if (hasTypedInput) showDiscardConfirm = true else onBack() },
+                        modifier = Modifier.testTag("add_edit_back_btn"),
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_back))
                     }
                 },
@@ -514,6 +526,7 @@ fun AddEditTransactionScreen(
                             ReceiptItemsCalculator.toInputs(itemDrafts),
                             existingTx?.categoryId,
                         )
+                        savedOrLeft = true
                         onBack()
                     },
                     modifier = Modifier
@@ -544,6 +557,33 @@ fun AddEditTransactionScreen(
         ) {
             DatePicker(state = pickerState)
         }
+    }
+
+    if (showDiscardConfirm) {
+        AlertDialog(
+            modifier = Modifier.dialogTestTags(),
+            onDismissRequest = { showDiscardConfirm = false },
+            title = { Text(stringResource(R.string.add_edit_discard_title)) },
+            text = { Text(stringResource(R.string.add_edit_discard_body)) },
+            confirmButton = {
+                TextButton(
+                    modifier = Modifier.testTag("confirm_discard_tx_btn"),
+                    onClick = {
+                        showDiscardConfirm = false
+                        savedOrLeft = true
+                        onBack()
+                    },
+                ) {
+                    Text(stringResource(R.string.add_edit_discard_leave), color = LocalQirshakColors.current.expense)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    modifier = Modifier.testTag("keep_editing_tx_btn"),
+                    onClick = { showDiscardConfirm = false },
+                ) { Text(stringResource(R.string.add_edit_discard_stay)) }
+            },
+        )
     }
 
     if (showDeleteConfirm && existingTx != null && onDelete != null) {
