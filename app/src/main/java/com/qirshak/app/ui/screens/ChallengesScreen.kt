@@ -90,6 +90,7 @@ import com.qirshak.app.domain.challenge.ChallengeType
 import com.qirshak.app.ui.components.EmptyStateCard
 import com.qirshak.app.ui.theme.LocalQirshakColors
 import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.components.inputSafeDialogProperties
 import com.qirshak.app.ui.theme.DashType
 import com.qirshak.app.ui.theme.LocalDashColors
 import java.time.LocalDate
@@ -1094,6 +1095,7 @@ private fun StartChallengeDialog(
     val needCategoryMsg = stringResource(R.string.challenges_dialog_need_category)
 
     AlertDialog(
+        properties = inputSafeDialogProperties(title.isNotBlank()),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.challenges_dialog_title)) },
         text = {

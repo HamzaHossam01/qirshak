@@ -41,6 +41,7 @@ import com.qirshak.app.ui.components.DashRule
 import com.qirshak.app.ui.components.DashTopAppBar
 import com.qirshak.app.ui.components.FeatureIntroDialog
 import com.qirshak.app.ui.components.FeatureIntros
+import com.qirshak.app.ui.components.inputSafeDialogProperties
 import com.qirshak.app.ui.theme.DashType
 import com.qirshak.app.ui.theme.LocalDashColors
 import com.qirshak.app.ui.viewmodel.DriveBackupsUiState
@@ -256,6 +257,7 @@ fun DriveRestoreScreen(
 
     if (passwordFor != null) {
         AlertDialog(
+            properties = inputSafeDialogProperties(typedPassword.isNotBlank()),
             onDismissRequest = { passwordFor = null; onPasswordDismissed() },
             title = { Text(stringResource(R.string.dr2_password_title)) },
             text = {
@@ -295,6 +297,7 @@ fun DriveRestoreScreen(
 
     if (showPasswordSetup) {
         AlertDialog(
+            properties = inputSafeDialogProperties(newPassword.isNotBlank() || newPasswordAgain.isNotBlank()),
             onDismissRequest = { showPasswordSetup = false },
             title = { Text(stringResource(R.string.dr2_password_dialog_title)) },
             text = {

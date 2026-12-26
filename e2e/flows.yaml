@@ -1865,7 +1865,51 @@ appId: com.qirshak.app
 # الحفظ قفل الشاشة، ورجعنا للقايمة (مش لشاشة تعديل الحركة الأصلية)
 - assertNotVisible:
     id: "save_tx_btn"
+# لو الحركة الجديدة أثّرت على هدف ادخار، التطبيق بيعرض ورقة «أثر المصروف على هدفك»
+# فوق القايمة؛ بنقفلها الأول قبل ما نتأكد إننا رجعنا للحركات.
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
 - assertVisible:
     id: "expenses_search_input"
 - takeScreenshot: 292_after_duplicate
 - assertVisible: "Carrefour"
+
+# @flow 30_dialog_guard
+appId: com.qirshak.app
+---
+# نافذة فيها رقم مكتوب ما بتتقفلش بضغطة برّاها: اللي كتبه المستخدم ما يضيعش بالغلط.
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_budgets"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Got it"
+    optional: true
+- tapOn:
+    text: "تمام"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "add_budget_btn"
+- waitForAnimationToEnd
+- tapOn:
+    id: "budget_limit_input"
+- inputText: "45.50"
+- hideKeyboard
+# ضغطة برّه النافذة (فوق خالص): المفروض ما تقفلهاش والرقم لسه جوّاها
+- tapOn:
+    point: "50%,6%"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "budget_limit_input"
+- takeScreenshot: 300_dialog_guard
+- tapOn: "Cancel"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "add_budget_btn"

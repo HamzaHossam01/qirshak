@@ -68,6 +68,7 @@ import com.qirshak.app.data.local.entity.RuleSource
 import com.qirshak.app.data.preferences.UserPreferences
 import com.qirshak.app.domain.categorizer.RuleEngine
 import com.qirshak.app.ui.components.EmptyStateCard
+import com.qirshak.app.ui.components.inputSafeDialogProperties
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -227,6 +228,7 @@ fun RulesScreen(
         var validationError by remember { mutableStateOf<String?>(null) }
 
         AlertDialog(
+            properties = inputSafeDialogProperties(pattern.isNotBlank()),
 
             modifier = Modifier.dialogTestTags(),
             onDismissRequest = { showAddDialog = false },
@@ -310,6 +312,7 @@ fun RulesScreen(
         var validationError by remember(rule) { mutableStateOf<String?>(null) }
 
         AlertDialog(
+            properties = inputSafeDialogProperties(pattern.isNotBlank()),
 
             modifier = Modifier.dialogTestTags(),
             onDismissRequest = { editingRule = null },

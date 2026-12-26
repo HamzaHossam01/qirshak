@@ -66,6 +66,7 @@ import com.qirshak.app.ui.components.DashRule
 import com.qirshak.app.ui.theme.LocalDashColors
 import com.qirshak.app.ui.components.EmptyStateCard
 import com.qirshak.app.ui.components.rememberNotificationPermissionRequester
+import com.qirshak.app.ui.components.inputSafeDialogProperties
 import com.qirshak.app.ui.theme.LocalQirshakColors
 import com.qirshak.app.ui.viewmodel.BudgetProgressUi
 import java.util.Locale
@@ -261,6 +262,7 @@ fun BudgetsScreen(
         var rollover by remember(target) { mutableStateOf(target?.rolloverEnabled ?: false) }
 
         AlertDialog(
+            properties = inputSafeDialogProperties(limitText.isNotBlank()),
 
             modifier = Modifier.dialogTestTags(),
             onDismissRequest = { showAddEditDialog = false },

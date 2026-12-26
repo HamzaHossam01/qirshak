@@ -75,6 +75,7 @@ import com.qirshak.app.data.preferences.UserPreferences
 import com.qirshak.app.domain.goal.GoalDelayCalculator
 import com.qirshak.app.domain.goal.GoalPaceStatus
 import com.qirshak.app.ui.components.EmptyStateCard
+import com.qirshak.app.ui.components.inputSafeDialogProperties
 import com.qirshak.app.ui.theme.LocalQirshakColors
 import java.time.LocalDate
 import java.time.ZoneId
@@ -380,6 +381,7 @@ fun SavingsGoalsScreen(
         var isPrimary by remember { mutableStateOf(goals.isEmpty()) }
 
         AlertDialog(
+            properties = inputSafeDialogProperties(title.isNotBlank() || targetStr.isNotBlank() || initialStr.isNotBlank() || monthlyStr.isNotBlank() || deadlineDaysStr.isNotBlank()),
 
             modifier = Modifier.dialogTestTags(),
             onDismissRequest = { showAddDialog = false },
@@ -467,6 +469,7 @@ fun SavingsGoalsScreen(
     contributeTarget?.let { goal ->
         var amountStr by remember { mutableStateOf("") }
         AlertDialog(
+            properties = inputSafeDialogProperties(amountStr.isNotBlank()),
             modifier = Modifier.dialogTestTags(),
             onDismissRequest = { contributeTarget = null },
             title = { Text(stringResource(R.string.sg_deposit_title, goal.title)) },

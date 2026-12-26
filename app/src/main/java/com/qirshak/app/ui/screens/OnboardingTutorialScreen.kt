@@ -3,6 +3,9 @@ package com.qirshak.app.ui.screens
 import com.qirshak.app.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,6 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.qirshak.app.core.util.LocaleController
 import com.qirshak.app.ui.components.DashRule
 import com.qirshak.app.ui.theme.DashType
 import com.qirshak.app.ui.theme.LocalDashColors
@@ -112,15 +116,24 @@ fun OnboardingTutorialScreen(
     val page = pages[pageIndex.coerceIn(0, pages.lastIndex)]
     val colors = LocalDashColors.current
     val isLast = pageIndex >= pages.lastIndex
+    // لغة واحدة بس: العربي لو الواجهة عربية، والإنجليزي لو الواجهة إنجليزية. قبل كده
+    // كانت الصفحة بتعرض العربي وبعده نفس الكلام بالإنجليزي، فكان بيبان كأنه مكرر.
+    val isArabicUi = LocaleController.isArabicUi()
+    val pageTitle = if (isArabicUi) page.arabicTitle else page.englishTitle
+    val pageBody = if (isArabicUi) page.arabicBody else page.englishBody
+    val bullet = if (isArabicUi) "• " else "- "
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .widthIn(max = 760.dp)
+            // الشاشة دي بتتعرض بره الهيكل الأساسي، فلازم تاخد حواف النظام بنفسها:
+            // من غيرها زرار «التالي» بيقع تحت شريط التنقل على أجهزة الإيماءات.
+            .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 24.dp)
             .testTag("onboarding_tutorial"),
     ) {
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = stringResource(R.string.app_name),
             style = DashType.heroNumberCompact,
@@ -142,32 +155,16 @@ fun OnboardingTutorialScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = page.arabicTitle,
+                text = pageTitle,
                 style = DashType.sectionTitle.copy(fontWeight = FontWeight.Bold),
                 color = colors.ink,
                 textAlign = TextAlign.Start,
             )
-            page.arabicBody.forEach { line ->
+            pageBody.forEach { line ->
                 Text(
-                    text = "• $line",
+                    text = bullet + line,
                     style = DashType.rowTitle,
                     color = colors.ink,
-                )
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            DashRule()
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(
-                text = page.englishTitle,
-                style = DashType.rowTitle,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.ink3,
-            )
-            page.englishBody.forEach { line ->
-                Text(
-                    text = "- $line",
-                    style = DashType.rowSubtitle,
-                    color = colors.ink3,
                 )
             }
         }

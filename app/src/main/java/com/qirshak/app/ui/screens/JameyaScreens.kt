@@ -85,6 +85,7 @@ import com.qirshak.app.domain.jameya.JameyaRoundInput
 import com.qirshak.app.domain.jameya.JameyaStatus
 import com.qirshak.app.ui.components.EmptyStateCard
 import com.qirshak.app.ui.components.rememberNotificationPermissionRequester
+import com.qirshak.app.ui.components.inputSafeDialogProperties
 import com.qirshak.app.ui.theme.LocalQirshakColors
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
@@ -840,6 +841,7 @@ private fun CreateJameyaDialog(
     }
 
     AlertDialog(
+        properties = inputSafeDialogProperties(name.isNotBlank() || monthlyStr.isNotBlank() || payoutDayStr.isNotBlank() || remindDaysStr.isNotBlank() || members.any { it.second.isNotBlank() } || note.isNotBlank()),
         onDismissRequest = onDismiss,
         modifier = Modifier.dialogTestTags(),
         title = { Text(stringResource(R.string.jameya_create_title)) },
@@ -1034,6 +1036,10 @@ private fun EditMembersDialog(
     val context = LocalContext.current
 
     AlertDialog(
+        properties = inputSafeDialogProperties(
+            editable.size > initialMembers.size ||
+                editable.withIndex().any { (i, m) -> m.name != initialMembers.getOrNull(i)?.name },
+        ),
         onDismissRequest = onDismiss,
         modifier = Modifier.dialogTestTags(),
         title = { Text(stringResource(R.string.jameya_edit_members_title)) },

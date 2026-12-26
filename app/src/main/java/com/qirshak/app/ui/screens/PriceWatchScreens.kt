@@ -86,6 +86,7 @@ import com.qirshak.app.domain.pricewatch.PriceInflationCalculator
 import com.qirshak.app.ui.components.EmptyStateCard
 import com.qirshak.app.ui.theme.LocalQirshakColors
 import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.components.inputSafeDialogProperties
 import com.qirshak.app.ui.theme.DashType
 import com.qirshak.app.ui.theme.LocalDashColors
 import kotlinx.coroutines.flow.Flow
@@ -341,6 +342,7 @@ private fun CreatePriceWatchDialog(
     var selectedCatId by remember { mutableStateOf<Long?>(null) }
 
     AlertDialog(
+        properties = inputSafeDialogProperties(name.isNotBlank() || keywords.isNotBlank() || unitLabel.isNotBlank()),
         onDismissRequest = onDismiss,
         // النافذة نافذة لوحدها: من غير السطر ده الوسوم جوّاها مش بتوصل لشجرة إمكانية الوصول.
         modifier = Modifier.dialogTestTags(),
@@ -736,6 +738,7 @@ fun PriceWatchDetailScreen(
         var noteText by remember { mutableStateOf("") }
 
         AlertDialog(
+            properties = inputSafeDialogProperties(amountText.isNotBlank() || qtyText.isNotBlank() || noteText.isNotBlank()),
             onDismissRequest = { showAddPointDialog = false },
             modifier = Modifier.dialogTestTags(),
             title = { Text(stringResource(R.string.price_add_price_title, watch.name)) },

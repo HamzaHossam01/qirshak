@@ -60,6 +60,7 @@ import com.qirshak.app.core.util.NumberFormatter
 import com.qirshak.app.data.backup.RestoreMode
 import com.qirshak.app.data.preferences.UserPreferences
 import com.qirshak.app.ui.components.QirshakLogoImage
+import com.qirshak.app.ui.components.inputSafeDialogProperties
 import com.qirshak.app.ui.viewmodel.BackupPreviewUiState
 
 @Composable
@@ -306,6 +307,7 @@ fun OnboardingRestoreScreen(
 
     pendingRestoreUri?.let { uri ->
         AlertDialog(
+            properties = inputSafeDialogProperties(restorePassword.isNotBlank()),
             onDismissRequest = { pendingRestoreUri = null },
             title = { Text(stringResource(R.string.backup_restore_password_title)) },
             text = {

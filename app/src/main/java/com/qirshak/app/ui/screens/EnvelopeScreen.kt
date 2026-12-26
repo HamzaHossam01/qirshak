@@ -4,6 +4,7 @@ import com.qirshak.app.core.util.DateText
 import com.qirshak.app.core.util.egpText
 import com.qirshak.app.ui.components.DashTopAppBar
 import com.qirshak.app.ui.components.dialogTestTags
+import com.qirshak.app.ui.components.inputSafeDialogProperties
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -296,6 +297,7 @@ private fun AmountDialog(
     val amountMinor = NumberFormatter.parseAmountToMinor(amountText, "EGP") ?: 0L
 
     AlertDialog(
+        properties = inputSafeDialogProperties(name.isNotBlank() || amountText.isNotBlank() || note.isNotBlank()),
         onDismissRequest = onDismiss,
         modifier = Modifier.dialogTestTags(),
         title = { Text(title) },

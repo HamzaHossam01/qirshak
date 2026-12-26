@@ -95,6 +95,7 @@ import com.qirshak.app.domain.debt.DebtDirection
 import com.qirshak.app.domain.debt.DebtStatus
 import com.qirshak.app.domain.debt.DebtSummary
 import com.qirshak.app.ui.components.EmptyStateCard
+import com.qirshak.app.ui.components.inputSafeDialogProperties
 import com.qirshak.app.ui.theme.LocalQirshakColors
 import java.time.LocalDate
 import java.time.ZoneId
@@ -727,6 +728,7 @@ private fun AddDebtDialog(
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
+        properties = inputSafeDialogProperties(name.isNotBlank() || amountText.isNotBlank() || phone.isNotBlank() || dueDaysText.isNotBlank() || note.isNotBlank()),
 
         modifier = Modifier.dialogTestTags(),
         onDismissRequest = onDismiss,
@@ -884,6 +886,7 @@ private fun RecordDebtPaymentDialog(
     }
 
     AlertDialog(
+        properties = inputSafeDialogProperties(amountText.isNotBlank() || note.isNotBlank()),
 
         modifier = Modifier.dialogTestTags(),
         onDismissRequest = onDismiss,
@@ -978,6 +981,7 @@ private fun DebtReminderDialog(
     }
 
     AlertDialog(
+        properties = inputSafeDialogProperties(messageText.isNotBlank()),
 
         modifier = Modifier.dialogTestTags(),
         onDismissRequest = onDismiss,

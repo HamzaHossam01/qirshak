@@ -2,6 +2,7 @@ package com.qirshak.app.ui.screens
 
 import com.qirshak.app.ui.components.DashTopAppBar
 import com.qirshak.app.ui.components.dialogTestTags
+import com.qirshak.app.ui.components.inputSafeDialogProperties
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -611,6 +612,7 @@ fun BackupCsvScreen(
     // Export Password Dialog (Required twice, min 8 chars)
     if (showExportPasswordDialog) {
         AlertDialog(
+            properties = inputSafeDialogProperties(exportPassword.isNotBlank() || exportPasswordConfirm.isNotBlank()),
             onDismissRequest = { showExportPasswordDialog = false },
             title = { Text(stringResource(R.string.backup_export_dialog_title)) },
             text = {
@@ -680,6 +682,7 @@ fun BackupCsvScreen(
     // Restore Password Dialog
     if (showRestorePasswordDialog && pendingRestoreUri != null) {
         AlertDialog(
+            properties = inputSafeDialogProperties(restorePassword.isNotBlank()),
             onDismissRequest = {
                 showRestorePasswordDialog = false
                 pendingRestoreUri = null

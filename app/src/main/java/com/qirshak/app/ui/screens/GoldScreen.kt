@@ -71,6 +71,7 @@ import com.qirshak.app.data.preferences.GoldHistoryPoint
 import com.qirshak.app.ui.theme.LocalQirshakColors
 import com.qirshak.app.ui.components.DashChip
 import com.qirshak.app.ui.components.DashRule
+import com.qirshak.app.ui.components.inputSafeDialogProperties
 import com.qirshak.app.ui.theme.DashType
 import com.qirshak.app.ui.theme.LocalDashColors
 import com.qirshak.app.ui.viewmodel.GoldScreenUiState
@@ -410,6 +411,7 @@ fun GoldScreen(
         var note by remember { mutableStateOf("") }
 
         AlertDialog(
+            properties = inputSafeDialogProperties(gramsStr.isNotBlank() || buyPriceStr.isNotBlank() || note.isNotBlank()),
             onDismissRequest = { showAddHolding = false },
             title = { Text(stringResource(R.string.add_gold_holding)) },
             text = {

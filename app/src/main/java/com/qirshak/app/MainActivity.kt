@@ -91,6 +91,7 @@ import com.qirshak.app.ui.components.DashNavItem
 import com.qirshak.app.ui.components.ExpandableSpeedDialFab
 import com.qirshak.app.ui.components.GoalDelayBottomSheet
 import com.qirshak.app.ui.components.QirshakLogoImage
+import com.qirshak.app.ui.components.inputSafeDialogProperties
 import com.qirshak.app.ui.screens.AboutScreen
 import com.qirshak.app.ui.screens.AddEditTransactionScreen
 import com.qirshak.app.ui.screens.BackupCsvScreen
@@ -1492,6 +1493,7 @@ private fun QirshakAppShell(
         }
         var offerPassword by remember(offer.fileId) { mutableStateOf("") }
         AlertDialog(
+            properties = inputSafeDialogProperties(offerPassword.isNotBlank()),
             onDismissRequest = { mainViewModel.dismissDriveRestoreOffer() },
             title = { Text(stringResource(R.string.offer_title)) },
             text = {

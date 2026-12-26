@@ -80,6 +80,7 @@ import com.qirshak.app.ui.components.DashRule
 import com.qirshak.app.ui.components.HeroSlab
 import com.qirshak.app.ui.components.ReadoutGrid
 import com.qirshak.app.ui.components.dashMoney
+import com.qirshak.app.ui.components.inputSafeDialogProperties
 import com.qirshak.app.ui.theme.DashType
 import com.qirshak.app.ui.theme.LocalDashColors
 
@@ -197,6 +198,7 @@ fun InstallmentsScreen(
         var remindStr by remember { mutableStateOf("3") }
 
         AlertDialog(
+            properties = inputSafeDialogProperties(title.isNotBlank() || monthlyStr.isNotBlank() || monthsStr.isNotBlank() || dayStr.isNotBlank() || remindStr.isNotBlank()),
 
             modifier = Modifier.dialogTestTags(),
             onDismissRequest = { showAddDialog = false },

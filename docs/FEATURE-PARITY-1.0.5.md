@@ -6,9 +6,9 @@
 This file exists to prove one thing: **no feature was dropped**. Every feature below has its code
 and its test, and most have an Android-emulator scenario. The counts are from the last green build.
 
-- اختبارات الوحدة والشاشات: 108 كلاس / 1,074 اختبار، 0 فشل (تقارير JUnit في البناء).
-- سيناريوهات المحاكي: 28 سيناريو، كلهم ناجحين على آخر بناء.
-- Unit/screen tests: 108 classes / 1,074 tests, 0 failures. Emulator scenarios: 28/28 green.
+- اختبارات الوحدة والشاشات: 109 كلاس / 1,081 اختبار، 0 فشل (تقارير JUnit في البناء).
+- سيناريوهات المحاكي: 29 سيناريو، كلهم ناجحين على آخر بناء.
+- Unit/screen tests: 109 classes / 1,081 tests, 0 failures. Emulator scenarios: 29/29 green.
 
 ## 1) تسجيل الحركات / Logging transactions
 | الميزة | الكود | الإثبات |
@@ -28,6 +28,9 @@ and its test, and most have an Android-emulator scenario. The counts are from th
 | --- | --- | --- |
 | أقسام + قواعد تعلّم تلقائي | `domain/categorizer/RuleEngine.kt`, `ui/screens/RulesScreen.kt` | `RuleEngineTest`, `RulesRenderTest`, سيناريو `12_rules` |
 | صندوق مراجعة للحركات غير المؤكدة | `ui/screens/ExpensesScreen.kt` (فلتر Needs review) | `CoreScreensDataTest`, سيناريو `04_expenses_search` |
+| إجمالي اللي ظاهر على الشاشة (داخل/خارج/الصافي) بيتحسب على نتيجة البحث والفلتر | `domain/ledger/LedgerTotals.kt`, `ui/screens/ExpensesScreen.kt` | `LedgerTotalsCalculatorTest` (7), سيناريو `29_duplicate_tx` |
+| تكرار حركة موجودة بدل إعادة كتابتها | `ui/screens/AddEditTransactionScreen.kt`, `MainActivity.kt` (`PrefillDraft`) | سيناريو `29_duplicate_tx` |
+| صافي حركة كل حساب في الإعدادات | `domain/ledger/LedgerTotals.kt` (`netByAccount`), `ui/screens/SettingsAndMoreScreens.kt` | `LedgerTotalsCalculatorTest` |
 | بحث وفلترة (نص، نوع، قسم، مصدر) | `ui/screens/ExpensesScreen.kt` | سيناريو `04_expenses_search` |
 | كشف الخصم المكرر | `domain/duplicate/DuplicateChargeDetector.kt` | `DuplicateChargeDetectorTest` |
 | تراجع عن الحذف | `data/repository/QirshakRepository.kt`, `ui/viewmodel/MainViewModel.kt` | `UndoDeleteTest`, سيناريو `19_undo_delete` |
@@ -98,4 +101,5 @@ and its test, and most have an Android-emulator scenario. The counts are from th
 07_more_rows · 08_settings · 09_privacy · 10_language_roundtrip · 11_goals · 12_rules · 13_debts ·
 14_sms_paste · 15_statement_import · 16_challenges · 17_stats_gold · 18_backup_about ·
 19_undo_delete · 20_before_buy · 21_envelopes · 22_jameya · 23_silent_bills · 24_weekly_summary ·
-25_more_smoke (opens and closes every row of «المزيد») · 26_month_report · 27_price_watch · 28_expenses_filters
+25_more_smoke (opens and closes every row of «المزيد») · 26_month_report · 27_price_watch · 28_expenses_filters ·
+29_duplicate_tx
