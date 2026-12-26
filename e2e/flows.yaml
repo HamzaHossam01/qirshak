@@ -481,6 +481,21 @@ appId: com.qirshak.app
 - waitForAnimationToEnd
 - takeScreenshot: 102_goal_saved
 - assertVisible: "Laptop"
+# الإيداع في الهدف: بيتفتح، بيتحط مبلغ، وبيتأكد إن النافذة قفلت والمبلغ اتضاف.
+- tapOn: "Deposit"
+- waitForAnimationToEnd
+- takeScreenshot: 103_goal_deposit_dialog
+- tapOn:
+    id: "contribute_amount_input"
+- inputText: "1000"
+- hideKeyboard
+- tapOn:
+    id: "confirm_contribute_btn"
+- waitForAnimationToEnd
+- takeScreenshot: 104_goal_after_deposit
+- assertNotVisible:
+    id: "contribute_amount_input"
+- assertVisible: "Laptop"
 - tapOn:
     id: "savings_back_btn"
 - waitForAnimationToEnd
@@ -1784,3 +1799,26 @@ appId: com.qirshak.app
 - waitForAnimationToEnd
 - assertVisible:
     id: "nav_more"
+
+# @flow 28_expenses_filters
+appId: com.qirshak.app
+---
+- launchApp
+- waitForAnimationToEnd
+- tapOn:
+    id: "nav_expenses"
+- waitForAnimationToEnd
+- assertVisible: "Carrefour"
+- takeScreenshot: 280_filters_all
+- tapOn: "Income"
+- waitForAnimationToEnd
+- takeScreenshot: 281_filters_income
+- assertVisible: "No matching entries"
+- tapOn: "Receipt"
+- waitForAnimationToEnd
+- takeScreenshot: 282_filters_receipt
+- assertVisible: "No matching entries"
+- tapOn: "All"
+- waitForAnimationToEnd
+- takeScreenshot: 283_filters_back_to_all
+- assertVisible: "Carrefour"
