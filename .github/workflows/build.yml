@@ -21,7 +21,7 @@ on:
         type: boolean
         default: false
       publish_release:
-        description: "Replace the APK assets on the v1.0.5 release and update its notes (needs a signed build)"
+        description: "Replace the APK assets on the v1.0.6 release and update its notes (needs a signed build)"
         type: boolean
         default: false
       emulator_only:
@@ -195,7 +195,7 @@ jobs:
             exit 1
           fi
           if [ "$GOT" != "$EXPECTED" ]; then
-            echo "::error::the APK is signed with a different key than the published v1.0.5 (expected $EXPECTED)"
+            echo "::error::the APK is signed with a different key than the published release (expected $EXPECTED)"
             exit 1
           fi
 
@@ -208,7 +208,7 @@ jobs:
 
       # النشر بيحصل من نفس الرن اللي بنى الـAPK واتأكد من بصمته: الملف اللي بينزل
       # على الريليز هو نفسه اللي عدّى الفحوصات فوق، مفيش نسخة بتتعمل على جنب.
-      - name: Publish the signed APK to the v1.0.5 release
+      - name: Publish the signed APK to the v1.0.6 release
         if: ${{ inputs.publish_release && steps.keystore.outputs.signed == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -219,13 +219,13 @@ jobs:
           APK=$(ls app/build/outputs/apk/release/*.apk | grep -v -- "-unsigned" | head -1 || true)
           if [ -z "$APK" ]; then APK=$(ls app/build/outputs/apk/release/*.apk | head -1); fi
           echo "using $APK"
-          cp "$APK" /tmp/Qirshak-1.0.5.apk
+          cp "$APK" /tmp/Qirshak-1.0.6.apk
           cp "$APK" /tmp/Qirshak.apk
           ( cd /tmp && sha256sum Qirshak.apk > Qirshak.apk.sha256 )
           cat /tmp/Qirshak.apk.sha256
-          gh release upload v1.0.5 /tmp/Qirshak-1.0.5.apk /tmp/Qirshak.apk /tmp/Qirshak.apk.sha256 \
+          gh release upload v1.0.6 /tmp/Qirshak-1.0.6.apk /tmp/Qirshak.apk /tmp/Qirshak.apk.sha256 \
             --repo "$GITHUB_REPOSITORY" --clobber
-          gh release edit v1.0.5 --repo "$GITHUB_REPOSITORY" --notes-file docs/RELEASE-1.0.5-body.md
+          gh release edit v1.0.6 --repo "$GITHUB_REPOSITORY" --notes-file docs/RELEASE-1.0.6-body.md
 
       - name: English screenshots (site)
         if: always() && !inputs.build_only
