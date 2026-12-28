@@ -39,10 +39,10 @@
 - **حقول متابعة الأسعار** بقت ظاهرة لقارئ الشاشة.
 
 ## التحقق قبل النشر
-- **الاختبارات:** @@TESTS@@ اختبار، صفر فشل؛ والبناء بيفشل لو أي اختبار فشل.
-- **الجهاز:** @@SCENARIOS@@ سيناريو على محاكي أندرويد جوه نفس البناء، مع صورة لكل خطوة.
+- **الاختبارات:** 544 اختبار، صفر فشل؛ والبناء بيفشل لو أي اختبار فشل.
+- **الجهاز:** 31 سيناريو على محاكي أندرويد جوه نفس البناء، مع صورة لكل خطوة.
 - **التوقيع:** نفس مفتاح 1.0.5 (بصمة الشهادة بتبدأ بـc399aad0)، فالتحديث بيتثبت فوق النسخة اللي على الموبايل.
-- **الحزمة:** versionCode 74، وversionName 1.0.6، والحجم @@SIZE@@، وبصمة sha256: `@@SHA@@`.
+- **الحزمة:** versionCode 74، وversionName 1.0.6، والحجم 50.8 MB، وبصمة sha256: `00c315cd4e38d7c97e0b4503de0c2f1e57c241eaccb7ebcbf82eba66f2ff5e86`.
 
 ---
 
@@ -85,7 +85,7 @@ The first public release after 1.0.5: bank statement PDFs are read on your devic
 - **Price watch fields** are now visible to screen readers.
 
 ## Verification before publishing
-- **Tests:** @@TESTS@@ tests, zero failures; the build fails if any test fails.
-- **Device:** @@SCENARIOS@@ scenarios on an Android emulator inside the same build, with a screenshot per step.
+- **Tests:** 544 tests, zero failures; the build fails if any test fails.
+- **Device:** 31 scenarios on an Android emulator inside the same build, with a screenshot per step.
 - **Signing:** the same key used for 1.0.5 (certificate digest starting c399aad0), so the update installs over the copy on the phone.
-- **Package:** versionCode 74, versionName 1.0.6, size @@SIZE@@, sha256 `@@SHA@@`.
+- **Package:** versionCode 74, versionName 1.0.6, size 50.8 MB, sha256 `00c315cd4e38d7c97e0b4503de0c2f1e57c241eaccb7ebcbf82eba66f2ff5e86`.
