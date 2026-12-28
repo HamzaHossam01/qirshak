@@ -108,7 +108,12 @@ class DailyRuleRobolectricTest {
                     totalAmount = 500_000L,
                     monthlyAmount = 100_000L, // 1,000 EGP
                     startDate = tomorrow.atStartOfDay(zone).toInstant().toEpochMilli(),
-                    dayOfMonth = tomorrow.dayOfMonth.coerceIn(1, 28),
+                    // The due day has to be tomorrow's real day of the month. Clamping it to 28
+                    // put the due date in the past on the 29th, 30th and 31st, so the fixture asked
+                    // for an upcoming commitment that had already fallen due and the assertion below
+                    // failed for three days every month. The guard above already skips the days
+                    // where tomorrow belongs to the next fiscal period.
+                    dayOfMonth = tomorrow.dayOfMonth,
                     monthsCount = 5,
                     paidCount = 0,
                     categoryId = 13L,
@@ -119,7 +124,7 @@ class DailyRuleRobolectricTest {
                 monthlyAmountMinor = 100_000L, // 1,000 EGP
                 currency = "EGP",
                 startDateEpochDay = tomorrow.toEpochDay(),
-                payoutDayOfMonth = tomorrow.dayOfMonth.coerceIn(1, 28),
+                payoutDayOfMonth = tomorrow.dayOfMonth,
                 myTurnIndex = 1,
                 reminderDaysBefore = 2,
                 note = "",

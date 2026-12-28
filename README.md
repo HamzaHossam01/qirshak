@@ -2,6 +2,15 @@
 
 [![جميع الحقوق محفوظة](https://img.shields.io/badge/license-All%20rights%20reserved-555555)](LICENSE)
 
+### الجديد في 1.0.6
+- **كشف الحساب PDF بيتقرا على جهازك.** تختار الملف من زرار الاستيراد، والتطبيق يطلّع نص الصفحات على الموبايل ويحطه في نفس معاينة الحركات. الملف المقفول بكلمة سر، أو الممسوح اللي مفيش فيه نص، بيقولك السبب والبديل بدل ما يقف من غير نتيجة.
+- **ابعت أي حاجة لقرشك من أي تطبيق.** رسالة بنك تروح لشاشة اللصق، وصورة لقراءة الصور، وكشف PDF يدخل الاستيراد على طول، وكذا لقطة شاشة بتتجمع في معاينة واحدة.
+- **اختصارات.** ضغطة مطولة على الأيقونة: مصروف جديد، تسجيل بالصوت، تصوير فاتورة، الحركات. وبلاطة في الإعدادات السريعة بتفتح «مصروف جديد».
+- **الحركات.** صف إجماليات بيتبع البحث والفلاتر وبيحوّل العملات التانية للجنيه، و«تكرار» حركة، وصافي حركة كل حساب في الإعدادات.
+- **الحذف.** «تراجع» في الرسالة اللي بتظهر بعد الحذف بيرجّع الحركة، وسؤال قبل كل حذف في الظروف والذهب وأهداف الادخار والميزانيات ودفعات الديون والأسعار.
+- **اللي بتكتبه مش بيضيع.** النوافذ مابقتش تتقفل بضغطة برّاها طالما فيها كلام، وشاشة الإدخال الكاملة وشاشة اللصق بيسألوك قبل الخروج.
+- **إصلاحات.** زرار شاشة الشرح الأول مبقاش تحت شريط التنقل، والشرح والعلامات الإرشادية بلغة واحدة، وشاشة الأذونات بتقرا حالة النظام تاني لما ترجع لها.
+
 ### الجديد في 1.0.5
 - **كشف حساب PDF بقى بيتقرا جوه قرشك.** من نفس زرار الاستيراد: تختار ملف الـPDF، وقرشك يطلّع نص الصفحات على جهازك ويحطه في نفس معاينة الحركات. الملف المقفول بكلمة سر أو المصوّر بيقولك السبب والبديل.
 - **ابعت أي حاجة لقرشك من أي تطبيق.** مشاركة رسالة بنك بتروح لشاشة اللصق، صورة بتروح لقراءة الصورة، وكشف حساب PDF بيدخل الاستيراد على طول.
@@ -33,6 +42,15 @@
 - تصدير CSV: صدّر كل حركاتك في ملف CSV، ومع كل حركة بنود فاتورتها.
 - قفل بالبصمة: قفل التطبيق ببصمة الموبايل، مع حجب المحتوى في قائمة التطبيقات المفتوحة.
 - مزامنة اختيارية: تقدر تزامن بياناتك مع Google Drive في الاتجاهين، والأحدث هو اللي يفوز. اختيارية بالكامل ومقفولة افتراضيًا، والتطبيق شغال عادي من غيرها.
+
+### What's new in 1.0.6
+- **Statement PDFs read on the device.** Pick the file from the import button and the app pulls the page text out on the phone and shows it in the transaction preview. A password-protected file, or a scan with no text layer, states the reason and the alternative instead of stopping with no result.
+- **Share into Qirshak from any app.** A bank message goes to the paste screen, a picture to picture reading, a PDF straight into the import, and several screenshots merge into one preview.
+- **Shortcuts.** A long press on the icon: new expense, log by voice, scan a receipt, transactions. A quick settings tile opens the new-expense screen.
+- **Transactions.** A totals row that follows the search and the filters and converts other currencies to pounds, a "duplicate" action, and each account's net movement in Settings.
+- **Deleting.** Undo a deleted transaction from the message that follows it, and a confirmation before every delete in envelopes, gold, savings goals, budgets, debt payments and prices.
+- **Typed input is never lost.** Dialogs no longer close on an outside tap while a field holds text, and the full-screen entry form and the paste screen ask before leaving.
+- **Fixes.** The first-run tutorial's button no longer sits under the navigation bar, the tutorial and the coach marks show one language, and the permissions screen re-reads the system state when you return to it.
 
 ### What's new in 1.0.5
 - **Bank statement PDFs are read inside Qirshak.** From the same import button: pick the PDF and Qirshak pulls the page text out on your phone into the same transaction preview. A password-locked file, or a scan with no text layer, says why and what to do instead.
@@ -116,7 +134,7 @@ https://github.com/HamzaHossam01/qirshak/releases/latest/download/Qirshak.apk
 
 ## اللي بيعمله
 
-**تسجيل الحركات.** إدخال يدوي كامل، وسحب تلقائي من رسائل البنوك والمحافظ، ومن إشعارات تطبيقات الدفع اللي المستخدم يفعّلها بنفسه (InstaPay، فودافون كاش، البنوك)، وتسجيل بالصوت بالعربي على محرك الجهاز، وتصوير فاتورة واستخراج المبلغ منها، واستيراد كشف حساب من PDF أو CSV. أي عملية المحلل مش متأكد منها بتتحول لصندوق مراجعة، مش بتتسجل وخلاص. والتصنيف بيجي من اسم التاجر لوحده، وبيتحسّن بقواعد المستخدم.
+**تسجيل الحركات.** إدخال يدوي كامل، وسحب تلقائي من رسائل البنوك والمحافظ، ومن إشعارات تطبيقات الدفع اللي المستخدم يفعّلها بنفسه (InstaPay، فودافون كاش، البنوك)، وتسجيل بالصوت بالعربي على محرك الجهاز، وتصوير فاتورة واستخراج المبلغ منها، واستيراد كشف حساب من PDF أو CSV، وبيستقبل اللي تبعتهوله من أي تطبيق (رسالة أو صورة أو كشف). أي عملية المحلل مش متأكد منها بتتحول لصندوق مراجعة، مش بتتسجل وخلاص. والتصنيف بيجي من اسم التاجر لوحده، وبيتحسّن بقواعد المستخدم.
 
 **الميزانية.** حد شهري لكل فئة مع ترحيل المتبقي للشهر الجاي، وحد يومي بيقول للمستخدم يصرف كام النهاردة، وميزانية أظرف لتقسيم الدخل، وتوقع لنهاية الشهر من واقع معدل الصرف الحالي.
 
@@ -225,7 +243,7 @@ Every screenshot above is a render of the real screens in this codebase at 390 d
 
 ## What it does
 
-**Recording transactions.** Full manual entry, automatic capture from bank and wallet SMS, automatic capture from the notifications of payment apps the user whitelists (InstaPay, Vodafone Cash, banks), voice entry in Egyptian Arabic on the on-device recogniser, receipt photos read by on-device OCR, and statement import from PDF or CSV. Anything the parser is unsure about goes to a review inbox instead of being posted silently, and categorisation is inferred from the merchant name and refined by the user's own rules.
+**Recording transactions.** Full manual entry, automatic capture from bank and wallet SMS, automatic capture from the notifications of payment apps the user whitelists (InstaPay, Vodafone Cash, banks), voice entry in Egyptian Arabic on the on-device recogniser, receipt photos read by on-device OCR, statement import from PDF or CSV, and intake of whatever is shared to it from another app (a message, a picture or a statement). Anything the parser is unsure about goes to a review inbox instead of being posted silently, and categorisation is inferred from the merchant name and refined by the user's own rules.
 
 **Budgeting.** A monthly limit per category with rollover of what is left, a daily allowance that tells the user what they can spend today, envelope budgeting for splitting income, and an end-of-month forecast based on the current burn rate.
 
