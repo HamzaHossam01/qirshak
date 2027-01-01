@@ -308,13 +308,20 @@ class MainActivity : AppCompatActivity() {
                         }
                     } else {
                         val updatePrompt = remember { com.qirshak.app.ui.update.UpdatePrompt() }
-                        val checkUpdates = com.qirshak.app.ui.update.BindUpdatePrompt(updatePrompt)
+                        val checkUpdates = com.qirshak.app.ui.update.BindUpdatePrompt(
+                            updatePrompt,
+                            enabled = permissionsIntroDone,
+                        )
                         QirshakAppShell(
                             navController = appNavController,
                             handleInitialIntent = handleInitialIntent,
                             initialIntentDone = initialIntentDone,
                             onCheckUpdates = checkUpdates,
-                            onShowStagedUpdate = if (updatePrompt.hasStaged) ({ updatePrompt.notice = com.qirshak.app.ui.update.UpdateNotice.SAVED }) else null,
+                            onShowStagedUpdate = if (updatePrompt.hasStaged && permissionsIntroDone) {
+                                ({ updatePrompt.notice = com.qirshak.app.ui.update.UpdateNotice.SAVED })
+                            } else {
+                                null
+                            },
                             mainViewModel = mainViewModel,
                             goldViewModel = goldViewModel,
                             initialSharedSms = initialSharedSms,

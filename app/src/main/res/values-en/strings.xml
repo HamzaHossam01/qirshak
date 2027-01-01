@@ -1676,6 +1676,7 @@
     <string name="updater_current">There is no newer update.</string>
     <string name="updater_unavailable">Update information is not available yet. Try again later.</string>
     <string name="updater_check_error">Could not check for updates. Check your connection and try again.</string>
+    <string name="updater_available_versions">You have %1$s (build %2$s); %3$s (build %4$s) is available.</string>
     <string name="updater_available">An update is available. Download it now? Installation is a separate step.</string>
     <string name="updater_downloading">Downloading and verifying the Qirshak update…</string>
     <string name="updater_download_progress">Downloading: %1$s of %2$s MB · %3$s</string>

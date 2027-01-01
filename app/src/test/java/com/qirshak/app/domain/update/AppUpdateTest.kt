@@ -50,6 +50,25 @@ class AppUpdateTest {
         assertTrue("مفتاح الترتيب لازم يكبّر، مش رقم البيلد", found.asset.order > 53L)
     }
 
+    /** The shape of the real v1.0.6 release: no asset label, the build number in the body. */
+    private val bodyStated = live
+        .replace("v1.0.4", "v1.0.6")
+        .replace("Qirshak-1.0.4.apk", "Qirshak-1.0.6.apk")
+        .replace("Qirshak.apk", "Qirshak.apk")
+        .replaceFirst("{", "{\"body\":\"Release 1.0.6 — versionCode 74\",")
+
+    @Test fun theBuildNumberIsReadFromTheBodyWhenTheAssetHasNoLabel() {
+        val found = AppUpdate.select(JSONObject(bodyStated), 73, "1.0.5") as UpdateCheck.Available
+        assertEquals(74L, found.asset.code)
+        assertEquals("1.0.6", found.asset.versionName)
+    }
+
+    @Test fun aHigherNameWithAnOlderBuildIsNotAnUpdate() {
+        // اللي عندنا 1.0.5 ببناء 75، والريليز العام 1.0.6 ببناء 74: الاسم أعلى والبناء أقل،
+        // والبناء هو الفيصل، فمفيش تحديث.
+        assertEquals(UpdateCheck.Current, AppUpdate.select(JSONObject(bodyStated), 75, "1.0.5"))
+    }
+
     @Test fun anInstalledBuildAheadOfTheReleaseIsNotDowngraded() {
         assertEquals(UpdateCheck.Current, AppUpdate.select(JSONObject(live), 60, "1.0.6"))
     }

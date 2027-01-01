@@ -1699,6 +1699,7 @@
     <string name="updater_current">مفيش تحديث أحدث متاح.</string>
     <string name="updater_unavailable">بيانات التحديث مش متاحة حاليًا. جرّب تاني بعدين.</string>
     <string name="updater_check_error">مش قادر أشيّك على التحديثات. اتأكد من الإنترنت وجرّب تاني.</string>
+    <string name="updater_available_versions">عندك النسخة %1$s (بناء %2$s)، والمتاح %3$s (بناء %4$s).</string>
     <string name="updater_available">فيه تحديث جديد. تحب تنزّله دلوقتي؟ التثبيت خطوة منفصلة.</string>
     <string name="updater_downloading">بننزّل التحديث وبنتأكد إنه نسخة قرشك الأصلية…</string>
     <string name="updater_download_progress">التنزيل: %1$s من %2$s ميجا · %3$s</string>

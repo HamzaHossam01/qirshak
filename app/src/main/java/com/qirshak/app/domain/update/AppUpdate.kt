@@ -25,6 +25,8 @@ import kotlin.coroutines.coroutineContext
 internal data class UpdateAsset(
     /** Orders one release above another even when the release states no build number. */
     val order: Long,
+    /** اسم النسخة زي ما الريليز بيقوله (1.0.6)، للعرض للمستخدم بالأرقام. */
+    val versionName: String? = null,
     /** The exact build number the release states, when it states one. */
     val code: Long?,
     val size: Long,
@@ -68,9 +70,15 @@ internal object AppUpdate {
     private val contentRangePattern = Regex("^bytes (\\d+)-(\\d+)/(\\d+|\\*)$", RegexOption.IGNORE_CASE)
 
     /**
-     * Reads one release. The tag (v1.0.4) and the build number in the asset label are the only
-     * things it trusts about which version a release is; the APK's file name is not one of them,
-     * because a release can carry the same file under several names.
+     * Reads one release. The build number the release states is what it trusts: the asset label
+     * first, then the release body. The tag (v1.0.4) only picks the version when the release states
+     * no build number at all, and the APK's file name is never trusted, because a release can carry
+     * the same file under several names.
+     *
+     * لمّا الريليز يقول رقم البيلد، الرقم هو الحكم: اسم النسخة في التاج مش دليل، لأن خط
+     * 1.0.5 بيتنشر بأرقام بيلد بتكبر (54، 70، 73) وبيفضل اسمه 1.0.5، وفي نفس الوقت
+     * ريليز عام اسمه 1.0.6 ورقمه 74. المقارنة بالاسم لوحدها كانت بتقول «فيه تحديث»
+     * لبناء أحدث فعلًا.
      */
     fun select(
         json: JSONObject,
@@ -88,11 +96,14 @@ internal object AppUpdate {
         val size = apk.optLong("size", 0L)
         if (size !in 1..maxApkBytes) return UpdateCheck.NoMetadata
         val code = buildNumberOf(apk.optString("label"))
+            ?: buildNumberOf(json.optString("body"))
         val sha = shaLabel.find(apk.optString("digest"))?.groupValues?.get(1)?.lowercase()
         // نفس الملف اللي متثبت: مفيش أي حاجة تتعرض، حتى لو الريليز نفسه اتعدل.
         if (sha != null && installedSha256 != null && sha == installedSha256) return UpdateCheck.Current
         val updatedAt = updatedAt(apk.optString("updated_at"))
-        val newerByVersion = versionOf(installedName)?.let { compare(tagVersion, it) > 0 } == true
+        // رقم البيلد لو موجود هو الفيصل. الاسم بيبقى للمقارنة بس لما الريليز مايذكرش رقم.
+        val newerByVersion = code == null &&
+            versionOf(installedName)?.let { compare(tagVersion, it) > 0 } == true
         val newerByCode = code != null && code > installedCode
         // رفعة جديدة على نفس الريليز: الملف أحدث من النسخة المتثبتة، فنعرضها.
         val reUploaded = updatedAt > 0L && updatedAt > installedUpdatedAt
@@ -100,6 +111,7 @@ internal object AppUpdate {
         return UpdateCheck.Available(
             UpdateAsset(
                 order = maxOf(code ?: 0L, ordinal(tagVersion), if (reUploaded) updatedAt else 0L),
+                versionName = tag.trim().removePrefix("v").removePrefix("V"),
                 code = code,
                 size = size,
                 sha256 = sha,
@@ -163,9 +175,12 @@ internal object AppUpdate {
     private fun updatedAt(text: String): Long =
         runCatching { java.time.Instant.parse(text).toEpochMilli() }.getOrDefault(0L)
 
-    /** The build number the release states for its APK, as `versionCode=53` in the asset label. */
-    private fun buildNumberOf(label: String): Long? =
-        buildLabel.find(label)?.groupValues?.get(1)?.toLongOrNull()
+    /**
+     * The build number the release states, as `versionCode=53` in the asset label or
+     * `versionCode 74` in the release body.
+     */
+    private fun buildNumberOf(text: String): Long? =
+        buildLabel.find(text)?.groupValues?.get(1)?.toLongOrNull()
 
     /** The three numbers of a `vX.Y.Z` tag or a version name, or null when there are none. */
     private fun versionOf(text: String): List<Int>? {
@@ -450,6 +465,26 @@ internal object AppUpdate {
         if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
     }.getOrNull()
 
+    /**
+     * بصمة الملف المستني على الجهاز: حجمه ووقت تعديله. بنستخدمها عشان «بعدين» تمنع
+     * الرسالة تاني حتى لو رقم نسخة الملف مش معروف، من غير ما نمسح الملف نفسه.
+     */
+    fun stagedIdentity(context: Context): String? = runCatching {
+        val apk = stagedFile(context)
+        if (!apk.isFile) return null
+        "${apk.length()}:${apk.lastModified()}"
+    }.getOrNull()
+
+    fun dismissedStagedIdentity(context: Context): String? =
+        context.getSharedPreferences(UPDATE_PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_DISMISSED_STAGED, null)
+
+    fun setDismissedStagedIdentity(context: Context, identity: String?) {
+        if (identity.isNullOrBlank()) return
+        context.getSharedPreferences(UPDATE_PREFS, Context.MODE_PRIVATE)
+            .edit().putString(KEY_DISMISSED_STAGED, identity).apply()
+    }
+
     fun dismissedUpdateCode(context: Context): Long =
         context.getSharedPreferences(UPDATE_PREFS, Context.MODE_PRIVATE)
             .getLong(KEY_DISMISSED_UPDATE, 0L)
@@ -509,6 +544,7 @@ internal object AppUpdate {
 
     private const val UPDATE_PREFS = "qirshak_update"
     private const val KEY_DISMISSED_UPDATE = "dismissed_update_code"
+    private const val KEY_DISMISSED_STAGED = "dismissed_staged_identity"
 
     fun stagedFile(context: Context): File =
         File(File(context.filesDir, "updates").apply { mkdirs() }, "Qirshak.apk")
