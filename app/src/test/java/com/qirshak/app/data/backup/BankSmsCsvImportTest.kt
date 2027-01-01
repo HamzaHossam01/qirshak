@@ -42,6 +42,14 @@ class BankSmsCsvImportTest {
         assertTrue(preview.validRows.all { it.currency == "EGP" })
     }
 
+    /** نفس قاعدة الاستيراد: السنة الحالية، وإلا اللي فاتت لو التاريخ لسه في المستقبل. */
+    private fun expectedDate(month: Int, day: Int): LocalDate {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val sameYear = LocalDate.of(today.year, month, day)
+        return if (sameYear.isAfter(today.plusDays(1))) sameYear.minusYears(1) else sameYear
+    }
+
     @Test
     fun `merchant and date time are read from the message text`() {
         val rows = import(fixture()).validRows
@@ -51,13 +59,14 @@ class BankSmsCsvImportTest {
 
         val zone = ZoneId.systemDefault()
         val first = Instant.ofEpochMilli(rows[0].timestamp).atZone(zone)
-        val year = LocalDate.now(zone).year
-        assertEquals(LocalDate.of(year, 12, 3), first.toLocalDate())
+        // الرسالة بتذكر اليوم والشهر بس. القاعدة: أحدث تاريخ مش في المستقبل،
+        // فلو 3 ديسمبر لسه ما جاش في السنة الحالية يبقى من السنة اللي فاتت.
+        assertEquals(expectedDate(12, 3), first.toLocalDate())
         assertEquals(13, first.hour)
         assertEquals(0, first.minute)
 
         val second = Instant.ofEpochMilli(rows[1].timestamp).atZone(zone)
-        assertEquals(LocalDate.of(year, 12, 4), second.toLocalDate())
+        assertEquals(expectedDate(12, 4), second.toLocalDate())
         assertEquals(15, second.hour)
         assertEquals(16, second.minute)
     }
