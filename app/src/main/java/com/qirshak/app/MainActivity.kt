@@ -904,7 +904,7 @@ private fun QirshakAppShell(
                             onTeachRule = mainViewModel::teachMerchantRule,
                             onSave = mainViewModel::saveTransaction,
                             onDelete = mainViewModel::deleteTransaction,
-                            onDuplicate = { tx -> duplicateTransaction(tx, popEditor = true) },
+                            onDuplicate = { tx -> duplicateTransaction(tx, true) },
                             onBack = { navController.popBackStack() },
                         )
                     }
