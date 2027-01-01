@@ -163,7 +163,8 @@ fun SmsPasteScreen(
         }
     }
 
-    BackHandler(enabled = hasTypedInput) { showDiscardConfirm = true }
+    // الهاندلر شغال دايمًا والباب بيتقفل من جوه: لو الحالة اتأخرت لحظة عن التركيب، الرجوع مايفلتش من غير سؤال.
+    BackHandler { if (hasTypedInput) showDiscardConfirm = true else onBack() }
 
     if (showDiscardConfirm) {
         AlertDialog(

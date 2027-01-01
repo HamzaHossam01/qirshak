@@ -178,15 +178,18 @@ fun PermissionsWelcomeScreen(
                 NumberFormatter.formatInt(steps.size, true),
             ),
         ) {
-            Text(
-                text = stringResource(R.string.perm_skip),
-                style = com.qirshak.app.ui.theme.DashType.sectionAction,
-                color = dash.accent,
-                modifier = Modifier
-                    .testTag("perm_skip_btn")
-                    .clickable { onDone() }
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-            )
+            // زرار حقيقي بدل نص عليه clickable: النص الصغير كان بيتضرب في مساحة ضيقة
+            // وبيلقطش الدوسة، و«تخطي» هو المخرج الوحيد من الشاشة دي.
+            TextButton(
+                onClick = onDone,
+                modifier = Modifier.testTag("perm_skip_btn"),
+            ) {
+                Text(
+                    text = stringResource(R.string.perm_skip),
+                    style = com.qirshak.app.ui.theme.DashType.sectionAction,
+                    color = dash.accent,
+                )
+            }
             Spacer(Modifier.padding(horizontal = 6.dp))
         }
 

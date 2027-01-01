@@ -73,6 +73,7 @@ fun ExpensesScreen(
     onOpenTransaction: (Long) -> Unit,
     modifier: Modifier = Modifier,
     ratesToEgp: Map<String, BigDecimal> = CurrencyMath.DEFAULT_RATES_TO_EGP,
+    onDuplicateTransaction: ((TransactionEntity) -> Unit)? = null,
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf<TransactionType?>(null) }
@@ -118,7 +119,9 @@ fun ExpensesScreen(
                 wordmark = stringResource(R.string.nav_expenses),
                 date = stringResource(R.string.dash_count_of, NumberFormatter.formatInt(filtered.size, prefs.useArabicDigits)),
             )
-            if (!totals.isEmpty) {
+            // السطر بيفضل ظاهر حتى لو الفلتر مارجّعش ولا حركة: الصفر معلومة، والغياب
+            // بيبان كأن فيه حاجة بايظة.
+            run {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -127,7 +130,7 @@ fun ExpensesScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (totals.expenseMinor != 0L) {
+                    run {
                         Text(
                             text = stringResource(
                                 R.string.expenses_totals_out,
@@ -138,7 +141,7 @@ fun ExpensesScreen(
                             color = LocalQirshakColors.current.expense,
                         )
                     }
-                    if (totals.incomeMinor != 0L) {
+                    run {
                         Text(
                             text = stringResource(
                                 R.string.expenses_totals_in,
@@ -277,6 +280,7 @@ fun ExpensesScreen(
                             account = accMap[tx.accountId],
                             prefs = prefs,
                             onClick = { onOpenTransaction(tx.id) },
+                            onDuplicate = onDuplicateTransaction?.let { duplicate -> { duplicate(tx) } },
                         )
                     }
                 }

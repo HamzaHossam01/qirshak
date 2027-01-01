@@ -11,6 +11,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -204,7 +205,14 @@ fun FeatureIntroDialog(
     var visible by remember(featureKey) {
         mutableStateOf(intro != null && !FeatureIntroStore.isSeen(context, featureKey))
     }
-    if (intro == null || !visible) return
+    // الشاشة بتفضل بتتحرك أول ما تتفتح، وأول دوسة كانت بتضيع على الحركة دي في شاشات
+    // وبعدين تلقط في شاشات تانية. بنستنى الحركة تخلص، فالدايلوج بيتقفل من أول دوسة.
+    var armed by remember(featureKey) { mutableStateOf(false) }
+    LaunchedEffect(featureKey) {
+        kotlinx.coroutines.delay(450)
+        armed = true
+    }
+    if (intro == null || !visible || !armed) return
     val colors = LocalDashColors.current
     val isArabic = com.qirshak.app.core.util.LocaleController.isArabicActive(context)
 

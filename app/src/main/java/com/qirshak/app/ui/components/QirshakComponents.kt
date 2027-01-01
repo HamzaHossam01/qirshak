@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -114,6 +116,8 @@ fun TransactionItemCard(
     prefs: UserPreferences,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** «كرّر» على الحركة نفسها: نفس البيانات كحركة جديدة، من غير ما تفتح شاشة التعديل. */
+    onDuplicate: (() -> Unit)? = null,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val isArabicUi = com.qirshak.app.core.util.LocaleController.isArabicUi()
@@ -242,6 +246,21 @@ fun TransactionItemCard(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+                if (onDuplicate != null) {
+                    TextButton(
+                        onClick = onDuplicate,
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                        modifier = Modifier
+                            .height(28.dp)
+                            .testTag("duplicate_row_${tx.id}"),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.add_edit_duplicate),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = com.qirshak.app.ui.theme.LocalDashColors.current.accent,
+                        )
+                    }
                 }
             }
         }
