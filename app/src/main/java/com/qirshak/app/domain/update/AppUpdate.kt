@@ -59,7 +59,12 @@ internal object AppUpdate {
     private const val repo = "HamzaHossam01/qirshak"
     private const val appName = "qirshak"
     private const val maxApkBytes = 100L * 1024 * 1024
-    private val buildLabel = Regex("versioncode\\s*[=:]\\s*([1-9][0-9]{0,18})", RegexOption.IGNORE_CASE)
+    /**
+     * رقم البيلد في لابل الأصل أو في نص الريليز. نص الريليز الحقيقي بيكتبه بمسافة
+     * (`versionCode 74`) مش بـ `=`، والنسخة القديمة كانت بتقبل `=` و`:` بس فما كانتش
+     * بتقرا رقم الريليز العام خالص.
+     */
+    private val buildLabel = Regex("versioncode\\s*[=:#]?\\s*([1-9][0-9]{0,18})", RegexOption.IGNORE_CASE)
     private val shaLabel = Regex("sha256:([0-9a-fA-F]{64})")
     private val versionTag = Regex("^v?(\\d+)\\.(\\d+)\\.(\\d+)")
     private val http = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
