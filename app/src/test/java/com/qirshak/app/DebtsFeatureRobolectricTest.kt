@@ -47,7 +47,7 @@ class DebtsFeatureRobolectricTest {
         db.accountDao().insertAll(DefaultSeedData.defaultAccounts)
         db.smsPatternDao().insertAll(DefaultSeedData.defaultSmsPatterns)
 
-        prefsRepo = PreferencesRepository(context)
+        prefsRepo = PreferencesRepository(context, testPreferencesStore(context))
         prefsRepo.clearAll()
 
         repository = QirshakRepository(

@@ -47,7 +47,7 @@ class SecurityAndPrivacyTest {
         db.categoryDao().insertAll(DefaultSeedData.defaultCategories)
         db.accountDao().insertAll(DefaultSeedData.defaultAccounts)
 
-        prefsRepo = PreferencesRepository(context)
+        prefsRepo = PreferencesRepository(context, testPreferencesStore(context))
         prefsRepo.clearAll()
 
         val categorizer = SmartCategorizer(db.merchantRuleDao())

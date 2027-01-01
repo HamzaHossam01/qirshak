@@ -29,10 +29,11 @@ class OnboardingGuardsTest {
     @Test
     fun `the short feature tutorial is shown once`() = runBlocking {
         val context: Context = ApplicationProvider.getApplicationContext()
-        val repo = PreferencesRepository(context)
+        val store = testPreferencesStore(context)
+        val repo = PreferencesRepository(context, store)
         repo.clearAll()
         assertFalse("أول تشغيل", repo.getSnapshot().tutorialCompleted)
         repo.setTutorialCompleted(true)
-        assertTrue("اتحفظت", PreferencesRepository(context).getSnapshot().tutorialCompleted)
+        assertTrue("اتحفظت", PreferencesRepository(context, store).getSnapshot().tutorialCompleted)
     }
 }

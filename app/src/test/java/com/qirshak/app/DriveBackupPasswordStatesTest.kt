@@ -87,7 +87,7 @@ class DriveBackupPasswordStatesTest {
     fun setup() = runBlocking {
         context = ApplicationProvider.getApplicationContext()
         db = newDatabase()
-        prefsRepo = PreferencesRepository(context)
+        prefsRepo = PreferencesRepository(context, testPreferencesStore(context))
         prefsRepo.clearAll()
         backupManager = BackupManager(db, prefsRepo, context)
     }
@@ -112,7 +112,7 @@ class DriveBackupPasswordStatesTest {
     private fun newPhone(): BackupManager {
         val phoneDb = newDatabase()
         phoneDbs += phoneDb
-        val phonePrefs = PreferencesRepository(context)
+        val phonePrefs = PreferencesRepository(context, testPreferencesStore(context))
         runBlocking { phonePrefs.clearAll() }
         return BackupManager(phoneDb, phonePrefs, context)
     }

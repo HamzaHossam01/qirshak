@@ -20,7 +20,8 @@ class DriveRestoreOfferAskedOnceTest {
     @Test
     fun `the answer is remembered`() = runBlocking {
         val context: Context = ApplicationProvider.getApplicationContext()
-        val repo = PreferencesRepository(context)
+        val store = testPreferencesStore(context)
+        val repo = PreferencesRepository(context, store)
         repo.clearAll()
 
         assertFalse("لسه ما اتسألش", repo.getSnapshot().driveRestoreOfferAnswered)
@@ -29,7 +30,7 @@ class DriveRestoreOfferAskedOnceTest {
         assertTrue("اتسأل واتحفظ", repo.getSnapshot().driveRestoreOfferAnswered)
 
         // وفي إعدادات جديدة اتفتحت من نفس الملف، القيمة بتفضل.
-        val again = PreferencesRepository(context)
+        val again = PreferencesRepository(context, store)
         assertTrue(again.getSnapshot().driveRestoreOfferAnswered)
     }
 }

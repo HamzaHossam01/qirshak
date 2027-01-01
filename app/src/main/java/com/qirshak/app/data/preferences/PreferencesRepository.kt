@@ -125,7 +125,14 @@ data class UserPreferences(
     }
 }
 
-class PreferencesRepository(private val context: Context) {
+class PreferencesRepository(
+    private val context: Context,
+    /**
+     * متجر التفضيلات. الافتراضي هو متجر التطبيق الواحد، والاختبارات بتدّي متجر منفصل
+     * لكل حالة: المتجر العام بيفضل حي بين الاختبارات وبعد ما بيئة اختبار تخلص بيعلّق.
+     */
+    private val store: DataStore<Preferences> = context.dataStore,
+) {
 
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
@@ -178,7 +185,7 @@ class PreferencesRepository(private val context: Context) {
         val VERIFIED_BANKS_MERGED = booleanPreferencesKey("verified_banks_merged_v2")
     }
 
-    val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
+    val preferencesFlow: Flow<UserPreferences> = store.data.map { prefs ->
         val sendersRaw = prefs[Keys.SMS_SENDERS]
         val senders = if (sendersRaw.isNullOrBlank()) {
             UserPreferences.DEFAULT_SENDERS
@@ -256,32 +263,32 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun setSmallChangeThresholdMinor(minor: Long) {
-        context.dataStore.edit { it[Keys.SMALL_CHANGE_THRESHOLD] = minor.coerceAtLeast(100L) }
+        store.edit { it[Keys.SMALL_CHANGE_THRESHOLD] = minor.coerceAtLeast(100L) }
     }
 
     suspend fun getSnapshot(): UserPreferences = preferencesFlow.first()
 
     suspend fun setThemeMode(mode: ThemeMode) {
-        context.dataStore.edit { it[Keys.THEME_MODE] = mode.name }
+        store.edit { it[Keys.THEME_MODE] = mode.name }
     }
 
     suspend fun setAppIcon(choice: AppIconChoice) {
-        context.dataStore.edit { it[Keys.APP_ICON] = choice.name }
+        store.edit { it[Keys.APP_ICON] = choice.name }
     }
 
     suspend fun setUseArabicDigits(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.USE_ARABIC_DIGITS] = enabled }
+        store.edit { it[Keys.USE_ARABIC_DIGITS] = enabled }
     }
 
     suspend fun setSecondaryCurrency(enabled: Boolean, currencyCode: String) {
-        context.dataStore.edit {
+        store.edit {
             it[Keys.SECONDARY_CURRENCY_ENABLED] = enabled
             it[Keys.SECONDARY_CURRENCY] = currencyCode
         }
     }
 
     suspend fun updateExchangeRates(usd: Double, sar: Double, aed: Double, eur: Double, timestamp: Long) {
-        context.dataStore.edit {
+        store.edit {
             it[Keys.USD_TO_EGP] = usd
             it[Keys.SAR_TO_EGP] = sar
             it[Keys.AED_TO_EGP] = aed
@@ -291,15 +298,15 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun setFiscalMonthStartDay(day: Int) {
-        context.dataStore.edit { it[Keys.FISCAL_START_DAY] = day.coerceIn(1, 31) }
+        store.edit { it[Keys.FISCAL_START_DAY] = day.coerceIn(1, 31) }
     }
 
     suspend fun setGoldPremiumPercent(percent: Double) {
-        context.dataStore.edit { it[Keys.GOLD_PREMIUM_PCT] = percent.coerceIn(0.0, 50.0) }
+        store.edit { it[Keys.GOLD_PREMIUM_PCT] = percent.coerceIn(0.0, 50.0) }
     }
 
     suspend fun setManualGold24Price(priceEgp: Double?) {
-        context.dataStore.edit {
+        store.edit {
             if (priceEgp == null || priceEgp <= 0.0) {
                 it.remove(Keys.MANUAL_GOLD_24)
             } else {
@@ -309,7 +316,7 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun appendGoldHistoryPoint(point: GoldHistoryPoint) {
-        context.dataStore.edit { prefs ->
+        store.edit { prefs ->
             val current = parseGoldHistory(prefs[Keys.GOLD_HISTORY].orEmpty()).toMutableList()
             current.add(point)
             val trimmed = current.takeLast(30)
@@ -318,39 +325,39 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun setKeepReceiptImages(keep: Boolean) {
-        context.dataStore.edit { it[Keys.KEEP_RECEIPT_IMAGES] = keep }
+        store.edit { it[Keys.KEEP_RECEIPT_IMAGES] = keep }
     }
 
     suspend fun setBiometricLockEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.BIOMETRIC_LOCK] = enabled }
+        store.edit { it[Keys.BIOMETRIC_LOCK] = enabled }
     }
 
     suspend fun setDriveRestoreOfferAnswered(answered: Boolean = true) {
-        context.dataStore.edit { it[Keys.DRIVE_RESTORE_OFFER_ANSWERED] = answered }
+        store.edit { it[Keys.DRIVE_RESTORE_OFFER_ANSWERED] = answered }
     }
 
     suspend fun setFlagSecureEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.FLAG_SECURE] = enabled }
+        store.edit { it[Keys.FLAG_SECURE] = enabled }
     }
 
     suspend fun setPrivacyMaskEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.IS_PRIVACY_MASK_ENABLED] = enabled }
+        store.edit { it[Keys.IS_PRIVACY_MASK_ENABLED] = enabled }
     }
 
     suspend fun setDailySummaryEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.DAILY_SUMMARY] = enabled }
+        store.edit { it[Keys.DAILY_SUMMARY] = enabled }
     }
 
     suspend fun setWeekStartDay(dayOfWeekValue: Int) {
-        context.dataStore.edit { it[Keys.WEEK_START_DAY] = dayOfWeekValue.coerceIn(1, 7) }
+        store.edit { it[Keys.WEEK_START_DAY] = dayOfWeekValue.coerceIn(1, 7) }
     }
 
     suspend fun setWeeklySummaryNotifEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.WEEKLY_SUMMARY_NOTIF] = enabled }
+        store.edit { it[Keys.WEEKLY_SUMMARY_NOTIF] = enabled }
     }
 
     suspend fun setAutoBackup(enabled: Boolean, treeUri: String?) {
-        context.dataStore.edit {
+        store.edit {
             it[Keys.AUTO_BACKUP_ENABLED] = enabled
             if (treeUri != null) {
                 it[Keys.AUTO_BACKUP_URI] = treeUri
@@ -360,7 +367,7 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun recordAutoBackupSuccess(timestampMillis: Long = System.currentTimeMillis()) {
-        context.dataStore.edit {
+        store.edit {
             it[Keys.LAST_AUTO_BACKUP_AT] = timestampMillis
             it.remove(Keys.LAST_AUTO_BACKUP_ERROR)
             it.remove(Keys.LAST_AUTO_BACKUP_ERROR_AT)
@@ -371,14 +378,14 @@ class PreferencesRepository(private val context: Context) {
         errorMessage: String,
         timestampMillis: Long = System.currentTimeMillis(),
     ) {
-        context.dataStore.edit {
+        store.edit {
             it[Keys.LAST_AUTO_BACKUP_ERROR] = errorMessage
             it[Keys.LAST_AUTO_BACKUP_ERROR_AT] = timestampMillis
         }
     }
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
-        context.dataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
+        store.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
     }
 
     /**
@@ -392,27 +399,27 @@ class PreferencesRepository(private val context: Context) {
         val merged = NotificationWhitelistFilter.sanitize(
             snapshot.whitelistedNotificationPackages + BankAppWhitelist.defaultPackageSet(),
         )
-        context.dataStore.edit {
+        store.edit {
             it[Keys.WHITELISTED_PACKAGES] = merged.joinToString(",")
             it[Keys.VERIFIED_BANKS_MERGED] = true
         }
     }
 
     suspend fun setTutorialCompleted(completed: Boolean) {
-        context.dataStore.edit { it[Keys.TUTORIAL_COMPLETED] = completed }
+        store.edit { it[Keys.TUTORIAL_COMPLETED] = completed }
     }
 
     suspend fun setSmsSenders(senders: List<String>) {
-        context.dataStore.edit { it[Keys.SMS_SENDERS] = senders.joinToString(",") }
+        store.edit { it[Keys.SMS_SENDERS] = senders.joinToString(",") }
     }
 
     suspend fun setNotificationDisclosureAccepted(accepted: Boolean) {
-        context.dataStore.edit { it[Keys.NOTIFICATION_DISCLOSURE_ACCEPTED] = accepted }
+        store.edit { it[Keys.NOTIFICATION_DISCLOSURE_ACCEPTED] = accepted }
     }
 
     suspend fun setWhitelistedNotificationPackages(packages: Set<String>) {
         val clean = NotificationWhitelistFilter.sanitize(packages)
-        context.dataStore.edit {
+        store.edit {
             it[Keys.WHITELISTED_PACKAGES] = if (clean.isEmpty()) NONE_SENTINEL else clean.joinToString(",")
         }
     }
@@ -437,7 +444,7 @@ class PreferencesRepository(private val context: Context) {
             BankAppWhitelist.findByPackage(it) == null
         }.toSet()
         val updatedWhitelisted = snapshot.whitelistedNotificationPackages + clean
-        context.dataStore.edit {
+        store.edit {
             it[Keys.CUSTOM_PACKAGES] = updatedCustom.joinToString(",")
             it[Keys.WHITELISTED_PACKAGES] = if (updatedWhitelisted.isEmpty()) NONE_SENTINEL else updatedWhitelisted.joinToString(",")
         }
@@ -449,14 +456,14 @@ class PreferencesRepository(private val context: Context) {
         val snapshot = getSnapshot()
         val updatedCustom = snapshot.customNotificationPackages - clean
         val updatedWhitelisted = snapshot.whitelistedNotificationPackages - clean
-        context.dataStore.edit {
+        store.edit {
             it[Keys.CUSTOM_PACKAGES] = updatedCustom.joinToString(",")
             it[Keys.WHITELISTED_PACKAGES] = if (updatedWhitelisted.isEmpty()) NONE_SENTINEL else updatedWhitelisted.joinToString(",")
         }
     }
 
     suspend fun setTesseractDataPath(path: String?) {
-        context.dataStore.edit {
+        store.edit {
             if (path == null) it.remove(Keys.TESSERACT_PATH) else it[Keys.TESSERACT_PATH] = path
         }
     }
@@ -468,7 +475,7 @@ class PreferencesRepository(private val context: Context) {
     suspend fun markBudgetAlertSentIfNew(budgetId: Long, periodStartMillis: Long, threshold: Int): Boolean {
         val key = "${budgetId}_$periodStartMillis"
         var triggered = false
-        context.dataStore.edit { prefs ->
+        store.edit { prefs ->
             val map = parseIntMap(prefs[Keys.BUDGET_ALERTS_SENT].orEmpty()).toMutableMap()
             val prev = map[key] ?: 0
             if (prev < threshold) {
@@ -483,7 +490,7 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun snoozeInstallmentUntil(installmentId: Long, untilMillis: Long) {
-        context.dataStore.edit { prefs ->
+        store.edit { prefs ->
             val map = parseLongMap(prefs[Keys.SNOOZED_INSTALLMENTS].orEmpty()).toMutableMap()
             map[installmentId] = untilMillis
             prefs[Keys.SNOOZED_INSTALLMENTS] = map.entries.joinToString(";") { "${it.key}:${it.value}" }
@@ -491,7 +498,7 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun clearInstallmentSnooze(installmentId: Long) {
-        context.dataStore.edit { prefs ->
+        store.edit { prefs ->
             val map = parseLongMap(prefs[Keys.SNOOZED_INSTALLMENTS].orEmpty()).toMutableMap()
             if (map.remove(installmentId) != null) {
                 prefs[Keys.SNOOZED_INSTALLMENTS] = map.entries.joinToString(";") { "${it.key}:${it.value}" }
@@ -500,12 +507,12 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun exportToMap(): Map<String, String> {
-        val prefs = context.dataStore.data.first()
+        val prefs = store.data.first()
         return prefs.asMap().mapKeys { it.key.name }.mapValues { it.value.toString() }
     }
 
     suspend fun importFromMap(values: Map<String, String>) {
-        context.dataStore.edit { prefs ->
+        store.edit { prefs ->
             values["theme_mode"]?.let { prefs[Keys.THEME_MODE] = ThemeMode.fromStored(it).name }
             values["app_icon"]?.let { prefs[Keys.APP_ICON] = AppIconChoice.fromStored(it).name }
             values["use_arabic_digits"]?.toBooleanStrictOrNull()?.let { prefs[Keys.USE_ARABIC_DIGITS] = it }
@@ -530,7 +537,7 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun clearAll() {
-        context.dataStore.edit { it.clear() }
+        store.edit { it.clear() }
     }
 
     companion object {
@@ -580,11 +587,11 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun setDriveBackupEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.DRIVE_BACKUP_ENABLED] = enabled }
+        store.edit { it[Keys.DRIVE_BACKUP_ENABLED] = enabled }
     }
 
     suspend fun setDriveBackupAccount(email: String?) {
-        context.dataStore.edit { prefs ->
+        store.edit { prefs ->
             prefs[Keys.DRIVE_BACKUP_EMAIL] = email.orEmpty()
             prefs[Keys.DRIVE_BACKUP_ENABLED] = !email.isNullOrBlank()
         }
@@ -592,7 +599,7 @@ class PreferencesRepository(private val context: Context) {
 
     /** بيحفظ كلمة السر في صورة مشفّرة بمفتاح الجهاز. null أو فاضي = شيل الكلمة. */
     suspend fun setDriveBackupSecret(sealed: String?) {
-        context.dataStore.edit {
+        store.edit {
             if (sealed.isNullOrBlank()) it.remove(Keys.DRIVE_BACKUP_SECRET)
             else it[Keys.DRIVE_BACKUP_SECRET] = sealed
         }
@@ -603,28 +610,28 @@ class PreferencesRepository(private val context: Context) {
         com.qirshak.app.data.backup.DriveBackupSecret.open(getSnapshot().driveBackupSecret)
 
     suspend fun setDriveBackupFolderId(folderId: String?) {
-        context.dataStore.edit { it[Keys.DRIVE_BACKUP_FOLDER_ID] = folderId.orEmpty() }
+        store.edit { it[Keys.DRIVE_BACKUP_FOLDER_ID] = folderId.orEmpty() }
     }
 
     suspend fun setDriveBackupLastAt(millis: Long) {
-        context.dataStore.edit { it[Keys.DRIVE_BACKUP_LAST_AT] = millis }
+        store.edit { it[Keys.DRIVE_BACKUP_LAST_AT] = millis }
     }
 
     suspend fun setDriveSyncFileId(fileId: String?) {
-        context.dataStore.edit { it[Keys.DRIVE_SYNC_FILE_ID] = fileId.orEmpty() }
+        store.edit { it[Keys.DRIVE_SYNC_FILE_ID] = fileId.orEmpty() }
     }
 
     /** بيتنادى مع أي تغيير في البيانات، عشان نعرف مين الأحدث عند المزامنة. */
     suspend fun markDriveSyncLocalChanged(millis: Long = System.currentTimeMillis()) {
-        context.dataStore.edit { it[Keys.DRIVE_SYNC_LOCAL_CHANGED_AT] = millis }
+        store.edit { it[Keys.DRIVE_SYNC_LOCAL_CHANGED_AT] = millis }
     }
 
     suspend fun setDriveSyncLastAt(millis: Long) {
-        context.dataStore.edit { it[Keys.DRIVE_SYNC_LAST_AT] = millis }
+        store.edit { it[Keys.DRIVE_SYNC_LAST_AT] = millis }
     }
 
     suspend fun setDriveSyncLastError(message: String?) {
-        context.dataStore.edit {
+        store.edit {
             if (message.isNullOrBlank()) it.remove(Keys.DRIVE_SYNC_LAST_ERROR)
             else it[Keys.DRIVE_SYNC_LAST_ERROR] = message
         }
