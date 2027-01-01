@@ -1,6 +1,8 @@
 package com.qirshak.app.ui.components
 
 import android.content.Context
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +13,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -207,12 +210,13 @@ fun FeatureIntroDialog(
     if (intro == null || !visible) return
     val colors = LocalDashColors.current
     val isArabic = com.qirshak.app.core.util.LocaleController.isArabicActive(context)
+    val onDismiss: () -> Unit = {
+        FeatureIntroStore.markSeen(context, featureKey)
+        visible = false
+    }
 
     AlertDialog(
-        onDismissRequest = {
-            FeatureIntroStore.markSeen(context, featureKey)
-            visible = false
-        },
+        onDismissRequest = onDismiss,
         modifier = modifier.testTag("feature_intro_$featureKey").dialogTestTags(),
         title = {
             Text(
@@ -225,6 +229,12 @@ fun FeatureIntroDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    // أي دوسة جوه الكارت بتقفله: قبل كده أول دوسة كانت بتضيع على حركة
+                    // الشاشة، وكان لازم دوسة تانية على الزرار.
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) { onDismiss() }
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -243,10 +253,7 @@ fun FeatureIntroDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = {
-                    FeatureIntroStore.markSeen(context, featureKey)
-                    visible = false
-                },
+                onClick = onDismiss,
                 modifier = Modifier.testTag("feature_intro_ok_$featureKey"),
             ) {
                 Text(stringResource(R.string.feature_intro_ok))

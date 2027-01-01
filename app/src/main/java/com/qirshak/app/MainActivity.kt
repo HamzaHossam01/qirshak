@@ -308,13 +308,11 @@ class MainActivity : AppCompatActivity() {
                         }
                     } else {
                         val updatePrompt = remember { com.qirshak.app.ui.update.UpdatePrompt() }
-                        val checkUpdates = com.qirshak.app.ui.update.BindUpdatePrompt(updatePrompt)
                         QirshakAppShell(
                             navController = appNavController,
                             handleInitialIntent = handleInitialIntent,
                             initialIntentDone = initialIntentDone,
-                            onCheckUpdates = checkUpdates,
-                            onShowStagedUpdate = if (updatePrompt.hasStaged) ({ updatePrompt.notice = com.qirshak.app.ui.update.UpdateNotice.SAVED }) else null,
+                            updatePrompt = updatePrompt,
                             mainViewModel = mainViewModel,
                             goldViewModel = goldViewModel,
                             initialSharedSms = initialSharedSms,
@@ -429,8 +427,7 @@ private fun QirshakAppShell(
     navController: androidx.navigation.NavHostController,
     handleInitialIntent: Boolean,
     initialIntentDone: androidx.compose.runtime.MutableState<Boolean>,
-    onCheckUpdates: () -> Unit,
-    onShowStagedUpdate: (() -> Unit)?,
+    updatePrompt: com.qirshak.app.ui.update.UpdatePrompt,
     mainViewModel: MainViewModel,
     goldViewModel: GoldViewModel,
     initialSharedSms: String?,
@@ -450,6 +447,49 @@ private fun QirshakAppShell(
     val snackbarHostState = remember { SnackbarHostState() }
     var fabExpanded by remember { mutableStateOf(false) }
     var prefillDraft by remember { mutableStateOf<PrefillDraft?>(null) }
+
+    // التحديث بيتفحص ويتعرض بعد الأونبوردنج بس: شاشة الصلاحيات أول تشغيل مابيتغطهاش
+    // دايلوج، ومفيش أي رسالة قبلها.
+    val checkUpdates = com.qirshak.app.ui.update.BindUpdatePrompt(
+        updatePrompt,
+        enabled = permissionsIntroDone,
+    )
+    val showStagedUpdate: (() -> Unit)? = if (updatePrompt.hasStaged && permissionsIntroDone) {
+        ({ updatePrompt.notice = com.qirshak.app.ui.update.UpdateNotice.SAVED })
+    } else {
+        null
+    }
+
+    // «كرّر»: نفس بيانات الحركة، بتاريخ النهارده، وبدون معرّف، فبتتحفظ كحركة جديدة مش تعديل.
+    // العملة والمبلغ بيتقروا بعدد خانات عملتهم.
+    val duplicateTransaction: (com.qirshak.app.data.local.entity.TransactionEntity, Boolean) -> Unit =
+        { tx, popEditor ->
+            prefillDraft = PrefillDraft(
+                amountMajor = java.math.BigDecimal.valueOf(tx.amount)
+                    .movePointLeft(
+                        com.qirshak.app.domain.currency.CurrencyCatalog
+                            .decimalsFor(tx.currency),
+                    )
+                    .stripTrailingZeros()
+                    .toPlainString(),
+                merchant = tx.merchant,
+                type = tx.type,
+                categoryId = tx.categoryId,
+                timestamp = System.currentTimeMillis(),
+                source = TransactionSource.MANUAL,
+                receiptPath = null,
+                accountId = tx.accountId,
+                note = tx.note,
+                currency = tx.currency,
+            )
+            navController.navigate("add_edit/-1") {
+                if (popEditor) {
+                    // من شاشة التعديل: تتقفل عشان الرجوع يرجع للقايمة.
+                    popUpTo("add_edit/{txId}") { inclusive = true }
+                }
+            }
+        }
+
     // الصورة اللي جت من «مشاركة»: بتفتح شاشة قراءة الصورة ومعاها الملف، وبتتفضّى بعد
     // ما الشاشة تقراها عشان الرجوع للشاشة تاني ميعيدش القراءة لوحده.
     var sharedImagesForImport by remember(initialSharedImagePaths) {
@@ -758,6 +798,7 @@ private fun QirshakAppShell(
                                 navController.navigate("add_edit/$id")
                             },
                             ratesToEgp = fxRates,
+                            onDuplicateTransaction = { tx -> duplicateTransaction(tx, false) },
                         )
                     }
 
@@ -863,32 +904,7 @@ private fun QirshakAppShell(
                             onTeachRule = mainViewModel::teachMerchantRule,
                             onSave = mainViewModel::saveTransaction,
                             onDelete = mainViewModel::deleteTransaction,
-                            onDuplicate = { tx ->
-                                // نفس بيانات الحركة، بتاريخ النهارده، وبدون معرّف: حركة جديدة مش تعديل.
-                                // العملة بتتنقل زي ما هي، والمبلغ بيتقري بعدد خانات عملتها.
-                                prefillDraft = PrefillDraft(
-                                    amountMajor = java.math.BigDecimal.valueOf(tx.amount)
-                                        .movePointLeft(
-                                            com.qirshak.app.domain.currency.CurrencyCatalog
-                                                .decimalsFor(tx.currency),
-                                        )
-                                        .stripTrailingZeros()
-                                        .toPlainString(),
-                                    merchant = tx.merchant,
-                                    type = tx.type,
-                                    categoryId = tx.categoryId,
-                                    timestamp = System.currentTimeMillis(),
-                                    source = TransactionSource.MANUAL,
-                                    receiptPath = null,
-                                    accountId = tx.accountId,
-                                    note = tx.note,
-                                    currency = tx.currency,
-                                )
-                                navController.navigate("add_edit/-1") {
-                                    // شاشة الحركة الأصلية تتقفل، عشان الرجوع يرجع للقايمة مش للتعديل.
-                                    popUpTo("add_edit/{txId}") { inclusive = true }
-                                }
-                            },
+                            onDuplicate = { tx -> duplicateTransaction(tx, true) },
                             onBack = { navController.popBackStack() },
                         )
                     }
@@ -1115,8 +1131,8 @@ private fun QirshakAppShell(
 
                     composable("settings") {
                         SettingsScreen(
-                            onCheckUpdates = onCheckUpdates,
-                            onShowStagedUpdate = onShowStagedUpdate,
+                            onCheckUpdates = checkUpdates,
+                            onShowStagedUpdate = showStagedUpdate,
                             prefs = prefs,
                             accounts = accounts,
                             accountNetMinor = remember(transactions, fxRates) {

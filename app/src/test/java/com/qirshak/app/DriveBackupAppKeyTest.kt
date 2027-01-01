@@ -46,7 +46,7 @@ class DriveBackupAppKeyTest {
         db.categoryDao().insertAll(DefaultSeedData.defaultCategories)
         db.accountDao().insertAll(DefaultSeedData.defaultAccounts)
         db.smsPatternDao().insertAll(DefaultSeedData.defaultSmsPatterns)
-        prefsRepo = PreferencesRepository(context)
+        prefsRepo = PreferencesRepository(context, testPreferencesStore(context))
         prefsRepo.clearAll()
         backupManager = BackupManager(db, prefsRepo, context)
     }

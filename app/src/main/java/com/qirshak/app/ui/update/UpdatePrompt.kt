@@ -55,10 +55,23 @@ internal class UpdatePrompt {
     var downloadedBytes by mutableStateOf(0L)
     var contentLengthBytes by mutableStateOf(-1L)
     var downloadFailure by mutableStateOf<UpdateDownloadFailure?>(null)
+
+    /**
+     * اتقفل في نفس التشغيل. الحفظ على القرص بيحمي بعد إعادة الفتح، وده بيحمي في نفس
+     * الجلسة كمان: الدايلوج مايرجعش يفتح لوحده بعد ما المستخدم قال «بعدين».
+     */
+    var dismissedThisRun by mutableStateOf(false)
 }
 
 @Composable
-internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
+internal fun BindUpdatePrompt(
+    state: UpdatePrompt,
+    /**
+     * الرسايل دي مابتدخلش على اللي لسه بيعمل الأونبوردنج: أول تشغيل بيتعرض عليه شرح
+     * الصلاحيات، ومايصحّش إن دايلوج تحديث يغطيه أو يمنعه من إنه يكمّل.
+     */
+    enabled: Boolean = true,
+): () -> Unit {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
@@ -87,7 +100,8 @@ internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
                 UpdateCheck.Current -> if (manual) state.notice = UpdateNotice.CURRENT
                 UpdateCheck.NoMetadata -> if (manual) state.notice = UpdateNotice.UNAVAILABLE
                 is UpdateCheck.Available -> if (manual ||
-                    (result.asset.order > state.offeredCode &&
+                    (!state.dismissedThisRun &&
+                        result.asset.order > state.offeredCode &&
                         result.asset.order > AppUpdate.dismissedUpdateCode(app))
                 ) {
                     state.pending = result.asset
@@ -163,11 +177,21 @@ internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
             finally { state.working = false }
         }
     }
-    LaunchedEffect(owner, state) {
-        if (AppUpdate.stagedFile(app).isFile) {
+    LaunchedEffect(owner, state, enabled) {
+        if (!enabled) {
+            // لسه في الأونبوردنج: مفيش فحص ومفيش رسالة، وأي رسالة كانت مفتوحة تتقفل.
+            state.notice = null
+            state.hasStaged = false
+            return@LaunchedEffect
+        }
+        if (AppUpdate.stagedFile(app).isFile && !state.dismissedThisRun) {
             val staged = AppUpdate.stagedVersionCode(app)
             val dismissed = AppUpdate.dismissedUpdateCode(app)
-            if (staged != null && AppUpdate.shouldOfferStaged(staged, installed, dismissed)) {
+            val alreadyDeclined = AppUpdate.stagedIdentity(app) != null &&
+                AppUpdate.stagedIdentity(app) == AppUpdate.dismissedStagedIdentity(app)
+            if (!alreadyDeclined && staged != null &&
+                AppUpdate.shouldOfferStaged(staged, installed, dismissed)
+            ) {
                 try {
                     AppUpdate.recheckStaged(app, installed)
                     state.hasStaged = true
@@ -198,8 +222,16 @@ internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
         UpdateNoticeDialog(
             notice = notice,
             onClose = {
-                val code = state.pending?.order ?: AppUpdate.stagedVersionCode(app) ?: 0L
+                // بنسجّل أكبر رقم عرفناه: الريليز المعروض أو النسخة المستنية على الجهاز.
+                val code = maxOf(
+                    state.pending?.order ?: 0L,
+                    AppUpdate.stagedVersionCode(app) ?: 0L,
+                )
                 AppUpdate.setDismissedUpdateCode(app, code)
+                // الملف المستني نفسه بيتسجّل كمارفضه: كده «بعدين» مابتخليش الرسالة ترجع
+                // على كل تشغيل حتى لو رقم نسخته مش معروف.
+                AppUpdate.setDismissedStagedIdentity(app, AppUpdate.stagedIdentity(app))
+                state.dismissedThisRun = true
                 state.notice = null
             },
             onAction = {
@@ -212,6 +244,10 @@ internal fun BindUpdatePrompt(state: UpdatePrompt): () -> Unit {
             downloadedBytes = state.downloadedBytes,
             totalBytes = state.contentLengthBytes,
             downloadFailure = state.downloadFailure,
+            installedName = BuildConfig.VERSION_NAME,
+            installedCode = installed,
+            availableName = state.pending?.versionName,
+            availableCode = state.pending?.code,
         )
     }
     return { scope.launch { check(true) } }
@@ -225,6 +261,10 @@ internal fun UpdateNoticeDialog(
     downloadedBytes: Long = 0L,
     totalBytes: Long = -1L,
     downloadFailure: UpdateDownloadFailure? = null,
+    installedName: String = "",
+    installedCode: Long = 0L,
+    availableName: String? = null,
+    availableCode: Long? = null,
 ) {
     val checking = notice == UpdateNotice.CHECKING
     val downloading = notice == UpdateNotice.DOWNLOADING
@@ -303,6 +343,18 @@ internal fun UpdateNoticeDialog(
                             trackColor = MaterialTheme.colorScheme.surfaceVariant,
                         )
                     }
+                } else if (notice == UpdateNotice.AVAILABLE && availableCode != null) {
+                    // الأرقام مكشوفة: اللي عنده واللي متاح، بالاسم ورقم البيلد.
+                    Text(
+                        text = stringResource(
+                            R.string.updater_available_versions,
+                            installedName,
+                            installedCode.toString(),
+                            availableName ?: "",
+                            availableCode.toString(),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 } else {
                     Text(stringResource(message), style = MaterialTheme.typography.bodyMedium)
                 }
@@ -317,7 +369,12 @@ internal fun UpdateNoticeDialog(
                 }))
             }
         },
-        dismissButton = if (notice == UpdateNotice.AVAILABLE || notice == UpdateNotice.SAVED) {
+        // أي رسالة بتطلب من المستخدم خطوة لازم يبقى ليها مخرج: «بعدين» بيقفل ويخلي التطبيق
+        // شغال، ومايرجعش في نفس الجلسة. الرسائل اللي مابتهتمش بالمستخدم (جاري الفحص، خلاص
+        // محدّث) هي بس اللي بتقفل من غير زرار إضافي.
+        dismissButton = if (notice != UpdateNotice.CHECKING && notice != UpdateNotice.CURRENT &&
+            notice != UpdateNotice.DOWNLOADING
+        ) {
             { TextButton(onClick = onClose) { Text(stringResource(R.string.updater_later)) } }
         } else null,
     )

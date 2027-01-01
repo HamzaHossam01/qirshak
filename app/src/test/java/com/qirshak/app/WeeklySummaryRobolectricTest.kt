@@ -34,7 +34,7 @@ class WeeklySummaryRobolectricTest {
         app = ApplicationProvider.getApplicationContext()
         context = app
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
-        prefsRepo = PreferencesRepository(context)
+        prefsRepo = PreferencesRepository(context, testPreferencesStore(context))
         prefsRepo.clearAll()
     }
 

@@ -41,7 +41,7 @@ class TransactionItemsStorageTest {
         db.categoryDao().insertAll(DefaultSeedData.defaultCategories)
         db.accountDao().insertAll(DefaultSeedData.defaultAccounts)
         db.smsPatternDao().insertAll(DefaultSeedData.defaultSmsPatterns)
-        val prefsRepo = PreferencesRepository(context)
+        val prefsRepo = PreferencesRepository(context, testPreferencesStore(context))
         prefsRepo.clearAll()
         repository = QirshakRepository(
             context = context,

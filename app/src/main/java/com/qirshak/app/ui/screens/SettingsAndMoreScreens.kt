@@ -831,7 +831,9 @@ fun SettingsScreen(
                                         style = DashType.rowTitle,
                                     )
                                     // صافي الحركة على الحساب، بالجنيه، زي ما هو محسوب في الدفتر.
-                                    accountNetMinor[acc.id]?.let { net ->
+                                    // حساب لسه مفيش عليه حركة بيقول صفر، مش مايقولش حاجة.
+                                    run {
+                                        val net = accountNetMinor[acc.id] ?: 0L
                                         Text(
                                             text = stringResource(
                                                 R.string.settings_account_net,
