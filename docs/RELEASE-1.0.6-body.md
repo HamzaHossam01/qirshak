@@ -1,8 +1,18 @@
-**الإصدار 1.0.6 — versionCode 74** · **Release 1.0.6 — versionCode 74**
+**الإصدار 1.0.6 — versionCode 75** · **Release 1.0.6 — versionCode 75**
 
 # قرشك 1.0.6
 
 أول إصدار عام بعد 1.0.5: كشوف الحساب PDF بتتقرا على جهازك، وأي حاجة تبعتها لقرشك من أي تطبيق، واختصارات من الأيقونة، وإجماليات على شاشة الحركات، وتراجع عن الحذف، وسؤال قبل كل حذف، ومعاهم إصلاحات ظهرت في التشغيل على جهاز حقيقي.
+
+## (النسخة 75)
+
+- **دايلوج التحديث** مابقاش يحبس التطبيق: التنزيل والتثبيت بيكمّلوا من غير ما الشاشة تتعلّق، ورقم البناء بقى هو الفيصل في إن فيه تحديث ولا لأ.
+- **«تخطي» في شاشة الأذونات** شغال، والشاشة بتكمّل من غير ما تقف.
+- **شاشة اللصق** بتسأل قبل الخروج لو فيها نص.
+- **التلميحات** بتتقفل من أول دوسة، مش بعد ما الأنيميشن يخلص.
+- **سطر الإجماليات** بيفضل ظاهر تحت عنوان شاشة الحركات.
+- **«كرّر»** بقى زرار في الشريط العلوي بدل ما كان نص.
+- **«صافي الحركة»** بيظهر على كل حساب في الإعدادات.
 
 ## الجديد
 
@@ -39,16 +49,26 @@
 - **حقول متابعة الأسعار** بقت ظاهرة لقارئ الشاشة.
 
 ## التحقق قبل النشر
-- **الاختبارات:** 544 اختبار، صفر فشل؛ والبناء بيفشل لو أي اختبار فشل.
+- **الاختبارات:** 546 اختبار، صفر فشل؛ والبناء بيفشل لو أي اختبار فشل.
 - **الجهاز:** 31 سيناريو على محاكي أندرويد جوه نفس البناء، مع صورة لكل خطوة.
 - **التوقيع:** نفس مفتاح 1.0.5 (بصمة الشهادة بتبدأ بـc399aad0)، فالتحديث بيتثبت فوق النسخة اللي على الموبايل.
-- **الحزمة:** versionCode 74، وversionName 1.0.6، والحجم 50.8 MB، وبصمة sha256: `00c315cd4e38d7c97e0b4503de0c2f1e57c241eaccb7ebcbf82eba66f2ff5e86`.
+- **الحزمة:** versionCode 75، وversionName 1.0.6، والحجم 50.8 MB، وبصمة sha256: `12738a48e93b1d945ee89b2483b848fe6336fcd4b6c686aff80bcd2b26b5f2c8`.
 
 ---
 
 # Qirshak 1.0.6
 
 The first public release after 1.0.5: bank statement PDFs are read on your device, anything can be shared into Qirshak from any app, shortcuts from the app icon, totals on the transactions screen, undo for a delete, a question before every delete, and the fixes that came out of running the app on a real device.
+
+## Build 75
+
+- **The update dialog** no longer freezes the app: the download and the install carry on without the screen hanging, and the build number is what decides whether there is an update.
+- **"Skip" on the permissions screen** works, and the screen carries on instead of stopping.
+- **The paste screen** asks before it closes when it holds text.
+- **Coach marks** close on the first tap instead of waiting out the animation.
+- **The totals row** stays visible under the transactions header.
+- **"Duplicate"** is a button in the top bar instead of a text label.
+- **"Net movement"** shows on every account in Settings.
 
 ## New
 
@@ -85,7 +105,7 @@ The first public release after 1.0.5: bank statement PDFs are read on your devic
 - **Price watch fields** are now visible to screen readers.
 
 ## Verification before publishing
-- **Tests:** 544 tests, zero failures; the build fails if any test fails.
+- **Tests:** 546 tests, zero failures; the build fails if any test fails.
 - **Device:** 31 scenarios on an Android emulator inside the same build, with a screenshot per step.
 - **Signing:** the same key used for 1.0.5 (certificate digest starting c399aad0), so the update installs over the copy on the phone.
-- **Package:** versionCode 74, versionName 1.0.6, size 50.8 MB, sha256 `00c315cd4e38d7c97e0b4503de0c2f1e57c241eaccb7ebcbf82eba66f2ff5e86`.
+- **Package:** versionCode 75, versionName 1.0.6, size 50.8 MB, sha256 `12738a48e93b1d945ee89b2483b848fe6336fcd4b6c686aff80bcd2b26b5f2c8`.
