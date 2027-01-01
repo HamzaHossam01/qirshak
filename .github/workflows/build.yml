@@ -278,6 +278,7 @@ jobs:
         env:
           TEST_FILTER: ${{ inputs.test_filter }}
         run: |
+          set +e
           # سقف زمن للـsuite نفسها (٨ دقايق في التشغيل العادي): الاختبار اللي بيعلّق
           # بيفشل في ١٥ دقيقة برسالة واضحة بدل ما يقعد على الـrunner لحد ما الـstep يموت.
           LIMIT=900
@@ -286,6 +287,18 @@ jobs:
           else
             timeout --signal=KILL "$LIMIT" ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
           fi
+          RC=$?
+          # التعليق من غير stack مش بيقول حاجة. لو الـsuite ضربت السقف، الـworker JVM
+          # بيفضل عايش بعد ما جرادل بيتم قتله، فبنطلّع stack كل JVM عشان نعرف هي مستنية إيه.
+          if [ "$RC" = "124" ] || [ "$RC" = "137" ]; then
+            echo "::group::the unit suite hit the ${LIMIT}s cap - java stacks"
+            for p in $(jps -q 2>/dev/null); do
+              echo "=== jstack ${p}"
+              jstack "$p" 2>&1 | head -250 || true
+            done
+            echo "::endgroup::"
+          fi
+          exit "$RC"
 
       - name: Upload test reports
         if: always()
