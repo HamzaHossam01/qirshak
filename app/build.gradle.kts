@@ -236,6 +236,9 @@ tasks.withType<Test>().configureEach {
   // ومع عشرات الكلاسات في نفس الـJVM كان بيوصل لحالة معلّقة (الرن اللي قعد ٢٥ دقيقة
   // على SharedMessageAutoParseTest). الـfork بيمنع التراكم ده ويتكلف ثواني لكل كلاس.
   forkEvery = 1
+  // ٥١٢ ميجا (الافتراضي) مش كفاية لـRobolectric مع Compose وRoom: الـJVM بيقعد يلمّ
+  // في الـGC ويبان معلّق بدل ما يفشل، والرن كان بيقعد على الـrunner لحد ما الـstep يموت.
+  maxHeapSize = "2g"
   // A failing test must say what it expected and what it got, and a run must stop at the first
   // failure instead of sitting on the runner until the step times out.
   testLogging {

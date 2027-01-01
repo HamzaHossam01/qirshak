@@ -278,10 +278,13 @@ jobs:
         env:
           TEST_FILTER: ${{ inputs.test_filter }}
         run: |
+          # سقف زمن للـsuite نفسها (٨ دقايق في التشغيل العادي): الاختبار اللي بيعلّق
+          # بيفشل في ١٥ دقيقة برسالة واضحة بدل ما يقعد على الـrunner لحد ما الـstep يموت.
+          LIMIT=900
           if [ -n "${TEST_FILTER:-}" ]; then
-            ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest --tests "$TEST_FILTER"
+            timeout --signal=KILL "$LIMIT" ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest --tests "$TEST_FILTER"
           else
-            ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
+            timeout --signal=KILL "$LIMIT" ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
           fi
 
       - name: Upload test reports
